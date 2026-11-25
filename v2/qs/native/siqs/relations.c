@@ -248,12 +248,7 @@ static int row(nqs_worker *w, uint32_t a, uint32_t b, uint32_t edge) {
         sign ^= atom->sign;
         if (short_cycle) continue;
         for (uint32_t k = 0; k < atom->count; ++k) {
-#if NQS_COMPACT_ATOM_STORAGE
-            nqs_factor value = atom_factor_at(atom, k);
-            uint32_t index = value.index, exponent = value.exponent;
-#else
             uint32_t index = atom->factors[k].index, exponent = atom->factors[k].exponent;
-#endif
             if (ctx->exponents[index] > UINT32_MAX - exponent) {
                 nqs_fail(ctx, "cycle exponent exceeds its exact u32 representation");
                 goto failed;
@@ -270,11 +265,6 @@ static int row(nqs_worker *w, uint32_t a, uint32_t b, uint32_t edge) {
          * cycles can use those lists directly, avoiding full-FB scans while
          * retaining exact-sized row ownership and every verification below.
          * Longer cycles always clear their dense scratch before using it. */
-#if NQS_COMPACT_ATOM_STORAGE
-        if (first->compact_factors || (second && second->compact_factors))
-            factors = merge_atom_factors(first, second, &nonzero, &overflow);
-        else
-#endif
         factors = short_cycle_factors(first->factors, first->count,
             second ? second->factors : NULL, second ? second->count : 0,
             &nonzero, &overflow);
@@ -352,24 +342,14 @@ int nqs_publish(nqs_worker *w, nqs_candidate *c, uint64_t lp1, uint64_t lp2) {
         if (!p) { ok = 0; goto done; }
         ctx->atoms = p; ctx->atom_capacity *= 2;
     }
-#if NQS_COMPACT_ATOM_STORAGE
-    uint16_t compact;
-    nqs_factor *factors = copy_atom_factors(c->factors, c->count, &compact);
-    if (!factors) { ok = 0; goto done; }
-    if (!compact) qsort(factors, c->count, sizeof(nqs_factor), factor_order);
-#else
     nqs_factor *factors = malloc((size_t)c->count * sizeof(nqs_factor));
     if (!factors) { ok = 0; goto done; }
     memcpy(factors, c->factors, (size_t)c->count * sizeof(nqs_factor));
     qsort(factors, c->count, sizeof(nqs_factor), factor_order);
-#endif
     uint32_t edge = ctx->atom_count++;
     nqs_atom *atom = ctx->atoms + edge;
     mpz_init_set(atom->u, c->u);
     atom->factors = factors; atom->count = c->count; atom->sign = c->sign;
-#if NQS_COMPACT_ATOM_STORAGE
-    atom->compact_factors = compact;
-#endif
     atom->lp1 = lp1; atom->lp2 = lp2;
     ctx->atom_hash[slot] = edge + 1;
     uint32_t a = vertex(ctx, lp1), b = vertex(ctx, lp2);
@@ -403,12 +383,7 @@ int nqs_debug_relation(nqs_context *ctx, uint32_t combined, uint32_t index,
         if (index >= ctx->atom_count || factor_capacity < ctx->atoms[index].count) return 0;
         nqs_atom *r = ctx->atoms + index;
         mpz_get_str(u, 10, r->u); strcpy(square, ctx->q2 ? "2" : "1");
-#if NQS_COMPACT_ATOM_STORAGE
-        for (uint32_t k = 0; k < r->count; ++k)
-            factors[k] = atom_factor_at(r, k);
-#else
         memcpy(factors, r->factors, (size_t)r->count * sizeof(nqs_factor));
-#endif
         *count = r->count; *sign = r->sign; *lp1 = r->lp1; *lp2 = r->lp2;
     }
     return 1;

@@ -14,15 +14,9 @@ from v2.qs.native_siqs_parameters import NativeSIQSConfig
 
 
 class NativeSolverBuildArgumentTests(unittest.TestCase):
-    def test_table8_requires_solver_and_excludes_table4(self):
-        for flags, message in (
-            (("--d1-table8",), "requires --matrix-d1"),
-            (
-                ("--matrix-d1", "--d1-table4", "--d1-table8"),
-                "mutually exclusive",
-            ),
-        ):
-            with self.subTest(flags=flags):
+    def test_retired_experimental_build_options_are_rejected(self):
+        for flag in ("--word-ecm", "--d1-table8", "--generated-full-word"):
+            with self.subTest(flag=flag):
                 result = subprocess.run(
                     [
                         sys.executable,
@@ -31,14 +25,14 @@ class NativeSolverBuildArgumentTests(unittest.TestCase):
                         "v2.qs.native.siqs_build",
                         "--gmp-prefix",
                         "/unused",
-                        *flags,
+                        flag,
                     ],
                     capture_output=True,
                     text=True,
                     timeout=5,
                 )
                 self.assertEqual(result.returncode, 2)
-                self.assertIn(message, result.stderr)
+                self.assertIn("unrecognized arguments", result.stderr)
 
 
 @unittest.skipUnless(

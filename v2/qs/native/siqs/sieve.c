@@ -1,52 +1,6 @@
 #include "internal.h"
 #include <stdlib.h>
 #include <string.h>
-#if NQS_NB1_FULL_TRACE
-#include <stdio.h>
-#endif
-#if NQS_RECOVERY_TIMINGS
-#include <inttypes.h>
-#include <stdio.h>
-typedef struct {
-    uint64_t scan_ns, phases[3], last, calls, scans, interrupted;
-    uint32_t phase;
-} nqs_recovery_timing;
-static _Thread_local nqs_recovery_timing recovery_timing;
-
-static void recovery_checkpoint(uint32_t next) {
-    uint64_t now = nqs_clock();
-    if (now >= recovery_timing.last)
-        recovery_timing.phases[recovery_timing.phase] += now - recovery_timing.last;
-    recovery_timing.last = now;
-    recovery_timing.phase = next;
-}
-
-void nqs_recovery_timing_report(void) {
-    fprintf(stderr, "NQS_RECOVERY_TIMINGS {\"scan_ns\":%" PRIu64
-            ",\"valuation_ns\":%" PRIu64 ",\"large_ns\":%" PRIu64
-            ",\"finish_ns\":%" PRIu64 ",\"calls\":%" PRIu64
-            ",\"scans\":%" PRIu64 ",\"interrupted\":%" PRIu64 "}\n",
-            recovery_timing.scan_ns, recovery_timing.phases[0],
-            recovery_timing.phases[1], recovery_timing.phases[2],
-            recovery_timing.calls, recovery_timing.scans,
-            recovery_timing.interrupted);
-}
-#endif
-#if NQS_PREPARATION_TIMINGS
-#include <inttypes.h>
-#include <stdio.h>
-static _Thread_local uint64_t preparation_root_ns, preparation_paint_ns;
-static _Thread_local uint64_t preparation_calls, preparation_aborts;
-
-void nqs_preparation_timing_report(void) {
-    /* Explicit diagnostic builds only. Worker-local accumulation avoids
-     * contention and owner-layout changes; each worker reports at exit. */
-    fprintf(stderr, "NQS_PREPARATION_TIMINGS {\"root_ns\":%" PRIu64
-            ",\"paint_ns\":%" PRIu64 ",\"calls\":%" PRIu64
-            ",\"aborts\":%" PRIu64 "}\n", preparation_root_ns,
-            preparation_paint_ns, preparation_calls, preparation_aborts);
-}
-#endif
 #if NQS_NEON
 #include <arm_neon.h>
 static pthread_once_t compression_once = PTHREAD_ONCE_INIT;
@@ -79,7 +33,9 @@ static _Thread_local uint32_t batch_resieve_traced;
 static _Thread_local int compact_query_traced;
 #endif
 
-#include "presieve.h"
+static inline void initialize_interval(nqs_worker *w, uint32_t width) {
+    memset(w->interval, w->ctx->config.threshold, width);
+}
 
 int nqs_worker_init(nqs_worker *w, nqs_context *ctx) {
     memset(w, 0, sizeof(*w));
@@ -189,13 +145,6 @@ static uint64_t small_credit(nqs_worker *w, nqs_candidate *c) {
         nqs_factor item = c->factors[k];
         if (item.index < base->small || item.index == 0) {
             credit += (uint64_t)item.exponent * base->logp[item.index];
-#if NQS_PRESIEVE_STORE_BYTES
-            /* The full valuation above includes the initializer's complete
-             * capped contribution, so subtract it without double credit. */
-            credit -= presieved_weight(base->prime[item.index],
-                                         w->ctx->config.small_prime_cutoff,
-                                         item.exponent);
-#endif
         }
     }
     return credit;
@@ -524,18 +473,10 @@ static uint32_t prepare_large_scores(nqs_worker *w) {
         if (!report_kept(w, j)) continue;
         nqs_candidate *c = w->candidates + j;
         uint32_t removed = 0;
-#if NQS_PRESIEVE_STORE_BYTES
-        uint32_t presieved = 0;
-#endif
         for (uint32_t k = 0; k < c->count; ++k) {
             uint32_t i = c->factors[k].index;
             if (i >= base->small && i < base->medium && w->poly.root1[i] != NQS_NONE)
                 removed += base->logp[i];
-#if NQS_PRESIEVE_STORE_BYTES
-            presieved += presieved_weight(base->prime[i],
-                                           w->ctx->config.small_prime_cutoff,
-                                           c->factors[k].exponent);
-#endif
         }
         /* Each distinct sieved divisor p>=2^L contributes w<=log2(p)+1.
          * For a b-bit norm, k<=floor((b-1)/L), hence S<b+k. The checked
@@ -543,13 +484,6 @@ static uint32_t prepare_large_scores(nqs_worker *w) {
          * Count each recovered prime once, regardless of its multiplicity;
          * rootless A-primes and unsieved small primes contributed no score. */
         uint32_t byte = w->interval[c->offset];
-#if NQS_PRESIEVE_STORE_BYTES
-        /* Small recovery has removed2 and unsieved3 completely. Undo their
-         * exact initializer credit modulo256 before applying the
-         * unchanged S<256 proof for primes>=base.small. Unsieved small
-         * primes must never participate in that minimum-prime bound. */
-        byte = (byte + presieved) & 255U;
-#endif
         uint32_t score = score_budget(c->norm_bits, base->score_min_log,
                                       w->ctx->config.threshold, byte, removed);
         w->remaining_scores[j] = score == NQS_NONE ? UINT16_MAX : (uint16_t)score;
@@ -727,28 +661,11 @@ static inline __attribute__((always_inline)) int compress_roots(nqs_compression 
     uint32x4_t active = vcltq_u32(positions, width);
     if (sink->global) {
         if (!NQS_WIDE_DIRECT || extent == 2 * NQS_BLOCK) {
-#if NQS_NB1_FULL_FIRST
-            if (rounds == 3) {
-#if NQS_NB1_FULL_TRACE
-                static _Thread_local unsigned traced;
-                if (!traced) {
-                    traced = 1;
-                    fprintf(stderr, "NQS_NB1_FULL_FIRST executed\n");
-                }
-#endif
-                if (!append_full_first(sink, vorrq_u32(tags, positions), registered)) return 0;
-            } else
-#endif
             if (!append_compressed(sink, 0, vorrq_u32(tags, positions), active, registered)) return 0;
             if (rounds == 1) return 1;
             positions = vaddq_u32(positions, primes);
             active = vcltq_u32(positions, width);
-#if NQS_NB1_FULL_FIRST
-            int result = append_compressed(sink, 0, vorrq_u32(tags, positions), active, registered);
-            return result && rounds == 3 ? 3 : result;
-#else
             return append_compressed(sink, 0, vorrq_u32(tags, positions), active, registered);
-#endif
         }
         if (NQS_BOUNDED_WIDE_HITS && rounds >= 2) {
             /* Owner registration proves every p>=width/2. A normalized
@@ -811,9 +728,6 @@ static uint32x4_t advanced_roots(uint32x4_t roots, uint32x4_t deltas,
 }
 
 static int prepare_compressed(nqs_worker *w) {
-#if NQS_PREPARATION_TIMINGS
-    uint64_t timing_start = nqs_clock(), timing_roots = 0;
-#endif
     nqs_context *ctx = w->ctx;
     nqs_base *base = &ctx->base;
     static const uint32_t lane_tags[3][4] = {
@@ -897,12 +811,6 @@ static int prepare_compressed(nqs_worker *w) {
                 if (NQS_FULL_FIRST_HITS && rounds == 2 && retained
                     && width > 2 * NQS_BLOCK && g + 1 < base->single_hit_group)
                     rounds = 3;
-#if NQS_NB1_FULL_FIRST
-                /* Sorted next-group p<width proves all current ordinary
-                 * roots<width. Keep the crossover group on masked append. */
-                if (width == 2 * NQS_BLOCK && retained
-                    && g + 1 < base->single_hit_group) rounds = 3;
-#endif
                 uint32x4_t tags = vorrq_u32(vdupq_n_u32(tag), lanes);
                 /* Registered p<=2,000,000 and r,shift<p prove their sum
                  * below4,000,000. Only in-range roots advance; x+p is
@@ -947,9 +855,6 @@ static int prepare_compressed(nqs_worker *w) {
         if (!w->global_hits)
             w->group_ends[w->direct_groups + g] = sink.count[1];
     }
-#if NQS_PREPARATION_TIMINGS
-    timing_roots = nqs_clock();
-#endif
     uint32_t lists = w->global_hits ? 1 : 2;
     for (uint32_t block = 0; block < lists; ++block) {
         nqs_hit *hits = sink.hits + (size_t)block * sink.stride;
@@ -961,22 +866,11 @@ static int prepare_compressed(nqs_worker *w) {
         for (uint32_t j = 0; j < count; ++j)
             sieve[hits[j] & mask] -= (uint8_t)(hits[j] >> 24);
     }
-#if NQS_PREPARATION_TIMINGS
-    uint64_t timing_paint = nqs_clock();
-    if (timing_roots >= timing_start && timing_paint >= timing_roots) {
-        preparation_root_ns += timing_roots - timing_start;
-        preparation_paint_ns += timing_paint - timing_roots;
-        ++preparation_calls;
-    }
-#endif
     w->large_vectors = vectors;
     /* A pending delta advances every completed vector once. Counts are
      * published only after full preparation; early exits keep their prefix. */
     if (pending) w->root_vectors += vectors;
 finished:
-#if NQS_PREPARATION_TIMINGS
-    if (!timing_roots) ++preparation_aborts;
-#endif
     w->hit_count[0] = sink.count[0];
     w->hit_count[1] = sink.count[1];
     if (NQS_SPARSE_HIT_COMPARE && NQS_GROUP_HIT_FILTER && w->global_hits
@@ -1072,16 +966,10 @@ int nqs_debug_global_roots(const uint32_t *primes, const uint32_t *positions,
                             uint32_t *output, size_t length, uint32_t *count) {
     if (!primes || !positions || !output || length != 12 || !count) return 0;
     uint32_t single = 1;
-#if NQS_NEON && NQS_NB1_FULL_FIRST
-    uint32_t full = 1;
-#endif
     for (uint32_t i = 0; i < 4; ++i) {
         if (primes[i] < NQS_BLOCK || primes[i] > 2000000
             || (positions[i] >= primes[i] && positions[i] != 2 * NQS_BLOCK)) return 0;
         if (primes[i] < 2 * NQS_BLOCK) single = 0;
-#if NQS_NEON && NQS_NB1_FULL_FIRST
-        if (primes[i] >= 2 * NQS_BLOCK || positions[i] >= primes[i]) full = 0;
-#endif
     }
     *count = 0;
 #if NQS_NEON
@@ -1089,19 +977,10 @@ int nqs_debug_global_roots(const uint32_t *primes, const uint32_t *positions,
     nqs_compression sink = {output, 8, 12, 2 * NQS_BLOCK, 1, {0, 0}};
     static const uint32_t tags[4] = {17U << 24, (17U << 24) | (1U << 16),
                                     (17U << 24) | (2U << 16), (17U << 24) | (3U << 16)};
-#if NQS_NB1_FULL_FIRST
-    uint32_t rounds = full ? 3 : single;
-    int result = compress_roots(&sink, vld1q_u32(positions), vld1q_u32(primes),
-                                  vld1q_u32(tags), rounds, 0);
-    if (!result) return 0;
-    *count = sink.count[0];
-    return result == 3 ? 4 : 2;
-#else
     if (!compress_roots(&sink, vld1q_u32(positions), vld1q_u32(primes),
                          vld1q_u32(tags), single, 0)) return 0;
     *count = sink.count[0];
     return 2;
-#endif
 #else
     for (uint32_t round = 0; round < (single ? 1U : 2U); ++round)
         for (uint32_t lane = 0; lane < 4; ++lane) {
@@ -2193,94 +2072,9 @@ int nqs_debug_stop_resieve(nqs_context *ctx, uint32_t groups) {
     return ok;
 }
 
-#if NQS_SMALL_INVERSE
-static uint32_t small_inverse_mask(const uint32_t *primes, const uint32_t *inverses,
-                                    const uint32_t *reciprocals, const uint32_t *first,
-                                    const uint32_t *second, const uint32_t *shifts,
-                                    uint32_t offset) {
-    /* For odd p and 0<=x<2^32, p|x iff (x*p^-1 mod2^32)<=floor((2^32-1)/p).
-     * Indeed a selected quotient q has p*q<2^32 and p*q==x modulo2^32,
-     * hence equality as integers. For valid canonical roots, x is
-     * offset+2p-shift-root, in [2,width+2p), so no coordinate subtraction
-     * wraps. Missing root pairs always retain the original GMP valuation. */
-#if NQS_NEON
-    static const uint32_t bits[4] = {1, 2, 4, 8};
-    uint32x4_t p = vld1q_u32(primes), inverse = vld1q_u32(inverses);
-    uint32x4_t a = vld1q_u32(first), b = vld1q_u32(second);
-    uint32x4_t value = vsubq_u32(vaddq_u32(vdupq_n_u32(offset), vaddq_u32(p, p)),
-                                  vld1q_u32(shifts));
-    uint32x4_t limit = vsubq_u32(vld1q_u32(reciprocals), vdupq_n_u32(1));
-    uint32x4_t selected = vorrq_u32(
-        vcleq_u32(vmulq_u32(vsubq_u32(value, a), inverse), limit),
-        vcleq_u32(vmulq_u32(vsubq_u32(value, b), inverse), limit));
-    uint32x4_t none = vdupq_n_u32(NQS_NONE);
-    selected = vorrq_u32(selected, vorrq_u32(vceqq_u32(a, none), vceqq_u32(b, none)));
-    return vaddvq_u32(vandq_u32(selected, vld1q_u32(bits)));
-#else
-    uint32_t mask = 0;
-    for (uint32_t lane = 0; lane < 4; ++lane) {
-        uint32_t value = offset + 2 * primes[lane] - shifts[lane];
-        uint32_t a = (value - first[lane]) * inverses[lane];
-        uint32_t b = (value - second[lane]) * inverses[lane];
-        if (first[lane] == NQS_NONE || second[lane] == NQS_NONE
-            || a < reciprocals[lane] || b < reciprocals[lane]) mask |= 1U << lane;
-    }
-    return mask;
-#endif
-}
 
-static int recover_small_inverse(nqs_worker *w, nqs_candidate *c) {
-    nqs_base *base = &w->ctx->base;
-    if (!divide(w, c, 0)) return 0;
-    uint32_t i = 1;
-    for (; i + 4 <= base->small; i += 4) {
-        uint32_t mask = small_inverse_mask(base->prime + i, base->small_inverse + i,
-            base->reciprocal + i, w->poly.root1 + i, w->poly.root2 + i,
-            base->block_shift + i, c->offset);
-        while (mask) {
-            uint32_t lane = (uint32_t)__builtin_ctz(mask);
-            if (!divide(w, c, i + lane)) return 0;
-            mask &= mask - 1;
-        }
-    }
-    for (; i < base->small; ++i) {
-        uint32_t p = base->prime[i], a = w->poly.root1[i], b = w->poly.root2[i];
-        uint32_t value = c->offset + 2 * p - base->block_shift[i];
-        uint32_t first = (value - a) * base->small_inverse[i];
-        uint32_t second = (value - b) * base->small_inverse[i];
-        if ((a == NQS_NONE || b == NQS_NONE || first < base->reciprocal[i]
-             || second < base->reciprocal[i]) && !divide(w, c, i)) return 0;
-    }
-    return 1;
-}
-#endif
 
-uint32_t nqs_debug_small_inverse(const uint32_t *primes, const uint32_t *first,
-                                  const uint32_t *second, const uint32_t *shifts,
-                                  uint32_t offset) {
-    if (!NQS_SMALL_INVERSE || !primes || !first || !second || !shifts
-        || offset >= 524288) return 0;
-#if NQS_SMALL_INVERSE
-    uint32_t inverses[4], reciprocals[4];
-    for (uint32_t lane = 0; lane < 4; ++lane) {
-        uint32_t p = primes[lane];
-        if (p < 3 || p >= 1024 || !(p & 1) || shifts[lane] >= p
-            || (first[lane] >= p && first[lane] != NQS_NONE)
-            || (second[lane] >= p && second[lane] != NQS_NONE)) return 0;
-        inverses[lane] = nqs_odd_inverse32(p);
-        reciprocals[lane] = (uint32_t)(((UINT64_C(1) << 32) + p - 1) / p);
-    }
-    return 1 + small_inverse_mask(primes, inverses, reciprocals, first, second, shifts, offset);
-#else
-    return 0;
-#endif
-}
-
-#if NQS_RECOVERY_TIMINGS
-static int recover_candidates_body(nqs_worker *w, uint32_t block)
-#else
 static int recover_candidates(nqs_worker *w, uint32_t block)
-#endif
 {
     nqs_context *ctx = w->ctx;
     uint32_t list = w->global_hits ? 0 : block;
@@ -2293,11 +2087,6 @@ static int recover_candidates(nqs_worker *w, uint32_t block)
     for (uint32_t j = 0; j < w->candidate_count; ++j) {
         if (!(j & 63) && atomic_load_explicit(&ctx->stop, memory_order_relaxed)) return 1;
         nqs_candidate *c = w->candidates + j;
-#if NQS_SMALL_INVERSE
-        if (w->global_hits && w->sparse) {
-            if (!recover_small_inverse(w, c)) return 0;
-        } else
-#endif
         {
             for (uint32_t i = 0; i < ctx->base.small || i == 0; ++i)
                 if (!divide(w, c, i)) return 0;
@@ -2367,9 +2156,6 @@ static int recover_candidates(nqs_worker *w, uint32_t block)
             }
         }
     }
-#endif
-#if NQS_RECOVERY_TIMINGS
-    recovery_checkpoint(1);
 #endif
 #if NQS_LARGE_RECOVERY_QUEUE && NQS_NEON && !NQS_GROUP_HIT_FILTER
     /* These queries may run ahead of exact valuations only while the bitmap
@@ -2456,9 +2242,6 @@ static int recover_candidates(nqs_worker *w, uint32_t block)
         }
     }
 
-#if NQS_RECOVERY_TIMINGS
-    recovery_checkpoint(2);
-#endif
     for (uint32_t j = 0; j < w->candidate_count; ++j) {
         if (!report_kept(w, j)) continue;
         if (atomic_load_explicit(&ctx->stop, memory_order_relaxed)
@@ -2512,21 +2295,6 @@ rejected:
     return 1;
 }
 
-#if NQS_RECOVERY_TIMINGS
-static int recover_candidates(nqs_worker *w, uint32_t block) {
-    recovery_timing.phase = 0;
-    recovery_timing.last = nqs_clock();
-    int result = recover_candidates_body(w, block);
-    /* Early credit exits and interrupted calls are charged to the current
-     * phase too. Never drop their observed cost from the diagnostic totals. */
-    recovery_checkpoint(0);
-    ++recovery_timing.calls;
-    if (atomic_load_explicit(&w->ctx->stop, memory_order_relaxed)
-        || atomic_load_explicit(&w->ctx->collection_done, memory_order_relaxed))
-        ++recovery_timing.interrupted;
-    return result;
-}
-#endif
 
 static int sieve_block(nqs_worker *w, uint32_t block, int premarked) {
     if (premarked) w->sieve = w->interval + (size_t)block * NQS_BLOCK;
@@ -2890,15 +2658,7 @@ int nqs_sieve_polynomial(nqs_worker *w) {
         }
         if (ctx->debug_audit_recovery)
             atomic_fetch_add_explicit(&ctx->global_polynomials, 1, memory_order_relaxed);
-#if NQS_RECOVERY_TIMINGS
-        uint64_t scan_start = nqs_clock();
-#endif
         int sparse = scan_sparse(w, 1);
-#if NQS_RECOVERY_TIMINGS
-        uint64_t scan_end = nqs_clock();
-        if (scan_end >= scan_start) recovery_timing.scan_ns += scan_end - scan_start;
-        ++recovery_timing.scans;
-#endif
         if (sparse < 0) return 0;
         if (sparse == 2) return 1;
         if (sparse) {

@@ -1,15 +1,7 @@
 /* Word-sized realization of Factor's existing ECM setup and X:Z formulas.
  * Included by cofactor.c to share its original exact modular arithmetic. */
-#ifndef NQS_GENERATED_FULL_WORD
-#define NQS_GENERATED_FULL_WORD 0
-#endif
-_Static_assert(NQS_GENERATED_FULL_WORD == 0 || NQS_GENERATED_FULL_WORD == 1,
-               "full-word generated ECM is a boolean");
 #if NQS_GENERATED_WORD_ECM
 #include "generated_ecm_plans.h"
-#if NQS_GENERATED_FIXED_SETUP
-#include "generated_ecm_setup.h"
-#endif
 
 typedef struct {
     uint64_t n, polls, stop_after;
@@ -33,57 +25,21 @@ static int generated_poll(nqs_generated_work *w) {
 }
 
 static int generated_eligible(uint64_t n) {
-#if NQS_GENERATED_FULL_WORD
-    return (n & 1) && n > UINT32_MAX;
-#else
     return (n & 1) && n > UINT32_MAX && n < (UINT64_C(1) << 52);
-#endif
 }
 
-#if NQS_GENERATED_FULL_WORD
-static reducer generated_reduction(uint64_t n) {
-    /* Eligibility proves odd n>2^32. Keep the established MR/rho
-     * constructor separate; only this executor admits the full word. */
-    reducer mod = {.n = n, .montgomery = 1};
-    uint64_t inverse = 1;
-    for (uint32_t j = 0; j < 6; ++j) inverse *= 2 - n * inverse;
-    mod.negative_inverse = 0 - inverse;
-    mod.one = UINT64_MAX % n + 1;
-    if (mod.one == n) mod.one = 0;
-    mod.r2 = (uint64_t)((__uint128_t)mod.one * mod.one % n);
-    return mod;
-}
-#else
 #define generated_reduction(n) reduction((n), 1)
-#endif
 
 static unsigned generated_plan(uint64_t n) {
     unsigned bits = 64 - (unsigned)__builtin_clzll(n);
     unsigned band = bits <= 40 ? 0 : bits <= 44 ? 1 : bits <= 48 ? 2 : 3;
-    return band + (NQS_GENERATED_COMPACT_PLAN ? 4 : 0);
+    return band;
 }
 
 static uint64_t generated_sub(uint64_t a, uint64_t b, uint64_t n) {
     return a >= b ? a - b : n - (b - a);
 }
 
-#if NQS_GENERATED_FULL_WORD
-static uint64_t generated_product(uint64_t a, uint64_t b, const reducer *m) {
-    /* R=2^64, normalized a,b<n<R and odd n. Choose q=T_low*n^-1 modR,
-     * so the low words of T=a*b and q*n cancel exactly. Then
-     * z=(T-q*n)/R=T_high-(q*n)_high satisfies -n<z<n^2/R<n.
-     * A high-word borrow identifies z<0. Unsigned wrapping addition of
-     * n then gives exact z+n in[0,n), without a129-bit numerator. Keep
-     * the reducer's negative-inverse field unchanged for shared users. */
-    __uint128_t product = (__uint128_t)a * b;
-    uint64_t q = 0 - (uint64_t)product * m->negative_inverse;
-    uint64_t high = (uint64_t)(product >> 64);
-    uint64_t other = (uint64_t)((__uint128_t)q * m->n >> 64);
-    uint64_t value = high - other;
-    return high < other ? value + m->n : value;
-}
-
-#else
 static uint64_t generated_product(uint64_t a, uint64_t b, const reducer *m) {
     /* Only odd UINT32_MAX<n<2^52 enters this executor, in Montgomery form.
      * Let T=a*b and q=T_low*(-n^-1) mod2^64. The low word of q*n is
@@ -98,7 +54,6 @@ static uint64_t generated_product(uint64_t a, uint64_t b, const reducer *m) {
     return value >= m->n ? value - m->n : value;
 }
 
-#endif
 
 static uint64_t generated_encoded(uint64_t value, const reducer *m) {
     return generated_product(value, m->r2, m);
@@ -172,60 +127,27 @@ static nqs_ecm_point generated_ladder(nqs_ecm_point p, uint32_t scalar,
     return left;
 }
 
-#include "generated_ecm_chains.h"
+#include "generated_ecm_babies.h"
 
 static int generated_setup(nqs_generated_work *w, unsigned curve,
                             nqs_ecm_point *point, uint64_t *a24, uint64_t *factor) {
     /* Reproducible sigma=6+index, directly from core.setup_curve. With at
      * most32 curves, u<=1364,v<=148; cubes,16*u³*v and the signed numerator
      * have magnitude <2^43. Reduce before encoding, whose inputs must be<n. */
-#if NQS_GENERATED_FIXED_SETUP
-    const nqs_ecm_setup *setup = generated_setups + curve;
-    uint64_t x = setup->x, z = setup->z;
-    uint64_t denominator = setup->denominator, negative = setup->negative;
-    /* Every point coordinate fits u32. For sigma6..13 both remaining
-     * constants also fit u32<n; later curves retain exact reduction. */
-    if (curve >= 8) { denominator %= w->n; negative %= w->n; }
-    uint64_t divisor;
-#else
     uint64_t sigma = 6 + curve, u = sigma * sigma - 5, v = 4 * sigma;
     uint64_t x = u * u * u, z = v * v * v;
     uint64_t denominator = (16 * x * v) % w->n, divisor;
-#endif
     uint64_t inverse = generated_inverse(denominator, w->n, &divisor);
     generated_count(w, 4);
     *factor = generated_checked(w, divisor);
     if (divisor != 1) return 0;
-#if NQS_GENERATED_FIXED_SETUP
-    uint64_t residue = negative ? w->n - negative : 0;
-#else
     int64_t difference = (int64_t)v - (int64_t)u;
     int64_t numerator = difference * difference * difference * (int64_t)(3 * u + v);
-#if NQS_GENERATED_FULL_WORD
-    /* The constant numerator has magnitude<2^43; its negation fits i64.
-     * Reducing its magnitude avoids casting a full-u64 modulus to i64. */
-    uint64_t magnitude = numerator < 0 ? (uint64_t)(-numerator) : (uint64_t)numerator;
-    uint64_t residue = magnitude % w->n;
-    if (numerator < 0 && residue) residue = w->n - residue;
-#else
     int64_t residue = numerator % (int64_t)w->n;
     if (residue < 0) residue += (int64_t)w->n;
-#endif
-#endif
     *a24 = generated_product(generated_encoded((uint64_t)residue, &w->mod),
                              generated_encoded(inverse, &w->mod), &w->mod);
-#if NQS_GENERATED_FIXED_SETUP
-    *point = (nqs_ecm_point){generated_encoded(x, &w->mod),
-                             generated_encoded(z, &w->mod)};
-    /* D is a unit here. For N=(v-u)^3(3u+v), a24=N/D and A=4a24-2,
-     * D²(A²-4)=16*N*(N-D). The generated eight linear sigma factors
-     * have exactly the odd prime support of this integer. Their constant
-     * divisibility checks prove nonsingularity without a second Euclid GCD.
-     * Any failed certificate retains the original exact factor/retry path. */
-    if (generated_setup_unit(w->n, curve)) return 1;
-#else
     *point = (nqs_ecm_point){generated_encoded(x % w->n, &w->mod), generated_encoded(z % w->n, &w->mod)};
-#endif
     uint64_t two = add_mod(w->mod.one, w->mod.one, w->n);
     uint64_t four = add_mod(two, two, w->n);
     uint64_t twice_a24 = add_mod(*a24, *a24, w->n);
@@ -239,7 +161,7 @@ static nqs_ecm_point generated_stage1(nqs_generated_work *w, nqs_ecm_point p,
                                       uint64_t a24, const nqs_ecm_plan *plan) {
     for (unsigned j = 0; j < plan->unit_count; ++j) {
         if (generated_poll(w)) return p;
-        p = generated_multiply(p, plan->units[j].power, a24, &w->mod);
+        p = generated_ladder(p, plan->units[j].power, a24, &w->mod);
         generated_count(w, 2);
     }
     return p;
@@ -251,7 +173,7 @@ static uint64_t generated_unit_replay(nqs_generated_work *w, nqs_ecm_point p,
     for (unsigned j = 0; j < plan->unit_count; ++j) {
         for (unsigned k = 0; k < plan->units[j].exponent; ++k) {
             if (generated_poll(w)) return 0;
-            p = generated_multiply(p, plan->units[j].prime, a24, &w->mod);
+            p = generated_ladder(p, plan->units[j].prime, a24, &w->mod);
             uint64_t divisor = generated_gcd(w, p.z);
             if (generated_checked(w, divisor)) return divisor;
             if (divisor == w->n) return generated_checked(w, generated_gcd(w, p.x));
@@ -281,19 +203,17 @@ static uint64_t generated_batch(nqs_generated_work *w, uint64_t product,
 
 static int generated_babies(nqs_generated_work *w, nqs_ecm_point p, uint64_t a24,
                              nqs_ecm_point *stride) {
-#if NQS_GENERATED_SHARED_BABIES
     int result = generated_shared_babies(w, p, a24, stride);
     if (result) return result == 1;
     /* Retry the original point with independent scalar actions when the
      * shared graph encounters an exceptional known difference. */
-#endif
     static const uint8_t distance[] = {1, 7, 11, 13, 17, 19, 23, 29};
     for (unsigned j = 0; j < 8; ++j) {
         if (generated_poll(w)) return 0;
-        w->scratch->baby[j] = generated_multiply(p, distance[j], a24, &w->mod);
+        w->scratch->baby[j] = generated_ladder(p, distance[j], a24, &w->mod);
     }
     if (generated_poll(w)) return 0;
-    *stride = generated_multiply(p, 60, a24, &w->mod);
+    *stride = generated_ladder(p, 60, a24, &w->mod);
     return 1;
 }
 
@@ -310,28 +230,15 @@ static nqs_ecm_point generated_next_giant(unsigned current, nqs_ecm_point giant,
 static inline uint64_t generated_cross(nqs_ecm_point giant, nqs_ecm_point baby,
                                         uint64_t giant_product,
                                         uint64_t baby_product, const reducer *m) {
-#if NQS_GENERATED_CROSS_PRODUCTS
-    /* (Xg-Xb)(Zg+Zb)+Xb*Zb-Xg*Zg = Xg*Zb-Xb*Zg, in the same
-     * Montgomery representation. Each point product is cached once. */
-    uint64_t term = generated_product(generated_sub(giant.x, baby.x, m->n),
-                                       add_mod(giant.z, baby.z, m->n), m);
-    return generated_sub(add_mod(term, baby_product, m->n), giant_product, m->n);
-#else
     (void)giant_product; (void)baby_product;
     return generated_sub(generated_product(giant.x, baby.z, m),
                            generated_product(baby.x, giant.z, m), m->n);
-#endif
 }
 
 static uint64_t generated_stage2(nqs_generated_work *w, nqs_ecm_point p,
                                   uint64_t a24, const nqs_ecm_plan *plan) {
     nqs_ecm_point stride;
     if (!generated_babies(w, p, a24, &stride)) return 0;
-#if NQS_GENERATED_CROSS_PRODUCTS
-    for (unsigned j = 0; j < 8; ++j)
-        w->scratch->baby_products[j] = generated_product(
-            w->scratch->baby[j].x, w->scratch->baby[j].z, &w->mod);
-#endif
     nqs_ecm_point giant = stride, previous = {w->mod.one, 0};
     uint64_t product = w->mod.one;
     unsigned count = 0;
@@ -339,16 +246,10 @@ static uint64_t generated_stage2(nqs_generated_work *w, nqs_ecm_point p,
         if (generated_poll(w)) return 0;
         uint8_t mask = plan->pairs[center];
         uint64_t giant_product = 0;
-#if NQS_GENERATED_CROSS_PRODUCTS
-        if (mask) giant_product = generated_product(giant.x, giant.z, &w->mod);
-#endif
         while (mask) {
             unsigned index = (unsigned)__builtin_ctz((unsigned)mask);
             nqs_ecm_point baby = w->scratch->baby[index];
             uint64_t baby_product = 0;
-#if NQS_GENERATED_CROSS_PRODUCTS
-            baby_product = w->scratch->baby_products[index];
-#endif
             uint64_t term = generated_cross(giant, baby, giant_product,
                                              baby_product, &w->mod);
             w->scratch->terms[count++] = term;
@@ -467,7 +368,7 @@ int nqs_debug_generated_multiply(uint64_t n, uint64_t x, uint64_t z,
     if (!generated_eligible(n)) return 0;
     reducer m = generated_reduction(n);
     nqs_ecm_point p = {generated_encoded(x, &m), generated_encoded(z, &m)};
-    nqs_ecm_point result = generated_multiply(p, scalar, generated_encoded(a24, &m), &m);
+    nqs_ecm_point result = generated_ladder(p, scalar, generated_encoded(a24, &m), &m);
     values[0] = generated_product(result.x, 1, &m);
     values[1] = generated_product(result.z, 1, &m);
     return 1;
@@ -513,7 +414,7 @@ int nqs_debug_generated_setup(uint64_t n, uint32_t curve,
         values[2] = generated_product(a24, 1, &work.mod);
     }
     values[3] = factor; values[4] = (uint64_t)accepted;
-    values[5] = accepted && NQS_GENERATED_FIXED_SETUP && counts[4] == 1;
+    values[5] = 0; /* Reserved diagnostic field. */
     values[6] = counts[4];
     return 1;
 #else

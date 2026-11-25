@@ -21,11 +21,6 @@ _Static_assert(NQS_MEDIUM_GRAY_VECTOR == 0 || NQS_MEDIUM_GRAY_VECTOR == 1,
                "medium Gray vector is a boolean build option");
 _Static_assert(NQS_QUAD_REPORT_QUERIES == 0 || NQS_QUAD_REPORT_QUERIES == 1,
                "quad report queries is a boolean build option");
-#ifndef NQS_COMPACT_ATOM_STORAGE
-#define NQS_COMPACT_ATOM_STORAGE 0
-#endif
-_Static_assert(NQS_COMPACT_ATOM_STORAGE == 0 || NQS_COMPACT_ATOM_STORAGE == 1,
-               "compact atom storage is a boolean build option");
 #define NQS_MAX_A 20
 #define NQS_BLOCK 32768U
 #define NQS_NONE UINT32_MAX
@@ -67,14 +62,6 @@ _Static_assert(NQS_WIDE_SPARSE_SCAN == 0 || NQS_WIDE_SPARSE_SCAN == 1,
 #ifndef NQS_SHORT_CYCLE_FACTORS
 #define NQS_SHORT_CYCLE_FACTORS 0
 #endif
-#ifndef NQS_NB1_FULL_FIRST
-#define NQS_NB1_FULL_FIRST 0
-#endif
-#ifndef NQS_NB1_FULL_TRACE
-#define NQS_NB1_FULL_TRACE 0
-#endif
-_Static_assert(NQS_NB1_FULL_FIRST == 0 || NQS_NB1_FULL_FIRST == 1,
-               "NB1 full-first is a boolean build option");
 #ifndef NQS_SMALL_SPLIT_SINK
 #define NQS_SMALL_SPLIT_SINK 0
 #endif
@@ -84,36 +71,11 @@ _Static_assert(NQS_NB1_FULL_FIRST == 0 || NQS_NB1_FULL_FIRST == 1,
 #ifndef NQS_SMALL_CREDIT
 #define NQS_SMALL_CREDIT 0
 #endif
-#ifndef NQS_SMALL_INVERSE
-#define NQS_SMALL_INVERSE 0
-#endif
-#ifndef NQS_PRESIEVE_PERIOD6
-#define NQS_PRESIEVE_PERIOD6 0
-#endif
-#ifndef NQS_PRESIEVE_POWER16
-#define NQS_PRESIEVE_POWER16 0
-#endif
-_Static_assert(NQS_PRESIEVE_PERIOD6 == 0 || NQS_PRESIEVE_PERIOD6 == 48
-               || NQS_PRESIEVE_PERIOD6 == 192,
-               "period-six initialization supports 48 or192 byte stores");
-_Static_assert(NQS_PRESIEVE_POWER16 == 0 || NQS_PRESIEVE_POWER16 == 48
-               || NQS_PRESIEVE_POWER16 == 192,
-               "power16 initialization supports 48 or192 byte stores");
-_Static_assert(!NQS_PRESIEVE_PERIOD6 || !NQS_PRESIEVE_POWER16,
-               "select one small-prime initializer");
-#define NQS_PRESIEVE_STORE_BYTES (NQS_PRESIEVE_PERIOD6 ? NQS_PRESIEVE_PERIOD6 \
-                                 : NQS_PRESIEVE_POWER16)
-#define NQS_PRESIEVE_MODULUS (NQS_PRESIEVE_POWER16 ? 48U : 6U)
 #ifndef NQS_WORD_ROOTS
 #define NQS_WORD_ROOTS 0
 #endif
-#ifndef NQS_ACTIVE_GRAY_ROWS
-#define NQS_ACTIVE_GRAY_ROWS 0
-#endif
-_Static_assert(NQS_ACTIVE_GRAY_ROWS == 0 || NQS_ACTIVE_GRAY_ROWS == 1,
-               "active Gray rows is a boolean build option");
 #define NQS_GRAY_INCREMENT_ROWS(poly) \
-    ((poly)->factors - (uint32_t)NQS_ACTIVE_GRAY_ROWS)
+    ((poly)->factors)
 #ifndef NQS_WIDE_WORD_ROOTS
 #define NQS_WIDE_WORD_ROOTS 0
 #endif
@@ -154,59 +116,20 @@ _Static_assert(NQS_ACTIVE_GRAY_ROWS == 0 || NQS_ACTIVE_GRAY_ROWS == 1,
 #define NQS_UNROLL_ROOT_QUARTERS 0
 #endif
 
-#ifndef NQS_PREPARATION_TIMINGS
-#define NQS_PREPARATION_TIMINGS 0
-#endif
-#ifndef NQS_RECOVERY_TIMINGS
-#define NQS_RECOVERY_TIMINGS 0
-#endif
 #ifndef NQS_DLP_BASE2_REJECT
 #define NQS_DLP_BASE2_REJECT 0
 #endif
 #ifndef NQS_DLP_BASE2_TRACE
 #define NQS_DLP_BASE2_TRACE 0
 #endif
-#ifndef NQS_CAPTURE_COFACTORS
-#define NQS_CAPTURE_COFACTORS 0
-#endif
-#ifndef NQS_WORD_ECM
-#define NQS_WORD_ECM 0
-#endif
 #ifndef NQS_GENERATED_WORD_ECM
 #define NQS_GENERATED_WORD_ECM 0
 #endif
-#ifndef NQS_GENERATED_WORD_LADDER
-#define NQS_GENERATED_WORD_LADDER 0
-#endif
-#ifndef NQS_GENERATED_SHARED_BABIES
-#define NQS_GENERATED_SHARED_BABIES 0
-#endif
-#ifndef NQS_GENERATED_CROSS_PRODUCTS
-#define NQS_GENERATED_CROSS_PRODUCTS 0
-#endif
-#ifndef NQS_GENERATED_COMPACT_PLAN
-#define NQS_GENERATED_COMPACT_PLAN 0
-#endif
-#ifndef NQS_GENERATED_FIXED_SETUP
-#define NQS_GENERATED_FIXED_SETUP 0
-#endif
-#ifndef NQS_GENERATED_SETUP_CERTIFICATES
-#define NQS_GENERATED_SETUP_CERTIFICATES 32
-#endif
-_Static_assert(NQS_GENERATED_SETUP_CERTIFICATES == 8
-               || NQS_GENERATED_SETUP_CERTIFICATES == 32,
-               "generated setup supports eight or32 certificates");
 #ifndef NQS_GENERATED_WORD_CURVES
 #define NQS_GENERATED_WORD_CURVES 8
 #endif
 _Static_assert(NQS_GENERATED_WORD_CURVES >= 1 && NQS_GENERATED_WORD_CURVES <= 32,
                "generated word ECM supports one through 32 curves");
-#ifndef NQS_A_POOL_SIZE
-#define NQS_A_POOL_SIZE 0
-#endif
-_Static_assert(NQS_A_POOL_SIZE == 0
-               || (NQS_A_POOL_SIZE >= 128 && NQS_A_POOL_SIZE <= 4096),
-               "A-prime pool must be legacy or lie in 128..4096");
 _Static_assert(NQS_SMALL_CREDIT >= 0 && NQS_SMALL_CREDIT <= 255,
                "small-prime credit must lie in 0..255");
 
@@ -234,9 +157,6 @@ typedef struct {
     uint32_t indices[NQS_MAX_A], factors, gray, q2;
     uint32_t defer_large, large_pending, large_subtract;
     uint32_t *root1, *root2, *increments;
-#if NQS_ACTIVE_GRAY_ROWS
-    uint32_t increment_rows;
-#endif
     uint64_t split_groups[NQS_SPLIT_GROUP_WORDS];
 } nqs_poly;
 
@@ -244,23 +164,8 @@ typedef struct {
     mpz_t u;
     nqs_factor *factors;
     uint64_t lp1, lp2;
-#if NQS_COMPACT_ATOM_STORAGE
-    /* Atomic candidates have at most NQS_MAX_FACTORS distinct entries.
-     * Keep the format tag in the original count/sign footprint. Wide row
-     * counts and all exponents remain u32; their range is independent. */
-    uint16_t count, compact_factors;
-    uint32_t sign;
-#else
     uint32_t count, sign;
-#endif
 } nqs_atom;
-#if NQS_COMPACT_ATOM_STORAGE
-_Static_assert(NQS_MAX_FACTORS <= UINT16_MAX,
-               "atomic factor counts must fit their retained field");
-_Static_assert(offsetof(nqs_atom, sign) == offsetof(nqs_atom, count) + 4,
-               "the format tag must share the original count footprint");
-#endif
-#include "atom_storage.h"
 typedef struct {
     mpz_t u, square;
     nqs_factor *factors;
@@ -388,12 +293,6 @@ int nqs_poly_family(nqs_context *ctx, nqs_poly *poly, uint64_t family);
 int nqs_poly_next(nqs_context *ctx, nqs_poly *poly);
 int nqs_worker_next(nqs_worker *worker);
 uint64_t nqs_clock(void);
-#if NQS_PREPARATION_TIMINGS
-void nqs_preparation_timing_report(void);
-#endif
-#if NQS_RECOVERY_TIMINGS
-void nqs_recovery_timing_report(void);
-#endif
 void nqs_fail(nqs_context *ctx, const char *message);
 int nqs_worker_init(nqs_worker *worker, nqs_context *ctx);
 void nqs_worker_clear(nqs_worker *worker);
@@ -414,7 +313,6 @@ int nqs_dlp_base2_prp(uint64_t n);
 #endif
 uint32_t nqs_odd_inverse32(uint32_t odd);
 uint64_t nqs_split64(uint64_t n, uint64_t *random, const _Atomic unsigned *stop);
-uint64_t nqs_word_ecm(uint64_t n, const _Atomic unsigned *stop);
 uint64_t nqs_split64_workspace(uint64_t n, uint64_t *random,
                                 const _Atomic unsigned *stop,
                                 nqs_ecm_workspace *workspace);

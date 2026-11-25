@@ -11,41 +11,16 @@ from v2.qs.native.word_ecm_plan import (
     BABIES,
     BABY_ACTIONS,
     BOUNDS,
-    COMPACT_BOUNDS,
-    chain_programs,
     render,
-    render_chains,
-    render_setup,
+    render_babies,
     schedules,
-    setup_certificates,
 )
 from v2.qs.native_siqs import NativeSIQS
 from v2.qs.native_siqs_parameters import NativeSIQSConfig
-from v2.tests.test_native_word_ecm import prime
+from v2.tests.native_siqs_oracles import prime
 
 
 class GeneratedPlanTests(unittest.TestCase):
-    def test_reproducible_setup_constants_and_singularity_support(self):
-        path = Path(__file__).resolve().parents[1] / (
-            "qs/native/siqs/generated_ecm_setup.h"
-        )
-        self.assertEqual(path.read_text(), render_setup())
-        for row in setup_certificates():
-            sigma = row["sigma"]
-            u, v = sigma**2 - 5, 4 * sigma
-            numerator = (v - u) ** 3 * (3 * u + v)
-            denominator = 16 * u**3 * v
-            self.assertEqual(row["x"], u**3)
-            self.assertEqual(row["z"], v**3)
-            self.assertEqual(row["negative"], -numerator)
-            self.assertEqual(row["denominator"], denominator)
-            discriminant = 16 * numerator * (numerator - denominator)
-            for q in range(3, 1370, 2):
-                if prime(q):
-                    self.assertEqual(
-                        discriminant % q == 0, q in row["singular_primes"]
-                    )
-
     def test_shared_baby_integer_certificate(self):
         known = {1}
         for output, left, right, difference in BABY_ACTIONS:
@@ -63,50 +38,18 @@ class GeneratedPlanTests(unittest.TestCase):
         self.assertLessEqual(len(BABY_ACTIONS), 14)
         self.assertTrue(set(BABIES) | {60} <= known)
 
-    def test_reproducible_prac_actions_and_live_dependencies(self):
-        from v2.ecm import prac
-
+    def test_reproducible_baby_actions(self):
         path = Path(__file__).resolve().parents[1] / (
-            "qs/native/siqs/generated_ecm_chains.h"
+            "qs/native/siqs/generated_ecm_babies.h"
         )
-        self.assertEqual(path.read_text(), render_chains())
-        for chain, live in chain_programs():
-            self.assertTrue(prac.verify_chain(chain))
-            values = {0: 1}
-            for node, (left, right, difference) in enumerate(
-                chain.instructions, 1
-            ):
-                if node not in live:
-                    continue
-                if difference < 0:
-                    value = 2 * values[left]
-                else:
-                    a, b, d = values[left], values[right], values[difference]
-                    self.assertIn(d, (abs(a - b), a + b))
-                    value = a + b if d == abs(a - b) else abs(a - b)
-                values[node] = value
-            self.assertEqual(values[chain.output], chain.scalar)
-            additions = sum(
-                difference >= 0
-                for node, (_, _, difference) in enumerate(
-                    chain.instructions, 1
-                )
-                if node in live
-            )
-            doublings = len(values) - 1 - additions
-            old_cost = (
-                0
-                if chain.scalar == 1
-                else 11 * (chain.scalar.bit_length() - 1) + 5
-            )
-            self.assertLessEqual(6 * additions + 5 * doublings, old_cost)
+        self.assertEqual(path.read_text(), render_babies())
 
     def test_reproducible_powers_and_complete_prime_coverage(self):
         path = Path(__file__).resolve().parents[1] / (
             "qs/native/siqs/generated_ecm_plans.h"
         )
         self.assertEqual(path.read_text(), render())
-        for plan in schedules(BOUNDS + COMPACT_BOUNDS):
+        for plan in schedules(BOUNDS):
             b1, b2 = plan["b1"], plan["b2"]
             self.assertEqual(
                 math.prod(value for _, _, value in plan["powers"]),
@@ -160,68 +103,10 @@ class GeneratedNativeTests(unittest.TestCase):
             actual[0] * expected[1] % n, actual[1] * expected[0] % n
         )
 
-    def test_fixed_setup_matches_generic_math_and_nonunit_recovery(self):
-        self.require_generated()
-        fixed = self.owner.manifest.get("generated_fixed_setup", False)
-        certificates = self.owner.manifest.get(
-            "generated_setup_certificates", 32
-        )
-        values = self.ffi.new("uint64_t[7]")
-        large = 2**33 + 1
-        while not prime(large):
-            large += 2
-        for curve, row in enumerate(setup_certificates()):
-            numbers = {large, 2**52 - 1}
-            for q in row["singular_primes"]:
-                numbers.add(q * large)
-                if q**3 * large < 2**52:
-                    numbers.add(q**3 * large)
-            denominator = row["denominator"]
-            while denominator % 2 == 0:
-                denominator //= 2
-            if 2**32 <= denominator < 2**52:
-                numbers.add(denominator)
-            for n in numbers:
-                expected = core.setup_curve(n, row["sigma"])
-                self.assertTrue(
-                    self.lib.nqs_debug_generated_setup(
-                        n,
-                        curve,
-                        values,
-                        7,
-                    )
-                )
-                accepted = expected.point is not None
-                self.assertEqual(bool(values[4]), accepted)
-                self.assertEqual(values[3], expected.factor or 0)
-                certified = fixed and curve < certificates
-                self.assertEqual(bool(values[5]), certified and accepted)
-                if accepted:
-                    self.assertEqual(
-                        list(values[0:3]), [*expected.point, expected.a24]
-                    )
-                    self.assertEqual(values[6], 1 if certified else 2)
-                else:
-                    self.assertEqual(list(values[0:3]), [0, 0, 0])
-        for n in (0, 2**32 - 1, 2**32 + 2, 2**52 + 1):
-            self.assertFalse(
-                self.lib.nqs_debug_generated_setup(
-                    n,
-                    0,
-                    values,
-                    7,
-                )
-            )
-
     def test_setup_stage1_babies_and_giants_against_existing_ecm(self):
         self.require_generated()
         values = self.ffi.new("uint64_t[29]")
-        bounds = (
-            COMPACT_BOUNDS
-            if self.owner.manifest.get("generated_compact_plan", False)
-            else BOUNDS
-        )
-        plans = schedules(bounds)
+        plans = schedules(BOUNDS)
         for bits in (33, 40, 41, 44, 45, 48, 49, 52):
             n = 2 ** (bits - 1) + 123
             while not prime(n):
@@ -317,7 +202,15 @@ class GeneratedNativeTests(unittest.TestCase):
     def test_every_generated_scalar_and_exceptional_point(self):
         self.require_generated()
         output = self.ffi.new("uint64_t[2]")
-        scalars = [0, 4, 6, 112] + [c.scalar for c, _ in chain_programs()]
+        scalars = sorted(
+            {0, 4, 6, 112, 60, *BABIES}
+            | {
+                value
+                for plan in schedules()
+                for prime, _, power in plan["powers"]
+                for value in (prime, power)
+            }
+        )
         for bits in (33, 40, 41, 44, 45, 48, 49, 52):
             n = 2 ** (bits - 1) + 123
             while not prime(n):

@@ -164,27 +164,6 @@ int nqs_debug_word_counts(nqs_context *ctx, uint64_t *counts, size_t length) {
     return 1;
 }
 
-#if NQS_ACTIVE_GRAY_ROWS
-#ifndef NQS_GRAY_ROWS_REALLOC
-#define NQS_GRAY_ROWS_REALLOC realloc
-#endif
-
-static int reserve_gray_rows(nqs_poly *poly, uint32_t count, uint32_t rows) {
-    /* Base count belongs to this owner and never changes. Keep the greatest
-     * row count seen across its families; a failed grow preserves ownership.
-     * At most 19*60000*4 bytes are requested, within size_t. A moving realloc
-     * can temporarily retain both tables; it remains cooperatively observed. */
-    if (!count || count > 60000 || !rows || rows >= NQS_MAX_A) return 0;
-    if (rows > poly->increment_rows) {
-        void *next = NQS_GRAY_ROWS_REALLOC(
-            poly->increments, (size_t)rows * count * sizeof(uint32_t));
-        if (!next) return 0;
-        poly->increments = next;
-        poly->increment_rows = rows;
-    }
-    return 1;
-}
-#endif
 
 int nqs_poly_init(nqs_poly *poly, uint32_t count) {
     memset(poly, 0, sizeof(*poly));
@@ -192,12 +171,8 @@ int nqs_poly_init(nqs_poly *poly, uint32_t count) {
     for (uint32_t j = 0; j < NQS_MAX_A; ++j) mpz_init(poly->terms[j]);
     poly->root1 = malloc(count * sizeof(uint32_t));
     poly->root2 = malloc(count * sizeof(uint32_t));
-#if NQS_ACTIVE_GRAY_ROWS
-    return poly->root1 && poly->root2;
-#else
     poly->increments = malloc((size_t)NQS_MAX_A * count * sizeof(uint32_t));
     return poly->root1 && poly->root2 && poly->increments;
-#endif
 }
 
 void nqs_poly_clear(nqs_poly *poly) {
@@ -389,18 +364,6 @@ int nqs_poly_family(nqs_context *ctx, nqs_poly *poly, uint64_t family) {
     uint32_t low = nearest(base, 1000), high = nearest(base, 4000);
     if (high <= low) return 0;
     uint32_t final_end = base->medium;
-    if (NQS_A_POOL_SIZE) {
-        final_end = NQS_A_POOL_SIZE < base->medium
-                    ? NQS_A_POOL_SIZE : base->medium;
-        high = final_end - 1;
-        if (high <= low) {
-            final_end = base->medium;
-            high = nearest(base, 4000);
-        }
-    }
-    /* A positive pool size changes numerical discovery explicitly. Both
-     * random and nearest-final primes stay in the medium base, so p|A
-     * remains in the existing explicitly divided exceptional class. */
     /* Select the final prime nearest the exact quotient. Retrying has a finite bound and observes
      * cancellation. Search arithmetic does not use floating-point roots. */
     int found = 0;
@@ -435,21 +398,10 @@ int nqs_poly_family(nqs_context *ctx, nqs_poly *poly, uint64_t family) {
         mpz_mul_ui(poly->tmp, poly->tmp, 4);
         found = mpz_cmp(poly->tmp, ctx->target_a) < 0;
     }
-    /* An exhausted tuned pool retains the original finite exact fallback,
-     * including its original prime range and final-prime search. */
+    /* Exhausted family selection retains the finite exact fallback. */
     if (!found && !fallback_a(ctx, poly, &random, low, nearest(base, 4000)))
         return 0;
 
-#if NQS_ACTIVE_GRAY_ROWS
-    /* Gray states satisfy next<2^(factors-1), hence ctz(next)<=factors-2.
-     * The last CRT term contributes to the initial B but never changes.
-     * No row pointer survives this family boundary; all live rows/valid
-     * columns are registered again before any polynomial can consume them. */
-    if (!reserve_gray_rows(poly, base->count, NQS_GRAY_INCREMENT_ROWS(poly))) {
-        nqs_fail(ctx, "native Gray table allocation or contract failed");
-        return 0;
-    }
-#endif
     poly->q2 = ctx->q2;
     poly->gray = 0;
     poly->large_pending = 0;

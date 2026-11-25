@@ -5,13 +5,10 @@ from pathlib import Path
 from struct import pack
 
 from ...common.prime_sieve import prime_sieve
-from ...ecm import core, prac
+from ...ecm import core
 from ...ecm.programs import ProgramBlock, pair_coverage
 
 BOUNDS = (32, 48, 80, 112)
-# The wheel-60 continuation starts at center60. Keep29 in stage one so
-# every later prime has a nonzero center and one of the registered distances.
-COMPACT_BOUNDS = (29, 47, 70, 85)
 BABIES = (1, 7, 11, 13, 17, 19, 23, 29)
 # Integer-multiple certificate for the wheel-60 targets and stride. The two
 # residue progressions advance by six; 17+13 with difference4 gives30.
@@ -106,7 +103,7 @@ def render():
         "    uint32_t b1, b2, unit_count, center_count;",
         "} nqs_ecm_plan;",
     ]
-    plans = schedules(BOUNDS + COMPACT_BOUNDS)
+    plans = schedules(BOUNDS)
     for plan in plans:
         bound = plan["b1"]
         lines.append(f"static const nqs_ecm_unit ecm_units_{bound}[] = {{")
@@ -130,96 +127,11 @@ def render():
     return "\n".join(lines) + "\n"
 
 
-def chain_programs():
-    """Derive and independently verify every small scalar's live SSA graph."""
-    scalars = set(BABIES) | {60}
-    for plan in schedules(BOUNDS + COMPACT_BOUNDS):
-        for prime, _, power in plan["powers"]:
-            scalars.update((prime, power))
-    programs = []
-    for scalar in sorted(scalars):
-        chain = prac.get_chain(scalar)
-        prac.verify_chain(chain)
-        live = {chain.output}
-        for node in range(len(chain.instructions), 0, -1):
-            if node not in live:
-                continue
-            left, right, difference = chain.instructions[node - 1]
-            live.update((left, right))
-            if difference >= 0:
-                live.add(difference)
-        programs.append((chain, live))
-    return programs
-
-
-def render_chains():
-    """Emit fixed native actions; no chain search or bytecode at runtime."""
-    lines = [
-        "/* Generated from Factor's verified ecm.prac scalar certificates.",
-        " * Regenerate with word_ecm_plan --chains-output. */",
-        "static nqs_ecm_point generated_multiply(nqs_ecm_point p,",
-        "    uint32_t scalar, uint64_t a24, const reducer *m) {",
-        "#if NQS_GENERATED_WORD_LADDER",
-        "    return generated_ladder(p, scalar, a24, m);",
-        "#else",
-        "    if (!p.x || !p.z) return generated_ladder(p, scalar, a24, m);",
-        "    switch (scalar) {",
-    ]
-    for chain, live in chain_programs():
-        scalar = chain.scalar
-        lines.append(f"    case {scalar}: {{ /* {chain.method} */")
-        if scalar == 1:
-            lines.extend(("        return p;", "    }"))
-            continue
-        lines.append("        nqs_ecm_point v0 = p;")
-        for node, (left, right, difference) in enumerate(
-            chain.instructions, 1
-        ):
-            if node not in live:
-                continue
-            if difference < 0:
-                action = f"generated_double(v{left}, a24, m)"
-            else:
-                # Differential addition needs a finite, non-order-two known
-                # point. Retry from P once, rather than reuse a degenerate
-                # intermediate. Nonunit coordinates remain covered by exact
-                # stage GCDs and the existing saturation recovery.
-                if difference:
-                    lines.extend(
-                        (
-                            f"        if (!v{difference}.x || "
-                            f"!v{difference}.z)",
-                            "            return generated_ladder("
-                            "p, scalar, a24, m);",
-                        )
-                    )
-                action = f"generated_add(v{left}, v{right}, v{difference}, m)"
-            lines.append(f"        nqs_ecm_point v{node} = {action};")
-        lines.extend(
-            (
-                f"        if (!(v{chain.output}.x | v{chain.output}.z))",
-                "            return generated_ladder(p, scalar, a24, m);",
-                f"        return v{chain.output};",
-                "    }",
-            )
-        )
-    lines.extend(
-        (
-            "    default: return generated_ladder(p, scalar, a24, m);",
-            "    }",
-            "#endif",
-            "}",
-        )
-    )
-    lines.extend(render_babies())
-    return "\n".join(lines) + "\n"
-
-
 def render_babies():
     """Prove the shared multiple graph and emit bounded native actions."""
     known = {1}
     lines = [
-        "#if NQS_GENERATED_SHARED_BABIES",
+        "/* Generated from Factor's integer-multiple certificates. */",
         "static int generated_shared_babies(nqs_generated_work *w,",
         "    nqs_ecm_point p, uint64_t a24, nqs_ecm_point *stride) {",
         "    const reducer *m = &w->mod;",
@@ -251,103 +163,19 @@ def render_babies():
             "    generated_count(w, 9);",
             "    return 1;",
             "}",
-            "#endif",
         )
     )
-    return lines
-
-
-def setup_certificates():
-    """Derive exact sigma constants and singularity prime support."""
-    result = []
-    primes = prime_sieve(117)
-    for sigma in range(6, 38):
-        u, v = sigma * sigma - 5, 4 * sigma
-        x, z = u**3, v**3
-        numerator = (v - u) ** 3 * (3 * u + v)
-        denominator = 16 * x * v
-        terms = (
-            sigma - 5,
-            sigma + 1,
-            3 * sigma - 5,
-            sigma + 3,
-            sigma - 1,
-            sigma + 5,
-            3 * sigma + 5,
-            sigma - 3,
-        )
-        assert numerator == -(
-            terms[0] ** 3 * terms[1] ** 3 * terms[2] * terms[3]
-        )
-        assert numerator - denominator == (
-            -(terms[4] ** 3) * terms[5] ** 3 * terms[6] * terms[7]
-        )
-        support = set()
-        for term in terms:
-            for prime in primes:
-                if term % prime == 0:
-                    support.add(prime)
-                    while term % prime == 0:
-                        term //= prime
-            assert term == 1
-        assert 0 < x < 2**32 and 0 < z < 2**32
-        assert 0 < -numerator < 2**43 and 0 < denominator < 2**43
-        if sigma < 14:
-            assert -numerator < 2**32 and denominator < 2**32
-        result.append(
-            dict(
-                sigma=sigma,
-                x=x,
-                z=z,
-                negative=-numerator,
-                denominator=denominator,
-                singular_primes=sorted(support - {2}),
-            )
-        )
-    return result
-
-
-def render_setup():
-    """Emit own fixed-curve constants and exact odd-modulus unit tests."""
-    plans = setup_certificates()
-    lines = [
-        "/* Generated from Factor's sigma=6+index Suyama identities.",
-        " * Regenerate with word_ecm_plan --setup-output. */",
-        "typedef struct { uint32_t x, z; uint64_t negative, denominator; }",
-        "    nqs_ecm_setup;",
-        "static const nqs_ecm_setup generated_setups[32] = {",
-    ]
-    for plan in plans:
-        lines.append(
-            f"    {{{plan['x']}U, {plan['z']}U, "
-            f"UINT64_C({plan['negative']}), "
-            f"UINT64_C({plan['denominator']})}},"
-        )
-    lines += [
-        "};",
-        "static int generated_setup_unit(uint64_t n, unsigned curve) {",
-        "    switch (curve) {",
-    ]
-    for curve, plan in enumerate(plans):
-        if curve == 8:
-            lines.append("#if NQS_GENERATED_SETUP_CERTIFICATES == 32")
-        expression = " && ".join(f"n % {p}U" for p in plan["singular_primes"])
-        lines.append(f"    case {curve}: return {expression};")
-    lines += ["#endif", "    default: return 0;", "    }", "}"]
     return "\n".join(lines) + "\n"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--chains-output", type=Path)
-    parser.add_argument("--setup-output", type=Path)
+    parser.add_argument("--babies-output", type=Path)
     args = parser.parse_args()
     args.output.write_text(render())
-    if args.chains_output is not None:
-        args.chains_output.write_text(render_chains())
-    if args.setup_output is not None:
-        args.setup_output.write_text(render_setup())
+    if args.babies_output is not None:
+        args.babies_output.write_text(render_babies())
 
 
 if __name__ == "__main__":

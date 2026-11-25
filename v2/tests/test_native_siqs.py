@@ -331,72 +331,6 @@ class NativePolynomialTests(unittest.TestCase):
                 self.assertEqual(result[0], 0x12345678)
             self.assertFalse(inverse(1, 2, owner.ffi.NULL))
 
-    def test_registered_a_pool_and_every_gray_root(self):
-        import json
-
-        from v2.qs.native_siqs import NativeSIQS
-
-        directory = Path(os.environ["FACTOR_NATIVE_SIQS_BUILD"])
-        manifest = json.loads((directory / "manifest.json").read_text())
-        pool_size = manifest.get("a_pool_size", 0)
-        if not pool_size:
-            self.skipTest("explicit alternate A-prime pool not selected")
-
-        corpus = Path(__file__).resolve().parents[1] / (
-            "benchmarks/inputs/corpora/native_siqs_90_training.json"
-        )
-        larger = json.loads(corpus.read_text())["fixtures"][0]["n"]
-        smaller = int(
-            "521797001504156993266828076902523215349085476769671836064656"
-            "88133194424427499101"
-        )
-        for value, multiplier in ((smaller, 2), (larger, 7)):
-            config = NativeSIQSConfig.for_input(
-                value, threads=1, multiplier=multiplier, factor_base_size=2048
-            )
-            with NativeSIQS(value, config, build_directory=directory) as owner:
-                initial, entries = owner.debug_polynomial(7, 0)
-                a = initial[0]
-                indices = [
-                    i for i, (p, _, _) in enumerate(entries) if a % p == 0
-                ]
-                primes = [entries[i][0] for i in indices]
-                self.assertGreater(len(primes), 2)
-                self.assertLessEqual(len(primes), 20)
-                self.assertEqual(a, prod(primes))
-                self.assertTrue(all(i < pool_size for i in indices))
-                self.assertTrue(all(p < 32768 for p in primes))
-                if pool_size >= 512:
-                    self.assertTrue(any(p > 4000 for p in primes))
-                self.assertEqual(
-                    owner.debug_polynomial(7, 0), (initial, entries)
-                )
-
-                q2 = multiplier * value % 8 == 1
-                roots = {
-                    p: modular_square_roots(multiplier * value, p)
-                    for p, _, _ in entries
-                    if p != 2 and a % p
-                }
-                inverses = {p: pow((2 if q2 else 1) * a, -1, p) for p in roots}
-                for gray in range(2 ** (len(primes) - 1)):
-                    (actual_a, b, c), actual = owner.debug_polynomial(7, gray)
-                    self.assertEqual(actual_a, a)
-                    self.assertEqual(
-                        b * b - multiplier * value, (4 if q2 else 1) * a * c
-                    )
-                    for p, r1, r2 in actual:
-                        if p == 2 or a % p == 0:
-                            self.assertEqual((r1, r2), (2**32 - 1,) * 2)
-                            continue
-                        expected = {
-                            (r - b) * inverses[p] % p for r in roots[p]
-                        }
-                        self.assertEqual({r1, r2}, expected, (gray, p))
-                with self.assertRaises(ValueError):
-                    owner.debug_polynomial(7, 2 ** (len(primes) - 1))
-                self.assertEqual(owner.snapshot()["polynomials"], 0)
-
     def test_gray_coefficients_and_every_ordinary_root(self):
         from v2.qs.native_siqs import NativeSIQS
 
@@ -1005,8 +939,7 @@ class NativeBackendTests(unittest.TestCase):
                 oracle_reports.append(
                     sum(bool(score & 128) for score in scores)
                 )
-            if not owner.manifest.get("a_pool_size"):
-                self.assertEqual(tuple(oracle_reports), expected_reports)
+            self.assertEqual(tuple(oracle_reports), expected_reports)
             expected_reports = oracle_reports
             sparse = sum(count <= 64 for count in expected_reports)
             self.assertTrue(0 < sparse < 16)
@@ -1277,81 +1210,6 @@ class NativeBackendTests(unittest.TestCase):
                 lib.nqs_debug_certified_prime(owner.context, small), -1
             )
             self.assertFalse(lib.nqs_debug_audit_recovery(owner.context, 0))
-
-    def test_small_inverse_membership_masks_boundaries_and_refusals(self):
-        from random import Random
-
-        random = Random(104729)
-        with self.owner() as owner:
-            ffi, lib = owner.ffi, owner.lib
-            enabled = owner.manifest.get("small_inverse", False)
-            fixtures = []
-            for mask in range(16):
-                fixtures.append(
-                    (
-                        [3, 5, 7, 11],
-                        [0 if mask & (1 << lane) else 1 for lane in range(4)],
-                        [0 if mask & (1 << lane) else 2 for lane in range(4)],
-                        [0] * 4,
-                        0,
-                    )
-                )
-            for offset in (0, 1, 65535, 131071, 196607, 262143, 524287):
-                for _ in range(64):
-                    primes = [random.randrange(3, 1024, 2) for _ in range(4)]
-                    first = [random.randrange(p) for p in primes]
-                    second = [random.randrange(p) for p in primes]
-                    shifts = [random.randrange(p) for p in primes]
-                    fixtures.append((primes, first, second, shifts, offset))
-            fixtures.append(
-                (
-                    [3, 5, 7, 1021],
-                    [2**32 - 1, 1, 2**32 - 1, 1020],
-                    [0, 2**32 - 1, 2**32 - 1, 1020],
-                    [2, 4, 6, 1020],
-                    0,
-                )
-            )
-            for primes, first, second, shifts, offset in fixtures:
-                mask = sum(
-                    (1 << lane)
-                    for lane, (p, a, b, shift) in enumerate(
-                        zip(primes, first, second, shifts)
-                    )
-                    if a == 2**32 - 1
-                    or b == 2**32 - 1
-                    or (offset - a - shift) % p == 0
-                    or (offset - b - shift) % p == 0
-                )
-                inputs = [
-                    ffi.new("uint32_t[]", values)
-                    for values in (primes, first, second, shifts)
-                ]
-                self.assertEqual(
-                    lib.nqs_debug_small_inverse(*inputs, offset),
-                    1 + mask if enabled else 0,
-                )
-                self.assertEqual(
-                    [list(array) for array in inputs],
-                    [primes, first, second, shifts],
-                )
-
-            for defect in ("prime", "even", "first", "shift", "offset"):
-                values = [[3, 5, 7, 11], [0] * 4, [1] * 4, [0] * 4]
-                if defect in ("prime", "even"):
-                    values[0][0] = 1025 if defect == "prime" else 4
-                if defect == "first":
-                    values[1][0] = 3
-                if defect == "shift":
-                    values[3][0] = 3
-                inputs = [ffi.new("uint32_t[]", x) for x in values]
-                self.assertEqual(
-                    lib.nqs_debug_small_inverse(
-                        *inputs, 524288 if defect == "offset" else 0
-                    ),
-                    0,
-                )
-                self.assertEqual([list(x) for x in inputs], values)
 
     def test_report_inverse_membership_boundaries_and_refusals(self):
         from random import Random
@@ -2169,17 +2027,7 @@ class NativeBackendTests(unittest.TestCase):
                             12,
                             count,
                         )
-                        full_first = (
-                            owner.manifest["neon"]
-                            and owner.manifest.get("nb1_full_first", False)
-                            and all(
-                                position < prime < 65536
-                                for prime, position in zip(primes, positions)
-                            )
-                        )
                         expected_mode = 2 if owner.manifest["neon"] else 1
-                        if full_first:
-                            expected_mode = 4
                         self.assertEqual(mode, expected_mode)
                         self.assertEqual(list(output)[: count[0]], expected)
                         self.assertEqual(
@@ -2205,49 +2053,6 @@ class NativeBackendTests(unittest.TestCase):
                 )
                 self.assertEqual(list(output), [marker] * 12)
                 self.assertEqual(count[0], 123)
-
-    def test_nb1_full_first_all_second_masks(self):
-        with self.owner(threads=1) as owner:
-            ffi, lib = owner.ffi, owner.lib
-            primes = (32769, 40009, 60013, 65535)
-            observed = set()
-            for mask in range(16):
-                # Normalized roots below p<width prove the first store full;
-                # the next hit is exactly width-1 or width in every lane.
-                positions = [
-                    65536 - prime - bool(mask & (1 << lane))
-                    for lane, prime in enumerate(primes)
-                ]
-                expected = [
-                    (17 << 24) | (lane << 16) | (position + step * prime)
-                    for step in range(2)
-                    for lane, (prime, position) in enumerate(
-                        zip(primes, positions)
-                    )
-                    if position + step * prime < 65536
-                ]
-                output = ffi.new("uint32_t[12]", [0xFEDCBA98] * 12)
-                count = ffi.new("uint32_t *")
-                mode = lib.nqs_debug_global_roots(
-                    ffi.new("uint32_t[4]", primes),
-                    ffi.new("uint32_t[4]", positions),
-                    output,
-                    12,
-                    count,
-                )
-                observed.add(mode)
-                self.assertEqual(list(output)[: count[0]], expected)
-                self.assertEqual(
-                    list(output)[count[0] + 3 :],
-                    [0xFEDCBA98] * (9 - count[0]),
-                )
-            if owner.manifest["neon"]:
-                expected_mode = (
-                    4 if owner.manifest.get("nb1_full_first", False) else 2
-                )
-            else:
-                expected_mode = 1
-            self.assertEqual(observed, {expected_mode})
 
     def test_wide_words_progressions_guards_and_refusals(self):
         with self.owner(threads=1) as owner:
@@ -3582,33 +3387,6 @@ class NativeBackendTests(unittest.TestCase):
                 self.assertEqual(owner.snapshot()["reports"], 0)
                 self.assertEqual(owner.snapshot()["rejected"], 0)
         boundary = (1, 2, 44)
-        with self.owner(
-            threads=1, factor_base_size=1024, multiplier=2, threshold=44
-        ) as probe:
-            if probe.manifest.get("a_pool_size") and self.global_mode(probe):
-                boundary = None
-                for family in range(16):
-                    (a, _, _), entries = probe.debug_polynomial(family, 0)
-                    factors = sum(a % p == 0 for p, _, _ in entries)
-                    for gray in range(min(4, 2 ** (factors - 1))):
-                        _, _, scores = self.expected_scores(
-                            probe, family, gray
-                        )
-                        for threshold in range(40, 51):
-                            raw = sum(
-                                bool(((score + threshold - 44) % 256) & 128)
-                                for score in scores
-                            )
-                            if raw == 64:
-                                boundary = family, gray, threshold
-                                break
-                        if boundary is not None:
-                            break
-                    if boundary is not None:
-                        break
-                self.assertIsNotNone(
-                    boundary, "bounded full-tile fixture not found"
-                )
         family, gray, threshold = boundary
         with self.owner(
             threads=1, factor_base_size=1024, multiplier=2, threshold=threshold

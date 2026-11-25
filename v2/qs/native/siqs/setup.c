@@ -140,10 +140,9 @@ int nqs_setup(nqs_context *ctx) {
         if (p < NQS_BLOCK) base->medium = i + 1;
         if (p < 8192) base->trial = i + 1;
     }
-    uint32_t inverse_count = NQS_REPORT_INVERSE ? base->medium
-                              : NQS_SMALL_INVERSE ? base->small : 0;
+    uint32_t inverse_count = NQS_REPORT_INVERSE ? base->medium : 0;
     if (inverse_count) {
-        /* The two optional predicates share one immutable odd-inverse table.
+        /* Report predicates share one immutable odd-inverse table.
          * Entry zero stays disabled: candidate construction removes every
          * factor of two before either report recovery path runs. */
         base->small_inverse = calloc(inverse_count, sizeof(uint32_t));

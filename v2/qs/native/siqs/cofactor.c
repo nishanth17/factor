@@ -1,10 +1,4 @@
 #include "internal.h"
-#if NQS_CAPTURE_COFACTORS
-#include <inttypes.h>
-#include <stdio.h>
-static _Atomic uint32_t capture_serial;
-#define NQS_COFACTOR_CAPTURE_LIMIT 4096U
-#endif
 
 static uint64_t gcd64(uint64_t a, uint64_t b) {
     while (b) { uint64_t r = a % b; a = b; b = r; }
@@ -210,33 +204,7 @@ static uint64_t split(uint64_t n, uint64_t *random, const _Atomic unsigned *stop
 #include "generated_ecm.h"
 
 uint64_t nqs_split64(uint64_t n, uint64_t *random, const _Atomic unsigned *stop) {
-#if NQS_WORD_ECM
-    /* Fixed curves do not consume the rho PRNG. Misses retain its original
-     * seed and finite work; all callers keep deterministic primality/LP checks. */
-    uint64_t divisor = nqs_word_ecm(n, stop);
-    if (atomic_load_explicit(stop, memory_order_relaxed)) return 0;
-    if (divisor) return divisor;
-#endif
-#if NQS_CAPTURE_COFACTORS
-    uint64_t before = *random, steps = 0;
-    uint64_t result = split(n, random, stop, 1, &steps);
-    /* This process-wide recorder never changes the search allowance. Its
-     * saturated index emits one exhaustion marker, then stops recording. */
-    uint32_t serial = atomic_load_explicit(&capture_serial, memory_order_relaxed);
-    while (serial <= NQS_COFACTOR_CAPTURE_LIMIT
-           && !atomic_compare_exchange_weak_explicit(&capture_serial, &serial,
-                serial + 1, memory_order_relaxed, memory_order_relaxed)) {}
-    if (serial < NQS_COFACTOR_CAPTURE_LIMIT)
-        fprintf(stderr, "NQS_COFACTOR_SAMPLE [%" PRIu64 ",%" PRIu64
-                ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%u]\n",
-                n, before, result, *random, steps,
-                atomic_load_explicit(stop, memory_order_relaxed));
-    else if (serial == NQS_COFACTOR_CAPTURE_LIMIT)
-        fprintf(stderr, "NQS_COFACTOR_TRUNCATED\n");
-    return result;
-#else
     return split(n, random, stop, 1, NULL);
-#endif
 }
 
 uint64_t nqs_split64_workspace(uint64_t n, uint64_t *random,
@@ -301,6 +269,6 @@ int nqs_debug_split_selected(uint64_t n, uint64_t seed, uint32_t stopped,
     _Atomic unsigned stop = stopped;
     values[0] = nqs_split64(n, &seed, &stop);
     values[1] = seed;
-    values[2] = NQS_WORD_ECM;
+    values[2] = 0;
     return 1;
 }

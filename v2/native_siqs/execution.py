@@ -69,7 +69,7 @@ def _run(n, *, build_root, threads, seed, budget):
     if not path.is_file():
         raise RuntimeError(
             "selected native SIQS build is missing; "
-            "run python -m v2.native_siqs.build"
+            "run pypy3.11 -m v2.native_siqs.build"
         )
     if path.stat().st_size > 65536:
         raise ValueError("native SIQS manifest exceeds its load envelope")

@@ -62,8 +62,8 @@ one-million-relation capacity and 64 excess rows. The 60/70 recipes use one
 and reporting/large-prime policies are defined in `recipes.py`, independently
 of audit files. The short and numeric images use cached matrix elimination;
 the larger image uses the native block-Lanczos path with the exact shared
-matrix fallback. The selected cofactor path is independently generated word ECM with a bounded
-Brent fallback; the 60-digit recipe is single-large-prime-only.
+matrix fallback. The selected cofactor path is independently generated word ECM with a
+bounded Brent fallback; the 60-digit recipe is single-large-prime-only.
 
 Source lineage starts at B5a `f6b830177a765191a3890efcce23567bab134ef5` from
 mainline `0bf2c3e0abf9a11c91b6fa210c94be1cea956628`. The standalone engine,

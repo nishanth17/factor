@@ -73,6 +73,10 @@ class NativeSIQS:
             or any(_sha(SOURCE / p) != h for p, h in data["source"].items())
             or data.get("build_adapter_sha256")
             != _sha(SOURCE / "siqs_build.py")
+            or data.get("build_driver_sha256")
+            != _sha(Path(__file__).with_name("build.py"))
+            or data.get("recipes_sha256")
+            != _sha(Path(__file__).with_name("recipes.py"))
             or data.get("library_sha256") != _sha(library)
         ):
             raise ValueError("native SIQS source/build identity mismatch")

@@ -82,12 +82,6 @@ static void *worker(void *arg) {
         } while (nqs_worker_next(&w));
     }
 done:
-#if NQS_PREPARATION_TIMINGS
-    nqs_preparation_timing_report();
-#endif
-#if NQS_RECOVERY_TIMINGS
-    nqs_recovery_timing_report();
-#endif
     diagnostic_hold(ctx);
     if (ctx->debug_audit_recovery) {
         atomic_fetch_add_explicit(&ctx->root_vectors, w.root_vectors, memory_order_relaxed);

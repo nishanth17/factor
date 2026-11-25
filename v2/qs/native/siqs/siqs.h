@@ -239,9 +239,6 @@ int nqs_debug_root_counts(nqs_context *ctx, uint64_t *counts, size_t length);
 /* Optional production inverse membership on four odd3..1023 moduli. Roots
  * are normalized or NQS_NONE, shifts normalized, offset<524288. Return1+mask,
  * forcing missing-root lanes to GMP fallback;0 refusal, no input writes. */
-uint32_t nqs_debug_small_inverse(const uint32_t *primes, const uint32_t *first,
-                                  const uint32_t *second, const uint32_t *shifts,
-                                  uint32_t offset);
 uint32_t nqs_debug_report_inverse(const uint32_t *primes, const uint32_t *first,
                                    const uint32_t *second, const uint32_t *shifts,
                                    uint32_t offset);
@@ -293,16 +290,6 @@ int nqs_debug_montgomery64(uint64_t a, uint64_t b, uint64_t n,
  * actual Montgomery eligibility. A set stop is observed at the usual site. */
 int nqs_debug_split_equivalence(uint64_t n, uint64_t seed, uint32_t stopped,
                                 uint64_t *values, size_t length);
-/* Fixed-curve diagnostic: divisor, curves, stage1, stage2, polls, stopped,
- * eligible. The optional stop index injects cancellation at a logical poll. */
-int nqs_debug_word_ecm(uint64_t n, uint32_t stop_after,
-                       uint64_t *values, size_t length);
-/* Canonical input X/Z, s, B1, stage1 X/Z, stage2 accumulator, R mod n,
- * setup gcd (zero when setup succeeds). */
-int nqs_debug_word_ecm_curve(uint64_t n, uint32_t curve,
-                             uint64_t *values, size_t length);
-int nqs_debug_word_ecm_product(uint64_t a, uint64_t b, uint64_t n,
-                               uint64_t *value);
 int nqs_debug_split_selected(uint64_t n, uint64_t seed, uint32_t stopped,
                               uint64_t *values, size_t length);
 /* Generated executor: factor, curves, units, pairs, gcds, polls, stopped,

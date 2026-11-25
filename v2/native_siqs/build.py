@@ -1,14 +1,133 @@
 """Build the packaged native SIQS recipes with explicit GMP dependencies."""
 
 import argparse
+import hashlib
 import json
-import os
 import platform
 import subprocess
 import sys
 from pathlib import Path
 
 from .recipes import BUILD_ROOT, build_descriptor, build_options
+
+SOURCE = Path(__file__).resolve().parents[1] / "qs/native"
+_MACROS = {
+    "cached_matrix": "MATRIX_CACHE",
+    "carried_medium_roots": "CARRIED_MEDIUM",
+    "exact_score_exit": "SCORE_EXIT",
+    "hoisted_audit_flag": "HOIST_AUDIT",
+}
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def build_recipe(args, group, scalar):
+    """Compile one complete recipe and stamp its sources and dependencies."""
+    import cffi
+
+    output = args.output.resolve() / group
+    output.mkdir(parents=True, exist_ok=True)
+    library = output / "libfactor_siqs.dylib"
+    image = args.gmp_prefix / "lib/libgmp.dylib"
+    header = args.gmp_prefix / "include/gmp.h"
+    if not image.is_file() or not header.is_file():
+        raise FileNotFoundError("explicit GMP headers/image are missing")
+    options = build_options(group, scalar=scalar)
+    neon = not scalar
+    flags = [
+        "-std=c11",
+        "-O3",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-gline-tables-only",
+        "-fno-omit-frame-pointer",
+        "-DNQS_NEON=" + str(int(neon)),
+        "-DB5M_NEON=" + str(int(neon)),
+    ]
+    for name, value in options.items():
+        macro = _MACROS.get(name, name.upper())
+        flags.append("-DNQS_" + macro + "=" + str(int(value)))
+    flags.append("-I" + str(header.parent))
+    if args.sdk:
+        flags += ["--no-default-config", "-isysroot", args.sdk]
+    if scalar:
+        flags += ["-fno-vectorize", "-fno-slp-vectorize"]
+    paths = sorted((SOURCE / "siqs").glob("*.c"))
+    lanczos = SOURCE / "siqs/lanczos"
+    solver_identity = None
+    if options["matrix_d1"]:
+        paths += sorted(lanczos.glob("*.c"))
+        solver_identity = hashlib.sha256(
+            "".join(
+                p.name + ":" + sha(p) + "\n"
+                for p in sorted(lanczos.iterdir())
+                if p.suffix in (".c", ".h")
+            ).encode()
+        ).hexdigest()
+        flags += ['-DFACTOR_D1_SOURCE="' + solver_identity + '"']
+    # The shared exact GF(2) implementation remains the dense fallback.
+    paths.append(SOURCE / "matrix.c")
+    command = [args.cc, *flags, "-dynamiclib", *map(str, paths), str(image)]
+    command += ["-o", str(library)]
+    result = subprocess.run(command, capture_output=True, text=True)
+    (output / "build.stdout").write_text(result.stdout)
+    (output / "build.stderr").write_text(result.stderr)
+    result.check_returncode()
+    tracked = paths + sorted((SOURCE / "siqs").glob("*.h"))
+    tracked.append(SOURCE / "matrix.h")
+    if options["matrix_d1"]:
+        tracked += sorted(lanczos.glob("*.h"))
+
+    declarations = "\n".join(
+        line
+        for line in (SOURCE / "siqs/siqs.h").read_text().splitlines()
+        if not line.startswith("#")
+    )
+    builder = cffi.FFI()
+    builder.cdef(declarations)
+    builder.set_source("_factor_siqs_abi", None)
+    binding_path = output / "_factor_siqs_abi.abi"
+    builder.emit_python_code(str(binding_path))
+    manifest = dict(
+        abi=1,
+        neon=neon,
+        **options,
+        d1_source=solver_identity,
+        abi_binding=dict(
+            file=binding_path.name,
+            sha256=sha(binding_path),
+            cffi=cffi.__version__,
+        ),
+        command=command,
+        source={str(p.relative_to(SOURCE)): sha(p) for p in tracked},
+        build_adapter_sha256=sha(SOURCE / "siqs_build.py"),
+        build_driver_sha256=sha(Path(__file__)),
+        recipes_sha256=sha(Path(__file__).with_name("recipes.py")),
+        selected_recipe=build_descriptor(group, scalar=scalar),
+        dependency=dict(
+            image=str(image.resolve()),
+            image_sha256=sha(image),
+            header_sha256=sha(header),
+        ),
+        library_sha256=sha(library),
+        compiler=subprocess.check_output([args.cc, "--version"], text=True),
+        linkage=subprocess.check_output(
+            ["/usr/bin/otool", "-L", str(library)], text=True
+        ),
+    )
+    temporary = output / "manifest.json.tmp"
+    temporary.write_text(json.dumps(manifest, indent=2) + "\n")
+    temporary.replace(output / "manifest.json")
+    return dict(
+        recipe=group,
+        scalar=scalar,
+        directory=str(output),
+        library_sha256=manifest["library_sha256"],
+    )
 
 
 def main():
@@ -37,62 +156,12 @@ def main():
         if args.recipe == "all"
         else (args.recipe,)
     )
-    repo = Path(__file__).resolve().parents[2]
     for group in groups:
-        directory = args.output.resolve() / group
-        command = [
-            sys.executable,
-            "-B",
-            "-m",
-            "v2.qs.native.siqs_build",
-            "--gmp-prefix",
-            str(args.gmp_prefix.resolve()),
-            "--cc",
-            args.cc,
-            "--sdk",
-            args.sdk,
-            "--output",
-            str(directory),
-            "--abi-binding",
-        ]
-        if scalar:
-            command.append("--scalar")
-        for name, value in build_options(group, scalar=scalar).items():
-            if type(value) is bool:
-                if value:
-                    command.append("--" + name.replace("_", "-"))
-            else:
-                command.extend(("--" + name.replace("_", "-"), str(value)))
-        result = subprocess.run(
-            command,
-            cwd=repo,
-            env=dict(
-                os.environ, PYTHONPATH=str(repo), PYTHONDONTWRITEBYTECODE="1"
-            ),
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode:
-            print(result.stdout, end="", file=sys.stderr)
-            print(result.stderr, end="", file=sys.stderr)
-            parser.error("native SIQS recipe build failed: " + group)
-        path = directory / "manifest.json"
-        data = json.loads(path.read_text())
-        data["selected_recipe"] = build_descriptor(group, scalar=scalar)
-        temporary = directory / "manifest.json.tmp"
-        temporary.write_text(json.dumps(data, indent=2) + "\n")
-        temporary.replace(path)
-        print(
-            json.dumps(
-                dict(
-                    recipe=group,
-                    scalar=scalar,
-                    directory=str(directory),
-                    library_sha256=data["library_sha256"],
-                )
-            ),
-            flush=True,
-        )
+        try:
+            result = build_recipe(args, group, scalar)
+        except (OSError, subprocess.CalledProcessError) as error:
+            parser.error("native SIQS recipe build failed: " + str(error))
+        print(json.dumps(result), flush=True)
 
 
 if __name__ == "__main__":

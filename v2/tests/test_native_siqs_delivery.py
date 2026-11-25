@@ -119,9 +119,9 @@ class NativeDeliverySelectionTests(unittest.TestCase):
                 data = manifest(group, scalar=scalar)
                 validate_manifest(data, group)
                 self.assertTrue(data["generated_word_ecm"])
-                self.assertFalse(data["word_ecm"])
-                self.assertFalse(data["generated_full_word"])
-                self.assertFalse(data["compact_atom_storage"])
+                self.assertNotIn("word_ecm", data)
+                self.assertNotIn("generated_full_word", data)
+                self.assertNotIn("compact_atom_storage", data)
                 data.pop("selected_recipe")
                 with self.assertRaisesRegex(ValueError, "not the packaged"):
                     validate_manifest(data, group)
