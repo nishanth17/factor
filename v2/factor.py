@@ -273,6 +273,22 @@ def factorize(
     )
 
 
+def factorize_native_siqs(
+    n, *, build_root=None, threads=10, seed=104729, budget=None
+):
+    """Explicitly select the packaged native SIQS engine and report identity.
+
+    This separate route keeps existing automatic, Python and ECM behavior.
+    The returned run contains a reconstructed ``result`` and actual recipe,
+    build, backend and counters. Native collections do not support resume.
+    """
+    from .native_siqs.execution import run
+
+    return run(
+        n, build_root=build_root, threads=threads, seed=seed, budget=budget
+    )
+
+
 def print_factorization(n, result):
     """Format an honest complete/partial result, including probable labels."""
     if n != result.original:
@@ -306,7 +322,7 @@ def main(*, budget=None):
     parser.add_argument("--bounded", action="store_true")
     parser.add_argument(
         "--method",
-        choices=("auto", "qs", "mpqs", "siqs", "sss", "sssf"),
+        choices=("auto", "qs", "mpqs", "siqs", "native-siqs", "sss", "sssf"),
         default="auto",
         help="select a named engine after preprocessing, or auto dispatch",
     )
@@ -318,6 +334,8 @@ def main(*, budget=None):
         action="store_true",
         help="enable SIQS after rho/p-1/ECM in the bounded auto portfolio",
     )
+    qs_options.add_argument("--native-siqs-build-root", type=Path)
+    qs_options.add_argument("--native-siqs-threads", type=int)
     qs_options.add_argument(
         "--qs-workers",
         choices=("auto", "serial"),
@@ -455,6 +473,16 @@ def main(*, budget=None):
 
     use_sss = args.method in ("sss", "sssf")
     use_qs = args.siqs or args.method in ("qs", "mpqs", "siqs")
+    if args.method != "native-siqs" and (
+        args.native_siqs_build_root is not None
+        or args.native_siqs_threads is not None
+    ):
+        parser.error("native SIQS options require --method native-siqs")
+    if args.method == "native-siqs" and (args.checkpoint or args.resume):
+        parser.error(
+            "native SIQS does not support checkpoint/resume; "
+            "use the original Python route for existing checkpoints"
+        )
     if args.ecm_memory_mib is not None and args.ecm_workers != "auto":
         parser.error("--ecm-memory-mib requires automatic ECM workers")
     if args.method != "auto" and (
@@ -539,6 +567,56 @@ def main(*, budget=None):
                 if checkpoint
                 else int(input("Enter number: "))
             )
+
+        if args.method == "native-siqs":
+            if (
+                args.backend != "python-int"
+                or args.ecm_curves is not None
+                or args.fermat_steps
+            ):
+                parser.error(
+                    "native SIQS uses its packaged arithmetic "
+                    "and search settings"
+                )
+            if args.seconds is None:
+                budget.seconds = 60
+            try:
+                native = factorize_native_siqs(
+                    number,
+                    build_root=args.native_siqs_build_root,
+                    threads=10
+                    if args.native_siqs_threads is None
+                    else args.native_siqs_threads,
+                    seed=104729 if args.seed is None else args.seed,
+                    budget=budget,
+                )
+            except RuntimeError as error:
+                parser.error(str(error))
+            print(
+                json.dumps(
+                    dict(
+                        backend=native.backend,
+                        recipe=native.recipe,
+                        build_sha256=native.build["library_sha256"],
+                        build_directory=native.build["directory"],
+                        threads=native.config.threads,
+                        status=native.status,
+                    ),
+                    sort_keys=True,
+                ),
+                file=sys.stderr,
+            )
+            if native.resource_stop is not None:
+                print(
+                    json.dumps(native.resource_stop, sort_keys=True),
+                    file=sys.stderr,
+                )
+            if args.verbose:
+                print(
+                    json.dumps(native.stats, sort_keys=True), file=sys.stderr
+                )
+            print(print_factorization(number, native.result))
+            return 0 if native.result.complete else 1
 
         from .qs.defaults import (
             default_siqs_config,

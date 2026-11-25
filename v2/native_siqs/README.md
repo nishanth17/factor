@@ -1,0 +1,79 @@
+# Explicit native SIQS
+
+This backend owns setup, polynomial families and roots, sieving, exact relation
+recovery, the relation graph, GF(2) solving and checked factor extraction in C.
+Python supplies configuration and coarse resource/cancellation control. Searches
+use pthreads and GMP arithmetic, with NEON on admitted ARM builds and a scalar
+build for fallback. External factorers are never production delegates.
+
+The packaged recipes cover odd positive inputs of exactly 60, 70, 80 or 90
+decimal digits. Negative inputs retain their sign through the public interface.
+These are the validated regimes, not a claim of optimal parameters or performance
+on every input. Other sizes and missing/stale/unselected builds fail explicitly.
+The lower-level `NativeSIQSConfig` remains available for exact diagnostic
+fixtures; it is not the packaged recipe selector.
+
+On the admitted macOS/PyPy Python 3.11 toolchain:
+
+```sh
+pypy3.11 -m v2.native_siqs.build --gmp-prefix /opt/homebrew/opt/gmp
+pypy3.11 -m v2.factor 184588327429134665274371130716524279307810464092225802093243 --method native-siqs --seconds 60
+```
+
+The build command creates all three selected image groups under
+`v2/qs/native/build/selected`. It uses LLVM Clang at
+`/opt/homebrew/opt/llvm/bin/clang` and the Command Line Tools macOS 15.5 SDK;
+`--cc`, `--sdk` and `--output` can specify installed alternatives. No dependency
+is installed automatically and no build occurs during factoring. Compiler,
+source, GMP, ABI and library identities are recorded and checked.
+
+For a separate scalar build, add `--scalar --output /path/to/scalar-build` and
+invoke with `--native-siqs-build-root /path/to/scalar-build`. Non-ARM builds
+select scalar C. `--native-siqs-threads` overrides the measured ten-thread
+configuration explicitly; measurements on other configurations are separate.
+
+```python
+from v2.execution.budget import Budget
+from v2.factor import factorize_native_siqs
+
+with Budget(seconds=60, cpu_seconds=600, rss_bytes=8 * 2**30) as budget:
+    run = factorize_native_siqs(n, budget=budget)
+assert run.result.reconstruct() == n
+print(run.backend, run.recipe, run.build["library_sha256"])
+```
+
+The library stays quiet. The CLI reports the actual backend, recipe, build hash,
+directory and thread count. A split can still contain unresolved cofactors;
+`run.result` preserves them and distinguishes probable from proven primes.
+The default native-only call grants 60 wall seconds and 8 GiB RSS; explicit or
+ambient budgets retain their resource policy. Stops are cooperative. All native
+threads join and native state is released before a stopped call returns or
+raises. Final publication remains budget checked.
+
+Native collections cannot checkpoint or resume. Exhausted/cancelled calls retain
+the unresolved input in their result; they do not serialize a continuation.
+Existing Python checkpoints must use their original Python route. Automatic
+factoring, Python QS and ECM defaults are unchanged; this engine requires
+`--method native-siqs` or `factorize_native_siqs`.
+
+The frozen numerical recipes use seed 104729, an eight-million-polynomial cap,
+one-million-relation capacity and 64 excess rows. The 60/70 recipes use one
+32-KiB block per half interval; 80 uses two and 90 three. Factor-base transforms
+and reporting/large-prime policies are defined in `recipes.py`, independently
+of audit files. The short and numeric images use cached matrix elimination;
+the larger image uses the native block-Lanczos path with the exact shared
+matrix fallback. The selected cofactor path is independently generated word ECM with a bounded
+Brent fallback; the 60-digit recipe is single-large-prime-only.
+
+Source lineage starts at B5a `f6b830177a765191a3890efcce23567bab134ef5` from
+mainline `0bf2c3e0abf9a11c91b6fa210c94be1cea956628`. The standalone engine,
+matrix dependencies, independent generator and tests are selectively integrated.
+The earlier packet/parent executor and its Python collector modifications are
+not part of this route. Detailed source/experiment records stay local; concise
+decisions and qualifications belong in the benchmark results.
+
+The selected DLP gate uses a strong base-two probable-prime predicate only to
+reject oversized residues early. Composite pseudoprimes can therefore be skipped.
+This trades discovery coverage for speed; it never certifies a published prime
+or relaxes exact relation, endpoint, proper-divisor or reconstruction checks.
+The native engine does not promise exhaustive relation discovery.

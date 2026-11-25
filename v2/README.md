@@ -560,3 +560,21 @@ whole capacity. Changing the numerical manifest still replaces its team.
 Close releases owner contexts and metadata. OpenMP runtime threads and its
 loaded library have process lifetime. The legacy benchmark import
 `v2.benchmarks.ecm.b4a.omp_owner` re-exports the production owner.
+
+
+## Explicit native SIQS
+
+The standalone C/GMP/pthread backend is selected with `--method native-siqs`
+or `v2.factor.factorize_native_siqs`. Automatic defaults and existing Python QS,
+ECM and checkpoint routes are unchanged. Packaged recipes cover odd inputs of
+60, 70, 80 or 90 decimal digits, with actual build/recipe identity reported and
+clear failure for unavailable or ineligible native calls.
+
+```sh
+pypy3.11 -m v2.native_siqs.build --gmp-prefix /opt/homebrew/opt/gmp
+pypy3.11 -m v2.factor 184588327429134665274371130716524279307810464092225802093243 --method native-siqs --seconds 60
+```
+
+See [native SIQS build, library use and resource limitations](native_siqs/README.md).
+Native state is released on exhaustion or cancellation and cannot checkpoint
+or resume. Existing Python checkpoints retain their original format and route.
