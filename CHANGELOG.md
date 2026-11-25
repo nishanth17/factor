@@ -3,6 +3,23 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B5a explicit native SIQS (25 November 2026)
+
+- Package complete 60/70/80/90-digit native recipes behind explicit API/CLI
+  selection; retain automatic defaults and existing Python/ECM behavior.
+- Include reproducible NEON/scalar builds, actual source/build/recipe identity,
+  checked exact relations/factors/certainty, cooperative resource cancellation
+  and joined ownership. Reject unavailable/ineligible builds and native resume.
+- Retire unselected adapted cofactor, compact/full-word, presieve, alternate
+  family-allocation and diagnostic controls together with their unused options
+  and feature-only fixtures. Preserve independent generated ECM, bounded Brent,
+  shared matrix, scalar/GMP and singular/unsupported-case fallbacks.
+- Pass committed-only QA: 1,953 tests (30 optional skips), lint and 321
+  benchmark imports; six NEON/scalar images have 470 actual native checks
+  without skips and exact rebuilt executable applicability. Complete the small
+  whole-process 60/70/80/90 shipping panel with proper factors. Broader
+  population and automatic activation remain open.
+
 ## B4a automatic whole-native activation (13 November 2026)
 
 - Make omitted-kernel portfolio CLI/library calls lazily select whole-native

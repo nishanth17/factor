@@ -1126,3 +1126,14 @@ include owner close and paid peer work. Inputs/certificates are versioned in
 Local handoff, raw data, exact charges, cache retention and B5a consumer actions
 are under `v2/audit/b4a/auto_native_activation_20261112/`. No native runtime
 build or persisted cache is silently created by a normal factoring call.
+
+## Explicit native SIQS shipping route
+
+Build and select [the frozen native recipes](../native_siqs/README.md).
+`pypy3.11 -m v2.benchmarks.qs.native_siqs N --seconds 60` uses that public
+interface, records actual backend/build/recipe, and fails when unavailable.
+Its `call_wall`/`call_cpu` exclude interpreter imports; use a parent whole-process
+measurement for end-to-end costs. Shipped 60/70/80/90 recipes and their finite
+whole-call integration panel are described in [RESULTS.md](RESULTS.md).
+Historical matched source1668 timings are scoped to the exposed inputs and
+three brackets, with startup/A/A qualifications; no population claim follows.

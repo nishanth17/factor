@@ -1,5 +1,22 @@
 # Factor status
 
+**B5a explicit native SIQS — delivered, 25 November 2026.**
+The standalone C/GMP/pthread engine is packaged for explicit 60/70/80/90-digit
+selection, with NEON and scalar builds, independent generated cofactor ECM,
+cached elimination and larger-regime block Lanczos. Source lineage is
+`f6b83017`; selective integration `bf4fc765`, cleanup `a982e289`. Activation
+requires `--method native-siqs` or `factorize_native_siqs`; automatic Python/QS/
+ECM behavior is unchanged. See [build and use](native_siqs/README.md).
+Committed-only `0f5f5f56` passes 1,953 tests (30 optional skips), lint and
+321 ordinary benchmark imports. All six NEON/scalar images have 470 actual
+native checks without skips, with exact executable-section applicability for
+the final rebuild. The four-input whole-process shipping panel completes at
+0.574/1.160/7.086/55.598 seconds for 60/70/80/90 digits on battery power; these
+are applicability observations, not a new comparison. This delivery closes
+the optimization campaign; broader population/automatic adoption and
+remaining architectural opportunities are separate follow-ups. B4c retains
+its queued priority. Local delivery: `v2/audit/b5a/shipping_20261125/`.
+
 Native phase navigation: `v2/audit/b4a/PHASED_PLAN.md` retains completed
 requests, freezes and charges. B4a boundary closeout and final 3F are delivered
 within their declared scopes; the campaigns retain separate accounts.
@@ -548,7 +565,8 @@ prioritizes current acceleration and shorter later experiment turnaround:
 2. **A7a — Done:** selected current-collector QS integration; C3a/B12 revalidation remains separate.
 3. **B4a:** coarse ECM C/CFFI, then selected native SIMD/threads — Sol / xhigh;
    separately selected new arithmetic proofs retain Astra / xhigh.
-4. **B5a:** QS C/CFFI and ARM NEON, with A1c/B5 controls — Sol / xhigh.
+4. **B5a follow-ups:** broader native SIQS coverage and explicit activation
+   economics; the standalone backend is delivered with explicit activation.
 5. **E6:** bundled native prime batches/reusable-context opportunity screen —
    Sol / high screen, Sol / xhigh ABI and implementation.
 6. **B15:** native helper/SIMD opportunity selection across E4/A10a/A2a/C5 —

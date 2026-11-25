@@ -1,5 +1,79 @@
 # Benchmark results and decisions
 
+## B5a explicit native SIQS delivery (25 November 2026)
+
+The selected standalone C/GMP/pthread engine is delivered behind explicit
+API/CLI selection, with [reproducible recipes and scope](../native_siqs/README.md).
+The public route admits odd inputs at exactly 60/70/80/90 decimal digits,
+retains negative signs, and reports actual backend/build/recipe. Missing,
+stale, unselected and ineligible builds fail; automatic defaults and the
+existing Python/ECM routes remain unchanged. Native state does not resume.
+
+Source lineage is B5a `f6b83017`/SOURCE1667, selectively integrated in
+`bf4fc765`; separate cleanup is `a982e289`, CLI admission repair `0f5f5f56`.
+The short/numeric recipes use cached elimination, larger uses native block
+Lanczos with exact matrix fallback. Independent generated cofactor ECM uses
+eight curves and bounded Brent/singular/width fallbacks. The DLP base-two gate
+can skip composite pseudoprimes; it changes discovery coverage, never exact
+relation validation or published primality evidence.
+
+Final committed-only QA passes 1,953 tests (30 expected optional skips), lint
+and 321 ordinary benchmark imports. Fresh six-image NEON/scalar builds and
+470 native oracle/lifecycle checks have zero skips. Final rebuild applicability
+is proved by equal executable TEXT sections, source maps/options/ABI bindings
+and owner/recipe Python sources. Three fresh native fixtures cover sparse
+scan, batched resieve and large recovery; existing ECM scalar/pthread builds
+are rebuilt from committed sources. Default factoring functions/classes and
+ECM/resource/rho sources are unchanged; public CLI adds explicit selection.
+The sole initial full-suite failure was the old exact help-choice assertion;
+its repair and an early validation-driver syntax failure remain charged.
+
+| Shipping input | Whole-process wall (s) | CPU (s) |
+| ---: | ---: | ---: |
+| 60 digits | 0.5743 | 1.1547 |
+| 70 digits | 1.1604 | 7.0986 |
+| 80 digits | 7.0863 | 60.6600 |
+| 90 digits | 55.5984 | 515.8264 |
+
+These four exposed balanced inputs each complete proper full factors through
+the packaged public route. Costs include fresh interpreter/imports, setup,
+search, exact checks, result serialization and shutdown. Host: M4 Air, ten
+threads, battery power at 83–84%. One observation per input, no A/A or reference
+arm: this is shipping applicability, not a new speedup/population estimate.
+The actual CLI also completes a negative 60-digit call with the correct sign.
+
+Historical matched SOURCE1667/1668 whole-process geometric native/reference
+seconds were 0.2273/0.5442 (60), 1.0797/1.4086 (70A), 1.1464/1.5075 (70B),
+and 7.7864/8.5597 (80): ratios 2.394/1.305/1.315/1.099. These are source-era
+observations on four exposed inputs/three brackets, with material startup and
+A/A variation; they do not establish current public-wrapper or population
+speedups. No fresh reference campaign or 90-digit reference claim is added.
+
+Recent negative outcomes remain scoped: the GPU path lost to CPU10; an
+alternate multiplier/credit policy regressed 70B CPU about 20%; tested LP
+bounds established no complete-latency winner; reducing 80-digit block work
+was offset by roughly 17% higher unit CPU. Compact/full-word and norm-policy
+alternatives remain unselected; no universal loss is inferred. The private
+SQUFOF component has admission only, with no performance replay or shipping
+integration. Preparation, medium marking and recovery architecture, broader
+independent-input coverage, activation economics and genuine matched matrix
+comparisons remain separate follow-ups, not claims of removable time.
+
+Unused adapted word-ECM source/tables/notice, compact/full-word/fixed-setup
+plans, presieve/alternate allocation paths and their experimental CLI options
+and control-only tests are retired together. Shared matrix, scalar/GMP,
+unsupported/singular and exact replay controls remain. Local delivery retains
+source/config/input identities, commands, failures and original charge chains:
+`v2/audit/b5a/shipping_20261125/`. Generated raw paths marked retired there no
+longer promise replayability; useful matrix fixtures and small unfinished
+source remain with named consumers.
+
+Owned B5a retention removed 610,873 obsolete generated files (29.68 GiB
+logical size); observed filesystem free space rose 27.33 GiB. APFS sharing,
+snapshots and other host activity can affect that free-space delta. Required
+versioned inputs, A8/D1 matrix payloads, compact numerical/charge records,
+small unfinished source, environments and protected changes are retained.
+
 ## B4a automatic native activation (13 November 2026)
 
 Normal eligible no-native-flag portfolio calls now engage whole-native C/GMP.

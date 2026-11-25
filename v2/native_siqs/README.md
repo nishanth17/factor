@@ -45,8 +45,10 @@ print(run.backend, run.recipe, run.build["library_sha256"])
 The library stays quiet. The CLI reports the actual backend, recipe, build hash,
 directory and thread count. A split can still contain unresolved cofactors;
 `run.result` preserves them and distinguishes probable from proven primes.
-The default native-only call grants 60 wall seconds and 8 GiB RSS; explicit or
-ambient budgets retain their resource policy. Stops are cooperative. All native
+The default library call grants 60 wall seconds and 8 GiB RSS. The CLI uses
+its common RSS default (80% of physical memory unless overridden) and a
+60-second native wall allowance unless `--seconds` is supplied. Explicit or
+ambient library budgets retain their resource policy. Stops are cooperative. All native
 threads join and native state is released before a stopped call returns or
 raises. Final publication remains budget checked.
 
@@ -77,3 +79,22 @@ reject oversized residues early. Composite pseudoprimes can therefore be skipped
 This trades discovery coverage for speed; it never certifies a published prime
 or relaxes exact relation, endpoint, proper-divisor or reconstruction checks.
 The native engine does not promise exhaustive relation discovery.
+
+The selected numerical work is:
+
+| Digits | Image | Factor-base transform | Blocks | Threshold | LP multiplier | DLP exponent |
+| ---: | --- | --- | ---: | ---: | ---: | --- |
+| 60 | short | round down 3/4 of starting size to 16, minus 1 | 1 | 69 | 300 | off |
+| 70 | numeric | round down 9/8 of starting size to 16, minus 1 | 1 | 73 | 300 | 1.62 |
+| 80 | larger | starting size | 2 | 80 | 300 | 1.76 |
+| 90 | larger | starting size | 3 | 89 | 325 | 1.74 |
+
+The selected independent cofactor executor uses eight generated curves,
+verified prime-power/continuation schedules and shared baby steps, with a
+bounded ladder and exact singular/nonunit/width fallbacks. Superseded adapted
+word-ECM controls, compact/full-word plans, presieve and alternate allocation
+options are absent from this distribution. The old `v2.qs.native.siqs_build`
+module forwards to the recipe builder; historical experimental flags error.
+Resource observation uses 2 ms waits plus cooperative setup/native-operation
+overshoot; this is not a hard real-time deadline. No factoring work occurs in
+an external reference process.
