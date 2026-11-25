@@ -283,7 +283,9 @@ class SIQSCLITests(unittest.TestCase):
         run = cli("--help")
 
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn("{auto,qs,mpqs,siqs,sss,sssf}", run.stdout)
+        self.assertIn("{auto,qs,mpqs,siqs,native-siqs,sss,sssf}", run.stdout)
+        self.assertIn("--native-siqs-build-root", run.stdout)
+        self.assertIn("--native-siqs-threads", run.stdout)
         self.assertIn("--qs-family-count", run.stdout)
         self.assertIn("--qs-dlp", run.stdout)
         self.assertIn("--checkpoint", run.stdout)

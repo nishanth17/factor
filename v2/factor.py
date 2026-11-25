@@ -324,7 +324,10 @@ def main(*, budget=None):
         "--method",
         choices=("auto", "qs", "mpqs", "siqs", "native-siqs", "sss", "sssf"),
         default="auto",
-        help="select a named engine after preprocessing, or auto dispatch",
+        help=(
+            "select a named engine, or auto dispatch; native-siqs runs "
+            "its packaged recipe directly"
+        ),
     )
     qs_options = parser.add_argument_group(
         "QS / MPQS / SIQS search and fallback"
