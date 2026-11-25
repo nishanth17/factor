@@ -13,6 +13,9 @@ on every input. Other sizes and missing/stale/unselected builds fail explicitly.
 The lower-level `NativeSIQSConfig` remains available for exact diagnostic
 fixtures; it is not the packaged recipe selector.
 
+For the existing Python QS/MPQS/SIQS engines and process workers, see the
+[QS guide](../qs/README.md).
+
 On the admitted macOS/PyPy Python 3.11 toolchain:
 
 ```sh

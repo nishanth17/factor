@@ -16,16 +16,11 @@ With PyPy 3.11 installed, run from the repository root:
 ```sh
 make -C v2 runtime
 pypy3 -m v2.factor 626100403 --bounded --seed 7 \
-  --work-limit 2000000 --seconds 30 --cpu-seconds 30
+  --seconds 30 --cpu-seconds 30
 ```
 
 Omit the number for an interactive prompt. The Python-integer backend uses
 only the standard library; GMP is optional.
-
-Eligible portfolio ECM calls automatically use an admitted optional C/GMP
-scalar or pthread build. Missing builds preserve Python execution; calls never
-compile dependencies. See the [automatic execution scope](v2/README.md#automatic-ecm-execution-scope)
-for the input, ownership and checkpoint conditions.
 
 ## Documentation
 
@@ -34,6 +29,9 @@ for the input, ownership and checkpoint conditions.
 | [Getting started](v2/README.md) | Setup, methods and development commands |
 | [Command line](v2/docs/CLI.md) | Engine selection and resource options |
 | [Python API](v2/docs/API.md) | Results, bounded calls and library imports |
+| [QS/SIQS](v2/qs/README.md) | Relation engines, configuration and process workers |
+| [Native SIQS](v2/native_siqs/README.md) | Explicit native builds, recipes and invocation |
+| [ECM](v2/ecm/README.md) | Curve algorithms, execution and native builds |
 | [Checkpoints](v2/docs/CHECKPOINTS.md) | Saving progress and cumulative resume limits |
 | [Current status](v2/STATUS.md) | Default routing, evidence limits and next work |
 | [Benchmarks](v2/benchmarks/README.md) | Runners, measured results and reproduction |

@@ -5,6 +5,11 @@ two-stage ECM, verified stage-one plans and optional paired continuations.
 Use the [bounded portfolio](../docs/API.md#bounded-recursive-factoring) when
 curves must share root resource limits and checkpoints.
 
+[Execution and native owners](EXECUTION.md) documents automatic routing,
+process workers, explicit pthread/OpenMP ownership and saved execution policy.
+The [native guide](native/README.md) covers optional C/GMP builds and their
+low-level resource and lifecycle contracts.
+
 ## Standalone split
 
 ```python

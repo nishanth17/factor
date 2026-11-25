@@ -63,4 +63,4 @@ recipe and source/build identity, even if the next stage is classification or
 QS. Missing/changed native state raises rather than silently rerunning Python.
 Accepted historical checkpoints with an omitted kernel retain Python;
 legacy `auto` retains its old stage-one semantics. Existing resource-version
-admission still applies. See the [current default scope](../README.md#automatic-ecm-execution-scope).
+admission still applies. See the [current default scope](../ecm/EXECUTION.md#automatic-ecm-execution-scope).

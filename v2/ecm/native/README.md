@@ -1,7 +1,7 @@
 # Optional ordinary-GMP ECM packets and pthread slices
 
 The optional build is now selected lazily by normal eligible portfolio calls.
-See the [automatic default scope](../../README.md#automatic-ecm-execution-scope)
+See the [automatic default scope](../EXECUTION.md#automatic-ecm-execution-scope)
 for runtime, numerical, ownership and fallback conditions. Normal per-call
 40–100-digit execution uses admitted whole-native scalar/pthread recipes;
 below 40 and borrowed/retained 80 keep Python after inconclusive confirmation.

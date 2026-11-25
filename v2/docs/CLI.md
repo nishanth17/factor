@@ -132,7 +132,7 @@ their serial implementation.
 ### Automatic ECM backend
 
 Normal auto-mode calls need no native-selection flag. Omitted `--ecm-kernel`
-uses lazy whole-native selection within the [documented scope](../README.md#automatic-ecm-execution-scope),
+uses lazy whole-native selection within the [documented scope](../ecm/EXECUTION.md#automatic-ecm-execution-scope),
 with supported Python fallback when the optional build is unavailable.
 `--ecm-kernel python` keeps Python, `c-gmp` keeps the stage-one control,
 `c-gmp-full` explicitly requests whole-native execution, and legacy `auto`

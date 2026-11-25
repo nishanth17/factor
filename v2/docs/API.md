@@ -181,5 +181,5 @@ semantics. No factoring call compiles or installs dependencies.
 `PortfolioRun.ecm_execution` records actual backend, recipe, source/build,
 workers/topology, reason, whole-native entries and per-job/tier decisions.
 Automatic intent alone does not establish native execution. See the
-[default scope table](../README.md#automatic-ecm-execution-scope), including
+[default scope table](../ecm/EXECUTION.md#automatic-ecm-execution-scope), including
 below-40 and borrowed/retained-80 exclusions and checkpoint compatibility.
