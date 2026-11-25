@@ -87,8 +87,8 @@ Links preserve the detailed task contracts without duplicating them here.
 
 ## In progress
 
-B12/F4 and B5a entries refreshed from their session handoffs on 9 November
-2026. Other workstreams retain their recorded inspection dates.
+B12/F4 retains its session handoff from 9 November 2026. B5a is delivered
+and recorded under Completed. Other workstreams retain their recorded inspection dates.
 
 Implementation snapshot checked on 6 November 2026 against mainline
 `bf243dba2edef25c74812887f45473036b4db845`. The remaining workstreams below are
@@ -113,7 +113,6 @@ evidence remain separate acceptance follow-ups.
 | ID / scope | Deliverable and boundary | Predecessors | Status, trigger and existing priority | Model / effort | Evidence and research |
 | --- | --- | --- | --- | --- | --- |
 | B12/F4 — ready-first worker startup follow-up | Dispatch/publication while peers start, with checked readiness, H3 observed root accounting, original startup deadlines and partial-pool cleanup. Barrier remains default. | Delivered B12/F4 ECM core; current flat ECM package and unchanged curve manifests | **In progress; H3-adapted prototype.** Seventeen mock-only checks and static checks pass. Real-spawn/arithmetic, lifecycle/reuse tests, committed-only full QA, matched startup costs and engagement-table recalibration remain. | Sol / **xhigh** validation/design; separately frozen execution can use Sol / **high** | [implemented and remaining work](#b12-f4-in-progress) |
-| B5a — native QS packet and ARM SIMD | Implement an opt-in persistent exact mark/queue/scan packet with shared buffers; compare scalar C, compiler vectorization and NEON on one checked ABI. | Current Y0 and A1a/A1c/A1d oracles; reviewed B4a native infrastructure and H3 root contracts | **In progress; Phase 1 review complete.** Source audit, research, opportunity ledger and staged protocol exist. Native implementation, exactness/lifecycle admission, complete packet costs, integration and confirmation remain; no native speedup is established. | Sol / **xhigh** boundary/design/implementation; separate arithmetic proofs retain Astra / **xhigh** | [implemented and remaining work](#b5a-in-progress) |
 | F3 — P6.2 exact polynomial ECM continuation | Select bounded product/remainder-tree and multipoint continuation from GMP-ECM and Yamaquasi. Compare schoolbook/Karatsuba and exact Kronecker packing on native ints, with optional coarse GMP multiplication as a separate track. Include monic reciprocal reduction, blocked/tree storage, exact evaluation/recovery and a separately flagged Brent–Suyama power/Dickson extension; see the current gates below. | Current B2/classical control and C11/C3a bound-specific opportunity; selected polynomial oracles/contracts; E1 only for combined acceptance; C2 win unnecessary | **In progress; opt-in polynomial continuation.** Exact degree-one continuation, P/G arithmetic, recovery/resume and explicit ablations are committed. Full QA, the unexecuted prospective screen, whole-continuation crossover and integration remain pending. | Astra / **xhigh** research, implementation, exactness and experiment design; optional separate Sol / **high** frozen execution | [Gates and evidence](https://github.com/nishanth17/factor/blob/4a946b8d6294d51ac5d9c36f61880cc63d5b59fd/v2/ROADMAP.md#execution-phase-f--independent-p6-challengers) ; [implementation and remaining work](#f3-in-progress) |
 | A8 — P3.8 matrix/operator/lifting control | Freeze genuine original-relation and post-filter fixtures, orientation, lifting maps and packed forward/transpose products, including dense-prefix/sparse-tail and selected locality layouts. Independently check dense-oracle products, repeated-coordinate cancellation, short tails, bilinear identities and original-relation extraction; include preparation ownership and possible dense fill. | Accepted R3 identities/lifting and P3.3 control; fixtures refresh after collector changes | **In progress with D1.** Exact operator/lifting adapters, independent oracles and fixtures are implemented. Current nonempty target-size fixtures, heavy QA and capacity measurements remain open; no matrix-memory improvement is established. | Astra / **xhigh** design, implementation and correctness; optional separate Sol / **high** frozen fixture measurements | [Gates and evidence](https://github.com/nishanth17/factor/blob/4a946b8d6294d51ac5d9c36f61880cc63d5b59fd/v2/ROADMAP.md#execution-phase-a--independent-foundations-that-can-proceed-now) ; [implementation and remaining work](#a8-d1-in-progress) |
 | D1 — P3.8 packed block Lanczos | Implement one genuine selected-block recurrence with packed forward/transpose products, singular-block handling, original-operator kernel correction, lifting, bounded seeded restarts and checked resume. Consider Thome's reduced-vector variant at recurrence selection; independently verify every original M d = 0. | A8 operator/lifting contract; use B6/C4 as comparison controls, not required successes | **In progress after the A8 contract.** Genuine selected-block recurrence, original-kernel correction, bounded restarts/resume and default-off ablations are implemented. Complete QA, representative matrix measurements, confirmation and integration remain open. | Astra / **xhigh** design, implementation and proof; **max** only for a named unresolved invariant; optional separate Sol / **high** frozen execution | [Gates and evidence](https://github.com/nishanth17/factor/blob/4a946b8d6294d51ac5d9c36f61880cc63d5b59fd/v2/ROADMAP.md#execution-phase-d--sparse-solver-alternatives) ; [implementation and remaining work](#a8-d1-in-progress) |
@@ -144,42 +143,6 @@ evidence remain separate acceptance follow-ups.
   `REBASE.md` and `HANDOFF.md` retain their historical source identities.
   The delivered B12/F4 ECM core stays Done. The completed tuple-decoding
   microcheck and open B3b direct-tuple implementation are separate scopes.
-
-<a id="b5a-in-progress"></a>
-<a id="bulk-kernels-pypy-numpy-and-optional-native-acceleration"></a>
-
-### B5a — native QS packet and ARM SIMD
-
-- **Completed preparation:** current Y0 execution/representation audit,
-  implementation/literature review, opportunity ledger, ranked boundary design
-  and staged protocol. Short current-source prefixes support prioritization;
-  no native QS implementation or speedup is established. The msieve/YAFU
-  reference-rate comparison remains unmeasured after build failures and a
-  busy-lock repair gate.
-- **Remaining implementation:** build the opt-in scalar persistent exact
-  mark/queue/scan packet with reusable score/event/hit/scratch buffers and the
-  existing sparse queue. Reuse the reviewed B4a build/provenance/ABI/lifetime
-  infrastructure. Preserve Y0, exact score widths and hit masks, H3 root
-  accounting, action-quantum polling, cancellation and dirty-block replay.
-  Compare scalar C, compiler-vectorized C and NEON through the same ABI.
-- **Remaining validation and decisions:** Q0 exactness/build/lifecycle admission;
-  Q1 clean feasibility and baselines; Q2 prepared-kernel screen; Q3 complete
-  packet costs including imports, conversions, output and polling. Advance to
-  Q4 serial and Q5/Q5O process/ordered-parent integration only through their
-  gates, then applicable full-factor feasibility and fresh confirmation.
-  Candidate-only hit reconstruction versus a full native sidecar is an
-  explicit comparison. Persistent root shifts and a whole native worker remain
-  conditional on the first packet's measured costs. Reference header repair
-  is a separate pending comparison task. No later campaign is authorized by
-  this roadmap entry; new 75/80 probes remain deferred until after B5a.
-- **Checkpoint:** `codex/b5a-native-qs`, Phase 1 documentation commit `f238b3f`,
-  production base `cb37da3`. Worktree:
-  `/Users/nishanthmohan/Documents/code/factor-b5a-native`.
-  Local entry: `v2/audit/b5a/opportunity_review_20261109/PHASE1_HANDOFF.md`;
-  `OPTIMIZATION_PLAN.md` and `EXPERIMENT_PLAN.md` hold the implementation and
-  gated execution details. Production source is unchanged by Phase 1.
-
-<a id="f3-in-progress"></a>
 
 ### F3 — exact polynomial ECM continuation
 
@@ -279,6 +242,7 @@ One entry per delivered scope. Detailed measurements, failures and adoption limi
 
 | Scope | Delivered outcome |
 | --- | --- |
+| <a id="b5a-completion"></a>B5a | Explicit native SIQS at 60/70/80/90 digits; selected NEON/scalar recipes, independent generated cofactor ECM, exact resource/lifecycle admission and committed-only QA delivered. Automatic defaults and Python/ECM routes remain unchanged; no native checkpoint/resume. [Scope and follow-ups](#b5a-in-progress). |
 | <a id="a7a-completion"></a><a id="a7a-in-progress"></a>A7a | Current-collector process QS, Y0 and selected routing integrated; serial override retained. |
 | <a id="b4a-completion"></a><a id="b4a-in-progress"></a>B4a / P4.2 | Whole-native C/GMP ECM integrated and pushed in `53bac6c`; eligible CLI/library calls automatically select scalar/pthread within the [documented scope](README.md#automatic-ecm-execution-scope). Python fallback, explicit overrides, optional OpenMP and checked resource/checkpoint contracts are retained. Below 40 and borrowed/retained 80 remain Python. Population/p90 and broader balanced completion are separate unmet gates. [Coordination decisions](benchmarks/RESULTS.md#b4a-native-coordinationopenmp-10-november-2026) retain rejected and unimplemented conditional ideas. |
 | <a id="h3--simplify-resource-limits"></a>H3 | Observed root resources, allocator-grown internal state and checked saved-history resume. |
@@ -320,6 +284,37 @@ One entry per delivered scope. Detailed measurements, failures and adoption limi
 | C11 first-pass audit | Parameter/source reconciliation; ongoing atlas remains separate. |
 | <a id="c10a-01-completion"></a>C10a-01 | Coupled polynomial, multiplier, population and root policies. |
 | <a id="c9a-completion"></a>C9a | Combined useful-yield/storage implementation; opt-in policies retained. |
+
+<a id="b5a-in-progress"></a>
+<a id="bulk-kernels-pypy-numpy-and-optional-native-acceleration"></a>
+
+### B5a — explicit native SIQS delivery
+
+- **Status:** delivered, explicit activation, 25 November 2026. The optimization campaign is closed;
+  no additional tuning or private SQUFOF continuation is part of delivery.
+- **Scope:** explicit public API/CLI recipes at 60/70/80/90 decimal digits,
+  with whole native setup, family/root advancement, sieving, exact recovery,
+  relation graph, cached elimination/block Lanczos and factor extraction.
+  NEON and scalar builds use GMP and pthreads. Automatic defaults, existing
+  Python QS/ECM and checkpoint meanings are unchanged. Native collections do
+  not resume; missing, stale or ineligible builds fail explicitly.
+- **Lineage:** selected B5a `f6b83017`/SOURCE1667, reviewed selective integration
+  `bf4fc765`, separate cleanup `a982e289`. Superseded packet/executor code is
+  excluded. Unselected adapted cofactor, compact/full-word, presieve and
+  alternate family-allocation controls are retired; required exact fallbacks
+  and shared matrix infrastructure remain.
+- **Acceptance:** final committed-only `0f5f5f56` passes 1,953 tests (30
+  optional skips), lint and 321 ordinary imports. Six fresh selected/scalar
+  builds have 470 actual native checks without skips; executable sections,
+  source/options/ABI and owner code prove reuse on the final rebuild. The
+  small whole-process 60/70/80/90 panel completes proper full factors.
+  Historical QA1664 and matched1668 retain their source and uncertainty.
+- **Follow-ups:** broader independent-input coverage and automatic activation
+  economics; preparation/medium marking/recovery architecture; genuine
+  matched matrix comparisons shared with A8/D1. Current negative outcomes
+  remain recorded. No absolute optimality or population speedup is claimed.
+- **Use:** [native SIQS build/API/CLI](native_siqs/README.md). Local delivery
+  evidence: `v2/audit/b5a/shipping_20261125/`.
 
 <!-- Compatibility fragments: detailed contracts and history are in the pinned source above. -->
 <a id="a1a--selected-collector-kernel-delta-delivered-31-october-2026"></a>
