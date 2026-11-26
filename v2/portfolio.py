@@ -767,6 +767,9 @@ def _advance(
             elif outcome.reason == "curves_exhausted":
                 current.update(tier=len(config.ecm_tiers), attempt=0)
                 current.pop("worker_checkpoint", None)
+            elif outcome.stats.get("pretest_handoff"):
+                current.pop("worker_checkpoint", None)
+                _handoff(state, config, budget, outcome.reason)
             else:
                 raise BudgetExhaustedError(outcome.reason)
             return

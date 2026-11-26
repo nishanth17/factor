@@ -75,6 +75,39 @@ class NativeReferencePortfolioTests(unittest.TestCase):
                     owner.run(COMPOSITE, [42], ledger)
                 self.assertEqual(budget.used, 12)
 
+    def test_scoped_handoff_retains_incurred_native_actions(self):
+        n = 440054034826859056921224347106145832973598799449799064289819
+        allocation = ECMAllocation(mode="pretest", pretest_work=2**40)
+        config = replace(
+            CONFIG, allocation=allocation, ecm_tiers=((1000, 10000, 2),)
+        )
+        original = NativeECM._run
+
+        def handoff_during_curve(owner, number, stream, budget, *args):
+            policy = replace(allocation, pretest_work=budget.used + 12)
+            ledger = PretestBudget(budget.budget, policy, fallback=False)
+            return original(owner, number, stream, ledger, *args)
+
+        with (
+            Budget(seconds=5, cpu_seconds=5) as budget,
+            patch.object(NativeECM, "_run", handoff_during_curve),
+        ):
+            run = factorize_bounded(
+                n,
+                config=config,
+                budget=budget,
+                ecm_executor=ReferenceECMExecutor(seed=9),
+            )
+        self.assertEqual(run.result.reconstruct(), n)
+        self.assertEqual(run.reason, "pretest_exhausted")
+        (job,) = run.ecm_execution["jobs"]
+        self.assertGreater(job["native_entries"], 0)
+        (tier,) = job["tier_decisions"]
+        self.assertEqual(tier["incurred_actions"], 12)
+        self.assertEqual(tier["completed"], 0)
+        self.assertEqual(tier["progress"], "pretest_work")
+        self.assertIsNone(run.checkpoint["payload"]["state"]["current"])
+
     def test_budget_stop_and_portfolio_resume_preserve_native_history(self):
         original = NativeECM._run
 

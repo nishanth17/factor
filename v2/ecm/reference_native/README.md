@@ -143,6 +143,8 @@ logic apply. `run.ecm_execution` records the actual backend and tier
 progress. A portfolio resume requires the same executor settings and numerical
 configuration as the saved call. The executor follows an explicit
 `ECMAllocation` and charges native actions on the shared root ledger.
+When a pretest ceiling hands off during a native tier, the execution
+receipt includes the settled curve prefix and the actions paid in that tier.
 
 Set `polynomial_tiers=((B1, B2, wheel, block, codec), ...)` on the executor
 to select polynomial continuation for matching configured numerical tiers.

@@ -242,6 +242,7 @@ class NativeECM:
         self.stage_one = stage_one
         self.paired_wheel = paired_wheel
         self.entries = 0
+        self._settled_prefix = (0, 0)
         self.peak_workers = self.discarded_actions = 0
         self.polynomial_work = self.discarded_polynomial_work = 0
         self.lock = threading.Lock()
@@ -460,6 +461,7 @@ class NativeECM:
                         saturated <= saturated_count <= current
                     ):
                         raise ArithmeticError("invalid reference ECM progress")
+                    completed, saturated = current, saturated_count
                     if status == 2:
                         return self._factor_result(
                             batch, n, current, saturated_count, progress, start
@@ -477,10 +479,10 @@ class NativeECM:
                         raise ArithmeticError(
                             "invalid reference ECM completion"
                         )
-                    completed, saturated = current, saturated_count
         except BudgetExhaustedError as error:
             reason = str(error)
         finally:
+            self._settled_prefix = completed, saturated
             if self.workers > 1 and work:
                 self.peak_workers = int(library.ref_team_peak_workers(batch))
                 self.discarded_actions = int(

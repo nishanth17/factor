@@ -311,6 +311,19 @@ The composed calls use a fresh child recipe and curve stream. On
 two 80-digit originals with 60- and 70-digit children, the fastest
 route differs by case. All 24 runs reconstruct and 20 complete.
 
+On two fresh configured 60-digit inputs, full ECM completes
+in 0.19–0.26 s versus 0.28–0.38 s with zero ECM through native SIQS.
+A 200 ms ceiling sends two 80-digit B4a calls to native SIQS,
+taking 6.92 and 7.92 s. The uncapped B4a calls complete in
+1.17 and 0.30 s. B4c completes both through ECM within the
+ceiling. No common ceiling is selected from these samples.
+
+A fresh original 100-digit input exposes a 90-digit child. Both
+explicit child arms enter native SIQS and censor in collection in
+about 75 wall seconds. The zero ECM arm reaches its 700 CPU-second
+limit. The full ECM arm reaches its wall limit. Each retains the
+unresolved child and reconstructs the original input.
+
 ## B4c exact cyclic middle products
 
 On the held-out direct versus RNS panel at 60/80/100 digits,
@@ -322,6 +335,11 @@ All 108 curves agree on outer actions, outcomes and reconstruction.
 An independent window check agrees coefficient by coefficient.
 A known 30-digit stage-two factor is recovered, and cancellation
 between transform primes leaves the coefficient output unpublished.
+
+Deriving inverse twiddles from the forward table removes 2.95 MB
+of live native capacity in the four-lane deep profile. Complete
+curve costs stay within 0.5% in five fixed-work cells and drop
+1.6% in the sixth. No native allocations survive close.
 
 ## B4c initial single-thread GMP-ECM reference gap
 

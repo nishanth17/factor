@@ -25,7 +25,7 @@ typedef struct {
 typedef struct {
     uint64_t prime, negative_inverse, one;
     size_t length;
-    multiplier *powers, *inverse_powers;
+    multiplier *powers;
     multiplier inverse_length[RNS_SIZE_COUNT];
 } transform;
 
@@ -83,18 +83,14 @@ static int initialize(f3_context *c, transform *plan, uint64_t prime,
     plan->one = ((double_word)1 << 64) % prime;
     plan->length = length;
     plan->powers = f3_allocate(c, length / 2, sizeof(*plan->powers));
-    plan->inverse_powers = f3_allocate(c, length / 2, sizeof(*plan->inverse_powers));
     if (c->error) return c->error;
 
     root = power_mod(root, RNS_ROOT_ORDER / length, prime);
     multiplier forward_step = constant_multiplier(root, prime);
-    multiplier inverse_step = constant_multiplier(power_mod(root, prime - 2, prime), prime);
-    uint64_t forward = 1, backward = 1;
+    uint64_t forward = 1;
     for (size_t i = 0; i < length / 2; ++i) {
         plan->powers[i] = constant_multiplier(forward, prime);
-        plan->inverse_powers[i] = constant_multiplier(backward, prime);
         forward = reduce_once(multiply_constant(forward, forward_step, prime), prime);
-        backward = reduce_once(multiply_constant(backward, inverse_step, prime), prime);
     }
 
     /* The inputs and pointwise products are in a Montgomery domain.
@@ -116,7 +112,11 @@ static void forward(uint64_t *values, size_t length, const transform *plan)
     for (size_t size = length; size > 1; size /= 2) {
         size_t stride = plan->length / size, half = size / 2;
         for (size_t start = 0; start < length; start += size) {
-            for (size_t j = 0; j < half; ++j) {
+            /* The first twiddle is one. Keep the same lazy range. */
+            uint64_t first = values[start], middle = values[start + half];
+            values[start] = reduce_once(first + middle, twice);
+            values[start + half] = reduce_once(first + twice - middle, twice);
+            for (size_t j = 1; j < half; ++j) {
                 uint64_t *left = values + start + j, *right = left + half;
                 uint64_t even = *left, odd = *right;
                 *left = reduce_once(even + odd, twice);
@@ -133,11 +133,19 @@ static void backward(uint64_t *values, size_t length, const transform *plan)
     for (size_t size = 2; size <= length; size *= 2) {
         size_t stride = plan->length / size, half = size / 2;
         for (size_t start = 0; start < length; start += size) {
-            for (size_t j = 0; j < half; ++j) {
+            uint64_t first = values[start], middle = values[start + half];
+            values[start] = reduce_once(first + middle, twice);
+            values[start + half] = reduce_once(first + twice - middle, twice);
+            for (size_t j = 1; j < half; ++j) {
                 uint64_t *left = values + start + j, *right = left + half;
                 uint64_t even = *left;
-                uint64_t odd = multiply_constant(*right,
-                                                 plan->inverse_powers[j * stride], prime);
+                /* For the current level root w of order L, w^(-j) is
+                 * -w^(L/2-j). The fixed-point constant for p-x is
+                 * UINT64_MAX-floor(2^64*x/p). */
+                multiplier pair = plan->powers[plan->length / 2 - j * stride];
+                pair.value = prime - pair.value;
+                pair.scaled = ~pair.scaled;
+                uint64_t odd = multiply_constant(*right, pair, prime);
                 *left = reduce_once(even + odd, twice);
                 *right = reduce_once(even + twice - odd, twice);
             }
@@ -169,7 +177,6 @@ static void convolution(uint64_t *left, uint64_t *right, size_t length,
 static void clear_transform(transform *plan)
 {
     free(plan->powers);
-    free(plan->inverse_powers);
 }
 
 typedef struct {
@@ -212,7 +219,7 @@ uint64_t f3_rns_bytes(const f3_context *c)
     const struct f3_rns *rns = c->rns;
     if (!rns) return 0;
     uint64_t total = sizeof(*rns) + rns->length *
-        (2 * sizeof(uint64_t) + sizeof(double_word) + rns->count * sizeof(multiplier));
+        (2 * sizeof(uint64_t) + sizeof(double_word) + rns->count * (sizeof(multiplier) / 2));
     total += (uint64_t)rns->product[0]._mp_alloc * sizeof(mp_limb_t);
     for (size_t i = 0; i < rns->count; ++i) {
         total += (uint64_t)rns->plans[i].coefficient[0]._mp_alloc * sizeof(mp_limb_t);

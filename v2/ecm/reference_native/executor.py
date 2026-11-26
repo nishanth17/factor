@@ -2,6 +2,7 @@
 
 import threading
 
+from ...execution.allocation import HandoffRequiredError
 from ...execution.budget import BudgetExhaustedError
 from ...execution.worker_contract import Manifest, digest, integer
 from ..workers import WorkerRun, arithmetic_options
@@ -183,6 +184,7 @@ class ReferenceECMExecutor:
         polynomial_work = discarded_polynomial_work = 0
         offset = 0
         factor, reason, saved = None, "curves_exhausted", {}
+        handoff = False
         for tier, (b1, b2, quota) in enumerate(manifest.tiers):
             decision = dict(tier=tier, b1=b1, b2=b2, quota=quota)
             decisions.append(decision)
@@ -208,6 +210,8 @@ class ReferenceECMExecutor:
                 decision.update(completed=0, progress="not-reached")
                 continue
 
+            owner = None
+            before = budget.used
             try:
                 budget.consume(0)
                 with NativeECM(b1, b2, budget, **settings) as owner:
@@ -224,13 +228,17 @@ class ReferenceECMExecutor:
                         budget,
                         checkpoint=search,
                     )
-                    native_entries += owner.entries
-                    peak_workers = max(peak_workers, owner.peak_workers)
-                    discarded_actions += owner.discarded_actions
-                    polynomial_work += owner.polynomial_work
-                    discarded_polynomial_work += (
-                        owner.discarded_polynomial_work
-                    )
+            except HandoffRequiredError as error:
+                reason, handoff = str(error), True
+                completed, saturated = (
+                    owner._settled_prefix if owner is not None else (0, 0)
+                )
+                decision.update(
+                    completed=completed,
+                    saturated=saturated,
+                    incurred_actions=budget.used - before,
+                    progress=reason,
+                )
             except BudgetExhaustedError as error:
                 reason = str(error)
                 saved = self._save(manifest, tier, search, builds)
@@ -245,6 +253,15 @@ class ReferenceECMExecutor:
                 if result.checkpoint is not None:
                     saved = self._save(
                         manifest, tier, result.checkpoint, builds
+                    )
+            finally:
+                if owner is not None:
+                    native_entries += owner.entries
+                    peak_workers = max(peak_workers, owner.peak_workers)
+                    discarded_actions += owner.discarded_actions
+                    polynomial_work += owner.polynomial_work
+                    discarded_polynomial_work += (
+                        owner.discarded_polynomial_work
                     )
             search = None
 
@@ -283,11 +300,14 @@ class ReferenceECMExecutor:
                 if "polynomial" in builds
                 else None
             )
+        stats = {"ecm_execution": execution}
+        if handoff:
+            stats["pretest_handoff"] = True
         return WorkerRun(
             divisor=factor,
             reason=reason,
             checkpoint=saved,
-            stats={"ecm_execution": execution},
+            stats=stats,
             resource_stop=budget.stop,
         )
 

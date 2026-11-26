@@ -14,6 +14,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   explicit direct polynomial codec.
 - Use transposed final evaluation in the explicit direct codec.
 - Offer an explicit RNS codec for exact cyclic middle products.
+- Share forward and inverse RNS powers within each prime's table. Preserve
+  the paid native curve progress in portfolio handoff receipts.
 - Allow explicit ECM time/work ceilings for cofactors with a configured
   native SIQS route. Record complete outcomes and admission in the
   portfolio receipt.

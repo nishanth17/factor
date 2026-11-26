@@ -49,7 +49,8 @@ The [experimental native ECM search](ecm/reference_native/README.md)
 accepts explicit Suyama curve batches through Python and C and can be selected
 through the portfolio's executor interface. The executor accepts explicit
 paired wheels and polynomial continuation geometry for selected numerical
-tiers and records each active native build in the portfolio receipt.
+tiers, including exact RNS middle products as a codec choice. The portfolio
+receipt records each active native build and the paid prefix at pretest handoff.
 
 ## Python usage
 
