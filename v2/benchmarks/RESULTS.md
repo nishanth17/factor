@@ -174,6 +174,22 @@ parameters per modulus and two launches per cell. The new codec
 changes representation transport only and leaves numerical defaults
 unchanged.
 
+## B4c deep 30-digit factors and fixed-point parameter 2
+
+At B1=1 million and B2=800 million, the direct polynomial codec and
+pinned degree-one GMP-ECM find the same two factors on curves 14 and 4
+of the same fresh 60- and 80-digit inputs. The other four inputs,
+including both 100-digit inputs, exhaust the 40-curve quota in each
+arm. Both arms issue 178 curves. B4c needs 21–30% longer on the four
+complete misses. The B4c successes occur in stages two and one.
+Degree-one polynomial coverage and stage-two geometry can differ.
+
+The explicit parameter-2 family matches GMP-ECM's stage-one affine
+points on 18 assignments and an independent affine coefficient
+calculation. At B1=250000 its fixed-point ladder takes 92/116/135 ms
+at 60/80/100 digits versus 102/129/152 ms for the Suyama control.
+The distinct families require a separate first-factor comparison.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

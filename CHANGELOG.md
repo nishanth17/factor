@@ -3,6 +3,17 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c explicit reference-native ECM (25 November 2026)
+
+- Add a separate C/GMP ECM owner with exact scalar and pthread batches,
+  paired and polynomial continuation, cooperative stops and checked resume.
+- Expose paired geometry, direct polynomial coefficient transport and
+  fixed-point curve families for explicit comparison. Keep the existing
+  automatic ECM and SIQS policies.
+- Allow explicit ECM time/work ceilings for cofactors with a configured
+  native SIQS route. Record complete outcomes and admission in the
+  portfolio receipt.
+
 ## B5a explicit native SIQS (25 November 2026)
 
 - Package complete 60/70/80/90-digit native recipes behind explicit API/CLI

@@ -45,9 +45,8 @@ static void start_one(ref_batch *c)
     c->phase = REF_ONE;
 }
 
-static bool square_guard(ref_batch *c, mpz_srcptr value)
+static bool record_curve_guard(ref_batch *c)
 {
-    mpz_gcd(c->factor, value, c->n);
     if (mpz_cmp(c->factor, c->n) == 0) {
         c->saturated = true;
     } else if (mpz_cmp_ui(c->factor, 1) > 0) {
@@ -58,10 +57,33 @@ static bool square_guard(ref_batch *c, mpz_srcptr value)
     return false;
 }
 
-static void square_base(ref_batch *c)
+static bool square_guard(ref_batch *c, mpz_srcptr value)
+{
+    mpz_gcd(c->factor, value, c->n);
+    return record_curve_guard(c);
+}
+
+static bool encoded_guard(ref_batch *c, const ref_residue *value)
+{
+    ref_gcd(c->factor, value, c->n, &c->mod);
+    return record_curve_guard(c);
+}
+
+static void fixed_base_point(ref_batch *c)
 {
     c->point.z = c->mod.one;
     ref_add(&c->point.x, &c->mod.one, &c->mod.one, &c->mod);
+}
+
+static void start_fixed_base(ref_batch *c)
+{
+    fixed_base_point(c);
+    start_one(c);
+    if (c->plan->exponent) {
+        ref_double(&c->previous, &c->point, &c->a24, &c->mod);
+        c->position = mpz_sizeinbase(c->plan->exponent, 2) - 1;
+        c->phase = REF_ONE_BATCH;
+    }
 }
 
 static void setup_batch_square(ref_batch *c, uint64_t sigma)
@@ -94,12 +116,39 @@ static void setup_batch_square(ref_batch *c, uint64_t sigma)
 
     c->a24.dyadic_numerator = numerator;
     ref_mul_dyadic(&c->a24.encoded, &c->mod.one, numerator, &c->mod);
-    square_base(c);
-    start_one(c);
-    if (c->plan->exponent) {
-        ref_double(&c->previous, &c->point, &c->a24, &c->mod);
-        c->position = mpz_sizeinbase(c->plan->exponent, 2) - 1;
-        c->phase = REF_ONE_BATCH;
+    start_fixed_base(c);
+}
+
+static void setup_batch_2(ref_batch *c, uint64_t sigma)
+{
+    ref_residue *d = &c->a24.encoded;
+    int result = ref_batch_2_coefficient(c, sigma, d);
+    if (result == -2) {
+        c->status = REF_ECM_ERROR;
+        return;
+    }
+    if (result) {
+        c->saturated = result < 0;
+        complete(c, result > 0, 0);
+        return;
+    }
+
+    /* d=0 or 1 is singular; 1+8*d is the twist factor at (2:1).
+     * Check these separately to recover proper divisors of simultaneous zeros. */
+    ref_residue delta, twist;
+    ref_sub(&delta, d, &c->mod.one, &c->mod);
+    ref_add(&twist, d, d, &c->mod);
+    ref_add(&twist, &twist, &twist, &c->mod);
+    ref_add(&twist, &twist, &twist, &c->mod);
+    ref_add(&twist, &twist, &c->mod.one, &c->mod);
+    if (encoded_guard(c, d) || encoded_guard(c, &delta) ||
+        encoded_guard(c, &twist)) {
+        return;
+    }
+    if (c->saturated) {
+        complete(c, false, 0);
+    } else {
+        start_fixed_base(c);
     }
 }
 
@@ -110,8 +159,12 @@ static void setup(ref_batch *c)
     unsigned long sigma = (unsigned long)c->sigmas[c->progress.completed];
     c->saturated = c->direct = c->two_ready = false;
     c->a24.dyadic_numerator = 0;
-    if (c->plan->batch_square) {
+    if (c->plan->family == REF_BATCH_SQUARE) {
         setup_batch_square(c, sigma);
+        return;
+    }
+    if (c->plan->family == REF_BATCH_2) {
+        setup_batch_2(c, sigma);
         return;
     }
 
@@ -222,7 +275,7 @@ static void stage_one_batch(ref_batch *c)
     } else if (result < 0) {
         /* A whole-exponent GCD can hide distinct proper factors. Restore
          * the original point and use the existing ordered prime recovery. */
-        square_base(c);
+        fixed_base_point(c);
         start_one(c);
     } else {
         c->two_ready = true;

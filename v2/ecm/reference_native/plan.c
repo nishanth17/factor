@@ -172,9 +172,9 @@ ref_plan *ref_plan_create_wide(uint32_t b1, uint32_t b2,
     return ref_plan_create_wide_codec(b1, b2, wheel, block, 0);
 }
 
-ref_plan *ref_plan_create_batch_square(uint32_t b1, uint32_t b2,
-                                      uint32_t wheel, uint32_t block,
-                                      unsigned codec)
+static ref_plan *fixed_base_plan(uint32_t b1, uint32_t b2, uint32_t wheel,
+                                 uint32_t block, unsigned codec,
+                                 ref_curve_family family)
 {
     if (!wheel && (block || codec)) {
         return NULL;
@@ -182,9 +182,16 @@ ref_plan *ref_plan_create_batch_square(uint32_t b1, uint32_t b2,
     ref_plan *plan = wheel ? ref_plan_create_wide_codec(b1, b2, wheel, block, codec)
                            : ref_plan_create(b1, b2);
     if (plan) {
-        plan->batch_square = true;
+        plan->family = family;
     }
     return plan;
+}
+
+ref_plan *ref_plan_create_batch_square(uint32_t b1, uint32_t b2,
+                                      uint32_t wheel, uint32_t block,
+                                      unsigned codec)
+{
+    return fixed_base_plan(b1, b2, wheel, block, codec, REF_BATCH_SQUARE);
 }
 
 static void prime_power_product(mpz_ptr out, const ref_prime_power *powers,
@@ -209,11 +216,8 @@ static void prime_power_product(mpz_ptr out, const ref_prime_power *powers,
     mpz_clear(upper);
 }
 
-ref_plan *ref_plan_create_batch_ladder(uint32_t b1, uint32_t b2,
-                                      uint32_t wheel, uint32_t block,
-                                      unsigned codec)
+static ref_plan *with_exponent(ref_plan *plan)
 {
-    ref_plan *plan = ref_plan_create_batch_square(b1, b2, wheel, block, codec);
     if (!plan) {
         return NULL;
     }
@@ -225,4 +229,22 @@ ref_plan *ref_plan_create_batch_ladder(uint32_t b1, uint32_t b2,
     mpz_init(plan->exponent);
     prime_power_product(plan->exponent, plan->one, plan->one_count);
     return plan;
+}
+
+ref_plan *ref_plan_create_batch_ladder(uint32_t b1, uint32_t b2,
+                                      uint32_t wheel, uint32_t block,
+                                      unsigned codec)
+{
+    return with_exponent(ref_plan_create_batch_square(b1, b2, wheel, block, codec));
+}
+
+ref_plan *ref_plan_create_batch_2(uint32_t b1, uint32_t b2,
+                                 uint32_t wheel, uint32_t block,
+                                 unsigned codec, unsigned ladder)
+{
+    if (ladder > 1) {
+        return NULL;
+    }
+    ref_plan *plan = fixed_base_plan(b1, b2, wheel, block, codec, REF_BATCH_2);
+    return ladder ? with_exponent(plan) : plan;
 }

@@ -53,6 +53,10 @@ ref_plan *ref_plan_create_batch_square(uint32_t b1, uint32_t b2,
 ref_plan *ref_plan_create_batch_ladder(uint32_t b1, uint32_t b2,
                                       uint32_t wheel, uint32_t block,
                                       unsigned codec);
+/* Batch parameter 2 uses the fixed-point ladder when ladder is 1. */
+ref_plan *ref_plan_create_batch_2(uint32_t b1, uint32_t b2,
+                                 uint32_t wheel, uint32_t block,
+                                 unsigned codec, unsigned ladder);
 void ref_plan_destroy(ref_plan *plan);
 ref_batch *ref_batch_create(void);
 void ref_batch_destroy(ref_batch *batch);

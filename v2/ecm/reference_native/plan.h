@@ -17,6 +17,10 @@ typedef struct {
     uint32_t prime, power;
 } ref_prime_power;
 
+typedef enum {
+    REF_SUYAMA, REF_BATCH_SQUARE, REF_BATCH_2,
+} ref_curve_family;
+
 struct ref_plan {
     ref_prime_power *one;
     mpz_ptr exponent;
@@ -24,12 +28,12 @@ struct ref_plan {
     size_t one_count, two_count;
     uint32_t paired_wheel, b1, wide_b2, wheel, block;
     unsigned codec;
-    bool batch_square;
+    ref_curve_family family;
 };
 
 static inline bool ref_sigma_valid(const ref_plan *plan, uint64_t sigma)
 {
-    return sigma >= 6 && (!plan->batch_square || sigma <= UINT32_MAX);
+    return sigma >= 6 && (plan->family != REF_BATCH_SQUARE || sigma <= UINT32_MAX);
 }
 
 static inline uint32_t ref_wheel_center(uint32_t prime, uint32_t wheel)

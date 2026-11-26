@@ -49,6 +49,9 @@ struct ref_batch {
 
 ref_batch *ref_batch_create_capacity(size_t capacity);
 int ref_batch_reserve_babies(ref_batch *batch, const ref_plan *plan);
+/* Returns 0 for a coefficient, 1 for a proper factor, -1 for saturation,
+ * or -2 for a checked conversion failure. */
+int ref_batch_2_coefficient(ref_batch *batch, uint64_t sigma, ref_residue *d);
 void ref_curve_action(ref_batch *batch);
 #ifdef REF_WITH_POLYNOMIAL
 ref_status ref_wide_begin(ref_batch *batch);

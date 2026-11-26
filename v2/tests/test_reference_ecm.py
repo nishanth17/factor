@@ -91,6 +91,22 @@ class NativeReferenceTests(unittest.TestCase):
             self.assertGreater(budget.used, 2)
             self.assertEqual(factor.factor * factor.cofactor, n)
 
+    def test_batch_2_recovers_nonunit_parameter_denominators(self):
+        budget = self.budget()
+        with NativeECM(
+            11, 11, budget, curve_family="batch-2", stage_one="batch-ladder"
+        ) as owner:
+            # On y^2 = x^3 + 36, these multiples kill opposite parts of
+            # the parameter map. Check the divisor before using its inverse.
+            for prime, sigma in ((11, 8), (43, 7)):
+                with self.subTest(prime=prime, sigma=sigma):
+                    n = prime * 1_000_000_007
+                    split = owner.run(n, [sigma], budget)
+                    self.assertEqual(
+                        (split.factor, split.factor_stage), (prime, 0)
+                    )
+                    self.assertEqual(split.factor * split.cofactor, n)
+
     def test_closing_one_checked_image_keeps_another_owner_usable(self):
         budget = self.budget()
         with NativeECM(11, 47, budget) as remaining:

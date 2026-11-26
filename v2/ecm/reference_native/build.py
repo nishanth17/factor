@@ -14,6 +14,7 @@ WIDE_BUILD = BUILD / "polynomial"
 LIBRARY = "libfactor_ecm_reference.dylib"
 WIDE_LIBRARY = "libfactor_ecm_reference_polynomial.dylib"
 C_SOURCES = (
+    "auxiliary.c",
     "batch.c",
     "curve.c",
     "plan.c",

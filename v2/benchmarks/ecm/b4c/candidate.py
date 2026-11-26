@@ -6,6 +6,7 @@ import sys
 import time
 
 from ....ecm.reference_native.owner import (
+    CURVE_FAMILIES,
     PAIRED_WHEELS,
     WIDE_CODECS,
     NativeECM,
@@ -29,7 +30,7 @@ def main():
         "--paired-wheel", type=int, choices=PAIRED_WHEELS, default=210
     )
     parser.add_argument(
-        "--curve-family", choices=("suyama", "batch-square"), default="suyama"
+        "--curve-family", choices=CURVE_FAMILIES, default="suyama"
     )
     parser.add_argument(
         "--stage-one",

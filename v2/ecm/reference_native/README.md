@@ -47,8 +47,14 @@ setup and retains the same stage-one prime powers. Its limb-size
 numerator speeds up doubling. Suyama remains the default and the
 portfolio assignment policy.
 
-With batch-square curves, `stage_one="batch-ladder"` selects a retained
-LCM of the stage-one prime powers. The fixed starting point reduces the
+Select `curve_family="batch-2"` for the fixed point `(2 : 1)` with
+the GMP-ECM parameter-2 curve map. Its auxiliary curve is
+`y**2 = x**3 + 36` with generator `(-3, 3)`. The implementation
+checks Jacobian denominators and uses the homogeneous parameter map
+with one modular inverse.
+
+For either fixed-point family, `stage_one="batch-ladder"` selects a
+retained LCM of the stage-one prime powers. The starting point reduces the
 cost of differential addition. The owner advances the ladder in bounded
 groups of bits. A saturated whole-exponent GCD replays the existing
 ordered prime-power recovery from the original point. The curve family
