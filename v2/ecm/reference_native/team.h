@@ -1,0 +1,26 @@
+#ifndef FACTOR_REFERENCE_ECM_TEAM_H
+#define FACTOR_REFERENCE_ECM_TEAM_H
+
+#include "transport.h"
+
+#define REF_MAX_WORKERS 16u
+
+typedef struct ref_team ref_team;
+
+/* The caller owns the team and its immutable borrowed plan. Calls on a team
+ * do not overlap except ref_team_cancel during ref_team_step. */
+ref_team *ref_team_create(unsigned workers);
+void ref_team_destroy(ref_team *team);
+int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
+                         const unsigned char *n, size_t nbytes,
+                         const uint64_t *sigmas, size_t count);
+ref_status ref_team_step(ref_team *team, unsigned actions, unsigned millis,
+                         ref_progress *progress);
+void ref_team_cancel(ref_team *team);
+void ref_team_abandon(ref_team *team);
+size_t ref_team_factor_bytes(const ref_team *team,
+                             unsigned char out[REF_INTEGER_BYTES]);
+unsigned ref_team_peak_workers(const ref_team *team);
+uint64_t ref_team_discarded_actions(const ref_team *team);
+
+#endif

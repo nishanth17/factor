@@ -5,18 +5,19 @@ import threading
 from ...execution.budget import BudgetExhaustedError
 from ...execution.worker_contract import Manifest, digest, integer
 from ..workers import WorkerRun, arithmetic_options
-from .owner import MAX_B2, NativeECM
+from .owner import MAX_B2, MAX_WORKERS, NativeECM
 
-VERSION = "reference-native-portfolio-v1"
+VERSION = "reference-native-portfolio-v2"
 BACKEND = "reference-native"
 
 
 class ReferenceECMExecutor:
     """Use the portfolio's assignment stream and release ECM before handoff."""
 
-    def __init__(self, *, seed=0):
+    def __init__(self, *, seed=0, workers=1):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
-        self.identity = digest([VERSION, self.seed])
+        self.workers = integer(workers, "workers", 1, MAX_WORKERS)
+        self.identity = digest([VERSION, self.seed, self.workers])
         self.lock = threading.Lock()
 
     def run(self, n, *, config, budget, lineage="root", checkpoint=None):
@@ -33,8 +34,8 @@ class ReferenceECMExecutor:
             )
         if any(b2 > MAX_B2 for _, b2, quota in config.ecm_tiers if quota):
             raise ValueError("reference ECM B2 exceeds the supported range")
-        if self.identity != digest([VERSION, self.seed]):
-            raise ValueError("reference ECM executor seed changed")
+        if self.identity != digest([VERSION, self.seed, self.workers]):
+            raise ValueError("reference ECM executor configuration changed")
         if not self.lock.acquire(blocking=False):
             raise RuntimeError("reference ECM executor is active")
         try:
@@ -71,7 +72,8 @@ class ReferenceECMExecutor:
     def _run(self, manifest, budget, checkpoint):
         start_tier, search, build = self._resume(manifest, checkpoint)
         decisions = []
-        native_entries, offset = 0, 0
+        native_entries, peak_workers, discarded_actions = 0, 0, 0
+        offset = 0
         factor, reason, saved = None, "curves_exhausted", {}
         for tier, (b1, b2, quota) in enumerate(manifest.tiers):
             decision = dict(tier=tier, b1=b1, b2=b2, quota=quota)
@@ -86,7 +88,7 @@ class ReferenceECMExecutor:
 
             try:
                 budget.consume(0)
-                with NativeECM(b1, b2, budget) as owner:
+                with NativeECM(b1, b2, budget, workers=self.workers) as owner:
                     if build is not None and owner.build != build:
                         raise ValueError(
                             "reference ECM portfolio build changed"
@@ -102,6 +104,8 @@ class ReferenceECMExecutor:
                         checkpoint=search,
                     )
                     native_entries += owner.entries
+                    peak_workers = max(peak_workers, owner.peak_workers)
+                    discarded_actions += owner.discarded_actions
             except BudgetExhaustedError as error:
                 reason = str(error)
                 saved = self._save(manifest, tier, search, build)
@@ -122,10 +126,11 @@ class ReferenceECMExecutor:
         execution = dict(
             requested=BACKEND,
             backend=BACKEND,
-            implementation="reference-scalar",
-            topology="scalar",
-            workers=1,
-            actual_workers=int(native_entries > 0),
+            implementation="reference-native",
+            topology="scalar" if self.workers == 1 else "threads",
+            workers=self.workers,
+            actual_workers=peak_workers,
+            discarded_actions=discarded_actions,
             native_entries=native_entries,
             build=None if build is None else {"library_sha256": build},
             reason="explicit_executor",

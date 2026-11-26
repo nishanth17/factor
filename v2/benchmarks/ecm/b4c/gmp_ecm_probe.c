@@ -2,6 +2,7 @@
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 #include <gmp.h>
@@ -31,10 +32,11 @@ static unsigned long number(const char *text)
 
 int main(int argc, char **argv)
 {
-    if (argc != 4) {
-        fprintf(stderr, "usage: gmp_ecm_probe B1 B2 REPR < cases\n");
+    if (argc != 4 && (argc != 5 || strcmp(argv[4], "--first") != 0)) {
+        fprintf(stderr, "usage: gmp_ecm_probe B1 B2 REPR [--first] < cases\n");
         return 2;
     }
+    int first_factor = argc == 5;
     unsigned long b1 = number(argv[1]), b2 = number(argv[2]);
     unsigned long repr = number(argv[3]);
     if (b1 < 2 || (b2 != 0 && b2 < b1) || repr > 4) {
@@ -88,6 +90,9 @@ int main(int argc, char **argv)
                    sigma, preparation, wall, cpu, outcome, factor, params->x);
         if (outcome < 0) {
             result = 1;
+            break;
+        }
+        if (first_factor && outcome > 0 && mpz_cmp(factor, n) < 0) {
             break;
         }
     }

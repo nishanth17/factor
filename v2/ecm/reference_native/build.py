@@ -17,9 +17,18 @@ C_SOURCES = (
     "plan.c",
     "point.c",
     "residue.c",
+    "team.c",
     "transport.c",
 )
-HEADERS = ("curve.h", "ecm.h", "plan.h", "point.h", "residue.h", "transport.h")
+HEADERS = (
+    "curve.h",
+    "ecm.h",
+    "plan.h",
+    "point.h",
+    "residue.h",
+    "team.h",
+    "transport.h",
+)
 
 
 def sha(path):
@@ -55,6 +64,7 @@ def main():
             "-Wextra",
             "-Werror",
             "-dynamiclib",
+            "-pthread",
             "-Wl,-install_name,@rpath/" + LIBRARY,
             "-I" + str(header.parent),
             *(str(SOURCE / name) for name in C_SOURCES),

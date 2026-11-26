@@ -16,10 +16,12 @@ from .build import BUILD, LIBRARY, sha, source_hashes
 
 MAX_B2 = 10_000_000
 MAX_CURVES = 4096
+MAX_WORKERS = 16
 CHECKPOINT_VERSION = "reference-ecm-scalar-v1"
 CDEF = """
 typedef struct ref_plan ref_plan;
 typedef struct ref_batch ref_batch;
+typedef struct ref_team ref_team;
 typedef struct {
     uint64_t actions;
     uint64_t completed;
@@ -38,6 +40,15 @@ int ref_batch_begin_bytes(ref_batch *, const ref_plan *, const unsigned char *,
                           size_t, const uint64_t *, size_t);
 int ref_batch_step(ref_batch *, unsigned, unsigned, ref_progress *);
 size_t ref_batch_factor_bytes(const ref_batch *, unsigned char *);
+ref_team *ref_team_create(unsigned);
+void ref_team_destroy(ref_team *);
+void ref_team_abandon(ref_team *);
+int ref_team_begin_bytes(ref_team *, const ref_plan *, const unsigned char *,
+                         size_t, const uint64_t *, size_t);
+int ref_team_step(ref_team *, unsigned, unsigned, ref_progress *);
+size_t ref_team_factor_bytes(const ref_team *, unsigned char *);
+unsigned ref_team_peak_workers(const ref_team *);
+uint64_t ref_team_discarded_actions(const ref_team *);
 """
 
 
@@ -96,6 +107,7 @@ def _restore(checkpoint, identity, budget):
     )
     if (
         not isinstance(payload, dict)
+        or set(payload) != {"identity", "completed", "saturated", "charges"}
         or checkpoint.get("version") != CHECKPOINT_VERSION
         or checkpoint.get("digest") != digest(payload)
         or payload.get("identity") != identity
@@ -108,7 +120,11 @@ def _restore(checkpoint, identity, budget):
     if not saturated <= completed < identity["curves"]:
         raise ValueError("invalid reference ECM checkpoint progress")
     charges = payload["charges"]
-    if charges.get("resource_version") != RESOURCE_VERSION:
+    if (
+        not isinstance(charges, dict)
+        or set(charges) != {"resource_version", "work", "wall", "cpu"}
+        or charges["resource_version"] != RESOURCE_VERSION
+    ):
         raise ValueError("reference ECM checkpoint resources changed")
     budget.restore_charges(
         work=charges["work"], wall=charges["wall"], cpu=charges["cpu"]
@@ -117,30 +133,46 @@ def _restore(checkpoint, identity, budget):
 
 
 class NativeECM:
-    """Use one checked native image and a reusable immutable numerical plan.
+    """Use a checked native image, immutable plan and worker-owned scratch.
 
     This owner permits one active search. Budget polling occurs between
     bounded native slices, including before publishing completed work.
     """
 
-    def __init__(self, b1, b2, budget):
+    def __init__(self, b1, b2, budget, *, workers=1):
+        require_integer(workers, "ECM workers", 1)
+        if workers > MAX_WORKERS:
+            raise ValueError(
+                f"reference ECM supports up to {MAX_WORKERS} workers"
+            )
         require_integer(b1, "B1", 2)
         require_integer(b2, "B2", b1)
         if b2 > MAX_B2:
             raise ValueError(f"reference ECM supports B2 up to {MAX_B2}")
 
-        self.b1, self.b2 = b1, b2
+        self.b1, self.b2, self.workers = b1, b2, workers
         self.entries = 0
+        self.peak_workers = self.discarded_actions = 0
         self.lock = threading.Lock()
         budget.consume(0)
         self.ffi, self.lib, self.build = _build()
         self.plan = self.batch = self.ffi.NULL
+        family = "batch" if workers == 1 else "team"
         try:
+            self.destroy = getattr(self.lib, f"ref_{family}_destroy")
+            self.abandon = getattr(self.lib, f"ref_{family}_abandon")
+            self.begin = getattr(self.lib, f"ref_{family}_begin_bytes")
+            self.step = getattr(self.lib, f"ref_{family}_step")
+            self.factor_bytes = getattr(self.lib, f"ref_{family}_factor_bytes")
             budget.consume(0)
             self.plan = self.lib.ref_plan_create(b1, b2)
             if self.plan == self.ffi.NULL:
                 raise MemoryError("reference ECM plan allocation failed")
-            self.batch = self.lib.ref_batch_create()
+            self.batch = (
+                self.lib.ref_batch_create()
+                if workers == 1
+                else self.lib.ref_team_create(workers)
+            )
             if self.batch == self.ffi.NULL:
                 raise MemoryError("reference ECM scratch allocation failed")
             budget.publication()
@@ -157,11 +189,13 @@ class NativeECM:
     def close(self):
         with self.lock:
             if self.lib is not None:
-                self.lib.ref_batch_destroy(self.batch)
+                if self.batch != self.ffi.NULL:
+                    self.destroy(self.batch)
                 self.lib.ref_plan_destroy(self.plan)
                 self.plan = self.batch = self.ffi.NULL
                 self.ffi.dlclose(self.lib)
-                self.lib = None
+                self.lib = self.destroy = self.abandon = None
+                self.begin = self.step = self.factor_bytes = None
 
     def run(self, n, sigmas, budget, *, checkpoint=None):
         require_integer(n, "modulus", 3)
@@ -186,6 +220,7 @@ class NativeECM:
                 b1=self.b1,
                 b2=self.b2,
                 curves=len(stream),
+                workers=self.workers,
                 stream=digest(stream),
             )
             completed, saturated = (0, 0)
@@ -198,6 +233,7 @@ class NativeECM:
         batch = self.batch
         start, initial_saturated = completed, saturated
         work = 0
+        self.peak_workers = self.discarded_actions = 0
         work_ceiling = (
             budget.policy.pretest_work
             if isinstance(budget, PretestBudget)
@@ -207,7 +243,7 @@ class NativeECM:
             budget.consume(0)
             encoded = n.to_bytes((n.bit_length() + 7) // 8, "big")
             with ffi.new("uint64_t[]", stream[start:]) as sigmas:
-                status = library.ref_batch_begin_bytes(
+                status = self.begin(
                     batch,
                     self.plan,
                     encoded,
@@ -220,15 +256,13 @@ class NativeECM:
             with ffi.new("ref_progress *") as progress:
                 while True:
                     budget.consume(0)
-                    quantum = 1024
+                    quantum = 1024 * self.workers
                     if work_ceiling is not None:
                         quantum = min(quantum, work_ceiling - budget.used)
                         if quantum <= 0:
                             # The stage must hand off before another action.
                             budget.consume(1)
-                    status = library.ref_batch_step(
-                        batch, quantum, 4, progress
-                    )
+                    status = self.step(batch, quantum, 4, progress)
                     self.entries += 1
                     actions = int(progress.actions)
                     if actions < work:
@@ -275,7 +309,14 @@ class NativeECM:
         except BudgetExhaustedError as error:
             reason = str(error)
         finally:
-            library.ref_batch_abandon(batch)
+            if self.workers > 1 and work:
+                self.peak_workers = int(library.ref_team_peak_workers(batch))
+                self.discarded_actions = int(
+                    library.ref_team_discarded_actions(batch)
+                )
+            else:
+                self.peak_workers = int(work > 0)
+            self.abandon(batch)
 
         payload = dict(
             identity=identity,
@@ -292,7 +333,7 @@ class NativeECM:
 
     def _factor_result(self, batch, n, completed, saturated, progress, start):
         with self.ffi.new("unsigned char[128]") as out:
-            count = self.lib.ref_batch_factor_bytes(batch, out)
+            count = self.factor_bytes(batch, out)
             if not 1 <= count <= 128 or not out[0]:
                 raise ArithmeticError("invalid reference ECM factor encoding")
             factor = int.from_bytes(self.ffi.buffer(out, count), "big")

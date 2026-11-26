@@ -71,6 +71,31 @@ class NativeReferenceTests(unittest.TestCase):
             result = owner.run(n, [8], budget)
         self.assertEqual((result.factor, result.factor_stage), (1301, 2))
 
+    def test_pthread_curves_match_serial_completed_work(self):
+        n = 440054034826859056921224347106145832973598799449799064289819
+        stream = [
+            random.Random(seed).randrange(6, 2**63) for seed in range(20, 29)
+        ]
+        outcomes = []
+        for workers in (1, 4):
+            budget = self.budget()
+            with NativeECM(1000, 10_000, budget, workers=workers) as owner:
+                result = owner.run(n, stream, budget)
+                self.assertEqual(result.reason, "curves_exhausted")
+                self.assertEqual(owner.peak_workers, workers)
+                self.assertEqual(owner.discarded_actions, 0)
+                outcomes.append((result, budget.used))
+        self.assertEqual(outcomes[0], outcomes[1])
+
+    def test_pthread_success_retires_prefix_and_charges_discarded_work(self):
+        budget = self.budget()
+        with NativeECM(11, 47, budget, workers=4) as owner:
+            result = owner.run(101 * 1009, [808, 8072], budget)
+            self.assertEqual((result.completed, result.factor), (1, 101))
+            self.assertEqual(owner.peak_workers, 2)
+            self.assertEqual(owner.discarded_actions, 1)
+            self.assertEqual(budget.used, 2)
+
     def test_interruption_preserves_work_and_rejects_changed_stream(self):
         n = 440054034826859056921224347106145832973598799449799064289819
         stream = [5157293332585384241, 5157293332585384241]

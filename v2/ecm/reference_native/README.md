@@ -1,6 +1,6 @@
 # Experimental native ECM
 
-The standalone scalar search owns Suyama setup, both stages, nonunit recovery
+The standalone native search owns Suyama setup, both stages, nonunit recovery
 and curve batches in C. The public C entry points are in [ecm.h](ecm.h).
 [transport.h](transport.h) provides an unsigned big-endian boundary for PyPy.
 Plans contain the exact stage-one prime powers and stage-two primes. Each
@@ -29,13 +29,20 @@ assert (result.factor or 1) * result.cofactor == n
 
 The initial bounds are odd moduli from 3 through 1024 bits, inclusive
 (2 le B_1 le B_2 le 10^7), and up to 4096 explicit sigma values per batch.
-One owner executes serially. A split returns a proper divisor and its quotient.
-An exhausted or interrupted search returns the unresolved cofactor. The ECM
+One worker is selected unless the caller passes `workers=2..16`.
+The pthread option uses separate curve scratch for every worker and shares the
+immutable plan. It settles each native slice in the caller before publishing a
+contiguous prefix. If several curves find factors, the first curve in the
+stream wins. Work from later curves stays charged. Idle threads park and the
+owner joins them on close.
+
+A split returns a proper divisor and its quotient. An exhausted or interrupted
+search returns the unresolved cofactor. The ECM
 search makes no primality classification.
 
 Resume passes `checkpoint=result.checkpoint`, the same input and entire sigma
 stream, and a budget with sufficient cumulative wall, CPU and RSS allowance.
-The receipt binds the build, input, bounds, stream and completed prefix. An
+The receipt binds the build, input, bounds, stream, worker count and prefix. An
 incomplete curve restarts from setup, and saved work, wall and CPU charges
 carry over. The library checks root resources between slices and before
 publication. Each slice targets four milliseconds. Initial plan creation and
@@ -53,11 +60,11 @@ Denominator checks can expose additional proper divisors, and recoverable
 exceptional coordinates can change the stage that first exposes a split.
 ## Portfolio use
 
-Supply `ReferenceECMExecutor(seed=...)` as the explicit `ecm_executor` to
-`factorize_bounded`. The executor uses the existing manifest's curve
+Supply `ReferenceECMExecutor(seed=..., workers=...)` as the explicit
+`ecm_executor` to `factorize_bounded`. The executor uses the existing manifest's curve
 assignments and releases its native state at the end of each tier. The
 portfolio's usual preprocessing, certainty, checked split and fallback
 logic apply. `run.ecm_execution` records the actual backend and tier
-progress. A portfolio resume requires the same executor seed and numerical
+progress. A portfolio resume requires the same executor settings and numerical
 configuration as the saved call. The executor follows an explicit
 `ECMAllocation` and charges native actions on the shared root ledger.

@@ -102,6 +102,26 @@ balanced fixtures. Uniform-input allocation and factor-size-dependent
 success rates remain open. Local runs and charges are tracked in
 `v2/audit/b4c/CURRENT.md`.
 
+## B4c explicit pthread curve batches
+
+The same 37 seeded failed-search curves run in each 1/2/4/8-worker arm
+at B1=10000 and B2=554000. All 2,664 curve executions complete and every
+batch charges the same 1,404,779 actions. The following are retained mean
+wall and aggregate CPU seconds per 37-curve batch on the exposed fixtures.
+
+| Digits | 1 worker wall / CPU | 2 workers wall / CPU | 4 workers wall / CPU | 8 workers wall / CPU |
+| --- | ---: | ---: | ---: | ---: |
+| 60 | 0.310 / 0.310 | 0.222 / 0.369 | 0.135 / 0.357 | 0.093 / 0.413 |
+| 80 | 0.393 / 0.393 | 0.299 / 0.511 | 0.194 / 0.538 | 0.138 / 0.651 |
+| 100 | 0.422 / 0.422 | 0.338 / 0.586 | 0.215 / 0.616 | 0.148 / 0.732 |
+
+Every selected count performed work in the same dispatch. The eight-worker
+latency result comes with higher aggregate CPU. Correctness checks verify
+stream-order factor publication and paid discarded work when two lanes find
+factors. The availability and scope of the explicit interface are documented
+in the [backend guide](../ecm/reference_native/README.md). Worker selection
+and complete-portfolio confirmation remain open.
+
 ## Native SIQS package and automatic admission (25 November 2026)
 
 The implementation is now under `v2/qs`. Fresh eligible SIQS stages prefer the

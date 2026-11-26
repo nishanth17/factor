@@ -3,6 +3,7 @@
 
 #include "../../ecm/reference_native/plan.h"
 #include "../../ecm/reference_native/residue.h"
+#include "../../ecm/reference_native/team.h"
 
 static void check_residue(mpz_ptr expected, mpz_ptr result, mpz_srcptr n,
                           const ref_residue *x, const ref_modulus *mod)
@@ -142,10 +143,38 @@ static void test_batch(void)
     ref_plan_destroy(plan);
 }
 
+static void test_team(void)
+{
+    ref_plan *plan = ref_plan_create(11, 47);
+    ref_team *team = ref_team_create(4);
+    assert(plan && team);
+    assert(!ref_team_create(1));
+
+    unsigned char n[] = {0x01, 0x8E, 0x15}; /* 101 * 1009 */
+    const uint64_t sigmas[] = {808, 8072};
+    ref_progress progress;
+    assert(ref_team_begin_bytes(team, plan, n, sizeof(n), sigmas, 2) == 0);
+    assert(ref_team_step(team, 4, 4, &progress) == REF_ECM_FACTOR);
+    assert(progress.completed == 1 && progress.outcome_curve == 0);
+    assert(progress.actions == 2 && ref_team_discarded_actions(team) == 1);
+    assert(ref_team_peak_workers(team) == 2);
+    unsigned char factor[REF_INTEGER_BYTES];
+    assert(ref_team_factor_bytes(team, factor) == 1 && factor[0] == 101);
+
+    assert(ref_team_begin_bytes(team, plan, n, sizeof(n), sigmas, 2) == 0);
+    ref_team_cancel(team);
+    assert(ref_team_step(team, 4, 4, &progress) == REF_ECM_CANCELLED);
+    assert(progress.actions == 0 && progress.completed == 0);
+    ref_team_abandon(team);
+    ref_team_destroy(team);
+    ref_plan_destroy(plan);
+}
+
 int main(void)
 {
     test_residues();
     test_paired_plan();
     test_batch();
+    test_team();
     return EXIT_SUCCESS;
 }
