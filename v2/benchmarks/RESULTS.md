@@ -28,6 +28,25 @@ The geometry and continuation coverage differ. Keep the paired plan at
 this depth. Polynomial continuation beyond the paired plan's capacity
 remains a separate experiment.
 
+## B4c shared ladder coordinates and wider continuation
+
+Sharing the sum and difference of the doubled point within each ladder
+step reduced B1=10000 stage-one time by 3.8–5.4% on the original cases
+and three fresh 60/80/100-digit moduli. Retained full curves at B2=554000
+took 9.46/11.17/12.51 ms on the original cases and 9.74/11.09/12.68 ms
+on the fresh cases. Fresh full-curve differences range from 0.2% to 3.4%.
+All issued curves completed with identical outcomes and action counts.
+The separate fixed-width interleaved Montgomery multiplication candidate
+was slower at all three widths and was removed.
+
+At B1=250000/B2=130000000, outside the paired plan's range, the direct
+F3 bridge completed degree-one curves at roughly 0.34/0.41 s on the
+80/100-digit fixtures. The pinned GMP-ECM reference took 0.18/0.22 s on
+the same requested bounds. Paired and polynomial geometry have different
+coverage. The wide screen verifies the native path's feasibility and
+prices failed curves. Factor-finding and polynomial budget integration
+remain open.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar
@@ -155,8 +174,9 @@ and complete-portfolio confirmation remain open.
 The first two uniform inputs per 60/80/100-digit band from
 [b12_f4_master_comparison_v1](inputs/corpora/b12_f4_master_comparison_v1.json)
 ran under full matched scalar ECM, skipped ECM, and global pretest caps for
-each backend. All outputs reconstruct. No input reached native SIQS. The
-global 120 ms cap lost a 60-digit completion because the surviving cofactor
+each backend. All outputs reconstruct. The pilot retained each call's
+last SIQS status, which can omit an earlier native split. The global
+120 ms cap lost a 60-digit completion because the surviving cofactor
 could only use Python SIQS. Full B4a/B4c completed that input in 0.185/0.196 s,
 while the capped and skipped routes censored at 16 s. Both full routes also
 censored on the second 60-digit input. The 450 ms cap completes both 80-digit

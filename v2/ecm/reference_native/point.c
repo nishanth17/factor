@@ -9,20 +9,44 @@ static void point_copy(ref_point *out, const ref_point *p, const ref_modulus *mo
     memcpy(out->z.limb, p->z.limb, bytes);
 }
 
+static void double_components(ref_point *out, ref_residue *sum,
+                              ref_residue *difference, const ref_residue *a24,
+                              const ref_modulus *mod)
+{
+    ref_residue delta, mixed;
+    ref_square(sum, sum, mod);
+    ref_square(difference, difference, mod);
+    ref_sub(&delta, sum, difference, mod);
+    ref_mul(&mixed, a24, &delta, mod);
+    ref_add(&mixed, &mixed, difference, mod);
+
+    ref_mul(&out->x, sum, difference, mod);
+    ref_mul(&out->z, &delta, &mixed, mod);
+}
+
 void ref_double(ref_point *out, const ref_point *p, const ref_residue *a24,
                 const ref_modulus *mod)
 {
-    ref_residue sum, difference, delta, mixed;
+    ref_residue sum, difference;
     ref_add(&sum, &p->x, &p->z, mod);
     ref_sub(&difference, &p->x, &p->z, mod);
-    ref_square(&sum, &sum, mod);
-    ref_square(&difference, &difference, mod);
-    ref_sub(&delta, &sum, &difference, mod);
-    ref_mul(&mixed, a24, &delta, mod);
-    ref_add(&mixed, &mixed, &difference, mod);
+    double_components(out, &sum, &difference, a24, mod);
+}
 
-    ref_mul(&out->x, &sum, &difference, mod);
-    ref_mul(&out->z, &delta, &mixed, mod);
+static inline void add_components(ref_point *out, const ref_residue *a,
+                                  const ref_residue *b, ref_residue *sum,
+                                  ref_residue *delta, const ref_point *difference,
+                                  const ref_modulus *mod)
+{
+    ref_add(sum, a, b, mod);
+    ref_sub(delta, a, b, mod);
+    ref_square(sum, sum, mod);
+    ref_square(delta, delta, mod);
+
+    /* Read both coordinates before publishing, including out == difference. */
+    ref_mul(sum, sum, &difference->z, mod);
+    ref_mul(&out->z, delta, &difference->x, mod);
+    memcpy(out->x.limb, sum->limb, (size_t)mod->size * sizeof(mp_limb_t));
 }
 
 void ref_difference_add(ref_point *out, const ref_point *p, const ref_point *q,
@@ -35,15 +59,27 @@ void ref_difference_add(ref_point *out, const ref_point *p, const ref_point *q,
     ref_sub(&d, &q->x, &q->z, mod);
     ref_mul(&a, &a, &d, mod);
     ref_mul(&b, &b, &c, mod);
-    ref_add(&c, &a, &b, mod);
-    ref_sub(&d, &a, &b, mod);
-    ref_square(&c, &c, mod);
-    ref_square(&d, &d, mod);
+    add_components(out, &a, &b, &c, &d, difference, mod);
+}
 
-    /* Read both coordinates before publishing, including out == difference. */
-    ref_mul(&c, &c, &difference->z, mod);
-    ref_mul(&out->z, &d, &difference->x, mod);
-    memcpy(out->x.limb, c.limb, (size_t)mod->size * sizeof(mp_limb_t));
+static void ladder_step(ref_point *twice, ref_point *total,
+                        const ref_point *difference, const ref_residue *a24,
+                        const ref_modulus *mod)
+{
+    ref_residue sum, delta, other_sum, other_delta;
+    ref_add(&sum, &twice->x, &twice->z, mod);
+    ref_sub(&delta, &twice->x, &twice->z, mod);
+    ref_add(&other_sum, &total->x, &total->z, mod);
+    ref_sub(&other_delta, &total->x, &total->z, mod);
+    ref_mul(&other_delta, &sum, &other_delta, mod);
+    ref_mul(&other_sum, &delta, &other_sum, mod);
+
+    /* The two formulas share the doubled point's sum and difference.
+     * The differential formula squares the difference of its products,
+     * so swapping its input points only negates a value before squaring. */
+    double_components(twice, &sum, &delta, a24, mod);
+    add_components(total, &other_delta, &other_sum, &sum, &delta,
+                   difference, mod);
 }
 
 void ref_multiply(ref_point *out, const ref_point *p, uint32_t scalar,
@@ -73,11 +109,9 @@ void ref_multiply(ref_point *out, const ref_point *p, uint32_t scalar,
     uint32_t mask = 1u << (30u - (unsigned)__builtin_clz(scalar));
     for (; mask > 1; mask >>= 1) {
         if (scalar & mask) {
-            ref_difference_add(&lower, &lower, &upper, p, mod);
-            ref_double(&upper, &upper, a24, mod);
+            ladder_step(&upper, &lower, p, a24, mod);
         } else {
-            ref_difference_add(&upper, &lower, &upper, p, mod);
-            ref_double(&lower, &lower, a24, mod);
+            ladder_step(&lower, &upper, p, a24, mod);
         }
     }
 

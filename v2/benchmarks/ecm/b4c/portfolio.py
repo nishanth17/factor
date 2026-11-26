@@ -82,6 +82,13 @@ def run(
         handoffs=[
             event for event in result.events if event["stage"] == "handoff"
         ],
+        ecm_pretest_events=[
+            event for event in result.events if event["stage"] == "ecm_pretest"
+        ],
+        qs_events=[
+            event for event in result.events if event["stage"] == "siqs"
+        ],
+        dropped_events=result.dropped_events,
         ecm=result.ecm_execution,
         qs=result.qs_execution,
         config=snapshot["config"],
