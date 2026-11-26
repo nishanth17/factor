@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <pthread.h>
 #include <stdlib.h>
 
 #include "../../ecm/reference_native/chain.h"
@@ -347,6 +348,44 @@ static void test_wide_batch(void)
     ref_plan_destroy(plan);
     mpz_clear(n);
 }
+
+typedef struct {
+    pthread_t caller;
+    unsigned count;
+} team_poll_state;
+
+static int stop_waiting_team(void *opaque)
+{
+    team_poll_state *seen = opaque;
+    assert(pthread_equal(pthread_self(), seen->caller));
+    ++seen->count;
+    return 1;
+}
+
+static void test_wide_team_drains_a_polled_stop(void)
+{
+    ref_plan *plan = ref_plan_create_wide(1000000, 800000000, 60060, 5760);
+    ref_team *team = ref_team_create(2);
+    assert(plan && team);
+    team_poll_state seen = {.caller = pthread_self()};
+    assert(ref_team_set_poll(team, stop_waiting_team, &seen) == 0);
+
+    const unsigned char n[] = {0x02, 0x38, 0x34, 0x2f, 0x04, 0xb2, 0x3e, 0x87,
+                               0x76, 0xbd, 0x67, 0x6c, 0x93, 0x1b, 0x5e, 0x66,
+                               0xa9, 0x62, 0x1e, 0xa3, 0x95, 0x49, 0x09, 0x8f,
+                               0xe8, 0x95, 0xef, 0xb5, 0xa7, 0x21, 0x3b, 0xc1,
+                               0xac, 0x35};
+    const uint64_t sigmas[] = {UINT64_C(5157293332585384241),
+                               UINT64_C(6932059009531459313)};
+    assert(ref_team_begin_bytes(team, plan, n, sizeof(n), sigmas, 2) == 0);
+    assert(ref_team_set_poll(team, NULL, NULL) != 0);
+    ref_progress progress;
+    assert(ref_team_step(team, 65536, 10, &progress) == REF_ECM_CANCELLED);
+    assert(seen.count == 1 && progress.actions && !progress.completed);
+    assert(ref_team_set_poll(team, NULL, NULL) == 0);
+    ref_team_destroy(team);
+    ref_plan_destroy(plan);
+}
 #endif
 
 int main(void)
@@ -362,6 +401,7 @@ int main(void)
     test_team();
 #ifdef REF_WITH_POLYNOMIAL
     test_wide_batch();
+    test_wide_team_drains_a_polled_stop();
 #endif
     return EXIT_SUCCESS;
 }

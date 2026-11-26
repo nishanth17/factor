@@ -96,7 +96,7 @@ exceptional coordinates can change the stage that first exposes a split.
 
 ## Polynomial continuation
 
-Build the separate scalar image with `--polynomial` and select it with
+Build the separate continuation image with `--polynomial` and select it with
 `NativeECM(B1, B2, budget, polynomial=(wheel, block))`. It uses the same
 Suyama curve and stage-one prime powers. The [F3 continuation](../polynomial_native/README.md)
 adopts the canonical stage-one point and searches the degree-one baby and
@@ -118,6 +118,10 @@ as `polynomial_work`. On checkpoint resume, an unfinished curve restarts
 and the input, geometry, build and completed prefix remain bound. The
 wide image retains scratch for repeated curves on one modulus, releases
 it on a modulus change and closes it on owner exit.
+Select `workers=2..16` explicitly for a polynomial team. Each lane owns
+its continuation scratch. The caller polls the budget while lanes run,
+and only a settled contiguous prefix can be saved. Later incurred work
+stays charged. The owner joins all lanes before returning to SIQS.
 Use `polynomial_codec="c"`, `"neon"` or `"direct"` to select an
 available F3 limb codec explicitly. Direct mode reads and writes packed
 coefficient slots in little-endian, nail-free 64-bit GMP limb arrays.
@@ -142,6 +146,8 @@ to select polynomial continuation for matching configured numerical tiers.
 Set `paired_tiers=((B1, B2, wheel), ...)` for explicit paired geometry.
 Pick one continuation per pair of bounds. Both selections preserve the
 portfolio's curve assignments and bind the saved search.
+To use threads for the selected polynomial tiers, set
+`polynomial_workers=2..16` explicitly.
 The outstanding paired and polynomial work shares the same curve manifest
 and both build identities are recorded when engaged. Polynomial tiers use
 one compute thread. Paired tiers use the requested worker count.

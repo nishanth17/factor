@@ -78,6 +78,9 @@ def main():
                             "peak_workers": owner.peak_workers,
                             "discarded_actions": owner.discarded_actions,
                             "polynomial_work": owner.polynomial_work,
+                            "discarded_polynomial_work": (
+                                owner.discarded_polynomial_work
+                            ),
                             **vars(result),
                         }
                     )

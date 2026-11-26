@@ -27,6 +27,7 @@ def run(
     ecm_tiers=None,
     polynomial_tiers=(),
     paired_tiers=(),
+    polynomial_workers=1,
 ):
     """Use the committed preprocessing and the observed SIQS admission path."""
     started, cpu = time.monotonic(), time.process_time()
@@ -70,6 +71,7 @@ def run(
                     workers=workers,
                     polynomial_tiers=polynomial_tiers,
                     paired_tiers=paired_tiers,
+                    polynomial_workers=polynomial_workers,
                 )
             options.update(config=config, ecm_executor=executor)
 
@@ -118,6 +120,7 @@ def main():
         "--pretest-scope", choices=("global", "native-siqs"), default="global"
     )
     parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--polynomial-workers", type=int, default=1)
     parser.add_argument(
         "--tier",
         nargs=3,
@@ -147,6 +150,10 @@ def main():
         parser.error("explicit numerical tiers require B4a or B4c")
     if args.polynomial_tier and args.arm != "b4c":
         parser.error("polynomial continuation requires B4c")
+    if args.polynomial_workers != 1 and (
+        args.arm != "b4c" or not args.polynomial_tier
+    ):
+        parser.error("polynomial workers require explicit B4c tiers")
     if args.paired_tier and args.arm != "b4c":
         parser.error("paired geometry requires B4c")
     try:
@@ -169,6 +176,7 @@ def main():
         ecm_tiers=args.tier,
         polynomial_tiers=polynomial,
         paired_tiers=args.paired_tier or (),
+        polynomial_workers=args.polynomial_workers,
     )
     print(
         json.dumps(

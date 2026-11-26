@@ -20,6 +20,7 @@ from .owner import (
 VERSION = "reference-native-portfolio-v2"
 POLYNOMIAL_VERSION = "reference-native-portfolio-polynomial-v1"
 GEOMETRY_VERSION = "reference-native-portfolio-paired-geometry-v1"
+POLYNOMIAL_TEAM_VERSION = "reference-native-portfolio-polynomial-team-v1"
 BACKEND = "reference-native"
 
 
@@ -27,7 +28,13 @@ class ReferenceECMExecutor:
     """Use the portfolio's assignment stream and release ECM before handoff."""
 
     def __init__(
-        self, *, seed=0, workers=1, polynomial_tiers=(), paired_tiers=()
+        self,
+        *,
+        seed=0,
+        workers=1,
+        polynomial_tiers=(),
+        paired_tiers=(),
+        polynomial_workers=1,
     ):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
         self.workers = integer(workers, "workers", 1, MAX_WORKERS)
@@ -47,6 +54,11 @@ class ReferenceECMExecutor:
                 raise ValueError("duplicate polynomial tier bounds")
             geometry[b1, b2] = (wheel, block, codec)
         self.polynomial_tiers = tuple(sorted(geometry.items()))
+        self.polynomial_workers = integer(
+            polynomial_workers, "polynomial workers", 1, MAX_WORKERS
+        )
+        if self.polynomial_workers != 1 and not self.polynomial_tiers:
+            raise ValueError("polynomial workers require explicit tiers")
         paired = {}
         for b1, b2, wheel in paired_tiers:
             b1 = integer(b1, "paired B1", 2, MAX_B2)
@@ -63,6 +75,8 @@ class ReferenceECMExecutor:
 
     @property
     def _version(self):
+        if self.polynomial_workers != 1:
+            return POLYNOMIAL_TEAM_VERSION
         if self.paired_tiers:
             return GEOMETRY_VERSION
         return POLYNOMIAL_VERSION if self.polynomial_tiers else VERSION
@@ -73,6 +87,8 @@ class ReferenceECMExecutor:
             identity.append(self.polynomial_tiers)
         if self.paired_tiers:
             identity.append(self.paired_tiers)
+        if self.polynomial_workers != 1:
+            identity.append(self.polynomial_workers)
         return digest(identity)
 
     def run(self, n, *, config, budget, lineage="root", checkpoint=None):
@@ -153,7 +169,7 @@ class ReferenceECMExecutor:
         paired = dict(self.paired_tiers)
         decisions = []
         native_entries, peak_workers, discarded_actions = 0, 0, 0
-        polynomial_work = 0
+        polynomial_work = discarded_polynomial_work = 0
         offset = 0
         factor, reason, saved = None, "curves_exhausted", {}
         for tier, (b1, b2, quota) in enumerate(manifest.tiers):
@@ -165,7 +181,7 @@ class ReferenceECMExecutor:
             if geometry is not None:
                 wheel, block, codec = geometry
                 settings.update(
-                    workers=1,
+                    workers=self.polynomial_workers,
                     polynomial=(wheel, block),
                     polynomial_codec=codec,
                 )
@@ -201,6 +217,9 @@ class ReferenceECMExecutor:
                     peak_workers = max(peak_workers, owner.peak_workers)
                     discarded_actions += owner.discarded_actions
                     polynomial_work += owner.polynomial_work
+                    discarded_polynomial_work += (
+                        owner.discarded_polynomial_work
+                    )
             except BudgetExhaustedError as error:
                 reason = str(error)
                 saved = self._save(manifest, tier, search, builds)
@@ -234,9 +253,16 @@ class ReferenceECMExecutor:
             tier_decisions=decisions,
         )
         if polynomial:
-            if self.workers > 1 and "polynomial" in builds:
-                execution["topology"] = (
-                    "mixed" if "paired" in builds else "scalar"
+            if "polynomial" in builds:
+                threaded = self.polynomial_workers > 1
+                if "paired" in builds and threaded != (self.workers > 1):
+                    execution["topology"] = "mixed"
+                else:
+                    execution["topology"] = "threads" if threaded else "scalar"
+            if self.polynomial_workers != 1:
+                execution["polynomial_workers"] = self.polynomial_workers
+                execution["discarded_polynomial_work"] = (
+                    discarded_polynomial_work
                 )
             execution["polynomial_work"] = polynomial_work
             execution["polynomial_build"] = (

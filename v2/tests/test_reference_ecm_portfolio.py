@@ -177,3 +177,49 @@ class NativeReferencePortfolioTests(unittest.TestCase):
             factorize(
                 ((2000, 55000, 210, 23, "gmp"),), checkpoint=stopped.checkpoint
             )
+
+    @unittest.skipUnless(
+        (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
+    )
+    def test_mixed_polynomial_team_resume_binds_worker_count(self):
+        n = 440054034826859056921224347106145832973598799449799064289819
+        config = replace(CONFIG, ecm_tiers=((11, 47, 1), (2000, 55000, 2)))
+        original = NativeECM._run
+
+        def stop_in_team(owner, number, stream, budget, *args):
+            if owner.polynomial is None:
+                return original(owner, number, stream, budget, *args)
+            budget.cancelled = lambda: owner.read_wide_work(owner.batch) > 100
+            try:
+                return original(owner, number, stream, budget, *args)
+            finally:
+                budget.cancelled = None
+
+        def factorize(workers=2, **options):
+            executor = ReferenceECMExecutor(
+                seed=9,
+                polynomial_tiers=((2000, 55000, 210, 24, "gmp"),),
+                polynomial_workers=workers,
+            )
+            with Budget(seconds=5, cpu_seconds=5) as budget:
+                return factorize_bounded(
+                    n,
+                    config=config,
+                    budget=budget,
+                    ecm_executor=executor,
+                    **options,
+                )
+
+        with patch.object(NativeECM, "_run", stop_in_team):
+            stopped = factorize()
+        self.assertEqual(stopped.reason, "cancelled")
+        job = stopped.ecm_execution["jobs"][0]
+        self.assertEqual(job["topology"], "mixed")
+        self.assertEqual(job["actual_workers"], 2)
+        self.assertEqual(job["polynomial_workers"], 2)
+        self.assertGreater(job["polynomial_work"], 100)
+        with self.assertRaises(ValueError):
+            factorize(workers=1, checkpoint=stopped.checkpoint)
+        resumed = factorize(checkpoint=stopped.checkpoint)
+        self.assertEqual(resumed.result, factorize().result)
+        self.assertGreater(resumed.work_used, stopped.work_used)

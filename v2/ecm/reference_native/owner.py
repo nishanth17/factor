@@ -68,6 +68,9 @@ size_t ref_batch_factor_bytes(const ref_batch *, unsigned char *);
 ref_team *ref_team_create(unsigned);
 void ref_team_destroy(ref_team *);
 void ref_team_abandon(ref_team *);
+int ref_team_set_poll(ref_team *, ref_poll, void *);
+uint64_t ref_team_wide_work(const ref_team *);
+uint64_t ref_team_discarded_wide_work(const ref_team *);
 int ref_team_begin_bytes(ref_team *, const ref_plan *, const unsigned char *,
                          size_t, const uint64_t *, size_t);
 int ref_team_step(ref_team *, unsigned, unsigned, ref_progress *);
@@ -220,7 +223,7 @@ class NativeECM:
         codec = WIDE_CODECS[polynomial_codec]
         wheel = block = 0
         if polynomial is not None:
-            if workers != 1 or b1 > WIDE_MAX_B1 or b2 > WIDE_MAX_B2:
+            if b1 > WIDE_MAX_B1 or b2 > WIDE_MAX_B2:
                 raise ValueError("unsupported polynomial ECM configuration")
             if not isinstance(polynomial, tuple) or len(polynomial) != 2:
                 raise ValueError("expected polynomial (wheel, block)")
@@ -240,13 +243,14 @@ class NativeECM:
         self.paired_wheel = paired_wheel
         self.entries = 0
         self.peak_workers = self.discarded_actions = 0
-        self.polynomial_work = 0
+        self.polynomial_work = self.discarded_polynomial_work = 0
         self.lock = threading.Lock()
         budget.consume(0)
         self.ffi, self.lib, self.build = _build(
             polynomial=polynomial is not None
         )
         self.plan = self.batch = self.ffi.NULL
+        self.attach_poll = self.read_wide_work = None
         family = "batch" if workers == 1 else "team"
         try:
             self.destroy = getattr(self.lib, f"ref_{family}_destroy")
@@ -256,6 +260,10 @@ class NativeECM:
             self.factor_bytes = getattr(self.lib, f"ref_{family}_factor_bytes")
             budget.consume(0)
             if polynomial is not None:
+                self.attach_poll = getattr(self.lib, f"ref_{family}_set_poll")
+                self.read_wide_work = getattr(
+                    self.lib, f"ref_{family}_wide_work"
+                )
                 if self.lib.ref_wide_geometry(b1, b2, wheel, block):
                     raise ValueError("invalid polynomial ECM geometry")
                 if not self.lib.ref_wide_codecs() & (1 << codec):
@@ -318,6 +326,7 @@ class NativeECM:
                 self.ffi.dlclose(self.lib)
                 self.lib = self.destroy = self.abandon = None
                 self.begin = self.step = self.factor_bytes = None
+                self.attach_poll = self.read_wide_work = None
 
     def run(self, n, sigmas, budget, *, checkpoint=None):
         require_integer(n, "modulus", 3)
@@ -369,7 +378,7 @@ class NativeECM:
         start, initial_saturated = completed, saturated
         work = 0
         self.peak_workers = self.discarded_actions = 0
-        self.polynomial_work = 0
+        self.polynomial_work = self.discarded_polynomial_work = 0
         pretest = isinstance(budget, PretestBudget)
         work_ceiling = budget.policy.pretest_work if pretest else None
         poll, callback_error, wide_start = None, None, None
@@ -387,7 +396,7 @@ class NativeECM:
                     return 0
 
                 poll = ffi.callback("int(void *)", stop, error=1)
-                if library.ref_batch_set_poll(batch, poll, ffi.NULL):
+                if self.attach_poll(batch, poll, ffi.NULL):
                     raise RuntimeError("could not attach polynomial ECM poll")
             encoded = n.to_bytes((n.bit_length() + 7) // 8, "big")
             with ffi.new("uint64_t[]", stream[start:]) as sigmas:
@@ -402,7 +411,7 @@ class NativeECM:
             if status:
                 raise ArithmeticError("native reference ECM rejected batch")
             if poll is not None:
-                wide_start = int(library.ref_batch_wide_work(batch))
+                wide_start = int(self.read_wide_work(batch))
             with ffi.new("ref_progress *") as progress:
                 while True:
                     budget.consume(0)
@@ -477,14 +486,18 @@ class NativeECM:
                 self.discarded_actions = int(
                     library.ref_team_discarded_actions(batch)
                 )
+                if self.polynomial is not None:
+                    self.discarded_polynomial_work = int(
+                        library.ref_team_discarded_wide_work(batch)
+                    )
             else:
                 self.peak_workers = int(work > 0)
             self.abandon(batch)
             if poll is not None:
-                library.ref_batch_set_poll(batch, ffi.NULL, ffi.NULL)
+                self.attach_poll(batch, ffi.NULL, ffi.NULL)
                 if wide_start is not None:
                     self.polynomial_work = (
-                        int(library.ref_batch_wide_work(batch)) - wide_start
+                        int(self.read_wide_work(batch)) - wide_start
                     )
 
         payload = dict(

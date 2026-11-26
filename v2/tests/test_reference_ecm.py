@@ -301,6 +301,59 @@ class NativePolynomialECMTests(unittest.TestCase):
                 self.assertEqual(owner.run(n, sigmas, budget), baseline)
                 self.assertEqual(owner.polynomial_work, work)
 
+    def test_polynomial_team_settles_exact_fixed_work(self):
+        n = MISSED_MODULUS
+        stream = [
+            random.Random(seed).randrange(6, 2**63) for seed in range(20, 26)
+        ]
+        outcomes = []
+        for workers in (1, 2, 4):
+            with Budget(seconds=8, cpu_seconds=8) as budget:
+                with NativeECM(
+                    2000, 55000, budget, polynomial=(210, 24), workers=workers
+                ) as owner:
+                    result = owner.run(n, stream, budget)
+                    self.assertEqual(result.reason, "curves_exhausted")
+                    self.assertEqual(owner.peak_workers, workers)
+                    self.assertEqual(owner.discarded_actions, 0)
+                    outcomes.append(
+                        (result, budget.used, owner.polynomial_work)
+                    )
+        self.assertGreater(outcomes[0][2], 0)
+        self.assertEqual(outcomes, [outcomes[0]] * 3)
+
+    def test_polynomial_team_cancellation_retires_only_paid_prefix(self):
+        stream = [5157293332585384241, 883896665070207]
+        with Budget(seconds=8, cpu_seconds=8) as budget:
+            with NativeECM(
+                2000, 55000, budget, polynomial=(210, 24), workers=2
+            ) as owner:
+                budget.cancelled = (
+                    lambda: owner.lib.ref_team_wide_work(owner.batch) > 100
+                )
+                result = owner.run(MISSED_MODULUS, stream, budget)
+                self.assertEqual(result.reason, "cancelled")
+                self.assertEqual(result.cofactor, MISSED_MODULUS)
+                self.assertEqual(result.completed, 0)
+                self.assertGreater(owner.polynomial_work, 100)
+                self.assertGreater(budget.used, 0)
+
+    def test_polynomial_team_charges_work_after_the_first_factor(self):
+        n = 137 * 1009
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            with NativeECM(11, 47, budget, polynomial=(6, 1)) as owner:
+                scalar = owner.run(n, [7, 7], budget)
+                work = owner.polynomial_work
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            with NativeECM(
+                11, 47, budget, polynomial=(6, 1), workers=2
+            ) as team:
+                self.assertEqual(team.run(n, [7, 7], budget), scalar)
+                self.assertGreater(team.discarded_actions, 0)
+                self.assertEqual(
+                    team.polynomial_work - team.discarded_polynomial_work, work
+                )
+
     def test_polynomial_budget_stop_retains_paid_prefix(self):
         n = MISSED_MODULUS
         sigma = [5157293332585384241]

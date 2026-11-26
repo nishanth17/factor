@@ -1,8 +1,15 @@
+#ifdef __APPLE__
+#define _DARWIN_C_SOURCE
+#else
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "team.h"
 
+#include <errno.h>
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "curve.h"
 
@@ -13,19 +20,22 @@ typedef struct {
     unsigned quantum;
     ref_status status;
     ref_progress progress;
-    uint64_t charged;
+    uint64_t charged, charged_polynomial, first_polynomial;
 } ref_lane;
 
 struct ref_team {
     pthread_mutex_t mutex;
     pthread_cond_t dispatch, settled;
     unsigned workers, created, pending, millis, peak_workers;
-    uint64_t generation, discarded_actions;
+    uint64_t generation, discarded_actions, polynomial_work;
+    uint64_t discarded_polynomial;
     bool closing;
     atomic_bool cancelled;
     ref_lane lanes[REF_MAX_WORKERS];
     ref_progress progress;
     ref_status status;
+    ref_poll poll;
+    void *poll_data;
     const ref_plan *plan;
     mpz_t modulus, factor;
     uint64_t sigmas[REF_MAX_CURVES];
@@ -143,9 +153,10 @@ int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
                          const unsigned char *n, size_t nbytes,
                          const uint64_t *sigmas, size_t count)
 {
-    if (!team || team->status == REF_ECM_MORE || !plan || plan->wheel ||
+    if (!team || team->status == REF_ECM_MORE || !plan ||
         !n || nbytes == 0 || nbytes > REF_INTEGER_BYTES || !n[0] ||
-        !sigmas || count == 0 || count > REF_MAX_CURVES) {
+        !sigmas || count == 0 || count > REF_MAX_CURVES ||
+        (plan->wheel && nbytes > REF_WIDE_INTEGER_BYTES)) {
         return -1;
     }
     for (size_t i = 0; i < count; ++i) {
@@ -160,11 +171,19 @@ int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
         return -1;
     }
     for (unsigned i = 0; i < team->workers; ++i) {
-        ref_batch *batch = team->lanes[i].batch;
+        ref_lane *lane = &team->lanes[i];
+        ref_batch *batch = lane->batch;
         if (ref_batch_reserve_babies(batch, plan)) {
             return -1;
         }
         batch->mod = mod;
+#ifdef REF_WITH_POLYNOMIAL
+        if (batch->wide && (!plan->wheel || plan->codec != batch->wide_codec ||
+                            mpz_cmp(batch->n, team->modulus) != 0)) {
+            ref_wide_release(batch);
+        }
+#endif
+        lane->charged_polynomial = ref_batch_wide_work(batch);
         mpz_set(batch->n, team->modulus);
     }
 
@@ -174,9 +193,30 @@ int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
     team->progress = (ref_progress){0};
     team->status = REF_ECM_MORE;
     team->peak_workers = team->wave_count = 0;
-    team->discarded_actions = 0;
+    team->discarded_actions = team->polynomial_work = 0;
+    team->discarded_polynomial = 0;
     atomic_store(&team->cancelled, false);
     return 0;
+}
+
+int ref_team_set_poll(ref_team *team, ref_poll poll, void *opaque)
+{
+    if (!team || team->status == REF_ECM_MORE) {
+        return -1;
+    }
+    team->poll = poll;
+    team->poll_data = opaque;
+    return 0;
+}
+
+uint64_t ref_team_wide_work(const ref_team *team)
+{
+    return team ? team->polynomial_work : 0;
+}
+
+uint64_t ref_team_discarded_wide_work(const ref_team *team)
+{
+    return team ? team->discarded_polynomial : 0;
 }
 
 void ref_team_cancel(ref_team *team)
@@ -219,7 +259,26 @@ static void start_wave(ref_team *team)
         batch->status = lane->status = REF_ECM_MORE;
         lane->progress = (ref_progress){0};
         lane->charged = 0;
+        lane->first_polynomial = lane->charged_polynomial;
     }
+}
+
+static int wait_to_poll(ref_team *team)
+{
+#ifdef __APPLE__
+    const struct timespec interval = {0, 4000000};
+    return pthread_cond_timedwait_relative_np(&team->settled, &team->mutex,
+                                              &interval);
+#else
+    struct timespec deadline;
+    must(clock_gettime(CLOCK_REALTIME, &deadline));
+    deadline.tv_nsec += 4000000;
+    if (deadline.tv_nsec >= 1000000000) {
+        deadline.tv_nsec -= 1000000000;
+        ++deadline.tv_sec;
+    }
+    return pthread_cond_timedwait(&team->settled, &team->mutex, &deadline);
+#endif
 }
 
 static void dispatch(ref_team *team, unsigned actions, unsigned millis)
@@ -255,7 +314,25 @@ static void dispatch(ref_team *team, unsigned actions, unsigned millis)
     ++team->generation;
     must(pthread_cond_broadcast(&team->dispatch));
     while (team->pending) {
-        must(pthread_cond_wait(&team->settled, &team->mutex));
+        if (!team->poll || !team->plan->wheel || atomic_load(&team->cancelled)) {
+            must(pthread_cond_wait(&team->settled, &team->mutex));
+            continue;
+        }
+        int status = wait_to_poll(team);
+        if (status == ETIMEDOUT) {
+            if (!team->pending) {
+                continue;
+            }
+            /* In-flight lanes see only native atomic cancellation. Run
+             * the budget callback on the stepping thread, outside the lock. */
+            must(pthread_mutex_unlock(&team->mutex));
+            if (team->poll(team->poll_data)) {
+                ref_team_cancel(team);
+            }
+            must(pthread_mutex_lock(&team->mutex));
+        } else {
+            must(status);
+        }
     }
     must(pthread_mutex_unlock(&team->mutex));
 
@@ -265,10 +342,16 @@ static void dispatch(ref_team *team, unsigned actions, unsigned millis)
         active += lane->progress.actions > lane->charged;
         team->progress.actions += lane->progress.actions - lane->charged;
         lane->charged = lane->progress.actions;
-        if (lane->status == REF_ECM_ERROR) {
-            team->status = REF_ECM_ERROR;
+        if (team->plan->wheel) {
+            /* Workers are now parked. No callback reads live F3 counters. */
+            uint64_t wide = ref_batch_wide_work(lane->batch);
+            team->polynomial_work += wide - lane->charged_polynomial;
+            lane->charged_polynomial = wide;
+        }
+        if (lane->status == REF_ECM_ERROR || lane->status == REF_ECM_ALLOCATION) {
+            team->status = lane->status;
         } else if (lane->status == REF_ECM_CANCELLED &&
-                   team->status != REF_ECM_ERROR) {
+                   team->status == REF_ECM_MORE) {
             team->status = REF_ECM_CANCELLED;
         }
     }
@@ -296,7 +379,10 @@ static void publish_prefix(ref_team *team)
             team->progress.outcome_curve = team->progress.completed++;
             team->progress.factor_stage = lane->progress.factor_stage;
             for (unsigned later = i + 1; later < team->wave_count; ++later) {
-                team->discarded_actions += team->lanes[later].charged;
+                const ref_lane *discarded = &team->lanes[later];
+                team->discarded_actions += discarded->charged;
+                team->discarded_polynomial +=
+                    discarded->charged_polynomial - discarded->first_polynomial;
             }
             team->status = REF_ECM_FACTOR;
             return;

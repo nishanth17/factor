@@ -32,10 +32,9 @@ typedef struct {
 ref_plan *ref_plan_create(uint32_t b1, uint32_t b2);
 /* Select a paired continuation cell of 210, 630 or 2310. */
 ref_plan *ref_plan_create_paired(uint32_t b1, uint32_t b2, uint32_t wheel);
-/* The optional polynomial build covers explicit wider bounds on scalar
- * owners. Each call owns one block; the coarse callback can stop it during
- * preparation, block processing, recovery or finalization. A stop retains
- * incurred work and the completed curve prefix. */
+/* The optional polynomial build covers explicit wider bounds on scalar or
+ * pthread owners. Each lane owns its continuation state. A cooperative
+ * stop retains incurred work and the completed curve prefix. */
 unsigned ref_wide_supported(void);
 /* Bit i indicates codec availability: GMP, C, NEON, or direct packed limbs. */
 unsigned ref_wide_codecs(void);

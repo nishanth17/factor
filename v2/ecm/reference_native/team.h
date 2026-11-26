@@ -11,6 +11,10 @@ typedef struct ref_team ref_team;
  * do not overlap except ref_team_cancel during ref_team_step. */
 ref_team *ref_team_create(unsigned workers);
 void ref_team_destroy(ref_team *team);
+/* For polynomial waits, the stepping thread alone may call this poll. */
+int ref_team_set_poll(ref_team *team, ref_poll poll, void *opaque);
+uint64_t ref_team_wide_work(const ref_team *team);
+uint64_t ref_team_discarded_wide_work(const ref_team *team);
 int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
                          const unsigned char *n, size_t nbytes,
                          const uint64_t *sigmas, size_t count);

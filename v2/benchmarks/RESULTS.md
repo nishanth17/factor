@@ -224,6 +224,22 @@ with native SIQS selected for that cofactor completes in
 full child ECM. Both original configurations exhaust without
 a configured SIQS route. This result concerns one observable child.
 
+## B4c polynomial pthread continuation
+
+On identical eight-curve misses at B2=800 million, four polynomial
+workers reduce 80/100-digit batch wall from 6.65/7.93 s to
+2.11/3.14 s, using 7.89/9.75 s aggregate CPU instead of 6.65/7.92.
+At B2=130 million, wall goes from 1.99/2.40 s to 0.54/0.75 s.
+Exact completion, outer actions and polynomial work agree.
+
+On the existing 100-digit portfolio input that finds a 25-digit
+factor on wide curve six, four workers reduce complete wall from
+2.92 to 1.77 s and raise CPU from 2.92 to 3.64 s. Two later curves
+consume 44,100 outer actions and 15,045,528,156 polynomial units.
+A 100-digit miss exhausts identical work in 2.98 s with four
+workers versus 7.10 s with one. An earlier-tier factor case never
+starts the polynomial team and finishes in about 0.49 s in both arms.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar
