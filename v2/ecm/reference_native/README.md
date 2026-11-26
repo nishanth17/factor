@@ -46,8 +46,9 @@ The arithmetic uses [Montgomery reduction](https://doi.org/10.1090/S0025-5718-19
 with public GMP limb operations, and [Montgomery x-coordinate formulas](https://doi.org/10.1090/S0025-5718-1987-0866113-7)
 with the project's Suyama and independent ladder controls. Continuation uses baby and giant steps with checked batch normalization.
 The affine difference is equivalent to the projective cross product up to a
-unit, and detects both signs of each wheel offset. Saturated products are
-replayed with exact arithmetic.
+unit, and detects both signs of each wheel offset. The immutable plan groups
+reflected primes with the same determinant. Saturated products replay the
+admitted primes individually.
 Denominator checks can expose additional proper divisors, and recoverable
 exceptional coordinates can change the stage that first exposes a split.
 ## Portfolio use

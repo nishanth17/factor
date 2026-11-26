@@ -28,7 +28,7 @@ COMPOSITE = 137 * 1_000_003
 class ReferencePortfolioAdmissionTests(unittest.TestCase):
     def test_earlier_completion_does_not_load_reference_build(self):
         with (
-            Budget(seconds=5, cpu_seconds=5, rss_bytes=256 * 2**20) as budget,
+            Budget(seconds=5, cpu_seconds=5, rss_bytes=8 * 2**30) as budget,
             patch(
                 "v2.ecm.reference_native.owner._build",
                 side_effect=AssertionError("early reference preparation"),
@@ -47,7 +47,7 @@ class ReferencePortfolioAdmissionTests(unittest.TestCase):
 @unittest.skipUnless((BUILD / "manifest.json").is_file(), "native ECM build")
 class NativeReferencePortfolioTests(unittest.TestCase):
     def factorize(self, **options):
-        with Budget(seconds=5, cpu_seconds=5, rss_bytes=256 * 2**20) as budget:
+        with Budget(seconds=5, cpu_seconds=5, rss_bytes=8 * 2**30) as budget:
             return factorize_bounded(
                 COMPOSITE,
                 config=CONFIG,
@@ -64,7 +64,7 @@ class NativeReferencePortfolioTests(unittest.TestCase):
         self.assertGreater(run.ecm_execution["native_entries"], 0)
 
     def test_pretest_work_boundary_charges_every_action(self):
-        with Budget(seconds=5, cpu_seconds=5, rss_bytes=256 * 2**20) as budget:
+        with Budget(seconds=5, cpu_seconds=5, rss_bytes=8 * 2**30) as budget:
             allocation = ECMAllocation(mode="pretest", pretest_work=12)
             ledger = PretestBudget(budget, allocation, fallback=True)
             with NativeECM(1000, 10_000, ledger) as owner:

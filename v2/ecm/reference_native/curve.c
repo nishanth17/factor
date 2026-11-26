@@ -209,7 +209,9 @@ static void setup_two(ref_batch *c)
     c->product = c->mod.one;
     c->center = c->giant_count = 0;
     c->phase = REF_TWO;
-    if (c->plan->two[c->plan->two_count - 1] < REF_WHEEL / 2) {
+    uint32_t last_prime =
+        ref_continuation_prime(c->plan->two[c->plan->two_count - 1]);
+    if (last_prime < REF_WHEEL / 2) {
         c->direct = true;
         return;
     }
@@ -246,11 +248,6 @@ static void next_giant(ref_batch *c)
     c->center += REF_WHEEL;
 }
 
-static uint32_t wheel_center(uint32_t prime)
-{
-    return (prime + REF_WHEEL / 2) / REF_WHEEL * REF_WHEEL;
-}
-
 static void prepare_giants(ref_batch *c, uint32_t first)
 {
     if (c->center && c->center + REF_WHEEL == first) {
@@ -274,7 +271,9 @@ static void prepare_giants(ref_batch *c, uint32_t first)
         }
     }
 
-    uint32_t last = wheel_center(c->plan->two[c->plan->two_count - 1]);
+    uint32_t last_prime =
+        ref_continuation_prime(c->plan->two[c->plan->two_count - 1]);
+    uint32_t last = ref_wheel_center(last_prime);
     unsigned count = (last - first) / REF_WHEEL + 1;
     if (count > REF_GIANT_BLOCK) {
         count = REF_GIANT_BLOCK;
@@ -325,8 +324,9 @@ static void stage_two(ref_batch *c)
         return;
     }
 
-    uint32_t prime = c->plan->two[c->position];
-    uint32_t center = wheel_center(prime);
+    uint32_t record = c->plan->two[c->position];
+    uint32_t prime = ref_continuation_prime(record);
+    uint32_t center = ref_wheel_center(prime);
     uint32_t offset = prime > center ? prime - center : center - prime;
     ref_residue *term = &c->terms[c->term_count];
 
@@ -346,6 +346,12 @@ static void stage_two(ref_batch *c)
     }
     if (c->direct || !center || !offset) {
         direct_term(c, term, prime);
+        uint32_t other = ref_partner(record, center);
+        if (other) {
+            ref_residue second;
+            direct_term(c, &second, other);
+            ref_mul(term, term, &second, &c->mod);
+        }
     }
 
     ref_mul(&c->product, &c->product, term, &c->mod);
@@ -358,12 +364,20 @@ static void recover_two(ref_batch *c)
     size_t start = c->position - c->term_count;
     int result = divisor(c, &c->terms[c->recovery - start]);
     if (result < 0) {
-        /* A cross product tests both signs. Direct replay checks just the
-         * admitted prime and can split an otherwise saturated term. */
+        /* Check both admitted primes of a pair individually. Distinct
+         * signs can expose different factors of a saturated term. */
+        uint32_t record = c->plan->two[c->recovery];
+        uint32_t prime = ref_continuation_prime(record);
+        uint32_t other = ref_partner(record, ref_wheel_center(prime));
         ref_residue term;
-        direct_term(c, &term, c->plan->two[c->recovery]);
+        direct_term(c, &term, prime);
         result = divisor(c, &term);
         c->saturated |= result < 0;
+        if (result <= 0 && other) {
+            direct_term(c, &term, other);
+            result = divisor(c, &term);
+            c->saturated |= result < 0;
+        }
     }
 
     if (result > 0) {

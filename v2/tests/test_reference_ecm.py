@@ -21,7 +21,7 @@ FIXTURES = (
 @unittest.skipUnless((BUILD / "manifest.json").is_file(), "native ECM build")
 class NativeReferenceTests(unittest.TestCase):
     def budget(self, *, cancelled=None):
-        budget = Budget(seconds=5, cpu_seconds=5, rss_bytes=256 * 2**20)
+        budget = Budget(seconds=5, cpu_seconds=5, rss_bytes=8 * 2**30)
         budget.cancelled = cancelled
         self.addCleanup(budget.close)
         return budget

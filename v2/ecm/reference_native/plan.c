@@ -2,6 +2,23 @@
 
 #include <stdlib.h>
 
+static uint32_t continuation_record(uint32_t prime, uint32_t b1, uint32_t b2,
+                                    const unsigned char *composite)
+{
+    uint32_t center = ref_wheel_center(prime);
+    if (!center || prime == center) {
+        return prime;
+    }
+    uint32_t other = 2 * center - prime;
+    if (other > b1 && other <= b2 && !composite[other / 2]) {
+        /* Both candidates are odd and in the same wheel cell. Its checked
+         * x-coordinate equality covers both signs of the offset. */
+        return prime > other ? 0 : prime | REF_PAIR_BIT;
+    }
+
+    return prime;
+}
+
 ref_plan *ref_plan_create(uint32_t b1, uint32_t b2)
 {
     if (b1 < 2 || b2 < b1 || b2 > REF_MAX_B2) {
@@ -31,7 +48,7 @@ ref_plan *ref_plan_create(uint32_t b1, uint32_t b2)
         if (!composite[p / 2]) {
             if (p <= b1) {
                 ++plan->one_count;
-            } else {
+            } else if (continuation_record(p, b1, b2, composite)) {
                 ++plan->two_count;
             }
         }
@@ -56,7 +73,10 @@ ref_plan *ref_plan_create(uint32_t b1, uint32_t b2)
                 }
                 plan->one[first++] = (ref_prime_power){p, power};
             } else {
-                plan->two[second++] = p;
+                uint32_t record = continuation_record(p, b1, b2, composite);
+                if (record) {
+                    plan->two[second++] = record;
+                }
             }
         }
     }

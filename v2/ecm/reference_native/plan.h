@@ -5,6 +5,8 @@
 
 #define REF_MAX_B2 10000000u
 #define REF_MAX_CURVES 4096u
+#define REF_WHEEL 210u
+#define REF_PAIR_BIT UINT32_C(0x80000000)
 
 typedef struct {
     uint32_t prime, power;
@@ -12,8 +14,23 @@ typedef struct {
 
 struct ref_plan {
     ref_prime_power *one;
-    uint32_t *two;
+    uint32_t *two;  /* Prime plus REF_PAIR_BIT if its reflection is covered. */
     size_t one_count, two_count;
 };
+
+static inline uint32_t ref_wheel_center(uint32_t prime)
+{
+    return (prime + REF_WHEEL / 2) / REF_WHEEL * REF_WHEEL;
+}
+
+static inline uint32_t ref_continuation_prime(uint32_t record)
+{
+    return record & ~REF_PAIR_BIT;
+}
+
+static inline uint32_t ref_partner(uint32_t record, uint32_t center)
+{
+    return record & REF_PAIR_BIT ? 2 * center - ref_continuation_prime(record) : 0;
+}
 
 #endif

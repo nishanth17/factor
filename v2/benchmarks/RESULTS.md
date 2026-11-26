@@ -73,6 +73,35 @@ controls are within 2.3% of the previous version. This is a scoped incumbent
 comparison without a population or complete-portfolio effect claim. All
 capture, build and clean run charges are in the local B4c tracker.
 
+## B4c paired terms and native-SIQS handoff feasibility
+
+The paired plan records each prime in `(B1,B2]` once, grouping reflected
+primes when their affine determinant is shared. A saturated paired term
+replays each admitted prime independently. An independent primality
+enumerator verified complete coverage. At `B1=10000,B2=554000`, the
+210-wheel groups 7,948 of the 44,398 terms. A counterbalanced exploratory
+repeat of the matched three-width panel changes retained full-curve costs
+from 10.95/12.70/14.36 ms to 9.63/11.43/13.18 ms. Stage-one-only controls
+are within 0.9% of the unpaired build. All 576 curve executions complete.
+
+The separate committed `eec052e3` feasibility run used the unpaired
+normalized build and the integrated native SIQS recipes. B4a and B4c used
+one ECM compute thread with the same escalating 140-curve manifest. Cold
+whole-process wall time on the exposed balanced SIQS delivery fixtures:
+
+| Digits | ECM skipped | B4a plus native SIQS | B4c plus native SIQS |
+| --- | ---: | ---: | ---: |
+| 60 | 0.371 s | 2.714 s | 1.677 s |
+| 80 | 10.357 s | 12.782 s | 10.929 s |
+
+All six cases reconstructed and reached the selected native QS recipe.
+The 100-digit fixture was ineligible for native SIQS and unresolved on the
+no-ECM/no-SIQS route. A separate explicit Python SIQS fallback was censored
+at 12 seconds. These are handoff feasibility observations on exposed
+balanced fixtures. Uniform-input allocation and factor-size-dependent
+success rates remain open. Local runs and charges are tracked in
+`v2/audit/b4c/CURRENT.md`.
+
 ## Native SIQS package and automatic admission (25 November 2026)
 
 The implementation is now under `v2/qs`. Fresh eligible SIQS stages prefer the

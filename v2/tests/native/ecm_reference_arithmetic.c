@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdlib.h>
 
-#include "../../ecm/reference_native/ecm.h"
+#include "../../ecm/reference_native/plan.h"
 #include "../../ecm/reference_native/residue.h"
 
 static void check_residue(mpz_ptr expected, mpz_ptr result, mpz_srcptr n,
@@ -69,6 +69,46 @@ static void test_residues(void)
     gmp_randclear(rng);
 }
 
+static bool independent_prime(uint32_t n)
+{
+    for (uint32_t divisor = 2; divisor <= n / divisor; ++divisor) {
+        if (n % divisor == 0) {
+            return false;
+        }
+    }
+    return n >= 2;
+}
+
+static void test_paired_plan(void)
+{
+    const uint32_t b1 = 113, b2 = 11003;
+    ref_plan *plan = ref_plan_create(b1, b2);
+    assert(plan);
+    unsigned char covered[11004] = {0};
+    size_t pairs = 0;
+    for (size_t i = 0; i < plan->two_count; ++i) {
+        uint32_t record = plan->two[i];
+        uint32_t prime = ref_continuation_prime(record);
+        assert(prime > b1 && prime <= b2);
+        assert(!covered[prime]);
+        covered[prime] = 1;
+        uint32_t center = ref_wheel_center(prime);
+        uint32_t partner = ref_partner(record, center);
+        if (partner) {
+            assert(partner > prime && partner <= b2);
+            assert(!covered[partner]);
+            assert(center == ref_wheel_center(partner));
+            covered[partner] = 1;
+            ++pairs;
+        }
+    }
+    assert(pairs > 0);
+    for (uint32_t p = b1 + 1; p <= b2; ++p) {
+        assert(covered[p] == independent_prime(p));
+    }
+    ref_plan_destroy(plan);
+}
+
 static void test_batch(void)
 {
     ref_plan *plan = ref_plan_create(11, 47);
@@ -105,6 +145,7 @@ static void test_batch(void)
 int main(void)
 {
     test_residues();
+    test_paired_plan();
     test_batch();
     return EXIT_SUCCESS;
 }

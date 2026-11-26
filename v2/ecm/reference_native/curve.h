@@ -6,7 +6,6 @@
 #include "plan.h"
 #include "point.h"
 
-#define REF_WHEEL 210u
 #define REF_GCD_BATCH 128u
 #define REF_GIANT_BLOCK 32u
 #define REF_ONE_GROUP 32u
