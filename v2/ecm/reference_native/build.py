@@ -16,6 +16,7 @@ WIDE_LIBRARY = "libfactor_ecm_reference_polynomial.dylib"
 C_SOURCES = (
     "auxiliary.c",
     "batch.c",
+    "chain.c",
     "curve.c",
     "plan.c",
     "point.c",
@@ -24,6 +25,7 @@ C_SOURCES = (
     "transport.c",
 )
 HEADERS = (
+    "chain.h",
     "curve.h",
     "ecm.h",
     "plan.h",

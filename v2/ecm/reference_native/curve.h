@@ -14,6 +14,7 @@
 typedef enum {
     REF_SETUP,
     REF_ONE,
+    REF_ONE_LADDER_RETRY,
     REF_ONE_RECOVERY,
     REF_ONE_BATCH,
     REF_TWO_SETUP,

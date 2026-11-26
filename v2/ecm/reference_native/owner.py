@@ -22,6 +22,7 @@ WIDE_MAX_B2 = 1_000_000_000
 WIDE_MAX_BITS = 512
 WIDE_CODECS = {"gmp": 0, "c": 1, "neon": 2, "direct": 3}
 CURVE_FAMILIES = ("suyama", "batch-square", "batch-2")
+STAGE_ONE_PROGRAMS = ("prime-powers", "batch-ladder", "prac")
 MAX_CURVES = 4096
 MAX_WORKERS = 16
 CHECKPOINT_VERSION = "reference-ecm-scalar-v1"
@@ -52,6 +53,8 @@ ref_plan *ref_plan_create_batch_ladder(uint32_t, uint32_t, uint32_t, uint32_t,
                                      unsigned);
 ref_plan *ref_plan_create_batch_2(uint32_t, uint32_t, uint32_t, uint32_t,
                                 unsigned, unsigned);
+ref_plan *ref_plan_create_prac(uint32_t, uint32_t, uint32_t, uint32_t,
+                             uint32_t, unsigned);
 void ref_plan_destroy(ref_plan *);
 ref_batch *ref_batch_create(void);
 void ref_batch_destroy(ref_batch *);
@@ -192,10 +195,12 @@ class NativeECM:
         require_integer(b2, "B2", b1)
         if curve_family not in CURVE_FAMILIES:
             raise ValueError("unknown native ECM curve family")
-        if stage_one not in ("prime-powers", "batch-ladder"):
+        if stage_one not in STAGE_ONE_PROGRAMS:
             raise ValueError("unknown native ECM stage-one program")
         if stage_one == "batch-ladder" and curve_family == "suyama":
             raise ValueError("batch ladder requires a fixed-base curve family")
+        if stage_one == "prac" and curve_family != "suyama":
+            raise ValueError("PRAC requires Suyama curves")
         require_integer(paired_wheel, "paired ECM wheel", 1)
         if paired_wheel not in PAIRED_WHEELS:
             raise ValueError("unsupported paired ECM wheel")
@@ -264,6 +269,10 @@ class NativeECM:
             elif stage_one == "batch-ladder":
                 self.plan = self.lib.ref_plan_create_batch_ladder(
                     b1, b2, wheel, block, codec
+                )
+            elif stage_one == "prac":
+                self.plan = self.lib.ref_plan_create_prac(
+                    b1, b2, paired_wheel, wheel, block, codec
                 )
             elif curve_family == "batch-square":
                 self.plan = self.lib.ref_plan_create_batch_square(

@@ -197,6 +197,33 @@ calculation. At B1=250000 its fixed-point ladder takes 92/116/135 ms
 at 60/80/100 digits versus 102/129/152 ms for the Suyama control.
 The distinct families require a separate first-factor comparison.
 
+## B4c retained PRAC and uniform portfolio retuning
+
+The explicit PRAC program preserves Suyama's coefficient and stage-one
+affine coordinate on 36 assignments across the admission and held-out
+panels. On the held-out misses at B2=554000, complete wall per curve is
+6.37/7.84/9.21 ms at 60/80/100 digits versus 6.77/8.37/9.83 ms for
+the same image's binary ladder. At B2=130 million with direct
+continuation, it takes 184/238/284 ms versus 193/249/299 ms.
+Cold plan construction adds about 6–7 ms at B1=250000.
+
+An expanded random screen starts with 160 raw exact-digit inputs per
+width, including primes and cheap exits. Preprocessing completes
+42/44/25 and leaves 2/5/0 configuration-compatible native SIQS
+survivors at 60/80/100 digits. The two 60-digit cases both complete
+through native SIQS in 0.42–0.44 s with a 120 ms ECM ceiling across
+the two ECM backends. The uncapped costs range from 0.99 to 2.80 s.
+At 80 digits, the 450 ms ceiling can skip a useful ECM split before
+native SIQS. All five arms censor on the same off-size descendant.
+Overall, 30 of 35 complete, with exact reconstruction in every call.
+
+A separate original 100-digit input leaves a supported 80-digit
+cofactor after the standard prefix. An explicit two-call policy
+with native SIQS selected for that cofactor completes in
+6.56/6.97 s at zero ECM ceiling with B4c/B4a, or 7.98/9.80 s with
+full child ECM. Both original configurations exhaust without
+a configured SIQS route. This result concerns one observable child.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

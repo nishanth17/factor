@@ -8,6 +8,7 @@ import time
 from ....ecm.reference_native.owner import (
     CURVE_FAMILIES,
     PAIRED_WHEELS,
+    STAGE_ONE_PROGRAMS,
     WIDE_CODECS,
     NativeECM,
 )
@@ -34,7 +35,7 @@ def main():
     )
     parser.add_argument(
         "--stage-one",
-        choices=("prime-powers", "batch-ladder"),
+        choices=STAGE_ONE_PROGRAMS,
         default="prime-powers",
     )
     args = parser.parse_args()

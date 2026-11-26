@@ -1,6 +1,8 @@
 #include <assert.h>
 #include <stdlib.h>
 
+#include "../../ecm/reference_native/chain.h"
+#include "../../ecm/reference_native/curve.h"
 #include "../../ecm/reference_native/plan.h"
 #include "../../ecm/reference_native/point.h"
 #include "../../ecm/reference_native/residue.h"
@@ -131,6 +133,93 @@ static void test_last_ladder_bit(void)
         assert(mpn_cmp(actual.z.limb, lower.z.limb, mod.size) == 0);
     }
     mpz_clears(n, value, NULL);
+}
+
+static void test_prac_programs(void)
+{
+    mpz_t n, value;
+    mpz_inits(n, value, NULL);
+    const unsigned widths[] = {61, 127, 521};
+    unsigned seen = 0;
+    for (size_t i = 0; i < sizeof(widths) / sizeof(*widths); ++i) {
+        mpz_ui_pow_ui(n, 2, widths[i]);
+        mpz_sub_ui(n, n, 1);
+        ref_modulus mod;
+        assert(ref_modulus_init(&mod, n));
+        ref_point base = {.z = mod.one};
+        ref_a24 a24 = {0};
+        mpz_set_ui(value, 3);
+        assert(ref_encode(&base.x, value, &mod));
+        mpz_set_ui(value, 42);
+        assert(ref_encode(&a24.encoded, value, &mod));
+
+        for (uint32_t j = 1; j <= 512; ++j) {
+            uint32_t scalar = ((j & 1) ? 2 * j : UINT32_C(2654435761) * j) | 1;
+            unsigned char program[REF_PRAC_MAX];
+            unsigned length = ref_prac_compile(scalar, program);
+            if (!length) {
+                continue;
+            }
+            for (unsigned k = 0; k < length; ++k) {
+                seen |= 1u << (program[k] & ~REF_PRAC_REVERSE);
+            }
+
+            ref_point expected, actual = base;
+            ref_multiply(&expected, &base, scalar, &a24, &mod);
+            assert(ref_prac_multiply(&actual, &actual, program, length, &a24, &mod));
+            assert(!mpn_zero_p(expected.z.limb, mod.size));
+            assert(!mpn_zero_p(actual.z.limb, mod.size));
+            ref_mul(&expected.x, &expected.x, &actual.z, &mod);
+            ref_mul(&actual.x, &actual.x, &expected.z, &mod);
+            assert(mpn_cmp(expected.x.limb, actual.x.limb, mod.size) == 0);
+        }
+
+        /* A globally exceptional difference leaves the aliased base live. */
+        ref_point exceptional = {.z = mod.one};
+        unsigned char program[REF_PRAC_MAX];
+        unsigned length = ref_prac_compile(1009, program);
+        assert(length);
+        assert(!ref_prac_multiply(&exceptional, &exceptional, program, length,
+                                  &a24, &mod));
+        assert(mpn_zero_p(exceptional.x.limb, mod.size));
+        assert(mpn_cmp(exceptional.z.limb, mod.one.limb, mod.size) == 0);
+    }
+    assert(seen == (1u << (REF_PRAC_DIFF_DOUBLE_B + 1)) - 1);
+    mpz_clears(n, value, NULL);
+}
+
+static void test_prac_retry_is_a_separate_action(void)
+{
+    ref_plan *plan = ref_plan_create_prac(29, 29, 210, 0, 0, 0);
+    ref_batch *batch = ref_batch_create();
+    assert(plan && batch);
+    mpz_t n;
+    mpz_init_set_ui(n, 101 * 137);
+    uint64_t sigma = 7;
+    assert(ref_batch_begin(batch, plan, n, &sigma, 1) == 0);
+
+    /* Exercise the paid boundary even if a particular curve never hits
+     * this exceptional difference at a selected prime power. */
+    size_t index = 0;
+    while (index < plan->one_count &&
+           plan->chain_offsets[index] == plan->chain_offsets[index + 1]) {
+        ++index;
+    }
+    assert(index < plan->one_count);
+    batch->phase = REF_ONE;
+    batch->position = batch->group_start = index;
+    batch->point.z = batch->mod.one;
+    ref_progress progress;
+    assert(ref_batch_step(batch, 1, 4, &progress) == REF_ECM_MORE);
+    assert(batch->phase == REF_ONE_LADDER_RETRY);
+    assert(progress.actions == 1 && progress.completed == 0);
+
+    ref_batch_cancel(batch);
+    assert(ref_batch_step(batch, 1, 4, &progress) == REF_ECM_CANCELLED);
+    assert(progress.actions == 1 && progress.completed == 0);
+    ref_batch_destroy(batch);
+    ref_plan_destroy(plan);
+    mpz_clear(n);
 }
 
 static void test_paired_plan(uint32_t wheel)
@@ -264,6 +353,8 @@ int main(void)
 {
     test_residues();
     test_last_ladder_bit();
+    test_prac_programs();
+    test_prac_retry_is_a_separate_action();
     test_paired_plan(210);
     test_paired_plan(630);
     test_paired_plan(2310);

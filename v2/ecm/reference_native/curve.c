@@ -1,4 +1,5 @@
 #include "curve.h"
+#include "chain.h"
 
 #include <string.h>
 
@@ -225,21 +226,9 @@ static int divisor(ref_batch *c, const ref_residue *value)
     return mpz_cmp(c->factor, c->n) == 0 ? -1 : 1;
 }
 
-static void stage_one(ref_batch *c)
+static void advance_one(ref_batch *c)
 {
-    if (c->position == c->plan->one_count) {
-        c->two_ready = true;
-        c->position = 0;
-        c->phase = REF_TWO_SETUP;
-        return;
-    }
-
-    if (c->position == c->group_start) {
-        c->saved = c->point;
-    }
-    uint32_t power = c->plan->one[c->position++].power;
-    ref_multiply(&c->point, &c->point, power, &c->a24, &c->mod);
-    if (c->position == c->plan->one_count ||
+    if (++c->position == c->plan->one_count ||
         c->position - c->group_start == REF_ONE_GROUP) {
         int result = divisor(c, &c->point.z);
         if (result > 0) {
@@ -254,6 +243,46 @@ static void stage_one(ref_batch *c)
             c->group_start = c->position;
         }
     }
+}
+
+static void stage_one(ref_batch *c)
+{
+    if (c->position == c->plan->one_count) {
+        c->two_ready = true;
+        c->position = 0;
+        c->phase = REF_TWO_SETUP;
+        return;
+    }
+
+    if (c->position == c->group_start) {
+        c->saved = c->point;
+    }
+    size_t count = 0;
+    if (c->plan->chain_offsets) {
+        uint32_t first = c->plan->chain_offsets[c->position];
+        count = c->plan->chain_offsets[c->position + 1] - first;
+        if (count && !ref_prac_multiply(&c->point, &c->point,
+                                        c->plan->chains + first, count,
+                                        &c->a24, &c->mod)) {
+            /* The failed program leaves the original point live. Charge
+             * the ladder replay as a separate cancellable action. */
+            c->phase = REF_ONE_LADDER_RETRY;
+            return;
+        }
+    }
+    if (!count) {
+        uint32_t power = c->plan->one[c->position].power;
+        ref_multiply(&c->point, &c->point, power, &c->a24, &c->mod);
+    }
+    advance_one(c);
+}
+
+static void retry_one(ref_batch *c)
+{
+    uint32_t power = c->plan->one[c->position].power;
+    ref_multiply(&c->point, &c->point, power, &c->a24, &c->mod);
+    c->phase = REF_ONE;
+    advance_one(c);
 }
 
 static void stage_one_batch(ref_batch *c)
@@ -566,6 +595,7 @@ void ref_curve_action(ref_batch *c)
     switch (c->phase) {
         case REF_SETUP: setup(c); break;
         case REF_ONE: stage_one(c); break;
+        case REF_ONE_LADDER_RETRY: retry_one(c); break;
         case REF_ONE_RECOVERY: recover_one(c); break;
         case REF_ONE_BATCH: stage_one_batch(c); break;
         case REF_TWO_SETUP: setup_two(c); break;

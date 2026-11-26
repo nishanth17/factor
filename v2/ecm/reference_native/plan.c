@@ -1,6 +1,9 @@
 #include "plan.h"
 
 #include <stdlib.h>
+#include <string.h>
+
+#include "chain.h"
 
 static uint32_t continuation_record(uint32_t prime, uint32_t b1, uint32_t b2,
                                     uint32_t wheel,
@@ -101,6 +104,8 @@ void ref_plan_destroy(ref_plan *plan)
         }
         free(plan->one);
         free(plan->two);
+        free(plan->chain_offsets);
+        free(plan->chains);
         free(plan);
     }
 }
@@ -247,4 +252,51 @@ ref_plan *ref_plan_create_batch_2(uint32_t b1, uint32_t b2,
     }
     ref_plan *plan = fixed_base_plan(b1, b2, wheel, block, codec, REF_BATCH_2);
     return ladder ? with_exponent(plan) : plan;
+}
+
+ref_plan *ref_plan_create_prac(uint32_t b1, uint32_t b2, uint32_t paired_wheel,
+                               uint32_t polynomial_wheel, uint32_t block,
+                               unsigned codec)
+{
+    if (polynomial_wheel ? paired_wheel != REF_WHEEL : (block || codec)) {
+        return NULL;
+    }
+    ref_plan *plan = polynomial_wheel ?
+        ref_plan_create_wide_codec(b1, b2, polynomial_wheel, block, codec) :
+        ref_plan_create_paired(b1, b2, paired_wheel);
+    if (!plan) {
+        return NULL;
+    }
+
+    /* Bound program storage from the sieve's admitted prime count. Each
+     * prime-power entry fixes one immutable offset into the chosen program. */
+    size_t capacity = plan->one_count * 12, used = 0;
+    size_t maximum = plan->one_count * REF_PRAC_MAX;
+    plan->chains = malloc(capacity);
+    plan->chain_offsets = malloc((plan->one_count + 1) * sizeof(uint32_t));
+    if (!plan->chains || !plan->chain_offsets) {
+        ref_plan_destroy(plan);
+        return NULL;
+    }
+    for (size_t i = 0; i < plan->one_count; ++i) {
+        unsigned char program[REF_PRAC_MAX];
+        unsigned count = ref_prac_compile(plan->one[i].power, program);
+        if (used + count > capacity) {
+            capacity = capacity * 2 < maximum ? capacity * 2 : maximum;
+            if (capacity < used + count) {
+                capacity = used + count;
+            }
+            unsigned char *chains = realloc(plan->chains, capacity);
+            if (!chains) {
+                ref_plan_destroy(plan);
+                return NULL;
+            }
+            plan->chains = chains;
+        }
+        plan->chain_offsets[i] = (uint32_t)used;
+        memcpy(plan->chains + used, program, count);
+        used += count;
+    }
+    plan->chain_offsets[plan->one_count] = (uint32_t)used;
+    return plan;
 }

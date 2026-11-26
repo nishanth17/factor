@@ -1,4 +1,4 @@
-#include "point.h"
+#include "chain.h"
 
 #include <string.h>
 
@@ -92,6 +92,110 @@ static void ladder_step(ref_point *twice, ref_point *total,
     double_components(twice, &sum, &delta, a24, mod);
     add_components(total, &other_delta, &other_sum, &sum, &delta,
                    difference, mod);
+}
+
+static bool usable_difference(const ref_point *point, const ref_modulus *mod)
+{
+    return !mpn_zero_p(point->x.limb, mod->size) &&
+           !mpn_zero_p(point->z.limb, mod->size);
+}
+
+static void swap_slots(ref_point **first, ref_point **second)
+{
+    ref_point *temporary = *first;
+    *first = *second;
+    *second = temporary;
+}
+
+bool ref_prac_multiply(ref_point *out, const ref_point *point,
+                       const unsigned char *codes, size_t count,
+                       const ref_a24 *a24, const ref_modulus *mod)
+{
+    ref_point slots[5];
+    ref_point *a = &slots[0], *b = &slots[1], *difference = &slots[2];
+    ref_point *temporary = &slots[3], *other = &slots[4];
+    ref_double(a, point, a24, mod);
+    point_copy(b, point, mod);
+    point_copy(difference, point, mod);
+
+    /* The target scalar is d*A+e*B. The other live register is A-B up
+     * to sign, which suffices for the Montgomery x-only formula. */
+    for (size_t i = 0; i < count; ++i) {
+        unsigned code = codes[i];
+        if (code & REF_PRAC_REVERSE) {
+            swap_slots(&a, &b);
+        }
+        switch (code & ~REF_PRAC_REVERSE) {
+        case REF_PRAC_ADD:
+            if (!usable_difference(difference, mod)) return false;
+            ref_difference_add(temporary, b, a, difference, mod);
+            swap_slots(&b, &difference);
+            swap_slots(&b, &temporary);
+            break;
+        case REF_PRAC_THIRDS:
+            if (!usable_difference(difference, mod) ||
+                !usable_difference(a, mod) || !usable_difference(b, mod)) {
+                return false;
+            }
+            ref_difference_add(temporary, a, b, difference, mod);
+            ref_difference_add(other, temporary, a, b, mod);
+            ref_difference_add(b, b, temporary, a, mod);
+            swap_slots(&a, &other);
+            break;
+        case REF_PRAC_ADD_DOUBLE_A:
+            if (!usable_difference(difference, mod)) return false;
+            ladder_step(a, b, difference, a24, mod);
+            break;
+        case REF_PRAC_DIFF_DOUBLE_A:
+            if (!usable_difference(b, mod)) return false;
+            ladder_step(a, difference, b, a24, mod);
+            break;
+        case REF_PRAC_TRIPLE_A_DIFF:
+            if (!usable_difference(a, mod) ||
+                !usable_difference(difference, mod)) {
+                return false;
+            }
+            ref_double(temporary, a, a24, mod);
+            ref_difference_add(other, a, b, difference, mod);
+            ref_difference_add(a, temporary, a, a, mod);
+            ref_difference_add(difference, temporary, other, difference, mod);
+            swap_slots(&b, &difference);
+            break;
+        case REF_PRAC_TRIPLE_A_SUM:
+            if (!usable_difference(difference, mod) ||
+                !usable_difference(a, mod) || !usable_difference(b, mod)) {
+                return false;
+            }
+            ref_difference_add(temporary, a, b, difference, mod);
+            ref_difference_add(b, temporary, a, b, mod);
+            ref_double(temporary, a, a24, mod);
+            ref_difference_add(a, temporary, a, a, mod);
+            break;
+        case REF_PRAC_TRIPLE_A_SWAP:
+            if (!usable_difference(difference, mod) ||
+                !usable_difference(a, mod) || !usable_difference(b, mod)) {
+                return false;
+            }
+            ref_difference_add(temporary, a, b, difference, mod);
+            ref_difference_add(difference, difference, a, b, mod);
+            swap_slots(&b, &temporary);
+            ref_double(temporary, a, a24, mod);
+            ref_difference_add(a, temporary, a, a, mod);
+            break;
+        case REF_PRAC_DIFF_DOUBLE_B:
+            if (!usable_difference(a, mod)) return false;
+            ladder_step(b, difference, a, a24, mod);
+            break;
+        default:
+            return false;
+        }
+    }
+
+    if (!usable_difference(difference, mod)) {
+        return false;
+    }
+    ref_difference_add(out, a, b, difference, mod);
+    return true;
 }
 
 void ref_batch_ladder_bit(ref_point *lower, ref_point *upper, bool set, bool last,

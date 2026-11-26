@@ -114,6 +114,18 @@ class NativeReferenceTests(unittest.TestCase):
                 first = closing.run(137 * 1009, [7], budget)
             self.assertEqual(remaining.run(137 * 1009, [7], budget), first)
 
+    def test_prac_stage_preserves_a_fixed_unsuccessful_curve(self):
+        stream = [5157293332585384241]
+        results = []
+        for program in ("prime-powers", "prac"):
+            budget = self.budget()
+            with NativeECM(10000, 554000, budget, stage_one=program) as owner:
+                found = owner.run(MISSED_MODULUS, stream, budget)
+                self.assertEqual(found.cofactor, MISSED_MODULUS)
+                self.assertEqual(found.reason, "curves_exhausted")
+                results.append((found, budget.used))
+        self.assertEqual(results[0], results[1])
+
     def test_normalized_wheel_finds_factor(self):
         budget = self.budget()
         n = 1301 * 1_000_003

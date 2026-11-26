@@ -60,6 +60,12 @@ groups of bits. A saturated whole-exponent GCD replays the existing
 ordered prime-power recovery from the original point. The curve family
 and stage-one program both bind the saved search.
 
+For Suyama, `stage_one="prac"` retains a differential addition
+program for prime powers whose program costs less than the binary
+ladder in modular products. It keeps the same prime powers and bounds.
+An exceptional difference falls back to the original ladder in a
+separately charged action.
+
 For Suyama with paired continuation, the direct owner accepts
 `paired_wheel=630` or `paired_wheel=2310`. The default wheel is 210.
 The wheel changes how primes are reflected around giant steps while
