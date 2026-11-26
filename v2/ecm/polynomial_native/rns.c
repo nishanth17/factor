@@ -311,6 +311,68 @@ size_t f3_rns_period(const f3_context *c, const f3_poly *a, const f3_poly *b,
     return period < full && period <= RNS_MAX_LENGTH ? period : 0;
 }
 
+size_t f3_rns_monic_period(const f3_context *c, const f3_poly *a,
+                           const f3_poly *b, size_t length)
+{
+    if (!c->begun || !c->options.decode_window || c->options.packing ||
+        c->width < RNS_MIN_WIDTH || c->width > RNS_MAX_WIDTH ||
+        a->length <= RNS_MIN_COEFFICIENTS || b->length <= RNS_MIN_COEFFICIENTS) {
+        return 0;
+    }
+
+    /* Removing the leading coefficient of each operand shortens their
+     * lower product by two. Only dispatch when that saves a transform size. */
+    size_t period = length - 1;
+    if (period & (period - 1)) --period;
+    if ((period & (period - 1)) || period > RNS_MAX_LENGTH ||
+        mpz_cmp_ui(a->v[a->length - 1], 1) != 0 ||
+        mpz_cmp_ui(b->v[b->length - 1], 1) != 0) {
+        return 0;
+    }
+    return period;
+}
+
+static int add_monic_tail(f3_context *c, f3_poly *out, const f3_poly *tail,
+                           size_t offset)
+{
+    for (size_t first = 0; first < tail->length; first += 128) {
+        if (f3_check(c)) return c->error;
+        size_t end = first + 128;
+        if (end > tail->length) end = tail->length;
+        for (size_t i = first; i < end; ++i) {
+            mpz_ptr target = out->v[offset + i];
+            mpz_add(target, target, tail->v[i]);
+            if (mpz_cmp(target, c->n) >= 0) mpz_sub(target, target, c->n);
+        }
+        c->counts[C_WORK] += end - first;
+    }
+    return F3_OK;
+}
+
+int f3_rns_monic(f3_context *c, f3_poly *out, const f3_poly *a,
+                  const f3_poly *b, size_t period)
+{
+    f3_poly left = {.v = a->v, .length = a->length - 1};
+    f3_poly right = {.v = b->v, .length = b->length - 1};
+    size_t low = left.length + right.length - 1;
+    if (f3_resize(c, out, low + 2) ||
+        f3_rns_window(c, out, &left, &right, 0, low, period)) {
+        return c->error;
+    }
+
+    /* Add the shifted lower operands and the product of the two leading
+     * ones. All intermediate sums here are below twice the modulus. */
+    out->length = low + 2;
+    mpz_set_ui(out->v[low], 0);
+    mpz_set_ui(out->v[low + 1], 1);
+    c->counts[C_WORK] += 2;
+    if (add_monic_tail(c, out, &left, right.length) ||
+        add_monic_tail(c, out, &right, left.length)) {
+        return c->error;
+    }
+    return F3_OK;
+}
+
 int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
                   const f3_poly *b, size_t start, size_t stop, size_t length)
 {

@@ -509,13 +509,18 @@ static void test_compact_polynomial_tree(void)
 
 typedef struct {
     f3_context *context;
-    uint64_t after;
-    bool enabled;
+    uint64_t after, tail_start;
+    bool enabled, tail;
 } rns_stop;
 
 static int poll_rns(void *opaque)
 {
-    const rns_stop *stop = opaque;
+    rns_stop *stop = opaque;
+    if (stop->tail && f3_counter(stop->context, C_RNS_PRODUCTS) > stop->after) {
+        uint64_t work = f3_counter(stop->context, C_WORK);
+        if (!stop->tail_start) stop->tail_start = work;
+        return work - stop->tail_start >= 128;
+    }
     return stop->enabled &&
            f3_counter(stop->context, C_RNS_BUTTERFLIES) > stop->after;
 }
@@ -568,6 +573,32 @@ static void test_rns_polynomial_window(void)
     assert(f3_output(rns, actual, sizeof(actual)) == F3_OK);
     assert(memcmp(actual, expected, sizeof(actual)) == 0);
     assert(f3_counter(rns, C_RNS_PRODUCTS) == 2);
+
+    unsigned char monic_expected[(2 * RIGHT - 1) * WIDTH];
+    unsigned char monic_actual[sizeof(monic_expected)];
+    memset(left + (RIGHT - 1) * WIDTH, 0, WIDTH);
+    memset(right + (RIGHT - 1) * WIDTH, 0, WIDTH);
+    left[RIGHT * WIDTH - 1] = right[RIGHT * WIDTH - 1] = 1;
+    assert(f3_polynomial(direct, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_OK);
+    assert(f3_output(direct, monic_expected, sizeof(monic_expected)) == F3_OK);
+    assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_OK);
+    assert(f3_output(rns, monic_actual, sizeof(monic_actual)) == F3_OK);
+    assert(memcmp(monic_actual, monic_expected, sizeof(monic_actual)) == 0);
+    assert(f3_counter(rns, C_RNS_PRODUCTS) == 3);
+    stop.after = f3_counter(rns, C_RNS_BUTTERFLIES);
+    stop.enabled = true;
+    assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_CANCELLED);
+    assert(f3_output_count(rns) == 0 && f3_counter(rns, C_RNS_PRODUCTS) == 3);
+    stop.enabled = false;
+    stop.tail = true;
+    stop.after = 3;
+    assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_CANCELLED);
+    assert(f3_output_count(rns) == 0 && f3_counter(rns, C_RNS_PRODUCTS) == 4);
+    assert(stop.tail_start && f3_counter(rns, C_WORK) - stop.tail_start == 128);
+    stop.tail = false;
+    assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_OK);
+    assert(f3_output(rns, monic_actual, sizeof(monic_actual)) == F3_OK);
+    assert(memcmp(monic_actual, monic_expected, sizeof(monic_actual)) == 0);
     f3_destroy(rns);
     f3_destroy(direct);
 }

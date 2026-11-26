@@ -27,6 +27,12 @@ limb slots and share a constant for each monic leading term. Root-only
 giant trees use their existing storage. The owner releases the views and
 limb buffers together. Logical tree copies retain their polynomial charge.
 
+Full products of monic nodes can use a smaller transform when removing
+their two leading coefficients crosses a power-of-two boundary. The
+RNS path restores the two shifted lower operands and leading coefficient
+over the composite ring. Completed reconstruction groups remain charged
+if a poll stops the product before publication.
+
 Regenerate the certified table with
 `pypy3 -m v2.ecm.polynomial_native.generate_rns_basis`. Pass `--check`
 to verify the checked-in header.

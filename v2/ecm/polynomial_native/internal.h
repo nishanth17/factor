@@ -115,6 +115,10 @@ void f3_rns_release(f3_context *);
 uint64_t f3_rns_bytes(const f3_context *);
 size_t f3_rns_period(const f3_context *, const f3_poly *, const f3_poly *,
                     size_t, size_t, size_t);
+size_t f3_rns_monic_period(const f3_context *, const f3_poly *, const f3_poly *,
+                           size_t length);
+int f3_rns_monic(f3_context *, f3_poly *, const f3_poly *, const f3_poly *,
+                  size_t period);
 int f3_rns_window(f3_context *, f3_poly *, const f3_poly *, const f3_poly *,
                   size_t, size_t, size_t);
 uint64_t f3_tree_bytes(const f3_tree *);

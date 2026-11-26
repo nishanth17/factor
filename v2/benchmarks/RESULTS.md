@@ -441,6 +441,13 @@ Their current portfolios reach the same 18-second limit. The
 seven independent natural 80-digit inputs in the follow-up reach
 completion during ECM, before any native SIQS admission.
 
+All 30 calls in a five-parent 61-digit allocation comparison
+complete. The zero ceiling shortens the three expensive B4c
+calls from 1.02–1.21 s to 0.40–0.62 s. On one natural input,
+full B4c ECM takes 0.69 s versus 0.49 for zero. On another,
+full ECM takes 0.21 s versus 0.41 for zero. A 100 ms ceiling
+preserves the fast ECM split on the latter.
+
 ## B4c current complete calls against pinned GMP-ECM
 
 The integrated PRAC/RNS engine on 1054d9ea and pinned GMP-ECM 7.0.7
@@ -481,6 +488,15 @@ are 5.76/5.42 s at 80 digits and 6.01/6.36 s at 100. Four-worker
 wall/CPU pairs are 1.72/5.67 versus 1.55/6.03 s at 80 digits and
 1.84/6.79 versus 1.85/7.34 s at 100. All curves exhaust.
 
+The whole-call follow-up on 42f9d406 uses the reference's automatic
+degree and B4c's cubic deep tier. An 80-digit parent completes
+in 1.15 s with B4c and 1.50 with GMP-ECM. Both find the parent split
+on the same curve, exhaust the same 140 child curves, and complete
+through the explicit 61-digit native SIQS route. At 100 digits
+both find the same factor on wide curve 36 and finish in 9.42 and
+8.94 wall seconds, using 32.49 and 32.89 CPU seconds, respectively.
+The reference processes drain before native SIQS admission.
+
 A separate 80-digit B4c trace attributes about 10% of four-lane
 capacity to dispatch startup and idle lanes around slice barriers.
 Letting polled lanes spend their full action quantum lowers the
@@ -504,6 +520,21 @@ paid work. Complete elapsed results vary. A fresh 100-digit shallow
 panel shows serial wall times within 0.7% and three of four
 four-worker pairs within 1%, with one slower compact launch. This
 change targets retained memory in the explicit RNS codec.
+
+## B4c smaller transforms for monic products
+
+The explicit RNS codec uses a shorter transform when the lower parts of
+two monic operands fit below a power-of-two boundary. Full coefficients
+match direct GMP multiplication, including after cancellation and replay.
+
+On the independent retained panel, the 60- and 80-digit curve cells
+use about 1.0–1.6% less median CPU. The deep 100-digit cell moves
+from 739 to 736 ms. The 64-curve full miss takes 17.23 versus
+16.92 wall seconds. The 100-digit success takes 9.80 versus 9.94.
+An early 80-digit split initially takes 1.11 versus 1.45 s.
+Two matched follow-ups put both arms between 1.11 and 1.12 s,
+with similar setup, active tier and cleanup costs. The elapsed
+effect across the complete calls is mixed.
 
 ## B4c initial single-thread GMP-ECM reference gap
 

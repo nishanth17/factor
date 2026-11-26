@@ -22,6 +22,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   the paid native curve progress in portfolio handoff receipts.
 - Store retained baby-tree coefficients in shared level buffers in the
   explicit RNS codec, with the same search and polynomial work receipts.
+- Use a smaller exact transform for full monic tree products at a
+  transform-size boundary.
 - Allow explicit ECM time/work ceilings for cofactors with a configured
   native SIQS route. Record complete outcomes and admission in the
   portfolio receipt.
