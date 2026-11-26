@@ -64,6 +64,22 @@ void ref_square(ref_residue *out, const ref_residue *a, const ref_modulus *mod)
     reduce(out, product, mod);
 }
 
+void ref_mul_dyadic(ref_residue *out, const ref_residue *a, mp_limb_t numerator,
+                    const ref_modulus *mod)
+{
+    mp_size_t k = mod->size;
+    mp_limb_t product[ECM_REF_MAX_LIMBS + 1];
+    mp_limb_t high = mpn_mul_1(product, a->limb, k, numerator);
+
+    /* Multiply by numerator / 2^64 in the unchanged residue domain.
+     * One correction zeros the low limb. The quotient is below 2*N
+     * because both correction coefficients fit in one limb. */
+    mp_limb_t q = product[0] * mod->negative_inverse;
+    mp_limb_t carry = mpn_addmul_1(product, mod->n.limb, k, q);
+    product[k] = high + carry;
+    canonical(out, product + 1, product[k] < high, mod);
+}
+
 static void load_words(ref_residue *out, mpz_srcptr value, mp_size_t k)
 {
     size_t count = mpz_size(value);

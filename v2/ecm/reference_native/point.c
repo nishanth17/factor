@@ -10,21 +10,25 @@ static void point_copy(ref_point *out, const ref_point *p, const ref_modulus *mo
 }
 
 static void double_components(ref_point *out, ref_residue *sum,
-                              ref_residue *difference, const ref_residue *a24,
+                              ref_residue *difference, const ref_a24 *a24,
                               const ref_modulus *mod)
 {
     ref_residue delta, mixed;
     ref_square(sum, sum, mod);
     ref_square(difference, difference, mod);
     ref_sub(&delta, sum, difference, mod);
-    ref_mul(&mixed, a24, &delta, mod);
+    if (a24->dyadic_numerator) {
+        ref_mul_dyadic(&mixed, &delta, a24->dyadic_numerator, mod);
+    } else {
+        ref_mul(&mixed, &a24->encoded, &delta, mod);
+    }
     ref_add(&mixed, &mixed, difference, mod);
 
     ref_mul(&out->x, sum, difference, mod);
     ref_mul(&out->z, &delta, &mixed, mod);
 }
 
-void ref_double(ref_point *out, const ref_point *p, const ref_residue *a24,
+void ref_double(ref_point *out, const ref_point *p, const ref_a24 *a24,
                 const ref_modulus *mod)
 {
     ref_residue sum, difference;
@@ -63,7 +67,7 @@ void ref_difference_add(ref_point *out, const ref_point *p, const ref_point *q,
 }
 
 static void ladder_step(ref_point *twice, ref_point *total,
-                        const ref_point *difference, const ref_residue *a24,
+                        const ref_point *difference, const ref_a24 *a24,
                         const ref_modulus *mod)
 {
     ref_residue sum, delta, other_sum, other_delta;
@@ -83,7 +87,7 @@ static void ladder_step(ref_point *twice, ref_point *total,
 }
 
 void ref_multiply(ref_point *out, const ref_point *p, uint32_t scalar,
-                  const ref_residue *a24, const ref_modulus *mod)
+                  const ref_a24 *a24, const ref_modulus *mod)
 {
     if (scalar < 2) {
         if (!scalar) {

@@ -5,7 +5,7 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `021da149` passes 1,987 tests with 41 optional
+`eca9b847`. Committed-only `f83b81a3` passes 1,993 tests with 41 optional
 skips. The opt-in scalar polynomial image reuses the Factor F3 continuation
 with coalesced budget polling and a separate build identity. The
 [benchmark results](benchmarks/RESULTS.md) include the

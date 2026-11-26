@@ -1,6 +1,8 @@
 #ifndef FACTOR_REFERENCE_ECM_PLAN_H
 #define FACTOR_REFERENCE_ECM_PLAN_H
 
+#include <stdbool.h>
+
 #include "ecm.h"
 
 #define REF_MAX_B2 10000000u
@@ -21,7 +23,13 @@ struct ref_plan {
     size_t one_count, two_count;
     uint32_t b1, wide_b2, wheel, block;
     unsigned codec;
+    bool batch_square;
 };
+
+static inline bool ref_sigma_valid(const ref_plan *plan, uint64_t sigma)
+{
+    return sigma >= 6 && (!plan->batch_square || sigma <= UINT32_MAX);
+}
 
 static inline uint32_t ref_wheel_center(uint32_t prime)
 {

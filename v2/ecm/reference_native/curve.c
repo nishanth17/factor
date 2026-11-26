@@ -39,12 +39,71 @@ static bool setup_gcd(ref_batch *c, mpz_srcptr value)
     return true;
 }
 
+static void start_one(ref_batch *c)
+{
+    c->position = c->group_start = 0;
+    c->phase = REF_ONE;
+}
+
+static bool square_guard(ref_batch *c, mpz_srcptr value)
+{
+    mpz_gcd(c->factor, value, c->n);
+    if (mpz_cmp(c->factor, c->n) == 0) {
+        c->saturated = true;
+    } else if (mpz_cmp_ui(c->factor, 1) > 0) {
+        c->saturated = false;
+        complete(c, true, 0);
+        return true;
+    }
+    return false;
+}
+
+static void setup_batch_square(ref_batch *c, uint64_t sigma)
+{
+    mp_limb_t numerator = (mp_limb_t)(sigma * sigma);
+    mpz_ptr num = c->scratch[0], base = c->scratch[1], check = c->scratch[2];
+    mpz_set_ui(num, numerator);
+    mpz_set_ui(base, 0);
+    mpz_setbit(base, GMP_NUMB_BITS);
+
+    /* d = sigma^2 / 2^64, A = 4*d - 2, and x(P) = 2. Multiplying
+     * by the odd modulus's unit 2^64 clears the denominator in checks
+     * for d, d-1, and the twist coefficient 2*(1+8*d). */
+    if (square_guard(c, num)) {
+        return;
+    }
+    mpz_sub(check, num, base);
+    if (square_guard(c, check)) {
+        return;
+    }
+    mpz_mul_2exp(check, num, 3);
+    mpz_add(check, check, base);
+    if (square_guard(c, check)) {
+        return;
+    }
+    if (c->saturated) {
+        complete(c, false, 0);
+        return;
+    }
+
+    c->a24.dyadic_numerator = numerator;
+    ref_mul_dyadic(&c->a24.encoded, &c->mod.one, numerator, &c->mod);
+    c->point.z = c->mod.one;
+    ref_add(&c->point.x, &c->mod.one, &c->mod.one, &c->mod);
+    start_one(c);
+}
+
 static void setup(ref_batch *c)
 {
     mpz_ptr u = c->scratch[0], v = c->scratch[1], x = c->scratch[2];
     mpz_ptr z = c->scratch[3], t = c->scratch[4], inverse = c->scratch[5];
     unsigned long sigma = (unsigned long)c->sigmas[c->progress.completed];
     c->saturated = c->direct = c->two_ready = false;
+    c->a24.dyadic_numerator = 0;
+    if (c->plan->batch_square) {
+        setup_batch_square(c, sigma);
+        return;
+    }
 
     /* Suyama's parametrization with projective x = (u^3 : v^3).
      * Inverting the denominator of a24 also checks u and v are units. */
@@ -80,7 +139,7 @@ static void setup(ref_batch *c)
     mpz_mul(t, t, u);
     mpz_mul(t, t, inverse);
     mpz_mod(t, t, c->n);
-    if (!ref_encode(&c->a24, t, &c->mod)) {
+    if (!ref_encode(&c->a24.encoded, t, &c->mod)) {
         c->status = REF_ECM_ERROR;
         return;
     }
@@ -89,8 +148,7 @@ static void setup(ref_batch *c)
     mpz_sub_ui(u, t, 1);
     mpz_mul(u, u, t);
     if (!setup_gcd(c, u)) {
-        c->position = c->group_start = 0;
-        c->phase = REF_ONE;
+        start_one(c);
     }
 }
 

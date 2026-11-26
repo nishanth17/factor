@@ -149,7 +149,7 @@ int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
         return -1;
     }
     for (size_t i = 0; i < count; ++i) {
-        if (sigmas[i] < 6) {
+        if (!ref_sigma_valid(plan, sigmas[i])) {
             return -1;
         }
     }

@@ -32,5 +32,7 @@ void ref_sub(ref_residue *out, const ref_residue *a, const ref_residue *b,
 void ref_mul(ref_residue *out, const ref_residue *a, const ref_residue *b,
              const ref_modulus *mod);
 void ref_square(ref_residue *out, const ref_residue *a, const ref_modulus *mod);
+void ref_mul_dyadic(ref_residue *out, const ref_residue *a, mp_limb_t numerator,
+                    const ref_modulus *mod);
 
 #endif

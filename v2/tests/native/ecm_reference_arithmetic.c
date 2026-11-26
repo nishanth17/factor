@@ -17,8 +17,9 @@ static void check_residue(mpz_ptr expected, mpz_ptr result, mpz_srcptr n,
 
 static void test_residues(void)
 {
-    mpz_t n, a, b, expected, result;
-    mpz_inits(n, a, b, expected, result, NULL);
+    mpz_t n, a, b, expected, result, base, inverse;
+    mpz_inits(n, a, b, expected, result, base, inverse, NULL);
+    mpz_setbit(base, GMP_NUMB_BITS);
     gmp_randstate_t rng;
     gmp_randinit_default(rng);
     gmp_randseed_ui(rng, 77291);
@@ -35,6 +36,7 @@ static void test_residues(void)
             mpz_sub_ui(n, n, 1);
         }
         assert(ref_modulus_init(&mod, n));
+        assert(mpz_invert(inverse, base, n));
         assert(mod.n.limb[0] * mod.negative_inverse == (mp_limb_t)-1);
         assert(!ref_encode(&mod.one, n, &mod));
 
@@ -60,6 +62,11 @@ static void test_residues(void)
             mpz_mul(expected, a, b);
             ref_mul(&y, &x, &y, &mod);
             check_residue(expected, result, n, &y, &mod);
+            mp_limb_t numerator = rep ? mpz_get_ui(b) : (mp_limb_t)-1;
+            mpz_mul_ui(expected, a, numerator);
+            mpz_mul(expected, expected, inverse);
+            ref_mul_dyadic(&output, &x, numerator, &mod);
+            check_residue(expected, result, n, &output, &mod);
             mpz_mul(expected, a, a);
             ref_square(&x, &x, &mod);
             check_residue(expected, result, n, &x, &mod);
@@ -67,7 +74,7 @@ static void test_residues(void)
     }
     mpz_set_ui(n, 42);
     assert(!ref_modulus_init(&mod, n));
-    mpz_clears(n, a, b, expected, result, NULL);
+    mpz_clears(n, a, b, expected, result, base, inverse, NULL);
     gmp_randclear(rng);
 }
 
@@ -93,13 +100,13 @@ static void test_last_ladder_bit(void)
     ref_modulus mod;
     assert(ref_modulus_init(&mod, n));
     ref_point p = {0};
-    ref_residue a24 = {{0}};
+    ref_a24 a24 = {0};
     mpz_set_ui(value, 3);
     assert(ref_encode(&p.x, value, &mod));
     mpz_set_ui(value, 101);
     assert(ref_encode(&p.z, value, &mod));
     mpz_set_ui(value, 42);
-    assert(ref_encode(&a24, value, &mod));
+    assert(ref_encode(&a24.encoded, value, &mod));
 
     const uint32_t scalars[] = {2, 3, 4, 5, 6, 7, 101, 102,
                                 UINT32_C(0x80000000), UINT32_MAX};

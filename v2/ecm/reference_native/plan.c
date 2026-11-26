@@ -159,3 +159,18 @@ ref_plan *ref_plan_create_wide(uint32_t b1, uint32_t b2,
 {
     return ref_plan_create_wide_codec(b1, b2, wheel, block, 0);
 }
+
+ref_plan *ref_plan_create_batch_square(uint32_t b1, uint32_t b2,
+                                      uint32_t wheel, uint32_t block,
+                                      unsigned codec)
+{
+    if (!wheel && (block || codec)) {
+        return NULL;
+    }
+    ref_plan *plan = wheel ? ref_plan_create_wide_codec(b1, b2, wheel, block, codec)
+                           : ref_plan_create(b1, b2);
+    if (plan) {
+        plan->batch_square = true;
+    }
+    return plan;
+}

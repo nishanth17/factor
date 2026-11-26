@@ -69,7 +69,7 @@ int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
         return -1;
     }
     for (size_t i = 0; i < count; ++i) {
-        if (sigmas[i] < 6) {
+        if (!ref_sigma_valid(plan, sigmas[i])) {
             return -1;
         }
     }
@@ -176,6 +176,6 @@ int ref_batch_stage_one(const ref_batch *batch, mpz_ptr x, mpz_ptr z,
     }
     ref_decode(x, &batch->point.x, &batch->mod);
     ref_decode(z, &batch->point.z, &batch->mod);
-    ref_decode(a24, &batch->a24, &batch->mod);
+    ref_decode(a24, &batch->a24.encoded, &batch->mod);
     return 0;
 }

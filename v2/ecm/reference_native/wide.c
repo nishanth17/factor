@@ -48,7 +48,7 @@ ref_status ref_wide_begin(ref_batch *batch)
     export_fixed(bytes[0], width, temporary);
     ref_decode(temporary, &batch->point.z, &batch->mod);
     export_fixed(bytes[1], width, temporary);
-    ref_decode(temporary, &batch->a24, &batch->mod);
+    ref_decode(temporary, &batch->a24.encoded, &batch->mod);
     export_fixed(bytes[2], width, temporary);
 
     int status = f3_begin(batch->wide, bytes[0], bytes[1], bytes[2],

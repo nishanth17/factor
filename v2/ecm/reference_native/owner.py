@@ -43,6 +43,8 @@ unsigned ref_wide_codecs(void);
 int ref_wide_geometry(uint32_t, uint32_t, uint32_t, uint32_t);
 ref_plan *ref_plan_create_wide_codec(uint32_t, uint32_t, uint32_t, uint32_t,
                                    unsigned);
+ref_plan *ref_plan_create_batch_square(uint32_t, uint32_t, uint32_t, uint32_t,
+                                     unsigned);
 void ref_plan_destroy(ref_plan *);
 ref_batch *ref_batch_create(void);
 void ref_batch_destroy(ref_batch *);
@@ -170,6 +172,7 @@ class NativeECM:
         workers=1,
         polynomial=None,
         polynomial_codec="gmp",
+        curve_family="suyama",
     ):
         require_integer(workers, "ECM workers", 1)
         if workers > MAX_WORKERS:
@@ -178,6 +181,8 @@ class NativeECM:
             )
         require_integer(b1, "B1", 2)
         require_integer(b2, "B2", b1)
+        if curve_family not in ("suyama", "batch-square"):
+            raise ValueError("unknown native ECM curve family")
         if (
             not isinstance(polynomial_codec, str)
             or polynomial_codec not in WIDE_CODECS
@@ -186,6 +191,7 @@ class NativeECM:
         if polynomial is None and polynomial_codec != "gmp":
             raise ValueError("a polynomial codec requires explicit geometry")
         codec = WIDE_CODECS[polynomial_codec]
+        wheel = block = 0
         if polynomial is not None:
             if workers != 1 or b1 > WIDE_MAX_B1 or b2 > WIDE_MAX_B2:
                 raise ValueError("unsupported polynomial ECM configuration")
@@ -202,6 +208,7 @@ class NativeECM:
         self.b1, self.b2, self.workers = b1, b2, workers
         self.polynomial = polynomial
         self.polynomial_codec = polynomial_codec
+        self.curve_family = curve_family
         self.entries = 0
         self.peak_workers = self.discarded_actions = 0
         self.polynomial_work = 0
@@ -219,15 +226,20 @@ class NativeECM:
             self.step = getattr(self.lib, f"ref_{family}_step")
             self.factor_bytes = getattr(self.lib, f"ref_{family}_factor_bytes")
             budget.consume(0)
-            if polynomial is None:
-                self.plan = self.lib.ref_plan_create(b1, b2)
-            else:
+            if polynomial is not None:
                 if self.lib.ref_wide_geometry(b1, b2, wheel, block):
                     raise ValueError("invalid polynomial ECM geometry")
                 if not self.lib.ref_wide_codecs() & (1 << codec):
                     raise BackendUnavailableError(
                         "polynomial ECM codec is unavailable"
                     )
+            if curve_family == "batch-square":
+                self.plan = self.lib.ref_plan_create_batch_square(
+                    b1, b2, wheel, block, codec
+                )
+            elif polynomial is None:
+                self.plan = self.lib.ref_plan_create(b1, b2)
+            else:
                 self.plan = self.lib.ref_plan_create_wide_codec(
                     b1, b2, wheel, block, codec
                 )
@@ -273,10 +285,11 @@ class NativeECM:
         stream = tuple(islice(sigmas, MAX_CURVES + 1))
         if not stream or len(stream) > MAX_CURVES:
             raise ValueError(f"expected 1..{MAX_CURVES} curve parameters")
+        sigma_bits = 32 if self.curve_family == "batch-square" else 64
         for sigma in stream:
             require_integer(sigma, "sigma", 6)
-            if sigma >= 2**64:
-                raise ValueError("reference ECM sigma exceeds 64 bits")
+            if sigma >= 2**sigma_bits:
+                raise ValueError(f"native ECM sigma exceeds {sigma_bits} bits")
 
         with self.lock:
             if self.lib is None:
@@ -294,6 +307,8 @@ class NativeECM:
                 identity["polynomial"] = list(self.polynomial)
                 if self.polynomial_codec != "gmp":
                     identity["polynomial_codec"] = self.polynomial_codec
+            if self.curve_family != "suyama":
+                identity["curve_family"] = self.curve_family
             completed, saturated = (0, 0)
             if checkpoint is not None:
                 completed, saturated = _restore(checkpoint, identity, budget)

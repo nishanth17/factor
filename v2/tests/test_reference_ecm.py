@@ -61,6 +61,16 @@ class NativeReferenceTests(unittest.TestCase):
             result = owner.run(137 * 1009, [7], budget)
             self.assertEqual((result.factor, result.factor_stage), (137, 2))
 
+    def test_batch_square_rejects_large_sigma_and_exposes_setup_divisor(self):
+        budget = self.budget()
+        n = 101 * 1009
+        with NativeECM(11, 47, budget, curve_family="batch-square") as owner:
+            with self.assertRaisesRegex(ValueError, "32 bits"):
+                owner.run(n, [2**32], budget)
+            result = owner.run(n, [101], budget)
+            self.assertEqual((result.factor, result.factor_stage), (101, 0))
+            self.assertEqual(result.factor * result.cofactor, n)
+
     def test_closing_one_checked_image_keeps_another_owner_usable(self):
         budget = self.budget()
         with NativeECM(11, 47, budget) as remaining:

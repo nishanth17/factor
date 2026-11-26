@@ -37,7 +37,8 @@ struct ref_batch {
     uint32_t recovery_power, center, giant_first;
     unsigned giant_count;
     bool two_ready, saturated, direct;
-    ref_residue a24, terms[REF_GCD_BATCH], product;
+    ref_a24 a24;
+    ref_residue terms[REF_GCD_BATCH], product;
     ref_point point, previous, step, giant;
     ref_point saved, baby[REF_WHEEL / 2 + 1], giants[REF_GIANT_BLOCK];
     uint64_t sigmas[];

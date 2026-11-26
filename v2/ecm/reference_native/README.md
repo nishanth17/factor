@@ -40,6 +40,13 @@ A split returns a proper divisor and its quotient. An exhausted or interrupted
 search returns the unresolved cofactor. The ECM
 search makes no primality classification.
 
+Select `curve_family="batch-square"` on the direct owner to use
+`a24 = sigma**2 / 2**64` and starting point `(2 : 1)`. That family uses
+`6 <= sigma < 2**32`. It checks the curve and twist factors during
+setup and retains the same stage-one prime powers. Its limb-size
+numerator speeds up doubling. Suyama remains the default and the
+portfolio assignment policy.
+
 Resume passes `checkpoint=result.checkpoint`, the same input and entire sigma
 stream, and a budget with sufficient cumulative wall, CPU and RSS allowance.
 The receipt binds the build, input, bounds, stream, worker count and prefix. An

@@ -107,6 +107,23 @@ routes under the original 100-digit plans. These counts describe the
 observed prefix and configuration. Native admission and complete cost
 are separate checks.
 
+## B4c fresh allocation and batch-square admission
+
+The four fresh configured-native uniform survivors complete in 22 of 24
+whole calls. Both numerical-short arms on one 80-digit input censor at
+18 seconds. Full B4a/B4c complete that input in 0.62/0.43 s. The scoped
+450 ms B4a arm takes 8.74 s through native SIQS, and the B4c arm completes
+in 0.38 s. All other arms complete. The shorter numerical plan binds a
+different curve stream. These cases give mixed allocation outcomes and
+retain the existing automatic policy.
+
+The explicit batch-square family uses a single-limb Montgomery correction
+in doubling. Its stage-one affine point equals GMP-ECM param 1 on 18
+matched assignments at B1=10000. Retained stage-one-only costs are
+3.95/4.87/5.73 ms at 60/80/100 digits, compared with 4.17/5.18/6.13 ms
+for the current Suyama control. Complete paired reductions are smaller,
+and the different family requires separate evidence about first factors.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar
