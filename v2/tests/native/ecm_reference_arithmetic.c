@@ -216,6 +216,43 @@ static void test_team(void)
     ref_plan_destroy(plan);
 }
 
+#ifdef REF_WITH_POLYNOMIAL
+static int interrupt_polynomial(void *opaque)
+{
+    return ref_batch_wide_work(opaque) > 100;
+}
+
+static void test_wide_batch(void)
+{
+    ref_plan *plan = ref_plan_create_wide(2000, 55000, 210, 24);
+    ref_batch *batch = ref_batch_create();
+    assert(ref_wide_supported() && plan && batch);
+    assert(ref_wide_geometry(250000, 130000000, 30030, 2160) == 0);
+    assert(ref_wide_geometry(2000, 51000, 210, 25) != 0);
+    assert(ref_batch_set_poll(batch, interrupt_polynomial, batch) == 0);
+
+    mpz_t n;
+    mpz_init_set_str(n, "440054034826859056921224347106145832973598799449799064289819", 10);
+    uint64_t sigma = UINT64_C(5157293332585384241);
+    assert(ref_batch_begin(batch, plan, n, &sigma, 1) == 0);
+    assert(ref_batch_set_poll(batch, NULL, NULL) != 0);
+
+    ref_progress progress;
+    ref_status status = REF_ECM_MORE;
+    for (unsigned i = 0; status == REF_ECM_MORE && i < 500; ++i) {
+        status = ref_batch_step(batch, 32, 4, &progress);
+    }
+    assert(status == REF_ECM_CANCELLED);
+    assert(progress.actions > 0 && progress.completed == 0);
+    assert(ref_batch_wide_work(batch) > 100);
+
+    ref_batch_abandon(batch);
+    ref_batch_destroy(batch);
+    ref_plan_destroy(plan);
+    mpz_clear(n);
+}
+#endif
+
 int main(void)
 {
     test_residues();
@@ -223,5 +260,8 @@ int main(void)
     test_paired_plan();
     test_batch();
     test_team();
+#ifdef REF_WITH_POLYNOMIAL
+    test_wide_batch();
+#endif
     return EXIT_SUCCESS;
 }

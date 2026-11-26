@@ -15,6 +15,7 @@ typedef enum {
     REF_ONE,
     REF_ONE_RECOVERY,
     REF_TWO_SETUP,
+    REF_TWO_POLYNOMIAL,
     REF_TWO,
     REF_TWO_RECOVERY,
 } ref_phase;
@@ -25,6 +26,9 @@ struct ref_batch {
     ref_status status;
     ref_phase phase;
     atomic_bool cancelled;
+    struct f3_context *wide;
+    ref_poll poll;
+    void *poll_data;
     ref_modulus mod;
     mpz_t n, factor, scratch[6];
     uint64_t sigmas[REF_MAX_CURVES];
@@ -39,5 +43,10 @@ struct ref_batch {
 };
 
 void ref_curve_action(ref_batch *batch);
+#ifdef REF_WITH_POLYNOMIAL
+ref_status ref_wide_begin(ref_batch *batch);
+ref_status ref_wide_step(ref_batch *batch);
+void ref_wide_release(ref_batch *batch);
+#endif
 
 #endif

@@ -141,7 +141,7 @@ int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
                          const unsigned char *n, size_t nbytes,
                          const uint64_t *sigmas, size_t count)
 {
-    if (!team || team->status == REF_ECM_MORE || !plan ||
+    if (!team || team->status == REF_ECM_MORE || !plan || plan->wheel ||
         !n || nbytes == 0 || nbytes > REF_INTEGER_BYTES || !n[0] ||
         !sigmas || count == 0 || count > REF_MAX_CURVES) {
         return -1;

@@ -10,7 +10,9 @@ from tempfile import TemporaryDirectory
 
 SOURCE = Path(__file__).resolve().parent
 BUILD = SOURCE / "build"
+WIDE_BUILD = BUILD / "polynomial"
 LIBRARY = "libfactor_ecm_reference.dylib"
+WIDE_LIBRARY = "libfactor_ecm_reference_polynomial.dylib"
 C_SOURCES = (
     "batch.c",
     "curve.c",
@@ -29,20 +31,42 @@ HEADERS = (
     "team.h",
     "transport.h",
 )
+F3_SOURCE = SOURCE.parent / "polynomial_native"
+F3_NAMES = (
+    "api.c",
+    "arithmetic.c",
+    "continuation.c",
+    "f3.h",
+    "internal.h",
+    "observation.c",
+    "owner.c",
+    "packing.c",
+    "points.c",
+    "simd.c",
+    "trees.c",
+)
 
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def source_hashes():
-    return {name: sha(SOURCE / name) for name in (*C_SOURCES, *HEADERS)}
+def source_hashes(*, polynomial=False):
+    hashes = {name: sha(SOURCE / name) for name in (*C_SOURCES, *HEADERS)}
+    if polynomial:
+        hashes["wide.c"] = sha(SOURCE / "wide.c")
+        hashes.update(
+            (f"polynomial_native/{name}", sha(F3_SOURCE / name))
+            for name in F3_NAMES
+        )
+    return hashes
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cc", default="/usr/bin/clang")
     parser.add_argument("--gmp-prefix", required=True, type=Path)
+    parser.add_argument("--polynomial", action="store_true")
     args = parser.parse_args()
     if sys.implementation.name != "pypy" or sys.version_info[:2] != (3, 11):
         parser.error("the native ECM build requires PyPy 3.11")
@@ -51,11 +75,27 @@ def main():
     if not header.is_file() or not gmp.is_file():
         parser.error("the specified GMP headers and dylib are required")
 
-    BUILD.mkdir(exist_ok=True)
-    sources = source_hashes()
-    with TemporaryDirectory(dir=BUILD) as directory:
+    build = WIDE_BUILD if args.polynomial else BUILD
+    library_name = WIDE_LIBRARY if args.polynomial else LIBRARY
+    build.mkdir(parents=True, exist_ok=True)
+    sources = source_hashes(polynomial=args.polynomial)
+    compiled = [SOURCE / name for name in C_SOURCES]
+    flags = []
+    if args.polynomial:
+        identifier = hashlib.sha256(
+            json.dumps(sources, sort_keys=True).encode()
+        ).hexdigest()
+        flags.extend(
+            ["-DREF_WITH_POLYNOMIAL", f'-DF3_BUILD_ID="{identifier}"']
+        )
+        compiled.append(SOURCE / "wide.c")
+        compiled.extend(
+            F3_SOURCE / name for name in F3_NAMES if name.endswith(".c")
+        )
+
+    with TemporaryDirectory(dir=build) as directory:
         temporary = Path(directory)
-        library = temporary / LIBRARY
+        library = temporary / library_name
         command = [
             args.cc,
             "-std=c11",
@@ -65,9 +105,10 @@ def main():
             "-Werror",
             "-dynamiclib",
             "-pthread",
-            "-Wl,-install_name,@rpath/" + LIBRARY,
+            "-Wl,-install_name,@rpath/" + library_name,
             "-I" + str(header.parent),
-            *(str(SOURCE / name) for name in C_SOURCES),
+            *flags,
+            *map(str, compiled),
             str(gmp),
             "-o",
             str(library),
@@ -75,6 +116,7 @@ def main():
         subprocess.run(command, check=True)
         manifest = {
             "abi": 1,
+            "polynomial": args.polynomial,
             "command": command,
             "compiler": subprocess.check_output(
                 [args.cc, "--version"], text=True
@@ -88,13 +130,13 @@ def main():
                 ["/usr/bin/otool", "-L", library], text=True
             ),
         }
-        if source_hashes() != sources:
+        if source_hashes(polynomial=args.polynomial) != sources:
             raise RuntimeError("native source changed during the build")
         receipt = temporary / "manifest.json"
         receipt.write_text(json.dumps(manifest, indent=2) + "\n")
-        library.replace(BUILD / LIBRARY)
-        receipt.replace(BUILD / receipt.name)
-    print(BUILD / LIBRARY)
+        library.replace(build / library_name)
+        receipt.replace(build / receipt.name)
+    print(build / library_name)
 
 
 if __name__ == "__main__":

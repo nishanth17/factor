@@ -8,7 +8,7 @@ from math import gcd
 from pathlib import Path
 
 from v2.ecm.core import scalar_multiply, setup_curve
-from v2.ecm.reference_native.build import BUILD
+from v2.ecm.reference_native.build import BUILD, WIDE_BUILD
 from v2.ecm.reference_native.owner import NativeECM
 from v2.execution.budget import Budget
 
@@ -16,6 +16,7 @@ FIXTURES = (
     Path(__file__).resolve().parents[1]
     / "benchmarks/inputs/controls/b4a_native_correctness_v1.json"
 )
+MISSED_MODULUS = 440054034826859056921224347106145832973598799449799064289819
 
 
 @unittest.skipUnless((BUILD / "manifest.json").is_file(), "native ECM build")
@@ -122,3 +123,49 @@ class NativeReferenceTests(unittest.TestCase):
             self.assertEqual(result.reason, "curves_exhausted")
             self.assertEqual(result.completed, 2)
             self.assertGreater(resumed.used, budget.used)
+
+
+@unittest.skipUnless(
+    (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
+)
+class NativePolynomialECMTests(unittest.TestCase):
+    def test_polynomial_rebinds_and_returns_proper_stage_two_factor(self):
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            with NativeECM(11, 47, budget, polynomial=(6, 1)) as owner:
+                n = 137 * 1009
+                result = owner.run(n, [7], budget)
+                self.assertEqual(result.factor_stage, 2)
+                self.assertIn(result.factor, (137, 1009))
+                self.assertEqual(result.factor * result.cofactor, n)
+                self.assertGreater(owner.polynomial_work, 0)
+
+                n = MISSED_MODULUS
+                miss = owner.run(n, [7], budget)
+                self.assertEqual(miss.reason, "curves_exhausted")
+                self.assertEqual(miss.cofactor, n)
+
+    def test_polynomial_budget_stop_retains_paid_prefix(self):
+        n = MISSED_MODULUS
+        sigma = [5157293332585384241]
+        recipe = (210, 24)
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            with NativeECM(2000, 55000, budget, polynomial=recipe) as owner:
+                budget.cancelled = (
+                    lambda: owner.lib.ref_batch_wide_work(owner.batch) > 100
+                )
+                stopped = owner.run(n, sigma, budget)
+                self.assertEqual(stopped.reason, "cancelled")
+                self.assertEqual(stopped.completed, 0)
+                self.assertEqual(stopped.cofactor, n)
+                self.assertGreater(owner.polynomial_work, 100)
+                self.assertGreater(budget.used, 0)
+
+        with Budget(seconds=8, cpu_seconds=8) as fresh:
+            with NativeECM(2000, 55000, fresh, polynomial=recipe) as owner:
+                replay = owner.run(
+                    n, sigma, fresh, checkpoint=stopped.checkpoint
+                )
+                self.assertEqual(replay.reason, "curves_exhausted")
+                self.assertEqual(replay.completed, 1)
+                self.assertEqual(replay.cofactor, n)
+                self.assertGreater(fresh.used, budget.used)

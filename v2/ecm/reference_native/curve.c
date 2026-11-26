@@ -201,6 +201,13 @@ static int normalize(ref_batch *c, ref_point *points, unsigned count)
 
 static void setup_two(ref_batch *c)
 {
+#ifdef REF_WITH_POLYNOMIAL
+    if (c->plan->wheel) {
+        c->phase = REF_TWO_POLYNOMIAL;
+        c->status = ref_wide_begin(c);
+        return;
+    }
+#endif
     if (!c->plan->two_count) {
         complete(c, false, 0);
         return;
@@ -233,6 +240,18 @@ static void setup_two(ref_batch *c)
         c->direct = result < 0;
     }
 }
+
+#ifdef REF_WITH_POLYNOMIAL
+static void stage_two_polynomial(ref_batch *c)
+{
+    ref_status outcome = ref_wide_step(c);
+    if (outcome == REF_ECM_FACTOR || outcome == REF_ECM_MISS) {
+        complete(c, outcome == REF_ECM_FACTOR, 2);
+    } else {
+        c->status = outcome;
+    }
+}
+#endif
 
 static void next_giant(ref_batch *c)
 {
@@ -396,6 +415,13 @@ void ref_curve_action(ref_batch *c)
         case REF_ONE: stage_one(c); break;
         case REF_ONE_RECOVERY: recover_one(c); break;
         case REF_TWO_SETUP: setup_two(c); break;
+        case REF_TWO_POLYNOMIAL:
+#ifdef REF_WITH_POLYNOMIAL
+            stage_two_polynomial(c);
+#else
+            c->status = REF_ECM_ERROR;
+#endif
+            break;
         case REF_TWO: stage_two(c); break;
         case REF_TWO_RECOVERY: recover_two(c); break;
     }

@@ -12,9 +12,12 @@ from ...execution.allocation import PretestBudget
 from ...execution.budget import BudgetExhaustedError
 from ...execution.resources import RESOURCE_VERSION
 from ...execution.worker_contract import digest
-from .build import BUILD, LIBRARY, sha, source_hashes
+from .build import BUILD, LIBRARY, WIDE_BUILD, WIDE_LIBRARY, sha, source_hashes
 
 MAX_B2 = 10_000_000
+WIDE_MAX_B1 = 2_000_000
+WIDE_MAX_B2 = 1_000_000_000
+WIDE_MAX_BITS = 512
 MAX_CURVES = 4096
 MAX_WORKERS = 16
 CHECKPOINT_VERSION = "reference-ecm-scalar-v1"
@@ -22,6 +25,7 @@ CDEF = """
 typedef struct ref_plan ref_plan;
 typedef struct ref_batch ref_batch;
 typedef struct ref_team ref_team;
+typedef int (*ref_poll)(void *);
 typedef struct {
     uint64_t actions;
     uint64_t completed;
@@ -32,10 +36,15 @@ typedef struct {
 unsigned ref_abi(void);
 const char *ref_gmp_version(void);
 ref_plan *ref_plan_create(uint32_t, uint32_t);
+unsigned ref_wide_supported(void);
+int ref_wide_geometry(uint32_t, uint32_t, uint32_t, uint32_t);
+ref_plan *ref_plan_create_wide(uint32_t, uint32_t, uint32_t, uint32_t);
 void ref_plan_destroy(ref_plan *);
 ref_batch *ref_batch_create(void);
 void ref_batch_destroy(ref_batch *);
 void ref_batch_abandon(ref_batch *);
+int ref_batch_set_poll(ref_batch *, ref_poll, void *);
+uint64_t ref_batch_wide_work(const ref_batch *);
 int ref_batch_begin_bytes(ref_batch *, const ref_plan *, const unsigned char *,
                           size_t, const uint64_t *, size_t);
 int ref_batch_step(ref_batch *, unsigned, unsigned, ref_progress *);
@@ -65,16 +74,18 @@ class SearchResult:
     checkpoint: dict | None = None
 
 
-def _build():
+def _build(*, polynomial=False):
     """Fail explicitly before work if the checked build cannot be used."""
-    library_path = BUILD / LIBRARY
+    directory = WIDE_BUILD if polynomial else BUILD
+    library_path = directory / (WIDE_LIBRARY if polynomial else LIBRARY)
     try:
-        raw_manifest = (BUILD / "manifest.json").read_text()
+        raw_manifest = (directory / "manifest.json").read_text()
         manifest = json.loads(raw_manifest)
         gmp = Path(manifest["gmp"])
         checked = (
             manifest["abi"] == 1
-            and manifest["sources"] == source_hashes()
+            and manifest.get("polynomial", False) is polynomial
+            and manifest["sources"] == source_hashes(polynomial=polynomial)
             and sha(gmp) == manifest["gmp_sha256"]
             and sha(library_path) == manifest["library_sha256"]
         )
@@ -95,7 +106,7 @@ def _build():
         raise BackendUnavailableError(
             "cannot load native reference ECM"
         ) from error
-    if library.ref_abi() != 1:
+    if library.ref_abi() != 1 or library.ref_wide_supported() != polynomial:
         ffi.dlclose(library)
         raise BackendUnavailableError("reference ECM ABI changed")
     return ffi, library, manifest["library_sha256"]
@@ -139,7 +150,7 @@ class NativeECM:
     bounded native slices, including before publishing completed work.
     """
 
-    def __init__(self, b1, b2, budget, *, workers=1):
+    def __init__(self, b1, b2, budget, *, workers=1, polynomial=None):
         require_integer(workers, "ECM workers", 1)
         if workers > MAX_WORKERS:
             raise ValueError(
@@ -147,15 +158,29 @@ class NativeECM:
             )
         require_integer(b1, "B1", 2)
         require_integer(b2, "B2", b1)
-        if b2 > MAX_B2:
+        if polynomial is not None:
+            if workers != 1 or b1 > WIDE_MAX_B1 or b2 > WIDE_MAX_B2:
+                raise ValueError("unsupported polynomial ECM configuration")
+            if not isinstance(polynomial, tuple) or len(polynomial) != 2:
+                raise ValueError("expected polynomial (wheel, block)")
+            wheel, block = polynomial
+            require_integer(wheel, "polynomial wheel", 6)
+            require_integer(block, "polynomial block", 1)
+            if wheel > 100_000 or block > 8192:
+                raise ValueError("unsupported polynomial ECM geometry")
+        elif b2 > MAX_B2:
             raise ValueError(f"reference ECM supports B2 up to {MAX_B2}")
 
         self.b1, self.b2, self.workers = b1, b2, workers
+        self.polynomial = polynomial
         self.entries = 0
         self.peak_workers = self.discarded_actions = 0
+        self.polynomial_work = 0
         self.lock = threading.Lock()
         budget.consume(0)
-        self.ffi, self.lib, self.build = _build()
+        self.ffi, self.lib, self.build = _build(
+            polynomial=polynomial is not None
+        )
         self.plan = self.batch = self.ffi.NULL
         family = "batch" if workers == 1 else "team"
         try:
@@ -165,7 +190,12 @@ class NativeECM:
             self.step = getattr(self.lib, f"ref_{family}_step")
             self.factor_bytes = getattr(self.lib, f"ref_{family}_factor_bytes")
             budget.consume(0)
-            self.plan = self.lib.ref_plan_create(b1, b2)
+            if polynomial is None:
+                self.plan = self.lib.ref_plan_create(b1, b2)
+            else:
+                if self.lib.ref_wide_geometry(b1, b2, wheel, block):
+                    raise ValueError("invalid polynomial ECM geometry")
+                self.plan = self.lib.ref_plan_create_wide(b1, b2, wheel, block)
             if self.plan == self.ffi.NULL:
                 raise MemoryError("reference ECM plan allocation failed")
             self.batch = (
@@ -203,6 +233,8 @@ class NativeECM:
             raise ValueError(
                 "reference ECM requires an odd 3..1024-bit modulus"
             )
+        if self.polynomial is not None and n.bit_length() > WIDE_MAX_BITS:
+            raise ValueError("polynomial ECM supports moduli up to 512 bits")
         stream = tuple(islice(sigmas, MAX_CURVES + 1))
         if not stream or len(stream) > MAX_CURVES:
             raise ValueError(f"expected 1..{MAX_CURVES} curve parameters")
@@ -223,6 +255,8 @@ class NativeECM:
                 workers=self.workers,
                 stream=digest(stream),
             )
+            if self.polynomial is not None:
+                identity["polynomial"] = list(self.polynomial)
             completed, saturated = (0, 0)
             if checkpoint is not None:
                 completed, saturated = _restore(checkpoint, identity, budget)
@@ -234,13 +268,29 @@ class NativeECM:
         start, initial_saturated = completed, saturated
         work = 0
         self.peak_workers = self.discarded_actions = 0
+        self.polynomial_work = 0
         work_ceiling = (
             budget.policy.pretest_work
             if isinstance(budget, PretestBudget)
             else None
         )
+        poll, callback_error, wide_start = None, None, None
         try:
             budget.consume(0)
+            if self.polynomial is not None:
+
+                def stop(_):
+                    nonlocal callback_error
+                    try:
+                        budget.consume(0)
+                    except BaseException as error:
+                        callback_error = error
+                        return 1
+                    return 0
+
+                poll = ffi.callback("int(void *)", stop, error=1)
+                if library.ref_batch_set_poll(batch, poll, ffi.NULL):
+                    raise RuntimeError("could not attach polynomial ECM poll")
             encoded = n.to_bytes((n.bit_length() + 7) // 8, "big")
             with ffi.new("uint64_t[]", stream[start:]) as sigmas:
                 status = self.begin(
@@ -253,6 +303,8 @@ class NativeECM:
                 )
             if status:
                 raise ArithmeticError("native reference ECM rejected batch")
+            if poll is not None:
+                wide_start = int(library.ref_batch_wide_work(batch))
             with ffi.new("ref_progress *") as progress:
                 while True:
                     budget.consume(0)
@@ -271,9 +323,15 @@ class NativeECM:
                         )
                     budget.record_incurred_work(actions - work)
                     work = actions
+                    if callback_error is not None:
+                        raise callback_error
                     if status < 0:
                         if status == -2:
                             raise BudgetExhaustedError("cancelled")
+                        if status == -3:
+                            raise MemoryError(
+                                "native polynomial ECM allocation failed"
+                            )
                         raise ArithmeticError(
                             "reference ECM native step failed"
                         )
@@ -317,6 +375,12 @@ class NativeECM:
             else:
                 self.peak_workers = int(work > 0)
             self.abandon(batch)
+            if poll is not None:
+                library.ref_batch_set_poll(batch, ffi.NULL, ffi.NULL)
+                if wide_start is not None:
+                    self.polynomial_work = (
+                        int(library.ref_batch_wide_work(batch)) - wide_start
+                    )
 
         payload = dict(
             identity=identity,

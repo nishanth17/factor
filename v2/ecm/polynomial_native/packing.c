@@ -1,0 +1,349 @@
+#include "internal.h"
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct entry {
+    struct entry *previous, *next, *bucket_next;
+    uint64_t hash, bytes;
+    size_t slot;
+    f3_poly key;
+    mpz_t value;
+} entry;
+
+struct f3_cache {
+    entry *first, *last;
+    entry **buckets;
+    size_t bucket_count;
+    uint64_t bytes;
+};
+
+uint64_t f3_cache_bytes(const f3_context *c)
+{
+    entry *item;
+    uint64_t total;
+    if (!c->cache) return 0;
+    total = sizeof(*c->cache) + c->cache->bucket_count * sizeof(entry *);
+    for (item = c->cache->first; item; item = item->next)
+        total += sizeof(*item) + f3_poly_bytes(&item->key) +
+            (uint64_t)item->value[0]._mp_alloc * sizeof(mp_limb_t);
+    return total;
+}
+
+static uint64_t key_hash(const f3_poly *p, size_t slot)
+{
+    uint64_t hash = UINT64_C(1469598103934665603) ^ slot ^ p->length;
+    size_t i, j;
+    for (i = 0; i < p->length; i++) {
+        hash = (hash ^ mpz_size(p->v[i])) * UINT64_C(1099511628211);
+        for (j = 0; j < mpz_size(p->v[i]); j++)
+            hash = (hash ^ mpz_getlimbn(p->v[i], j)) * UINT64_C(1099511628211);
+    }
+    return hash;
+}
+
+static void unlink_entry(f3_cache *cache, entry *item)
+{
+    if (item->previous) item->previous->next = item->next;
+    else cache->first = item->next;
+    if (item->next) item->next->previous = item->previous;
+    else cache->last = item->previous;
+}
+
+static void first_entry(f3_cache *cache, entry *item)
+{
+    item->previous = NULL;
+    item->next = cache->first;
+    if (cache->first) cache->first->previous = item;
+    else cache->last = item;
+    cache->first = item;
+}
+
+static void evict(f3_context *c)
+{
+    f3_cache *cache = c->cache;
+    entry *item = cache->last, **bucket;
+    if (!item) return;
+    bucket = &cache->buckets[item->hash & (cache->bucket_count - 1)];
+    while (*bucket && *bucket != item) bucket = &(*bucket)->bucket_next;
+    if (*bucket) *bucket = item->bucket_next;
+    unlink_entry(cache, item);
+    cache->bytes -= item->bytes;
+    f3_clear(&item->key); mpz_clear(item->value); free(item);
+    c->counts[C_CACHE_EVICT]++;
+    c->counts[C_CACHE_BYTES] = cache->bytes;
+}
+
+void f3_clear_cache(f3_context *c)
+{
+    if (!c->cache) return;
+    while (c->cache->last) evict(c);
+    free(c->cache->buckets);
+    free(c->cache);
+    c->cache = NULL;
+}
+
+static int ensure_cache(f3_context *c)
+{
+    size_t buckets = 16;
+    f3_cache *cache;
+    if (c->cache || c->options.packed_cache_bytes < 4096) return F3_OK;
+    while (buckets < 4096 && buckets * 4096 < c->options.packed_cache_bytes) buckets *= 2;
+    cache = f3_allocate(c, 1, sizeof(*cache));
+    if (!cache) return c->error;
+    cache->buckets = f3_allocate(c, buckets, sizeof(entry *));
+    if (!cache->buckets) { free(cache); return c->error; }
+    cache->bucket_count = buckets;
+    cache->bytes = 512 + buckets * sizeof(entry *);
+    c->cache = cache;
+    return F3_OK;
+}
+
+static int pack(f3_context *c, mpz_t out, const f3_poly *p, size_t slot)
+{
+    size_t i, written, width;
+    unsigned char *raw;
+    uint64_t hash = 0, bytes = 512 + p->length * (2 * slot + 128 + c->width);
+    f3_cache *cache;
+    entry *item;
+    if (!p->length) { mpz_set_ui(out, 0); return F3_OK; }
+    if (ensure_cache(c)) return c->error;
+    cache = c->cache;
+    if (cache && bytes + 512 + cache->bucket_count * sizeof(entry *) <= c->options.packed_cache_bytes) {
+        hash = key_hash(p, slot);
+        for (item = cache->buckets[hash & (cache->bucket_count - 1)]; item; item = item->bucket_next) {
+            if (item->hash != hash || item->slot != slot || item->key.length != p->length) continue;
+            for (i = 0; i < p->length && mpz_cmp(item->key.v[i], p->v[i]) == 0; i++);
+            if (i != p->length) continue;
+            unlink_entry(cache, item); first_entry(cache, item);
+            mpz_set(out, item->value);
+            c->counts[C_CACHE_HIT]++;
+            return F3_OK;
+        }
+    } else cache = NULL;
+    raw = f3_bytes(c, slot * p->length);
+    if (!raw) return c->error;
+    for (i = 0; i < p->length; i++) {
+        width = mpz_sgn(p->v[i]) ? (mpz_sizeinbase(p->v[i], 2) + 7) / 8 : 0;
+        if (width > slot) return c->error = F3_INVALID;
+        if (f3_codec_enabled(c)) {
+            if (f3_store_bytes(c, raw + slot * i, p->v[i], width, 0)) return c->error;
+        } else mpz_export(raw + slot * i, &written, -1, 1, 0, 0, p->v[i]);
+    }
+    mpz_import(out, slot * p->length, -1, 1, 0, 0, raw);
+    c->counts[C_PACK_BYTES] += slot * p->length;
+    if (!cache) return F3_OK;
+    item = f3_allocate(c, 1, sizeof(*item));
+    if (!item) return c->error;
+    mpz_init(item->value);
+    if (f3_copy(c, &item->key, p)) { mpz_clear(item->value); free(item); return c->error; }
+    item->hash = hash; item->slot = slot; item->bytes = bytes;
+    mpz_set(item->value, out);
+    while (cache->last && cache->bytes + bytes > c->options.packed_cache_bytes) evict(c);
+    first_entry(cache, item);
+    i = hash & (cache->bucket_count - 1);
+    item->bucket_next = cache->buckets[i]; cache->buckets[i] = item;
+    cache->bytes += bytes;
+    c->counts[C_CACHE_BYTES] = cache->bytes;
+    return F3_OK;
+}
+
+static int packed_multiply(f3_context *c, mpz_t out, const mpz_t a, const mpz_t b)
+{
+    uint64_t started = 0, elapsed;
+    unsigned trace = 0;
+    if (f3_check(c)) return c->error;
+    if (c->observed) {
+        trace = f3_trace_enter(c, P_GMP_PRODUCT);
+        started = f3_now(c, 0);
+    }
+    /* This indivisible GMP operation is never described as interruptible. */
+    mpz_mul(out, a, b);
+    if (c->observed) {
+        elapsed = f3_now(c, 0) - started;
+        if (elapsed > c->counts[C_MAX_ATOMIC_NS]) c->counts[C_MAX_ATOMIC_NS] = elapsed;
+        f3_trace_leave(c, trace);
+    }
+    c->counts[C_PACKED_MUL]++;
+    c->counts[C_WORK] += ((mpz_sizeinbase(a, 2) + 63) / 64) * ((mpz_sizeinbase(b, 2) + 63) / 64);
+    return f3_check(c);
+}
+
+static int digit_window(f3_context *c, f3_poly *out, const mpz_t value,
+                         size_t slot, size_t count, size_t start, size_t stop)
+{
+    size_t i, written;
+    unsigned char *raw;
+    if (start > stop || stop > count || mpz_sgn(value) < 0 ||
+        (mpz_sgn(value) && mpz_sizeinbase(value, 2) > 8 * slot * count))
+        return c->error = F3_INVALID;
+    if (!count) return f3_resize(c, out, 0);
+    raw = f3_bytes(c, slot * count);
+    if (!raw || f3_resize(c, out, stop - start)) return c->error;
+    mpz_export(raw, &written, -1, 1, 0, 0, value);
+    for (i = start; i < stop; i++) {
+        if (f3_codec_enabled(c)) {
+            if (f3_load_bytes(c, out->v[i - start], raw + slot * i, slot, 0)) return c->error;
+        } else mpz_import(out->v[i - start], slot, -1, 1, 0, 0, raw + slot * i);
+    }
+    c->counts[C_UNPACK_BYTES] += slot * count;
+    c->counts[C_DECODE] += stop - start;
+    c->counts[C_WORK] += stop - start;
+    return F3_OK;
+}
+
+static int digits(f3_context *c, f3_poly *out, const mpz_t value,
+                   size_t slot, size_t count)
+{
+    return digit_window(c, out, value, slot, count, 0, count);
+}
+
+static int parity(f3_context *c, mpz_t even, mpz_t odd,
+                    const f3_poly *a, const f3_poly *b, size_t slot)
+{
+    size_t mark = c->scratch.used, i;
+    f3_poly *ae, *ao, *be, *bo, *values;
+    if (!(ae = f3_temp(c, (a->length + 1) / 2)) || !(ao = f3_temp(c, a->length / 2)) ||
+        !(be = f3_temp(c, (b->length + 1) / 2)) || !(bo = f3_temp(c, b->length / 2)) ||
+        !(values = f3_temp(c, 8))) goto done;
+    for (i = 0; i < a->length; i++) mpz_set((i & 1 ? ao : ae)->v[i / 2], a->v[i]);
+    for (i = 0; i < b->length; i++) mpz_set((i & 1 ? bo : be)->v[i / 2], b->v[i]);
+    if (pack(c, values->v[0], ae, 2 * slot) || pack(c, values->v[1], ao, 2 * slot) ||
+        pack(c, values->v[2], be, 2 * slot) || pack(c, values->v[3], bo, 2 * slot)) goto done;
+    mpz_mul_2exp(values->v[1], values->v[1], 8 * slot);
+    mpz_mul_2exp(values->v[3], values->v[3], 8 * slot);
+    mpz_add(values->v[4], values->v[0], values->v[1]);
+    mpz_add(values->v[5], values->v[2], values->v[3]);
+    mpz_sub(values->v[6], values->v[0], values->v[1]);
+    mpz_sub(values->v[7], values->v[2], values->v[3]);
+    if (packed_multiply(c, even, values->v[4], values->v[5]) ||
+        packed_multiply(c, odd, values->v[6], values->v[7])) goto done;
+    mpz_sub(values->v[0], even, odd); mpz_add(even, even, odd);
+    /* Exact integer divisions; no inversion of 2 in the composite ring. */
+    mpz_fdiv_q_2exp(even, even, 1);
+    mpz_fdiv_q_2exp(odd, values->v[0], 1 + 8 * slot);
+done:
+    c->scratch.used = mark;
+    return c->error;
+}
+
+static int recover(f3_context *c, f3_poly *out, const mpz_t forward,
+                     const mpz_t reverse, size_t slot, size_t count)
+{
+    size_t mark = c->scratch.used, i;
+    unsigned carry = 0, epsilon;
+    f3_poly *u, *w, *values;
+    if (!count) return f3_resize(c, out, 0);
+    if (!(u = f3_temp(c, 1)) || !(w = f3_temp(c, 1)) || !(values = f3_temp(c, 5))) goto done;
+    if (digits(c, u, forward, slot, count + 1) || digits(c, w, reverse, slot, count + 1) ||
+        f3_resize(c, out, count)) goto done;
+    mpz_set_ui(values->v[0], 0); mpz_set(values->v[1], u->v[0]);
+    for (i = 0; i < count; i++) {
+        epsilon = i + 1 < count && mpz_cmp(values->v[1], w->v[count - i - 1]) > 0;
+        mpz_sub(values->v[2], w->v[count - i], values->v[0]);
+        mpz_sub_ui(values->v[2], values->v[2], epsilon);
+        mpz_fdiv_r_2exp(values->v[2], values->v[2], 8 * slot);
+        mpz_mul_2exp(out->v[i], values->v[2], 8 * slot);
+        mpz_add(out->v[i], out->v[i], values->v[1]);
+        if (i + 1 < count) {
+            mpz_sub(values->v[3], u->v[i + 1], values->v[2]);
+            mpz_sub_ui(values->v[3], values->v[3], carry);
+            mpz_fdiv_r_2exp(values->v[3], values->v[3], 8 * slot);
+            mpz_add(values->v[4], values->v[2], values->v[3]);
+            mpz_add_ui(values->v[4], values->v[4], carry);
+            mpz_sub(values->v[4], values->v[4], u->v[i + 1]);
+            mpz_fdiv_q_2exp(values->v[4], values->v[4], 8 * slot);
+            carry = (unsigned)mpz_get_ui(values->v[4]);
+            if (carry > 1) { c->error = F3_INVALID; goto done; }
+            mpz_set(values->v[0], values->v[1]); mpz_set(values->v[1], values->v[3]);
+        }
+    }
+done:
+    c->scratch.used = mark;
+    return c->error;
+}
+
+static int f3_packed_body(f3_context *c, f3_poly *out, const f3_poly *a,
+               const f3_poly *b, size_t start, size_t stop)
+{
+    size_t mark = c->scratch.used, bytes_mark = c->buffers_used;
+    size_t bits, slot, length = a->length + b->length - 1, i, divisor, parity_index;
+    size_t origin = 0, end = stop < length ? stop : length, even_start, odd_start;
+    f3_poly *values, *coefficients, *ar, *br, *even, *odd;
+    if (f3_check(c)) return c->error;
+    if (!(values = f3_temp(c, 8)) || !(coefficients = f3_temp(c, 1)) ||
+        !(ar = f3_temp(c, 1)) || !(br = f3_temp(c, 1)) ||
+        !(even = f3_temp(c, 1)) || !(odd = f3_temp(c, 1))) goto done;
+    mpz_mul_ui(values->v[0], c->coefficient_square, a->length < b->length ? a->length : b->length);
+    bits = mpz_sizeinbase(values->v[0], 2);
+    if (c->options.packing == 0) {
+        slot = (bits + 7) / 8;
+        if (pack(c, values->v[1], a, slot) || pack(c, values->v[2], b, slot) ||
+            packed_multiply(c, values->v[3], values->v[1], values->v[2])) goto done;
+        if (c->options.decode_window) {
+            origin = start;
+            if (digit_window(c, coefficients, values->v[3], slot, length, start, end)) goto done;
+        } else if (digits(c, coefficients, values->v[3], slot, length)) goto done;
+    } else if (c->options.packing == 1) {
+        slot = (bits + 15) / 16;
+        if (parity(c, values->v[1], values->v[2], a, b, slot)) goto done;
+        if (c->options.decode_window) {
+            origin = start; even_start = (start + 1) / 2; odd_start = start / 2;
+            if (digit_window(c, even, values->v[1], 2 * slot, (length + 1) / 2, even_start, (end + 1) / 2) ||
+                digit_window(c, odd, values->v[2], 2 * slot, length / 2, odd_start, end / 2) ||
+                f3_resize(c, coefficients, end - start)) goto done;
+            for (i = start; i < end; i++)
+                mpz_set(coefficients->v[i - start], (i & 1 ? odd : even)->v[i / 2 - (i & 1 ? odd_start : even_start)]);
+        } else {
+            if (digits(c, even, values->v[1], 2 * slot, (length + 1) / 2) ||
+                (length > 1 && digits(c, odd, values->v[2], 2 * slot, length / 2)) ||
+                f3_resize(c, coefficients, length)) goto done;
+            for (i = 0; i < length; i++) mpz_set(coefficients->v[i], (i & 1 ? odd : even)->v[i / 2]);
+        }
+    } else {
+        divisor = c->options.packing == 2 ? 16 : 32;
+        slot = (bits + divisor - 1) / divisor;
+        mpz_set_ui(values->v[5], 1);
+        mpz_mul_2exp(values->v[5], values->v[5], divisor / 2 * slot);
+        mpz_sub_ui(values->v[6], values->v[5], 1);
+        mpz_mul(values->v[6], values->v[6], values->v[5]);
+        if (mpz_cmp(values->v[0], values->v[6]) >= 0) slot++;
+        if (f3_slice(c, ar, a, 0, a->length, 1) || f3_slice(c, br, b, 0, b->length, 1)) goto done;
+        if (c->options.packing == 2) {
+            if (pack(c, values->v[1], a, slot) || pack(c, values->v[2], b, slot) ||
+                packed_multiply(c, values->v[3], values->v[1], values->v[2]) ||
+                pack(c, values->v[1], ar, slot) || pack(c, values->v[2], br, slot) ||
+                packed_multiply(c, values->v[4], values->v[1], values->v[2]) ||
+                recover(c, coefficients, values->v[3], values->v[4], slot, length)) goto done;
+        } else {
+            if (parity(c, values->v[1], values->v[2], a, b, slot) ||
+                parity(c, values->v[3], values->v[4], ar, br, slot)) goto done;
+            if (!(length & 1)) mpz_swap(values->v[3], values->v[4]);
+            if (recover(c, even, values->v[1], values->v[3], 2 * slot, (length + 1) / 2) ||
+                recover(c, odd, values->v[2], values->v[4], 2 * slot, length / 2) ||
+                f3_resize(c, coefficients, length)) goto done;
+            for (i = 0; i < length; i++) {
+                parity_index = i & 1;
+                mpz_set(coefficients->v[i], (parity_index ? odd : even)->v[i / 2]);
+            }
+        }
+    }
+    if (f3_resize(c, out, stop - start)) goto done;
+    for (i = start; i < stop; i++) {
+        if (i < length) mpz_mod(out->v[i - start], coefficients->v[i - origin], c->n);
+        else mpz_set_ui(out->v[i - start], 0);
+    }
+    c->counts[C_WORK] += stop - start;
+done:
+    c->scratch.used = mark;
+    c->buffers_used = bytes_mark;
+    return c->error;
+}
+
+int f3_packed(f3_context *c, f3_poly *out, const f3_poly *a,
+               const f3_poly *b, size_t start, size_t stop)
+{
+    unsigned trace = c->observed ? f3_trace_enter(c, P_PACKING) : 0;
+    int status = f3_packed_body(c, out, a, b, start, stop);
+    f3_trace_leave(c, trace);
+    return c->error ? c->error : status;
+}

@@ -22,6 +22,9 @@ ref_batch *ref_batch_create(void)
 void ref_batch_destroy(ref_batch *batch)
 {
     if (batch) {
+#ifdef REF_WITH_POLYNOMIAL
+        ref_wide_release(batch);
+#endif
         mpz_clear(batch->n);
         mpz_clear(batch->factor);
         for (unsigned i = 0; i < sizeof(batch->scratch) / sizeof(*batch->scratch); ++i) {
@@ -30,6 +33,24 @@ void ref_batch_destroy(ref_batch *batch)
         free(batch);
     }
 }
+
+int ref_batch_set_poll(ref_batch *batch, ref_poll poll, void *opaque)
+{
+    if (!batch || batch->status == REF_ECM_MORE) {
+        return -1;
+    }
+    batch->poll = poll;
+    batch->poll_data = opaque;
+    return 0;
+}
+
+#ifndef REF_WITH_POLYNOMIAL
+uint64_t ref_batch_wide_work(const ref_batch *batch)
+{
+    (void)batch;
+    return 0;
+}
+#endif
 
 int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
                     const uint64_t *sigmas, size_t count)
@@ -43,10 +64,18 @@ int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
             return -1;
         }
     }
+    if (plan->wheel && mpz_sizeinbase(n, 2) > 8 * REF_WIDE_INTEGER_BYTES) {
+        return -1;
+    }
     if (!ref_modulus_init(&batch->mod, n)) {
         return -1;
     }
 
+#ifdef REF_WITH_POLYNOMIAL
+    if (batch->wide && (!plan->wheel || mpz_cmp(batch->n, n) != 0)) {
+        ref_wide_release(batch);
+    }
+#endif
     mpz_set(batch->n, n);
     memcpy(batch->sigmas, sigmas, count * sizeof(*sigmas));
     batch->curve_count = count;
@@ -101,7 +130,7 @@ ref_status ref_batch_step(ref_batch *batch, unsigned actions, unsigned millis,
             batch->status = REF_ECM_CANCELLED;
             break;
         }
-        if (i % 16 == 0) {
+        if (i % 16 == 0 || batch->phase == REF_TWO_POLYNOMIAL) {
             uint64_t now = clock_ns();
             if (!now) {
                 batch->status = REF_ECM_ERROR;

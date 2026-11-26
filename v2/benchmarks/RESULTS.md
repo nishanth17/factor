@@ -43,9 +43,21 @@ At B1=250000/B2=130000000, outside the paired plan's range, the direct
 F3 bridge completed degree-one curves at roughly 0.34/0.41 s on the
 80/100-digit fixtures. The pinned GMP-ECM reference took 0.18/0.22 s on
 the same requested bounds. Paired and polynomial geometry have different
-coverage. The wide screen verifies the native path's feasibility and
-prices failed curves. Factor-finding and polynomial budget integration
-remain open.
+coverage. The owned scalar polynomial image subsequently ran the same
+wide curves in roughly 0.31/0.39 s in its retained call. Tests verify
+stage-two factor validation, in-continuation cancellation and rebinding
+to a new modulus. The simultaneous paired-image comparison showed no
+increase in retained median at any of the three exposed widths.
+
+The six-arm 80-digit uniform survivor screen retained each cofactor's
+SIQS events. Full B4a/B4c completed in 1.74/0.88 s. Zero ceilings sent
+that cofactor to native SIQS and completed in 10.70/9.99 s. The 450 ms
+B4c cap preserved the ECM result in this call, while B4a performed a
+native SIQS split and completed in 12.23 s. All seven 60-digit survivor
+arms censored at 12 seconds after different splits or fallback routes.
+The 100-digit control retained a 90-digit cofactor under its original
+configuration without SIQS. These are single-input screens. Retain
+explicit ceilings while measuring broader survivor and factor-size strata.
 
 ## B4c initial single-thread GMP-ECM reference gap
 

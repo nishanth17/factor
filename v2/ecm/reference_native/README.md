@@ -58,6 +58,32 @@ reflected primes with the same determinant. Saturated products replay the
 admitted primes individually.
 Denominator checks can expose additional proper divisors, and recoverable
 exceptional coordinates can change the stage that first exposes a split.
+
+## Polynomial continuation
+
+Build the separate scalar image with `--polynomial` and select it with
+`NativeECM(B1, B2, budget, polynomial=(wheel, block))`. It uses the same
+Suyama curve and stage-one prime powers. The [F3 continuation](../polynomial_native/README.md)
+adopts the canonical stage-one point and searches the degree-one baby and
+giant rectangle. That rectangle covers the admitted interval and can expose
+additional factors outside its prime coverage.
+
+The image supports odd moduli up to 512 bits, B1 up to 2 million and B2 up
+to 1 billion. The even wheel is at most B1 and at most 100,000. Its half
+totient and the giant block are each at most 8192, and the block is at
+most the half totient. Geometry is an explicit caller choice. For example,
+the 250000/130000000 feasibility screen used `polynomial=(30030, 2160)`.
+
+Polynomial work can exceed the outer four-millisecond slice. A coalesced
+callback observes the root budget inside polynomial preparation, block
+evaluation, recovery and finalization. An individual GMP operation can
+run to completion before the next poll. The owner counts outer batch
+actions on the root ledger and exposes the F3 arithmetic count separately
+as `polynomial_work`. On checkpoint resume, an unfinished curve restarts
+and the input, geometry, build and completed prefix remain bound. The
+wide image retains scratch for repeated curves on one modulus, releases
+it on a modulus change and closes it on owner exit.
+
 ## Portfolio use
 
 Supply `ReferenceECMExecutor(seed=..., workers=...)` as the explicit

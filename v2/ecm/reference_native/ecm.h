@@ -7,8 +7,10 @@
 
 typedef struct ref_plan ref_plan;
 typedef struct ref_batch ref_batch;
+typedef int (*ref_poll)(void *opaque);
 
 typedef enum {
+    REF_ECM_ALLOCATION = -3,
     REF_ECM_ERROR = -1,
     REF_ECM_CANCELLED = -2,
     REF_ECM_MORE = 0,
@@ -28,9 +30,19 @@ typedef struct {
  * it alive through every bound batch. Each batch has one execution owner.
  * Only cancel may run concurrently with a live step. */
 ref_plan *ref_plan_create(uint32_t b1, uint32_t b2);
+/* The optional polynomial build covers explicit wider bounds on scalar
+ * owners. Each call owns one block; the coarse callback can stop it during
+ * preparation, block processing, recovery or finalization. A stop retains
+ * incurred work and the completed curve prefix. */
+unsigned ref_wide_supported(void);
+int ref_wide_geometry(uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block);
+ref_plan *ref_plan_create_wide(uint32_t b1, uint32_t b2,
+                              uint32_t wheel, uint32_t block);
 void ref_plan_destroy(ref_plan *plan);
 ref_batch *ref_batch_create(void);
 void ref_batch_destroy(ref_batch *batch);
+int ref_batch_set_poll(ref_batch *batch, ref_poll poll, void *opaque);
+uint64_t ref_batch_wide_work(const ref_batch *batch);
 
 /* Begin copies N and the sigma stream. Resume passes the unsearched suffix.
  * All consumed work, including an incomplete curve, must be charged to the

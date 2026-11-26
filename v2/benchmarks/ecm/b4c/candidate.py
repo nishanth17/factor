@@ -15,6 +15,9 @@ def main():
     parser.add_argument("b2", type=int)
     parser.add_argument("curves", type=int)
     parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument(
+        "--polynomial", nargs=2, type=int, metavar=("WHEEL", "BLOCK")
+    )
     args = parser.parse_args()
     if not 1 <= args.curves <= 4096:
         parser.error("expected 1..4096 curves per batch")
@@ -23,7 +26,11 @@ def main():
     try:
         started = time.monotonic()
         with NativeECM(
-            args.b1, args.b2, budget, workers=args.workers
+            args.b1,
+            args.b2,
+            budget,
+            workers=args.workers,
+            polynomial=tuple(args.polynomial) if args.polynomial else None,
         ) as owner:
             print(json.dumps({"owner_setup": time.monotonic() - started}))
             for line in sys.stdin:
@@ -46,6 +53,7 @@ def main():
                             "actions": budget.used - before,
                             "peak_workers": owner.peak_workers,
                             "discarded_actions": owner.discarded_actions,
+                            "polynomial_work": owner.polynomial_work,
                             **vars(result),
                         }
                     )

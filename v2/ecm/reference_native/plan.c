@@ -92,3 +92,54 @@ void ref_plan_destroy(ref_plan *plan)
         free(plan);
     }
 }
+
+unsigned ref_wide_supported(void)
+{
+#ifdef REF_WITH_POLYNOMIAL
+    return 1;
+#else
+    return 0;
+#endif
+}
+
+int ref_wide_geometry(uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block)
+{
+    if (!ref_wide_supported() || b1 > REF_WIDE_MAX_B1 || b2 <= b1 ||
+        b2 > REF_WIDE_MAX_B2 || wheel < 6 || wheel > b1 || wheel > 100000 ||
+        (wheel & 1) || !block || block > 8192) {
+        return -1;
+    }
+
+    /* Half the reduced residues are positive baby offsets. Count them
+     * before any curve can reach the polynomial owner. */
+    uint32_t phi = wheel, remaining = wheel;
+    for (uint32_t p = 2; p <= remaining / p; ++p) {
+        if (remaining % p == 0) {
+            phi -= phi / p;
+            do {
+                remaining /= p;
+            } while (remaining % p == 0);
+        }
+    }
+    if (remaining > 1) {
+        phi -= phi / remaining;
+    }
+    return phi / 2 <= 8192 && block <= phi / 2 ? 0 : -1;
+}
+
+ref_plan *ref_plan_create_wide(uint32_t b1, uint32_t b2,
+                              uint32_t wheel, uint32_t block)
+{
+    if (ref_wide_geometry(b1, b2, wheel, block)) {
+        return NULL;
+    }
+
+    ref_plan *plan = ref_plan_create(b1, b1);
+    if (plan) {
+        plan->b1 = b1;
+        plan->wide_b2 = b2;
+        plan->wheel = wheel;
+        plan->block = block;
+    }
+    return plan;
+}
