@@ -13,6 +13,8 @@
 #define REF_WIDE_MAX_B2 1000000000u
 #define REF_WIDE_INTEGER_BYTES 64u
 
+enum { REF_WIDE_DIRECT = 3, REF_WIDE_RNS };
+
 typedef struct {
     uint32_t prime, power;
 } ref_prime_power;

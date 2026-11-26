@@ -10,6 +10,20 @@ the polynomial reciprocal by computing only the newly required coefficients.
 For final evaluation, it descends the product tree with transposed coefficient
 products using the reciprocal already owned by the continuation.
 
+The explicit RNS codec uses the same continuation and final evaluator.
+It recognizes product windows where the requested coefficients are
+unchanged by a shorter cyclic convolution. Word-prime transforms and
+integer CRT reconstruct those coefficients modulo the original composite.
+The measured scope uses 24–42-byte moduli and operands of 512–8192
+coefficients. Other windows use the direct packed path. One modulus owns
+the transform tables and scratch. Work completed over each transform
+prime stays charged if the curve stops. The published polynomial work
+counter includes the incurred transforms, projections and per-prime accumulation.
+
+Regenerate the certified table with
+`pypy3 -m v2.ecm.polynomial_native.generate_rns_basis`. Pass `--check`
+to verify the checked-in header.
+
 F3 receives checked canonical Montgomery X, Z and a24. It generates
 affine baby and giant roots, reduces one giant block at a time against
 the baby product, and uses exact composite-ring checks to recover

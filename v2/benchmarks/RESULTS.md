@@ -311,6 +311,18 @@ The composed calls use a fresh child recipe and curve stream. On
 two 80-digit originals with 60- and 70-digit children, the fastest
 route differs by case. All 24 runs reconstruct and 20 complete.
 
+## B4c exact cyclic middle products
+
+On the held-out direct versus RNS panel at 60/80/100 digits,
+median retained CPU per curve moves 157/196/233 ms to 152/190/225 ms
+at B2=130 million, and 537/679/803 ms to 524/664/779 ms at B2=800
+million. The three-arm panel repeats three sigma assignments in
+two launches per cell and includes the previous direct build.
+All 108 curves agree on outer actions, outcomes and reconstruction.
+An independent window check agrees coefficient by coefficient.
+A known 30-digit stage-two factor is recovered, and cancellation
+between transform primes leaves the coefficient output unpublished.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

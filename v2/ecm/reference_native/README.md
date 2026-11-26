@@ -122,11 +122,14 @@ Select `workers=2..16` explicitly for a polynomial team. Each lane owns
 its continuation scratch. The caller polls the budget while lanes run,
 and only a settled contiguous prefix can be saved. Later incurred work
 stays charged. The owner joins all lanes before returning to SIQS.
-Use `polynomial_codec="c"`, `"neon"` or `"direct"` to select an
+Use `polynomial_codec="c"`, `"neon"`, `"direct"` or `"rns"` to select an
 available F3 limb codec explicitly. Direct mode reads and writes packed
 coefficient slots in little-endian, nail-free 64-bit GMP limb arrays.
 The ordinary packed product uses one reusable integer to reduce each
 slot directly into the canonical polynomial output.
+The `"rns"` codec uses exact cyclic number-theoretic transforms for
+eligible middle product windows and direct packing elsewhere. Each
+lane retains its transform tables and scratch for one modulus.
 The default `"gmp"` uses GMP's byte codec. The selected codec is bound
 to a saved search.
 

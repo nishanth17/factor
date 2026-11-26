@@ -13,6 +13,7 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Decode coefficient windows and use partial reciprocal lifts in the
   explicit direct polynomial codec.
 - Use transposed final evaluation in the explicit direct codec.
+- Offer an explicit RNS codec for exact cyclic middle products.
 - Allow explicit ECM time/work ceilings for cofactors with a configured
   native SIQS route. Record complete outcomes and admission in the
   portfolio receipt.

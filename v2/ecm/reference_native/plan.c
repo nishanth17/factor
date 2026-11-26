@@ -155,7 +155,7 @@ ref_plan *ref_plan_create_wide_codec(uint32_t b1, uint32_t b2,
                                     uint32_t wheel, uint32_t block,
                                     unsigned codec)
 {
-    if (ref_wide_geometry(b1, b2, wheel, block) || codec > 3 ||
+    if (ref_wide_geometry(b1, b2, wheel, block) || codec > REF_WIDE_RNS ||
         !(ref_wide_codecs() & (1u << codec))) {
         return NULL;
     }

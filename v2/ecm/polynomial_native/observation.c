@@ -97,6 +97,7 @@ uint64_t f3_heap_counter(const f3_context *c, unsigned category)
     } else if (category == 4)
         total = f3_tree_bytes(c->tree) + f3_tree_bytes(c->working_tree);
     else if (category == 5) total = f3_cache_bytes(c);
+    else if (category == 6) total = f3_rns_bytes(c);
     return total;
 }
 
@@ -104,6 +105,6 @@ uint64_t f3_retained_bytes(const f3_context *c)
 {
     unsigned i;
     uint64_t total = 0;
-    for (i = 0; i < 6; i++) total += f3_heap_counter(c, i);
+    for (i = 0; i < 7; i++) total += f3_heap_counter(c, i);
     return total;
 }

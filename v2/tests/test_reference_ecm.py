@@ -300,6 +300,29 @@ class NativePolynomialECMTests(unittest.TestCase):
                 self.assertEqual(owner.run(n, sigmas, budget), baseline)
                 self.assertGreater(owner.polynomial_work, 1000)
 
+    def test_rns_recovers_a_deep_stage_two_factor(self):
+        n = 179239094078899281143961437443751715963806857535731600329493
+        sigma = 7526109266991722878
+        expected = 509990263273121274453881149501
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            with NativeECM(11, 47, budget, polynomial=(6, 1)) as control:
+                capabilities = control.lib.ref_wide_codecs()
+                if not capabilities & (1 << WIDE_CODECS["rns"]):
+                    self.skipTest("RNS packed convolution unavailable")
+
+            with NativeECM(
+                1_000_000,
+                800_000_000,
+                budget,
+                polynomial=(60060, 5760),
+                polynomial_codec="rns",
+                stage_one="prac",
+            ) as owner:
+                result = owner.run(n, [sigma], budget)
+        self.assertEqual(result.factor, expected)
+        self.assertEqual(result.factor_stage, 2)
+        self.assertEqual(result.factor * result.cofactor, n)
+
     def test_polynomial_team_settles_exact_fixed_work(self):
         n = MISSED_MODULUS
         stream = [

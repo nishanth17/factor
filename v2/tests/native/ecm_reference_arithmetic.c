@@ -314,7 +314,8 @@ static void test_team(void)
 }
 
 #ifdef REF_WITH_POLYNOMIAL
-#include "../../ecm/polynomial_native/f3.h"
+#include "../../ecm/polynomial_native/internal.h"
+#include <string.h>
 
 static void test_direct_polynomial_inverse(void)
 {
@@ -411,6 +412,71 @@ static void test_direct_polynomial_evaluation(void)
     f3_destroy(context);
 }
 
+typedef struct {
+    f3_context *context;
+    uint64_t after;
+    bool enabled;
+} rns_stop;
+
+static int poll_rns(void *opaque)
+{
+    const rns_stop *stop = opaque;
+    return stop->enabled &&
+           f3_counter(stop->context, C_RNS_BUTTERFLIES) > stop->after;
+}
+
+static void test_rns_polynomial_window(void)
+{
+    if (!(f3_simd_capabilities() & 4)) {
+        return;
+    }
+    enum { LEFT = 1024, RIGHT = 513, START = 512, WIDTH = 33 };
+    unsigned char n[WIDTH], x[WIDTH] = {0}, z[WIDTH] = {0}, a24[WIDTH] = {0};
+    unsigned char left[LEFT * WIDTH], right[RIGHT * WIDTH];
+    unsigned char expected[(LEFT - START) * WIDTH], actual[sizeof(expected)];
+    memset(n, 255, sizeof(n));
+    x[WIDTH - 1] = 3;
+    z[WIDTH - 1] = 1;
+    a24[WIDTH - 1] = 42;
+    for (size_t i = 0; i < sizeof(left); ++i) left[i] = (19 * i + 3) % 255;
+    for (size_t i = 0; i < sizeof(right); ++i) right[i] = (27 * i + 2) % 255;
+
+    const f3_options options = {.decode_window = 1, .middle_cutoff = 32};
+    rns_stop stop = {0};
+    f3_context *direct = f3_create(n, WIDTH, &options, NULL, NULL);
+    f3_context *rns = f3_create(n, WIDTH, &options, poll_rns, &stop);
+    assert(direct && rns);
+    stop.context = rns;
+    assert(f3_execution(direct, F3_DIRECT_MODE) == F3_OK);
+    assert(f3_execution(rns, F3_RNS_MODE) == F3_OK);
+    assert(f3_begin(rns, x, z, a24, 250000, 130000000, 30030, 2160) == F3_OK);
+    assert(f3_polynomial(direct, F3_WINDOW, left, LEFT, right, RIGHT,
+                         START, LEFT) == F3_OK);
+    assert(f3_output(direct, expected, sizeof(expected)) == F3_OK);
+    assert(f3_polynomial(rns, F3_WINDOW, left, LEFT, right, RIGHT,
+                         START, LEFT) == F3_OK);
+    assert(f3_output(rns, actual, sizeof(actual)) == F3_OK);
+    assert(memcmp(actual, expected, sizeof(actual)) == 0);
+    assert(f3_counter(rns, C_RNS_PRODUCTS) == 1);
+    assert(f3_rns_bytes(rns) > 0);
+
+    stop.after = f3_counter(rns, C_RNS_BUTTERFLIES);
+    stop.enabled = true;
+    assert(f3_polynomial(rns, F3_WINDOW, left, LEFT, right, RIGHT,
+                         START, LEFT) == F3_CANCELLED);
+    assert(f3_output_count(rns) == 0 && f3_counter(rns, C_RNS_PRODUCTS) == 1);
+    assert(f3_counter(rns, C_RNS_BUTTERFLIES) > stop.after);
+
+    stop.enabled = false;
+    assert(f3_polynomial(rns, F3_WINDOW, left, LEFT, right, RIGHT,
+                         START, LEFT) == F3_OK);
+    assert(f3_output(rns, actual, sizeof(actual)) == F3_OK);
+    assert(memcmp(actual, expected, sizeof(actual)) == 0);
+    assert(f3_counter(rns, C_RNS_PRODUCTS) == 2);
+    f3_destroy(rns);
+    f3_destroy(direct);
+}
+
 static int interrupt_polynomial(void *opaque)
 {
     return ref_batch_wide_work(opaque) > 100;
@@ -499,6 +565,7 @@ int main(void)
 #ifdef REF_WITH_POLYNOMIAL
     test_direct_polynomial_inverse();
     test_direct_polynomial_evaluation();
+    test_rns_polynomial_window();
     test_wide_batch();
     test_wide_team_drains_a_polled_stop();
 #endif

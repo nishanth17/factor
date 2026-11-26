@@ -1,0 +1,357 @@
+/* Exact cyclic convolution for the explicitly selected RNS codec. */
+#include "internal.h"
+#include "rns_basis.h"
+
+#include <limits.h>
+#include <stdlib.h>
+#include <string.h>
+
+_Static_assert(ULONG_MAX == UINT64_MAX, "RNS needs GMP word arithmetic");
+
+enum {
+    RNS_MIN_COEFFICIENTS = 512,
+    RNS_MAX_LENGTH = 8192,
+    RNS_SIZE_COUNT = 14,
+    RNS_MIN_WIDTH = 24,
+    RNS_MAX_WIDTH = 42,
+};
+
+typedef __uint128_t double_word;
+
+typedef struct {
+    uint64_t value, scaled;
+} multiplier;
+
+typedef struct {
+    uint64_t prime, negative_inverse, one;
+    size_t length;
+    multiplier *powers, *inverse_powers;
+    multiplier inverse_length[RNS_SIZE_COUNT];
+} transform;
+
+/* For a word x and p<2^62, the estimated quotient trails by at most one.
+ * Its low-word remainder therefore denotes the whole result in [0,2p). */
+static inline uint64_t multiply_constant(uint64_t x, multiplier y, uint64_t prime)
+{
+    uint64_t quotient = (double_word)x * y.scaled >> 64;
+    return x * y.value - quotient * prime;
+}
+
+static inline uint64_t reduce_once(uint64_t n, uint64_t bound)
+{
+    return n >= bound ? n - bound : n;
+}
+
+static inline uint64_t montgomery_product(uint64_t x, uint64_t y,
+                                          const transform *plan)
+{
+    uint64_t prime = plan->prime;
+    double_word product = (double_word)reduce_once(x, prime) * reduce_once(y, prime);
+    uint64_t correction = (uint64_t)product * plan->negative_inverse;
+    /* The sum fits since p is below one quarter of the word radix. */
+    uint64_t result = (product + (double_word)correction * prime) >> 64;
+    return reduce_once(result, prime);
+}
+
+static multiplier constant_multiplier(uint64_t x, uint64_t prime)
+{
+    return (multiplier){x, ((double_word)x << 64) / prime};
+}
+
+static uint64_t power_mod(uint64_t x, uint64_t exponent, uint64_t prime)
+{
+    uint64_t value = 1;
+    while (exponent) {
+        if (exponent & 1) {
+            value = (double_word)value * x % prime;
+        }
+        exponent >>= 1;
+        x = (double_word)x * x % prime;
+    }
+    return value;
+}
+
+static int initialize(f3_context *c, transform *plan, uint64_t prime,
+                      uint64_t root, size_t length)
+{
+    uint64_t inverse = 1;
+    for (unsigned step = 0; step < 6; ++step) {
+        inverse *= 2 - prime * inverse;
+    }
+    plan->prime = prime;
+    plan->negative_inverse = -inverse;
+    plan->one = ((double_word)1 << 64) % prime;
+    plan->length = length;
+    plan->powers = f3_allocate(c, length / 2, sizeof(*plan->powers));
+    plan->inverse_powers = f3_allocate(c, length / 2, sizeof(*plan->inverse_powers));
+    if (c->error) return c->error;
+
+    root = power_mod(root, RNS_ROOT_ORDER / length, prime);
+    multiplier forward_step = constant_multiplier(root, prime);
+    multiplier inverse_step = constant_multiplier(power_mod(root, prime - 2, prime), prime);
+    uint64_t forward = 1, backward = 1;
+    for (size_t i = 0; i < length / 2; ++i) {
+        plan->powers[i] = constant_multiplier(forward, prime);
+        plan->inverse_powers[i] = constant_multiplier(backward, prime);
+        forward = reduce_once(multiply_constant(forward, forward_step, prime), prime);
+        backward = reduce_once(multiply_constant(backward, inverse_step, prime), prime);
+    }
+
+    /* The inputs and pointwise products are in a Montgomery domain.
+     * Combine inverse scaling and the domain conversion at publication. */
+    uint64_t inverse_scale = power_mod(plan->one, prime - 2, prime);
+    for (size_t size = 1, i = 0; size <= length; size *= 2, ++i) {
+        plan->inverse_length[i] = constant_multiplier(inverse_scale, prime);
+        /* Divide by two modulo the odd prime for the next size. */
+        inverse_scale = (inverse_scale + (inverse_scale & 1) * prime) / 2;
+    }
+    return F3_OK;
+}
+
+static void forward(uint64_t *values, size_t length, const transform *plan)
+{
+    uint64_t prime = plan->prime, twice = 2 * prime;
+    /* Decimation in frequency leaves coefficients in bit-reversed order.
+     * The inverse uses the complementary ordering. */
+    for (size_t size = length; size > 1; size /= 2) {
+        size_t stride = plan->length / size, half = size / 2;
+        for (size_t start = 0; start < length; start += size) {
+            for (size_t j = 0; j < half; ++j) {
+                uint64_t *left = values + start + j, *right = left + half;
+                uint64_t even = *left, odd = *right;
+                *left = reduce_once(even + odd, twice);
+                *right = multiply_constant(even + twice - odd,
+                                           plan->powers[j * stride], prime);
+            }
+        }
+    }
+}
+
+static void backward(uint64_t *values, size_t length, const transform *plan)
+{
+    uint64_t prime = plan->prime, twice = 2 * prime;
+    for (size_t size = 2; size <= length; size *= 2) {
+        size_t stride = plan->length / size, half = size / 2;
+        for (size_t start = 0; start < length; start += size) {
+            for (size_t j = 0; j < half; ++j) {
+                uint64_t *left = values + start + j, *right = left + half;
+                uint64_t even = *left;
+                uint64_t odd = multiply_constant(*right,
+                                                 plan->inverse_powers[j * stride], prime);
+                *left = reduce_once(even + odd, twice);
+                *right = reduce_once(even + twice - odd, twice);
+            }
+        }
+    }
+}
+
+static void convolution(uint64_t *left, uint64_t *right, size_t length,
+                        const transform *plan)
+{
+    uint64_t prime = plan->prime;
+    multiplier to_montgomery = constant_multiplier(plan->one, prime);
+    for (size_t i = 0; i < length; ++i) {
+        left[i] = multiply_constant(left[i], to_montgomery, prime);
+        right[i] = multiply_constant(right[i], to_montgomery, prime);
+    }
+    forward(left, length, plan);
+    forward(right, length, plan);
+    for (size_t i = 0; i < length; ++i) {
+        left[i] = montgomery_product(left[i], right[i], plan);
+    }
+    backward(left, length, plan);
+    multiplier scaling = plan->inverse_length[__builtin_ctzl(length)];
+    for (size_t i = 0; i < length; ++i) {
+        left[i] = reduce_once(multiply_constant(left[i], scaling, prime), prime);
+    }
+}
+
+static void clear_transform(transform *plan)
+{
+    free(plan->powers);
+    free(plan->inverse_powers);
+}
+
+typedef struct {
+    transform ntt;
+    multiplier weight_conversion;
+    uint64_t reciprocal_high, reciprocal_low;
+    mpz_t coefficient;
+} basis_prime;
+
+struct f3_rns {
+    size_t count, length;
+    uint64_t *left, *right;
+    double_word *scaled;
+    mpz_t product;
+    basis_prime plans[sizeof(rns_basis) / sizeof(*rns_basis)];
+};
+
+static void destroy(struct f3_rns *rns)
+{
+    if (!rns) return;
+    for (size_t i = 0; i < rns->count; ++i) {
+        clear_transform(&rns->plans[i].ntt);
+        mpz_clear(rns->plans[i].coefficient);
+    }
+    mpz_clear(rns->product);
+    free(rns->left);
+    free(rns->right);
+    free(rns->scaled);
+    free(rns);
+}
+
+void f3_rns_release(f3_context *c)
+{
+    destroy(c->rns);
+    c->rns = NULL;
+}
+
+uint64_t f3_rns_bytes(const f3_context *c)
+{
+    const struct f3_rns *rns = c->rns;
+    if (!rns) return 0;
+    uint64_t total = sizeof(*rns) + rns->length *
+        (2 * sizeof(uint64_t) + sizeof(double_word) + rns->count * sizeof(multiplier));
+    total += (uint64_t)rns->product[0]._mp_alloc * sizeof(mp_limb_t);
+    for (size_t i = 0; i < rns->count; ++i) {
+        total += (uint64_t)rns->plans[i].coefficient[0]._mp_alloc * sizeof(mp_limb_t);
+    }
+    return total;
+}
+
+static int prepare(f3_context *c, size_t length)
+{
+    f3_rns_release(c);
+    struct f3_rns *rns = f3_allocate(c, 1, sizeof(*rns));
+    if (!rns) return c->error;
+    mpz_init(rns->product);
+    rns->length = length;
+    rns->left = f3_allocate(c, length, sizeof(*rns->left));
+    rns->right = f3_allocate(c, length, sizeof(*rns->right));
+    rns->scaled = f3_allocate(c, length, sizeof(*rns->scaled));
+    if (c->error) goto done;
+
+    mpz_t bound, partial;
+    mpz_inits(bound, partial, NULL);
+    /* At most 8192 pairs contribute to each cyclic coefficient. Four
+     * times this upper bound leaves room for exact fixed-point CRT. */
+    mpz_mul_ui(bound, c->coefficient_square, 4 * RNS_MAX_LENGTH);
+    mpz_set_ui(rns->product, 1);
+    size_t count = 0;
+    while (mpz_cmp(rns->product, bound) <= 0) {
+        if (count == sizeof(rns_basis) / sizeof(*rns_basis)) {
+            c->error = F3_INVALID;
+            break;
+        }
+        mpz_mul_ui(rns->product, rns->product, rns_basis[count++][0]);
+    }
+
+    for (size_t i = 0; i < count; ++i) {
+        if (f3_check(c)) break;
+        uint64_t prime = rns_basis[i][0];
+        basis_prime *plan = &rns->plans[i];
+        mpz_init(plan->coefficient);
+        ++rns->count;
+        if (initialize(c, &plan->ntt, prime, rns_basis[i][1], length)) break;
+        mpz_divexact_ui(partial, rns->product, prime);
+        uint64_t inverse = power_mod(mpz_fdiv_ui(partial, prime), prime - 2, prime);
+        plan->weight_conversion = constant_multiplier(inverse, prime);
+
+        /* For odd prime, floor((2^128-1)/p) equals floor(2^128/p). */
+        double_word reciprocal = ~(double_word)0 / prime;
+        plan->reciprocal_high = reciprocal >> 64;
+        plan->reciprocal_low = (uint64_t)reciprocal;
+        mpz_mod(plan->coefficient, partial, c->n);
+    }
+    mpz_mod(rns->product, rns->product, c->n);
+    mpz_clears(bound, partial, NULL);
+done:
+    if (c->error) destroy(rns);
+    else c->rns = rns;
+    return c->error;
+}
+
+static int check_coefficients(f3_context *c, const f3_poly *input)
+{
+    for (size_t i = 0; i < input->length; ++i) {
+        if (mpz_sgn(input->v[i]) < 0 || mpz_cmp(input->v[i], c->n) >= 0)
+            return c->error = F3_INVALID;
+    }
+    return F3_OK;
+}
+
+size_t f3_rns_period(const f3_context *c, const f3_poly *a, const f3_poly *b,
+                     size_t start, size_t stop, size_t full)
+{
+    if (!c->begun || !c->options.decode_window || c->options.packing ||
+        c->width < RNS_MIN_WIDTH || c->width > RNS_MAX_WIDTH ||
+        a->length < RNS_MIN_COEFFICIENTS || b->length < RNS_MIN_COEFFICIENTS ||
+        a->length > RNS_MAX_LENGTH || b->length > RNS_MAX_LENGTH ||
+        start >= stop || stop > full) {
+        return 0;
+    }
+
+    size_t needed = full - start;
+    if (needed < stop) needed = stop;
+    if (needed < a->length) needed = a->length;
+    if (needed < b->length) needed = b->length;
+
+    /* For this period, wrapped terms are below start. Require a smaller
+     * transform than the full product so the cyclic path does less work. */
+    size_t period = 1;
+    while (period < needed) period *= 2;
+    return period < full && period <= RNS_MAX_LENGTH ? period : 0;
+}
+
+int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
+                  const f3_poly *b, size_t start, size_t stop, size_t length)
+{
+    if (check_coefficients(c, a) || check_coefficients(c, b) ||
+        f3_resize(c, out, stop - start)) return c->error;
+    if (!c->rns || c->rns->length < length) {
+        /* The continuation's root count bounds all folded periods. Build
+         * once to that enclosing power of two and stride smaller tables. */
+        size_t capacity = length;
+        while (capacity < c->degree) capacity *= 2;
+        if (prepare(c, capacity)) return c->error;
+    }
+    struct f3_rns *rns = c->rns;
+    /* Including 1/4 in Q64 makes extracting the integer part exact.
+     * The true coefficient is at most P/4. Each truncated reciprocal
+     * contributes less than two units of error at the Q64 scale. */
+    for (size_t j = 0; j < out->length; ++j) {
+        mpz_set_ui(out->v[j], 0);
+        rns->scaled[j] = UINT64_C(1) << 62;
+    }
+    for (size_t i = 0; i < rns->count; ++i) {
+        if (f3_check(c)) return c->error;
+        const basis_prime *plan = &rns->plans[i];
+        uint64_t prime = plan->ntt.prime;
+        uint64_t *left = rns->left, *right = rns->right;
+        for (size_t j = 0; j < a->length; ++j) left[j] = mpz_fdiv_ui(a->v[j], prime);
+        for (size_t j = 0; j < b->length; ++j) right[j] = mpz_fdiv_ui(b->v[j], prime);
+        memset(left + a->length, 0, (length - a->length) * sizeof(*left));
+        memset(right + b->length, 0, (length - b->length) * sizeof(*right));
+        convolution(left, right, length, &plan->ntt);
+
+        for (size_t j = start; j < stop; ++j) {
+            uint64_t weight = reduce_once(
+                multiply_constant(left[j], plan->weight_conversion, prime), prime);
+            rns->scaled[j - start] += weight * plan->reciprocal_high +
+                ((double_word)weight * plan->reciprocal_low >> 64);
+            mpz_addmul_ui(out->v[j - start], plan->coefficient, weight);
+        }
+        /* Three radix-two transforms and the actual prescribed CRT window. */
+        size_t butterflies = 3 * (length / 2) * __builtin_ctzl(length);
+        c->counts[C_RNS_BUTTERFLIES] += butterflies;
+        c->counts[C_WORK] += butterflies + a->length + b->length + stop - start;
+    }
+    if (f3_check(c)) return c->error;
+    for (size_t j = 0; j < out->length; ++j) {
+        mpz_submul_ui(out->v[j], rns->product, (uint64_t)(rns->scaled[j] >> 64));
+        mpz_mod(out->v[j], out->v[j], c->n);
+    }
+    c->counts[C_RNS_PRODUCTS]++;
+    return F3_OK;
+}

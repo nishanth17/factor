@@ -45,6 +45,8 @@ F3_NAMES = (
     "owner.c",
     "packing.c",
     "points.c",
+    "rns.c",
+    "rns_basis.h",
     "simd.c",
     "trees.c",
 )

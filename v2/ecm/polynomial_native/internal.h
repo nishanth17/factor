@@ -38,6 +38,7 @@ enum {
     C_CODEC_C_BYTES, C_CODEC_NEON_BLOCKS, C_CODEC_TAIL,
     C_ROOT_C_PAIRS, C_ROOT_NEON_PAIRS, C_ROOT_TAILS, C_SIMD_FALLBACK,
     C_CODEC_LE_NEON_BLOCKS, C_CODEC_BE_NEON_BLOCKS,
+    C_RNS_PRODUCTS, C_RNS_BUTTERFLIES,
     C_COUNT
 };
 
@@ -61,6 +62,7 @@ struct f3_context {
     f3_poly output, roots, h, inverse;
     f3_poly point, a24, giant_cursor;
     f3_cache *cache;
+    struct f3_rns *rns;
     f3_tree *tree, *working_tree;
     uint32_t b1, b2, wheel, block, first, last, next;
     unsigned begun, ready, terminal;
@@ -108,6 +110,12 @@ int f3_normalize(f3_context *, f3_poly *, const f3_poly *, const unsigned char *
 int f3_found(f3_context *, const mpz_t, unsigned, uint64_t, uint64_t);
 void f3_clear_tree(f3_tree *);
 void f3_clear_cache(f3_context *);
+void f3_rns_release(f3_context *);
+uint64_t f3_rns_bytes(const f3_context *);
+size_t f3_rns_period(const f3_context *, const f3_poly *, const f3_poly *,
+                    size_t, size_t, size_t);
+int f3_rns_window(f3_context *, f3_poly *, const f3_poly *, const f3_poly *,
+                  size_t, size_t, size_t);
 uint64_t f3_tree_bytes(const f3_tree *);
 uint64_t f3_cache_bytes(const f3_context *);
 uint64_t f3_poly_bytes(const f3_poly *);

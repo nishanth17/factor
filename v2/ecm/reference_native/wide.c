@@ -6,7 +6,9 @@
 
 unsigned ref_wide_codecs(void)
 {
-    return 1u | (f3_simd_capabilities() << 1);
+    unsigned capabilities = f3_simd_capabilities();
+    unsigned rns = capabilities & 4u ? 1u << REF_WIDE_RNS : 0u;
+    return 1u | (capabilities << 1) | rns;
 }
 
 static int should_stop(void *opaque)
@@ -30,16 +32,20 @@ ref_status ref_wide_begin(ref_batch *batch)
     unsigned char bytes[3][REF_WIDE_INTEGER_BYTES];
     if (!batch->wide) {
         export_fixed(bytes[0], width, batch->n);
+        bool direct = plan->codec >= REF_WIDE_DIRECT;
         const f3_options options = {
-            .evaluation = plan->codec == 3,
+            .evaluation = direct,
             .middle_cutoff = 32,
-            .decode_window = plan->codec == 3,
+            .decode_window = direct,
         };
         batch->wide = f3_create(bytes[0], width, &options, should_stop, batch);
         if (!batch->wide) {
             return REF_ECM_ALLOCATION;
         }
-        unsigned execution = plan->codec == 3 ? 6 : plan->codec;
+        unsigned execution = plan->codec;
+        if (direct) {
+            execution = plan->codec == REF_WIDE_RNS ? F3_RNS_MODE : F3_DIRECT_MODE;
+        }
         if (f3_poll_mode(batch->wide, 1) != F3_OK ||
             f3_execution(batch->wide, execution) != F3_OK) {
             ref_wide_release(batch);

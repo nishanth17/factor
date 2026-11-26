@@ -224,6 +224,7 @@ void f3_destroy(f3_context *c)
     f3_clear_tree(c->tree);
     f3_clear_tree(c->working_tree);
     f3_clear_cache(c);
+    f3_rns_release(c);
     for (i = 0; i < c->scratch.count; i++) {
         f3_clear(c->scratch.slots[i]);
         free(c->scratch.slots[i]);

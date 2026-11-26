@@ -23,7 +23,7 @@ unsigned f3_simd_capabilities(void)
 
 int f3_execution(f3_context *c, unsigned mode)
 {
-    if (!c || mode > 6) return F3_INVALID;
+    if (!c || mode > F3_RNS_MODE) return F3_INVALID;
     if (atomic_exchange(&c->busy, 1)) return F3_BUSY;
     if (c->begun) {
         atomic_store(&c->busy, 0);
@@ -39,12 +39,12 @@ int f3_execution(f3_context *c, unsigned mode)
 int f3_codec_enabled(const f3_context *c)
 {
     return F3_LIMB_CODEC && (c->execution == 1 || c->execution == 2 ||
-                             c->execution == 5 || c->execution == 6);
+                             c->execution == 5 || c->execution >= F3_DIRECT_MODE);
 }
 
 int f3_direct_slots(const f3_context *c)
 {
-    return F3_LIMB_CODEC && c->execution == 6;
+    return F3_LIMB_CODEC && c->execution >= F3_DIRECT_MODE;
 }
 
 int f3_roots_enabled(const f3_context *c)

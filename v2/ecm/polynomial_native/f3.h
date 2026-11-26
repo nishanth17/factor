@@ -29,6 +29,8 @@ enum {
     F3_REMAINDER = 4, F3_EVALUATE = 5, F3_NEGATE = 6
 };
 
+enum { F3_DIRECT_MODE = 6, F3_RNS_MODE };
+
 unsigned f3_abi(void);
 const char *f3_gmp_version(void);
 const char *f3_build_id(void);
@@ -46,8 +48,8 @@ uint64_t f3_counter(const f3_context *context, unsigned index);
 int f3_fail_allocation(f3_context *context, uint64_t after);
 int f3_poll_mode(f3_context *context, unsigned coalesce);
 /* Execution choices are separate from the 17 numerical options. Zero keeps
- * the original GMP codecs/tree leaves. Mode 6 uses direct packed limbs when
- * capability bit 2 is present. */
+ * the original GMP codecs/tree leaves. Direct and RNS modes use direct packed
+ * limbs when capability bit 2 is present. RNS also uses eligible cyclic products. */
 unsigned f3_simd_capabilities(void);
 int f3_execution(f3_context *context, unsigned mode);
 int f3_codec_bytes(unsigned mode, unsigned reverse, unsigned char *out,
