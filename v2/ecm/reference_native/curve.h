@@ -54,6 +54,8 @@ int ref_batch_reserve_babies(ref_batch *batch, const ref_plan *plan);
  * or -2 for a checked conversion failure. */
 int ref_batch_2_coefficient(ref_batch *batch, uint64_t sigma, ref_residue *d);
 void ref_curve_action(ref_batch *batch);
+ref_status ref_batch_step_prac_grant(ref_batch *batch, unsigned actions,
+                                     unsigned millis, ref_progress *progress);
 #ifdef REF_WITH_POLYNOMIAL
 ref_status ref_wide_begin(ref_batch *batch);
 ref_status ref_wide_step(ref_batch *batch);

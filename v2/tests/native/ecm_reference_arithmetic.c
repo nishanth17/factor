@@ -698,9 +698,11 @@ static int stop_waiting_team(void *opaque)
     return 1;
 }
 
-static void test_wide_team_drains_a_polled_stop(void)
+static void test_wide_team_drains_a_polled_stop(bool prac)
 {
-    ref_plan *plan = ref_plan_create_wide(1000000, 800000000, 60060, 5760);
+    ref_plan *plan = prac ?
+        ref_plan_create_prac(1000000, 800000000, REF_WHEEL, 60060, 5760, REF_WIDE_RNS) :
+        ref_plan_create_wide(1000000, 800000000, 60060, 5760);
     ref_team *team = ref_team_create(2);
     assert(plan && team);
     team_poll_state seen = {.caller = pthread_self()};
@@ -717,7 +719,8 @@ static void test_wide_team_drains_a_polled_stop(void)
     assert(ref_team_set_poll(team, NULL, NULL) != 0);
     ref_progress progress;
     assert(ref_team_step(team, 65536, 10, &progress) == REF_ECM_CANCELLED);
-    assert(seen.count == 1 && progress.actions && !progress.completed);
+    assert(seen.count == 1 && progress.actions && progress.actions <= 65536 &&
+           !progress.completed);
     assert(ref_team_set_poll(team, NULL, NULL) == 0);
     ref_team_destroy(team);
     ref_plan_destroy(plan);
@@ -743,7 +746,8 @@ int main(void)
     test_rns_polynomial_window();
     test_dickson_continuation();
     test_wide_batch();
-    test_wide_team_drains_a_polled_stop();
+    test_wide_team_drains_a_polled_stop(false);
+    test_wide_team_drains_a_polled_stop(true);
 #endif
     return EXIT_SUCCESS;
 }

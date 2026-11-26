@@ -24,6 +24,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   explicit RNS codec, with the same search and polynomial work receipts.
 - Use a smaller exact transform for full monic tree products at a
   transform-size boundary.
+- Spend finite stage-one action grants in polled PRAC polynomial teams,
+  retaining timed admission for polynomial preparation.
 - Allow explicit ECM time/work ceilings for cofactors with a configured
   native SIQS route. Record complete outcomes and admission in the
   portfolio receipt.

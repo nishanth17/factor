@@ -536,6 +536,24 @@ Two matched follow-ups put both arms between 1.11 and 1.12 s,
 with similar setup, active tier and cleanup costs. The elapsed
 effect across the complete calls is mixed.
 
+## B4c polled PRAC team scheduling
+
+On `b87dda51`, a finite PRAC action grant reduces the two deep 80-digit
+fixed batches from 1.50/1.70 to 1.41/1.47 wall seconds, with similar
+CPU and identical paid actions and polynomial work. An instrumented
+pair shows 238 versus 160 dispatches and 428 versus 19 ms spent
+parked after returning, summed over four lanes. The uninstrumented
+pair on that same case is effectively tied.
+
+The independently matched complete portfolios settle identical
+prefixes. The balanced 80-digit case spends 2.22 versus 2.11 s in
+ECM before native SIQS. The 100-digit factor and the 64-curve miss
+spend 9.66 versus 9.28 and 16.37 versus 15.84 s in ECM. An early
+80-digit elapsed spread of 1.12 versus 1.44 s does not recur in
+two follow-up pairs, which all finish within 1.11–1.14 s. The adopted
+scope is the explicitly polled PRAC polynomial team, with timed
+admission of continuation and coordinator cancellation throughout.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

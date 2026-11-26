@@ -143,8 +143,9 @@ static uint64_t clock_ns(void)
     return 1000000000ull * (uint64_t)now.tv_sec + (uint64_t)now.tv_nsec;
 }
 
-ref_status ref_batch_step(ref_batch *batch, unsigned actions, unsigned millis,
-                          ref_progress *progress)
+static inline __attribute__((always_inline))
+ref_status step_batch(ref_batch *batch, unsigned actions, unsigned millis,
+                      ref_progress *progress, bool prac_grant)
 {
     if (!batch || !progress || !actions || !millis || millis > 10) {
         return REF_ECM_ERROR;
@@ -160,7 +161,14 @@ ref_status ref_batch_step(ref_batch *batch, unsigned actions, unsigned millis,
             batch->status = REF_ECM_CANCELLED;
             break;
         }
-        if (i % 16 == 0 || batch->phase == REF_TWO_POLYNOMIAL) {
+        bool deadline_check = i % 16 == 0 || batch->phase == REF_TWO_POLYNOMIAL;
+        if (prac_grant) {
+            /* Finish the reserved PRAC actions while the coordinator polls.
+             * Check the clock before starting polynomial preparation. */
+            deadline_check = batch->phase != REF_ONE &&
+                (deadline_check || batch->phase == REF_TWO_SETUP);
+        }
+        if (deadline_check) {
             uint64_t now = clock_ns();
             if (!now) {
                 batch->status = REF_ECM_ERROR;
@@ -176,6 +184,18 @@ ref_status ref_batch_step(ref_batch *batch, unsigned actions, unsigned millis,
 
     *progress = batch->progress;
     return batch->status;
+}
+
+ref_status ref_batch_step(ref_batch *batch, unsigned actions, unsigned millis,
+                          ref_progress *progress)
+{
+    return step_batch(batch, actions, millis, progress, false);
+}
+
+ref_status ref_batch_step_prac_grant(ref_batch *batch, unsigned actions,
+                                     unsigned millis, ref_progress *progress)
+{
+    return step_batch(batch, actions, millis, progress, true);
 }
 
 int ref_batch_factor(const ref_batch *batch, mpz_ptr out)

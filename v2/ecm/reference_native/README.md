@@ -120,8 +120,10 @@ wide image retains scratch for repeated curves on one modulus, releases
 it on a modulus change and closes it on owner exit.
 Select `workers=2..16` explicitly for a polynomial team. Each lane owns
 its continuation scratch. The caller polls the budget while lanes run,
-and only a settled contiguous prefix can be saved. Later incurred work
-stays charged. The owner joins all lanes before returning to SIQS.
+and only a settled contiguous prefix can be saved. A polled PRAC team
+spends a finite action grant per lane in stage one and checks the slice
+before starting polynomial preparation. Later incurred work stays
+charged. The owner joins all lanes before returning to SIQS.
 Use `polynomial_codec="c"`, `"neon"`, `"direct"` or `"rns"` to select an
 available F3 limb codec explicitly. Direct mode reads and writes packed
 coefficient slots in little-endian, nail-free 64-bit GMP limb arrays.

@@ -69,10 +69,12 @@ static void *lane_main(void *argument)
 
         previous = team->generation;
         unsigned millis = team->millis, quantum = lane->quantum;
+        bool prac_grant = team->poll && team->plan->wheel && team->plan->chain_offsets;
         must(pthread_mutex_unlock(&team->mutex));
         if (quantum) {
-            lane->status = ref_batch_step(lane->batch, quantum, millis,
-                                          &lane->progress);
+            lane->status = prac_grant ?
+                ref_batch_step_prac_grant(lane->batch, quantum, millis, &lane->progress) :
+                ref_batch_step(lane->batch, quantum, millis, &lane->progress);
         }
         must(pthread_mutex_lock(&team->mutex));
         if (!--team->pending) {
