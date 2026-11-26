@@ -16,6 +16,8 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Offer an explicit RNS codec for exact cyclic middle products.
 - Add an explicit cubic Dickson stage-two continuation with batched affine
   inversion, denominator recovery and extension-bound resume.
+- Reduce Montgomery comparisons inside explicit PRAC chains when the limb
+  radix has enough headroom. Keep the canonical point boundary.
 - Share forward and inverse RNS powers within each prime's table. Preserve
   the paid native curve progress in portfolio handoff receipts.
 - Allow explicit ECM time/work ceilings for cofactors with a configured

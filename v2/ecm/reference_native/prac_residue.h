@@ -1,0 +1,80 @@
+#ifndef FACTOR_REFERENCE_ECM_PRAC_RESIDUE_H
+#define FACTOR_REFERENCE_ECM_PRAC_RESIDUE_H
+
+#include "reduction.h"
+
+#include <string.h>
+
+/* Only the internal PRAC formulas use this redundant representation.
+ * Under N < R/16, addition of two reduced coordinates is below 4*N,
+ * and a product of two such operands is below 16*N^2. Cancelling the
+ * lower words then leaves a result below 2*N. */
+static inline void prac_add(ref_residue *out, const ref_residue *a,
+                            const ref_residue *b, const ref_modulus *mod,
+                            bool relaxed)
+{
+    if (relaxed) mpn_add_n(out->limb, a->limb, b->limb, mod->size);
+    else ref_add(out, a, b, mod);
+}
+
+static inline void prac_sub(ref_residue *out, const ref_residue *a,
+                            const ref_residue *b, const ref_modulus *mod,
+                            bool relaxed)
+{
+    if (!relaxed) {
+        ref_sub(out, a, b, mod);
+    } else if (mpn_sub_n(out->limb, a->limb, b->limb, mod->size)) {
+        mpn_add_n(out->limb, out->limb, mod->twice_n.limb, mod->size);
+    }
+}
+
+static inline void prac_mul(ref_residue *out, const ref_residue *a,
+                            const ref_residue *b, const ref_modulus *mod,
+                            bool relaxed)
+{
+    if (!relaxed) {
+        ref_mul(out, a, b, mod);
+        return;
+    }
+
+    mp_limb_t words[2 * ECM_REF_MAX_LIMBS + 1];
+    mpn_mul_n(words, a->limb, b->limb, mod->size);
+    ref_reduce_product(words, mod);
+    memcpy(out->limb, words + mod->size, (size_t)mod->size * sizeof(*words));
+}
+
+static inline void prac_square(ref_residue *out, const ref_residue *a,
+                               const ref_modulus *mod, bool relaxed)
+{
+    if (!relaxed) {
+        ref_square(out, a, mod);
+        return;
+    }
+
+    mp_limb_t words[2 * ECM_REF_MAX_LIMBS + 1];
+    mpn_sqr(words, a->limb, mod->size);
+    ref_reduce_product(words, mod);
+    memcpy(out->limb, words + mod->size, (size_t)mod->size * sizeof(*words));
+}
+
+static inline bool prac_zero(const ref_residue *value, const ref_modulus *mod,
+                             bool relaxed)
+{
+    if (!relaxed) return mpn_zero_p(value->limb, mod->size);
+
+    /* Optimistic low-word checks avoid scanning usual nonzero coordinates.
+     * A coordinate below 2*N has only two possible encodings of zero. */
+    mp_limb_t first = value->limb[0];
+    if (!first) return mpn_zero_p(value->limb, mod->size);
+    return first == mod->n.limb[0] &&
+           mpn_cmp(value->limb, mod->n.limb, mod->size) == 0;
+}
+
+static inline void prac_canonical(ref_residue *value, const ref_modulus *mod)
+{
+    if (mpn_cmp(value->limb, mod->n.limb, mod->size) >= 0) {
+        mpn_sub_n(value->limb, value->limb, mod->n.limb, mod->size);
+    }
+}
+
+#endif

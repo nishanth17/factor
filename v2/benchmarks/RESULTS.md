@@ -388,6 +388,30 @@ independent four-lane screen at smaller bounds, both paths find the same
 four 25-digit factors on the same curves and exhaust both 30-digit
 inputs after 64 curves. The yield advantage remains unresolved.
 
+## B4c redundant Montgomery residues in PRAC
+
+At B1=250,000 and 1 million, the isolated redundant-range PRAC
+variant reduces stage-one CPU by 3.5–10.0% across 60, 80 and 100
+digits. An inlined canonical control saves up to 2.2%. Both
+variants agree with the fixed-work control and 5,202 independent
+native program comparisons. The integrated version restores
+canonical coordinates at the chain boundary and retains the
+canonical PRAC arithmetic for moduli with fewer than four spare radix bits.
+
+On the independent deep RNS and Dickson-3 panel, integrated
+per-curve CPU drops from 513 to 476 ms at 60 digits, from 652 to
+634 ms at 80, and from 768 to 743 ms at 100. Each group uses
+seven warmup curves and three measured curves. All 60 outcomes
+and outer and polynomial work counts agree. Four fixed-work
+canonical controls are within 1.3% of their prior medians.
+
+In eight whole portfolio calls using the isolated variant,
+ordered curve prefixes and outcomes agree. The 80-digit split
+takes 1.23/1.13 s in current/redundant order. One completed
+100-digit case uses 9.54/9.47 wall seconds and 32.16/33.48 CPU
+seconds. The 64-curve miss takes 18.04/17.18 wall and
+64.36/60.10 CPU seconds. The 60-digit split takes 0.37 s in both.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

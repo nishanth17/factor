@@ -189,6 +189,61 @@ static void test_prac_programs(void)
     mpz_clears(n, value, NULL);
 }
 
+static void check_prac_headroom(mpz_srcptr n, unsigned bits, gmp_randstate_t rng)
+{
+    ref_modulus mod;
+    assert(ref_modulus_init(&mod, n));
+    unsigned slack = mod.size * GMP_NUMB_BITS - bits;
+    assert(mod.prac_headroom == (slack >= 4));
+    if (!mod.prac_headroom) return;
+
+    mpz_t temporary;
+    mpz_init(temporary);
+    ref_modulus canonical_mod = mod;
+    canonical_mod.prac_headroom = false;
+    for (uint32_t j = 3; j <= 600; ++j) {
+        uint32_t scalar = ((j & 1) ? j : 2654435761U * j) | 1;
+        unsigned char program[REF_PRAC_MAX];
+        unsigned length = ref_prac_compile(scalar, program);
+        if (!length) continue;
+
+        ref_point canonical, redundant;
+        ref_a24 a24 = {0};
+        mpz_urandomm(temporary, rng, n);
+        assert(ref_encode(&canonical.x, temporary, &mod));
+        mpz_urandomm(temporary, rng, n);
+        assert(ref_encode(&canonical.z, temporary, &mod));
+        mpz_urandomm(temporary, rng, n);
+        assert(ref_encode(&a24.encoded, temporary, &mod));
+        redundant = canonical;
+
+        bool success = ref_prac_multiply(&canonical, &canonical, program, length, &a24, &canonical_mod);
+        assert(ref_prac_multiply(&redundant, &redundant, program, length, &a24, &mod) == success);
+        assert(mpn_cmp(canonical.x.limb, redundant.x.limb, mod.size) == 0);
+        assert(mpn_cmp(canonical.z.limb, redundant.z.limb, mod.size) == 0);
+    }
+    mpz_clear(temporary);
+}
+
+static void test_prac_uses_redundant_range_only_with_headroom(void)
+{
+    const unsigned widths[] = {3, 7, 13, 60, 61, 64, 124, 125, 200, 266, 333, 1020};
+    mpz_t n;
+    mpz_init(n);
+    gmp_randstate_t rng;
+    gmp_randinit_default(rng);
+    gmp_randseed_ui(rng, 216384);
+    for (size_t i = 0; i < sizeof(widths) / sizeof(*widths); ++i) {
+        unsigned bits = widths[i];
+        mpz_set_ui(n, 0);
+        mpz_setbit(n, bits);
+        mpz_sub_ui(n, n, 1);
+        check_prac_headroom(n, bits, rng);
+    }
+    gmp_randclear(rng);
+    mpz_clear(n);
+}
+
 static void test_prac_retry_is_a_separate_action(void)
 {
     ref_plan *plan = ref_plan_create_prac(29, 29, 210, 0, 0, 0);
@@ -603,6 +658,7 @@ int main(void)
     test_residues();
     test_last_ladder_bit();
     test_prac_programs();
+    test_prac_uses_redundant_range_only_with_headroom();
     test_prac_retry_is_a_separate_action();
     test_paired_plan(210);
     test_paired_plan(630);

@@ -5,7 +5,7 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `24bcd7ff` passes 2,007 tests with 41 optional
+`eca9b847`. Committed-only `e93e19ae` passes 2,009 tests with 41 optional
 skips, lint and 326 benchmark imports. The opt-in polynomial image reuses
 the Factor F3 continuation with coalesced polling and a separate build identity. The
 [benchmark results](benchmarks/RESULTS.md) include the
@@ -16,8 +16,8 @@ explicit tiers. The four-worker polynomial portfolio has completed a fresh
 100-digit input with a 30-digit factor. Explicit child-routing trials
 complete two fresh 100-digit inputs that exhaust under their root policies.
 The explicit RNS codec reduces eligible middle product costs through exact
-cyclic transforms.
-Source review, native profiling and allocation calibration continue.
+cyclic transforms. An explicit Dickson cubic continuation uses native affine
+finite differences. Source review, native profiling and allocation calibration continue.
 Local evidence is in
 `v2/audit/b4c/CURRENT.md`.
 

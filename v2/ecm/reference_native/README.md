@@ -164,7 +164,9 @@ To use threads for the selected polynomial tiers, set
 `polynomial_extension="dickson-3"` for the configured polynomial tiers
 to record the cubic continuation in tier receipts.
 Set `stage_one="prac"` to use the retained Suyama programs in both
-paired and polynomial tiers.
+paired and polynomial tiers. With four spare bits in the modulus's limb
+radix, PRAC keeps intermediate residues in a redundant range and restores
+canonical coordinates before returning the completed scalar product.
 The outstanding paired and polynomial work shares the same curve manifest
 and both build identities are recorded when engaged. Polynomial tiers use
 one compute thread by default. Paired tiers use the requested worker count.

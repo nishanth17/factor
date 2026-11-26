@@ -30,6 +30,8 @@ HEADERS = (
     "ecm.h",
     "plan.h",
     "point.h",
+    "prac_residue.h",
+    "reduction.h",
     "residue.h",
     "team.h",
     "transport.h",

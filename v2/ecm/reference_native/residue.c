@@ -1,4 +1,4 @@
-#include "residue.h"
+#include "reduction.h"
 
 #include <string.h>
 
@@ -19,17 +19,7 @@ static void canonical(ref_residue *out, const mp_limb_t *low,
 static void reduce(ref_residue *out, mp_limb_t *product, const ref_modulus *mod)
 {
     mp_size_t k = mod->size;
-    product[2 * k] = 0;
-
-    /* At position i add q*N so that limb i becomes zero. After k steps
-     * the numerator is divisible by R and its quotient is below 2*N.
-     * The extra limb records carries even when N is close to R. */
-    for (mp_size_t i = 0; i < k; ++i) {
-        mp_limb_t q = product[i] * mod->negative_inverse;
-        mp_limb_t carry = mpn_addmul_1(product + i, mod->n.limb, k, q);
-        mp_limb_t *upper = product + i + k;
-        mpn_add_1(upper, upper, k - i + 1, carry);
-    }
+    ref_reduce_product(product, mod);
 
     canonical(out, product + k, product[2 * k], mod);
 }
@@ -103,6 +93,10 @@ bool ref_modulus_init(ref_modulus *mod, mpz_srcptr n)
 
     mod->size = (mp_size_t)size;
     load_words(&mod->n, n, mod->size);
+    mod->prac_headroom = mod->n.limb[mod->size - 1] < ((mp_limb_t)1 << 60);
+    if (mod->prac_headroom) {
+        mpn_add_n(mod->twice_n.limb, mod->n.limb, mod->n.limb, mod->size);
+    }
 
     /* The error squares under Newton iteration. The inverse starts correct
      * modulo 2 and six iterations give the inverse modulo 2^64. */

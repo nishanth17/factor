@@ -15,7 +15,8 @@ typedef struct {
     mp_limb_t negative_inverse;
     ref_residue n;
     ref_residue r_squared;
-    ref_residue one;
+    ref_residue one, twice_n;
+    bool prac_headroom;
 } ref_modulus;
 
 /* Operands are below N. Arithmetic permits either input to alias the result.
