@@ -18,13 +18,24 @@ int f3_begin(f3_context *c, const unsigned char *x,
                 const unsigned char *z, const unsigned char *a24,
                 uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block)
 {
+    return f3_begin_extended(c, x, z, a24, b1, b2, wheel, block, 1);
+}
+
+int f3_begin_extended(f3_context *c, const unsigned char *x,
+                      const unsigned char *z, const unsigned char *a24,
+                      uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block,
+                      unsigned extension)
+{
     size_t i, degree = 0, mark;
     unsigned *babies;
     f3_poly *value;
     if (!c || !x || !z || !a24 || mpz_even_p(c->n) || mpz_cmp_ui(c->n, 3) < 0 ||
         wheel < 6 || wheel > b1 || wheel > 100000 || (wheel & 1) ||
         b1 > 2000000 || b1 >= b2 || b2 > 1000000000 || !block || block > 8192) return F3_INVALID;
+    if (extension != 1 &&
+        (extension != 3 || wheel % 210 || c->options.giant_reuse)) return F3_INVALID;
     if (atomic_exchange(&c->busy, 1)) return F3_BUSY;
+    c->extension = extension;
     c->error = 0; c->begun = c->ready = c->terminal = 0;
     c->event = 0; c->event_a = c->event_b = 0;
     c->scratch.used = c->buffers_used = 0;
@@ -66,7 +77,19 @@ done:
     return c->error;
 }
 
-static int prepare(f3_context *c)
+static int prepare_tree(f3_context *c, f3_poly *reverse)
+{
+    if (f3_build_tree(c, &c->tree, &c->roots, !c->options.evaluation_block_size))
+        return c->error;
+    const f3_poly *root = f3_tree_root(c->tree);
+    if (f3_slice(c, reverse, root, 0, root->length, 1) ||
+        f3_inverse(c, &c->inverse, reverse, c->degree + !c->options.tight_inverse))
+        return c->error;
+    c->ready = 1;
+    return F3_OK;
+}
+
+static int prepare_linear(f3_context *c)
 {
     size_t mark = c->scratch.used, index, count = 0, output = 0, wanted = 0, i;
     f3_poly *value, *points, *roots, *step, *previous, *current, *following, *reverse;
@@ -108,15 +131,23 @@ static int prepare(f3_context *c)
                 f3_copy(c, previous, current) || f3_copy(c, current, following)) goto done;
         }
     }
-    if (output != c->degree || f3_build_tree(c, &c->tree, &c->roots, !c->options.evaluation_block_size)) {
-        if (!c->error) c->error = F3_INVALID;
+    if (output != c->degree) {
+        c->error = F3_INVALID;
         goto done;
     }
-    value = (f3_poly *)f3_tree_root(c->tree);
-    if (f3_slice(c, reverse, value, 0, value->length, 1) ||
-        f3_inverse(c, &c->inverse, reverse, c->degree + !c->options.tight_inverse)) goto done;
-    c->ready = 1;
+    prepare_tree(c, reverse);
 done:
+    c->scratch.used = mark;
+    return c->error;
+}
+
+static int prepare(f3_context *c)
+{
+    if (c->extension == 1) return prepare_linear(c);
+
+    size_t mark = c->scratch.used;
+    f3_poly *reverse = f3_temp(c, 1);
+    if (reverse && !f3_cubic_roots(c, &c->roots, 0, 0)) prepare_tree(c, reverse);
     c->scratch.used = mark;
     return c->error;
 }
@@ -124,6 +155,8 @@ done:
 static int giants(f3_context *c, f3_poly *out, f3_poly *cursor,
                     uint32_t start, uint32_t stop, int reuse)
 {
+    if (c->extension == 3) return f3_cubic_roots(c, out, start, stop);
+
     size_t mark = c->scratch.used, count = stop - start, offset = 1, i;
     uint32_t k;
     f3_poly *step, *current, *previous, *following, *points;

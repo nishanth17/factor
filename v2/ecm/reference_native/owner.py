@@ -21,6 +21,7 @@ WIDE_MAX_B1 = 2_000_000
 WIDE_MAX_B2 = 1_000_000_000
 WIDE_MAX_BITS = 512
 WIDE_CODECS = {"gmp": 0, "c": 1, "neon": 2, "direct": 3, "rns": 4}
+WIDE_EXTENSIONS = ("linear", "dickson-3")
 CURVE_FAMILIES = ("suyama", "batch-square", "batch-2")
 STAGE_ONE_PROGRAMS = ("prime-powers", "batch-ladder", "prac")
 MAX_CURVES = 4096
@@ -55,6 +56,8 @@ ref_plan *ref_plan_create_batch_2(uint32_t, uint32_t, uint32_t, uint32_t,
                                 unsigned, unsigned);
 ref_plan *ref_plan_create_prac(uint32_t, uint32_t, uint32_t, uint32_t,
                              uint32_t, unsigned);
+ref_plan *ref_plan_create_dickson3(uint32_t, uint32_t, uint32_t, uint32_t,
+                                  unsigned, unsigned);
 void ref_plan_destroy(ref_plan *);
 ref_batch *ref_batch_create(void);
 void ref_batch_destroy(ref_batch *);
@@ -185,6 +188,7 @@ class NativeECM:
         workers=1,
         polynomial=None,
         polynomial_codec="gmp",
+        polynomial_extension="linear",
         curve_family="suyama",
         stage_one="prime-powers",
         paired_wheel=210,
@@ -220,6 +224,12 @@ class NativeECM:
             raise ValueError("unknown polynomial ECM codec")
         if polynomial is None and polynomial_codec != "gmp":
             raise ValueError("a polynomial codec requires explicit geometry")
+        if polynomial_extension not in WIDE_EXTENSIONS:
+            raise ValueError("unknown polynomial ECM extension")
+        if polynomial_extension != "linear" and (
+            polynomial is None or curve_family != "suyama"
+        ):
+            raise ValueError("Dickson cubics require polynomial Suyama curves")
         codec = WIDE_CODECS[polynomial_codec]
         wheel = block = 0
         if polynomial is not None:
@@ -232,12 +242,17 @@ class NativeECM:
             require_integer(block, "polynomial block", 1)
             if wheel > 100_000 or block > 8192:
                 raise ValueError("unsupported polynomial ECM geometry")
+            if polynomial_extension != "linear" and wheel % 210:
+                raise ValueError(
+                    "Dickson cubics require a wheel multiple of 210"
+                )
         elif b2 > MAX_B2:
             raise ValueError(f"reference ECM supports B2 up to {MAX_B2}")
 
         self.b1, self.b2, self.workers = b1, b2, workers
         self.polynomial = polynomial
         self.polynomial_codec = polynomial_codec
+        self.polynomial_extension = polynomial_extension
         self.curve_family = curve_family
         self.stage_one = stage_one
         self.paired_wheel = paired_wheel
@@ -271,7 +286,11 @@ class NativeECM:
                     raise BackendUnavailableError(
                         "polynomial ECM codec is unavailable"
                     )
-            if curve_family == "batch-2":
+            if polynomial_extension == "dickson-3":
+                self.plan = self.lib.ref_plan_create_dickson3(
+                    b1, b2, wheel, block, codec, stage_one == "prac"
+                )
+            elif curve_family == "batch-2":
                 self.plan = self.lib.ref_plan_create_batch_2(
                     b1, b2, wheel, block, codec, stage_one == "batch-ladder"
                 )
@@ -362,6 +381,10 @@ class NativeECM:
                 identity["polynomial"] = list(self.polynomial)
                 if self.polynomial_codec != "gmp":
                     identity["polynomial_codec"] = self.polynomial_codec
+                if self.polynomial_extension != "linear":
+                    identity["polynomial_extension"] = (
+                        self.polynomial_extension
+                    )
             if self.curve_family != "suyama":
                 identity["curve_family"] = self.curve_family
             if self.stage_one != "prime-powers":

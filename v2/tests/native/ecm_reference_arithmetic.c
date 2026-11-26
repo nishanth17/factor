@@ -477,6 +477,53 @@ static void test_rns_polynomial_window(void)
     f3_destroy(direct);
 }
 
+static int poll_cubic(void *opaque)
+{
+    return f3_counter(opaque, C_POINT) >= 12;
+}
+
+static void test_dickson_continuation(void)
+{
+    /* On p=2111, D3(101) and D3(210) agree up to sign on the
+     * chosen point. No linear baby/giant pair collides modulo p. */
+    const unsigned char n[] = {0x01, 0x07, 0xdf, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf7, 0xc1};
+    unsigned char x[sizeof(n)] = {0}, z[sizeof(n)] = {0}, a24[sizeof(n)] = {0};
+    x[sizeof(n) - 1] = 3;
+    z[sizeof(n) - 1] = 1;
+    a24[sizeof(n) - 1] = 42;
+    const f3_options options = {.middle_cutoff = 32};
+    f3_context *context = f3_create(n, sizeof(n), &options, NULL, NULL);
+    assert(context);
+    assert(f3_begin(context, x, z, a24, 210, 500, 210, 24) == F3_OK);
+    assert(f3_advance(context, 1, 1) == F3_COMPLETE);
+    assert(f3_begin_extended(context, x, z, a24, 210, 500, 30, 4, 3) == F3_INVALID);
+    assert(f3_begin_extended(context, x, z, a24, 210, 500, 210, 24, 2) == F3_INVALID);
+
+    assert(f3_begin_extended(context, x, z, a24, 210, 500, 210, 24, 3) == F3_OK);
+    context->poll = poll_cubic;
+    context->opaque = context;
+    assert(f3_advance(context, 1, 1) == F3_CANCELLED);
+    assert(context->next == context->first && !context->ready);
+    assert(mpz_cmp_ui(context->factor, 0) == 0);
+    context->poll = NULL;
+    assert(f3_advance(context, 1, 1) == F3_FACTOR);
+    assert(context->event == 20 && mpz_cmp_ui(context->factor, 2111) == 0);
+
+    /* Rebinding the same context uses the newly selected extension. */
+    assert(f3_begin(context, x, z, a24, 210, 500, 210, 24) == F3_OK);
+    assert(f3_advance(context, 1, 1) == F3_COMPLETE);
+    z[sizeof(n) - 1] = 0;
+    assert(f3_begin_extended(context, x, z, a24, 210, 500, 210, 24, 3) == F3_OK);
+    assert(f3_advance(context, 1, 1) == F3_SATURATED);
+    assert(context->event == 32 && mpz_cmp_ui(context->factor, 0) == 0);
+    z[sizeof(n) - 2] = 8;
+    z[sizeof(n) - 1] = 63;
+    assert(f3_begin_extended(context, x, z, a24, 210, 500, 210, 24, 3) == F3_OK);
+    assert(f3_advance(context, 1, 1) == F3_FACTOR);
+    assert(context->event == 30 && mpz_cmp_ui(context->factor, 2111) == 0);
+    f3_destroy(context);
+}
+
 static int interrupt_polynomial(void *opaque)
 {
     return ref_batch_wide_work(opaque) > 100;
@@ -566,6 +613,7 @@ int main(void)
     test_direct_polynomial_inverse();
     test_direct_polynomial_evaluation();
     test_rns_polynomial_window();
+    test_dickson_continuation();
     test_wide_batch();
     test_wide_team_drains_a_polled_stop();
 #endif

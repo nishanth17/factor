@@ -133,6 +133,14 @@ lane retains its transform tables and scratch for one modulus.
 The default `"gmp"` uses GMP's byte codec. The selected codec is bound
 to a saved search.
 
+Set `polynomial_extension="dickson-3"` to use a cubic Dickson continuation
+for Suyama curves with a polynomial wheel divisible by 210. The option
+changes search coverage and binds the saved search. The default
+`"linear"` retains the degree-one continuation. Both continuations
+support prime-power and PRAC stage one. Cubic roots use finite differences
+in native affine coordinates with batched inversion and checked
+denominator recovery.
+
 ## Portfolio use
 
 Supply `ReferenceECMExecutor(seed=..., workers=...)` as the explicit
@@ -152,12 +160,14 @@ Set `paired_tiers=((B1, B2, wheel), ...)` for explicit paired geometry.
 Pick one continuation per pair of bounds. Both selections preserve the
 portfolio's curve assignments and bind the saved search.
 To use threads for the selected polynomial tiers, set
-`polynomial_workers=2..16` explicitly.
+`polynomial_workers=2..16` explicitly. Select
+`polynomial_extension="dickson-3"` for the configured polynomial tiers
+to record the cubic continuation in tier receipts.
 Set `stage_one="prac"` to use the retained Suyama programs in both
 paired and polynomial tiers.
 The outstanding paired and polynomial work shares the same curve manifest
 and both build identities are recorded when engaged. Polynomial tiers use
-one compute thread. Paired tiers use the requested worker count.
+one compute thread by default. Paired tiers use the requested worker count.
 
 An explicit `ECMAllocation(mode="native-siqs-pretest", pretest_work=...,
 pretest_seconds=...)` starts its allowance at the current cofactor's ECM

@@ -95,6 +95,21 @@ ref_plan *ref_plan_create(uint32_t b1, uint32_t b2)
     return ref_plan_create_paired(b1, b2, REF_WHEEL);
 }
 
+ref_plan *ref_plan_create_dickson3(uint32_t b1, uint32_t b2, uint32_t wheel,
+                                  uint32_t block, unsigned codec, unsigned prac)
+{
+    if (!wheel || wheel % REF_WHEEL || prac > 1) {
+        return NULL;
+    }
+    ref_plan *plan = prac ?
+        ref_plan_create_prac(b1, b2, REF_WHEEL, wheel, block, codec) :
+        ref_plan_create_wide_codec(b1, b2, wheel, block, codec);
+    if (plan) {
+        plan->dickson3 = true;
+    }
+    return plan;
+}
+
 void ref_plan_destroy(ref_plan *plan)
 {
     if (plan) {

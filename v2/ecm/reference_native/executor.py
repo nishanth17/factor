@@ -12,6 +12,7 @@ from .owner import (
     MAX_WORKERS,
     PAIRED_WHEELS,
     WIDE_CODECS,
+    WIDE_EXTENSIONS,
     WIDE_MAX_B1,
     WIDE_MAX_B2,
     WIDE_MAX_BITS,
@@ -23,6 +24,7 @@ POLYNOMIAL_VERSION = "reference-native-portfolio-polynomial-v1"
 GEOMETRY_VERSION = "reference-native-portfolio-paired-geometry-v1"
 POLYNOMIAL_TEAM_VERSION = "reference-native-portfolio-polynomial-team-v1"
 STAGE_ONE_VERSION = "reference-native-portfolio-stage-one-v1"
+EXTENSION_VERSION = "reference-native-portfolio-polynomial-extension-v1"
 BACKEND = "reference-native"
 
 
@@ -37,6 +39,7 @@ class ReferenceECMExecutor:
         polynomial_tiers=(),
         paired_tiers=(),
         polynomial_workers=1,
+        polynomial_extension="linear",
         stage_one="prime-powers",
     ):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
@@ -46,6 +49,9 @@ class ReferenceECMExecutor:
                 "unsupported reference portfolio stage-one program"
             )
         self.stage_one = stage_one
+        if polynomial_extension not in WIDE_EXTENSIONS:
+            raise ValueError("unknown polynomial ECM extension")
+        self.polynomial_extension = polynomial_extension
         geometry = {}
         for b1, b2, wheel, block, codec in polynomial_tiers:
             b1 = integer(b1, "polynomial B1", 6, WIDE_MAX_B1)
@@ -58,10 +64,18 @@ class ReferenceECMExecutor:
                 or codec not in WIDE_CODECS
             ):
                 raise ValueError("invalid polynomial tier geometry or codec")
+            if polynomial_extension != "linear" and wheel % 210:
+                raise ValueError(
+                    "Dickson cubics require a wheel multiple of 210"
+                )
             if (b1, b2) in geometry:
                 raise ValueError("duplicate polynomial tier bounds")
             geometry[b1, b2] = (wheel, block, codec)
         self.polynomial_tiers = tuple(sorted(geometry.items()))
+        if polynomial_extension != "linear" and not self.polynomial_tiers:
+            raise ValueError(
+                "Dickson cubics require explicit polynomial tiers"
+            )
         self.polynomial_workers = integer(
             polynomial_workers, "polynomial workers", 1, MAX_WORKERS
         )
@@ -83,6 +97,8 @@ class ReferenceECMExecutor:
 
     @property
     def _version(self):
+        if self.polynomial_extension != "linear":
+            return EXTENSION_VERSION
         if self.stage_one != "prime-powers":
             return STAGE_ONE_VERSION
         if self.polynomial_workers != 1:
@@ -101,6 +117,8 @@ class ReferenceECMExecutor:
             identity.append(self.polynomial_workers)
         if self.stage_one != "prime-powers":
             identity.append(self.stage_one)
+        if self.polynomial_extension != "linear":
+            identity.append(self.polynomial_extension)
         return digest(identity)
 
     def run(self, n, *, config, budget, lineage="root", checkpoint=None):
@@ -197,8 +215,13 @@ class ReferenceECMExecutor:
                     workers=self.polynomial_workers,
                     polynomial=(wheel, block),
                     polynomial_codec=codec,
+                    polynomial_extension=self.polynomial_extension,
                 )
                 decision["polynomial"] = list(geometry)
+                if self.polynomial_extension != "linear":
+                    decision["polynomial_extension"] = (
+                        self.polynomial_extension
+                    )
             elif (b1, b2) in paired:
                 settings["paired_wheel"] = paired[b1, b2]
                 decision["paired_wheel"] = settings["paired_wheel"]

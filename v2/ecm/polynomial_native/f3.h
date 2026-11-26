@@ -70,6 +70,11 @@ uint64_t f3_heap_counter(const f3_context *context, unsigned category);
 int f3_begin(f3_context *context, const unsigned char *x,
              const unsigned char *z, const unsigned char *a24,
              uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block);
+/* Degrees one and three match the linear and Dickson continuations. */
+int f3_begin_extended(f3_context *context, const unsigned char *x,
+                     const unsigned char *z, const unsigned char *a24,
+                     uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block,
+                     unsigned degree);
 int f3_advance(f3_context *context, unsigned blocks, unsigned finish);
 int f3_state(f3_context *context, uint32_t *next_giant, unsigned *ready);
 int f3_factor(f3_context *context, unsigned char *out, size_t bytes);

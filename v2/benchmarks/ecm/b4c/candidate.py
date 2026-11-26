@@ -10,6 +10,7 @@ from ....ecm.reference_native.owner import (
     PAIRED_WHEELS,
     STAGE_ONE_PROGRAMS,
     WIDE_CODECS,
+    WIDE_EXTENSIONS,
     NativeECM,
 )
 from ....execution.budget import Budget
@@ -26,6 +27,9 @@ def main():
     )
     parser.add_argument(
         "--polynomial-codec", choices=WIDE_CODECS, default="gmp"
+    )
+    parser.add_argument(
+        "--polynomial-extension", choices=WIDE_EXTENSIONS, default="linear"
     )
     parser.add_argument(
         "--paired-wheel", type=int, choices=PAIRED_WHEELS, default=210
@@ -52,6 +56,7 @@ def main():
             workers=args.workers,
             polynomial=tuple(args.polynomial) if args.polynomial else None,
             polynomial_codec=args.polynomial_codec,
+            polynomial_extension=args.polynomial_extension,
             curve_family=args.curve_family,
             stage_one=args.stage_one,
             paired_wheel=args.paired_wheel,

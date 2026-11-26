@@ -369,6 +369,25 @@ curve 27 in both arms. The smaller bounds take 4.33 wall and
 their CPU ceiling on the other three inputs, so this panel leaves
 the broader yield ordering unresolved.
 
+## B4c explicit cubic Dickson continuation
+
+The cubic roots preserve the degree-one collisions for finite points and
+also admit extra ones. An independent small fixture recovers a cubic-only
+factor through the final resultant. The native implementation agrees with
+62,954 independently generated coefficients in root order, recovers a
+known 30-digit stage-two factor and passes cancellation and denominator
+recovery checks. Generating lane seeds by finite differences of the lane
+parameter reduces 192 independent scalar products per full giant block
+to ten and a short batched walk.
+
+At B1=1 million and B2=800 million, median CPU on five fresh paired
+full-miss groups across 60, 80 and 100 digits is 0.6–1.4% lower for cubic.
+Each group uses three curves after validated warmup. Both paths also
+recover the same 30-digit factor during warmup on a sixth input. In an
+independent four-lane screen at smaller bounds, both paths find the same
+four 25-digit factors on the same curves and exhaust both 30-digit
+inputs after 64 curves. The yield advantage remains unresolved.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

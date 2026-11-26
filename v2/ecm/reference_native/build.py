@@ -39,6 +39,7 @@ F3_NAMES = (
     "api.c",
     "arithmetic.c",
     "continuation.c",
+    "cubic.c",
     "f3.h",
     "internal.h",
     "observation.c",

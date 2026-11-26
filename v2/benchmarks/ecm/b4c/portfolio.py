@@ -28,6 +28,7 @@ def run(
     polynomial_tiers=(),
     paired_tiers=(),
     polynomial_workers=1,
+    polynomial_extension="linear",
     stage_one="prime-powers",
 ):
     """Use the committed preprocessing and the observed SIQS admission path."""
@@ -73,6 +74,7 @@ def run(
                     polynomial_tiers=polynomial_tiers,
                     paired_tiers=paired_tiers,
                     polynomial_workers=polynomial_workers,
+                    polynomial_extension=polynomial_extension,
                     stage_one=stage_one,
                 )
             options.update(config=config, ecm_executor=executor)
@@ -124,6 +126,11 @@ def main():
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--polynomial-workers", type=int, default=1)
     parser.add_argument(
+        "--polynomial-extension",
+        choices=("linear", "dickson-3"),
+        default="linear",
+    )
+    parser.add_argument(
         "--stage-one", choices=("prime-powers", "prac"), default="prime-powers"
     )
     parser.add_argument(
@@ -161,6 +168,10 @@ def main():
         args.arm != "b4c" or not args.polynomial_tier
     ):
         parser.error("polynomial workers require explicit B4c tiers")
+    if args.polynomial_extension != "linear" and (
+        args.arm != "b4c" or not args.polynomial_tier
+    ):
+        parser.error("polynomial extensions require explicit B4c tiers")
     if args.paired_tier and args.arm != "b4c":
         parser.error("paired geometry requires B4c")
     try:
@@ -184,6 +195,7 @@ def main():
         polynomial_tiers=polynomial,
         paired_tiers=args.paired_tier or (),
         polynomial_workers=args.polynomial_workers,
+        polynomial_extension=args.polynomial_extension,
         stage_one=args.stage_one,
     )
     print(

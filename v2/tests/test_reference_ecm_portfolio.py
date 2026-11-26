@@ -260,3 +260,29 @@ class NativeReferencePortfolioTests(unittest.TestCase):
         resumed = factorize(checkpoint=stopped.checkpoint)
         self.assertEqual(resumed.result, factorize().result)
         self.assertGreater(resumed.work_used, stopped.work_used)
+
+    @unittest.skipUnless(
+        (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
+    )
+    def test_dickson_portfolio_reports_explicit_extension(self):
+        n = 440054034826859056921224347106145832973598799449799064289819
+        config = replace(CONFIG, ecm_tiers=((2000, 55000, 2),))
+        tiers = ((2000, 55000, 210, 24, "gmp"),)
+        linear = ReferenceECMExecutor(seed=9, polynomial_tiers=tiers)
+        cubic = ReferenceECMExecutor(
+            seed=9,
+            polynomial_tiers=tiers,
+            polynomial_extension="dickson-3",
+        )
+        self.assertNotEqual(linear.identity, cubic.identity)
+
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            run = factorize_bounded(
+                n, config=config, budget=budget, ecm_executor=cubic
+            )
+        self.assertEqual(run.result.reconstruct(), n)
+        job = run.ecm_execution["jobs"][0]
+        self.assertEqual(
+            job["tier_decisions"][0]["polynomial_extension"], "dickson-3"
+        )
+        self.assertGreater(job["polynomial_work"], 0)

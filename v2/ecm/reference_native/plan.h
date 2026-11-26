@@ -32,6 +32,7 @@ struct ref_plan {
     size_t one_count, two_count;
     uint32_t paired_wheel, b1, wide_b2, wheel, block;
     unsigned codec;
+    bool dickson3;
     ref_curve_family family;
 };
 

@@ -65,7 +65,7 @@ struct f3_context {
     struct f3_rns *rns;
     f3_tree *tree, *working_tree;
     uint32_t b1, b2, wheel, block, first, last, next;
-    unsigned begun, ready, terminal;
+    unsigned begun, ready, terminal, extension;
     unsigned event;
     uint64_t event_a, event_b;
     unsigned *babies;
@@ -107,6 +107,7 @@ int f3_tree_evaluate(f3_context *, f3_poly *, const f3_poly *, f3_tree *, const 
 int f3_scalar(f3_context *, f3_poly *, uint64_t);
 int f3_point_add(f3_context *, f3_poly *, const f3_poly *, const f3_poly *, const f3_poly *);
 int f3_normalize(f3_context *, f3_poly *, const f3_poly *, const unsigned char *, const uint64_t *, unsigned);
+int f3_cubic_roots(f3_context *, f3_poly *, uint32_t, uint32_t);
 int f3_found(f3_context *, const mpz_t, unsigned, uint64_t, uint64_t);
 void f3_clear_tree(f3_tree *);
 void f3_clear_cache(f3_context *);

@@ -323,6 +323,42 @@ class NativePolynomialECMTests(unittest.TestCase):
         self.assertEqual(result.factor_stage, 2)
         self.assertEqual(result.factor * result.cofactor, n)
 
+    def test_dickson_cancellation_binds_the_curve_checkpoint(self):
+        n = MISSED_MODULUS
+        sigma = [5157293332585384241]
+        options = dict(polynomial=(210, 24), stage_one="prac")
+
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            with NativeECM(
+                2000,
+                55000,
+                budget,
+                polynomial_extension="dickson-3",
+                **options,
+            ) as owner:
+                budget.cancelled = (
+                    lambda: owner.read_wide_work(owner.batch) > 100
+                )
+                stopped = owner.run(n, sigma, budget)
+                self.assertEqual(stopped.reason, "cancelled")
+                self.assertEqual(stopped.cofactor, n)
+                self.assertGreater(budget.used, 0)
+
+        with Budget(seconds=5, cpu_seconds=5) as fresh:
+            with NativeECM(2000, 55000, fresh, **options) as owner:
+                with self.assertRaisesRegex(ValueError, "checkpoint identity"):
+                    owner.run(n, sigma, fresh, checkpoint=stopped.checkpoint)
+            with NativeECM(
+                2000, 55000, fresh, polynomial_extension="dickson-3", **options
+            ) as owner:
+                replay = owner.run(
+                    n, sigma, fresh, checkpoint=stopped.checkpoint
+                )
+                self.assertEqual(replay.reason, "curves_exhausted")
+                self.assertEqual(replay.completed, 1)
+                self.assertEqual(replay.cofactor, n)
+                self.assertGreater(fresh.used, budget.used)
+
     def test_polynomial_team_settles_exact_fixed_work(self):
         n = MISSED_MODULUS
         stream = [
