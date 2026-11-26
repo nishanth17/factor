@@ -341,6 +341,34 @@ of live native capacity in the four-lane deep profile. Complete
 curve costs stay within 0.5% in five fixed-work cells and drop
 1.6% in the sixth. No native allocations survive close.
 
+## B4c current reference, whole portfolios and deep bounds
+
+Eight fixed curve misses at each of 80 and 100 digits and two bound
+pairs compare the current PRAC/RNS engine with pinned GMP-ECM 7.0.7.
+Single-worker B4c wall times at B2=130 million are 1.510/1.794 s
+versus 1.473/1.748 s for the reference. At B2=800 million the
+corresponding times are 5.296/6.284 s versus 5.244/6.153 s.
+Four B4c lanes take 0.449/0.588 s and 1.759/2.042 s, respectively.
+Four independent reference processes take 0.437/0.532 s and
+1.599/1.971 s. The two degree-one continuations cover different
+rectangles at the same nominal bounds.
+
+In three matched 100-digit portfolios with 30-digit factors, the
+GMP-direct and RNS codecs agree on all settled curve prefixes and
+factorization outcomes. The complete split occurs on wide curve 36
+in 11.57 s with direct and 11.07 s with RNS. The two 64-curve
+misses show opposite timing differences. No native SIQS or
+discarded curves occur in this panel.
+
+An independent exploratory panel compares 500,000/400 million and
+1 million/800 million on four fresh 80- and 100-digit composites
+with 30-digit factors. Common curve prefixes and equal per-call
+resource ceilings are used. The same 100-digit input splits on
+curve 27 in both arms. The smaller bounds take 4.33 wall and
+16.52 CPU seconds versus 8.29 and 28.49 seconds. Both arms reach
+their CPU ceiling on the other three inputs, so this panel leaves
+the broader yield ordering unresolved.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar
