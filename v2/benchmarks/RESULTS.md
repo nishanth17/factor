@@ -577,6 +577,30 @@ native SIQS in both arms. The SIQS time also varies independently.
 Adoption in the explicit RNS codec rests on the retained curve gains,
 exact products and matched complete-call checks.
 
+## B4c whole portfolios against GMP-ECM on `59fcad1a`
+
+GMP-ECM 7.0.7 (`1c038e22`) uses its automatically selected stage-two
+degree. Both arms use shared Suyama assignments, nominal numerical
+bounds and quotas, the same preprocessing and native SIQS choices, and
+the same nominal worker counts. Continuation rectangles differ. Times
+include the complete bounded portfolio and settlement of reference
+processes. CPU combines process and reaped child CPU.
+
+| Case | B4c wall / CPU, s | GMP-ECM wall / CPU, s | Outcome in both arms |
+| --- | ---: | ---: | --- |
+| 60 digits, balanced | 0.80 / 1.51 | 1.11 / 1.60 | 140 ECM misses, native SIQS split |
+| 80 digits, 61-digit child | 1.15 / 1.76 | 1.25 / 1.86 | Same parent split and native child SIQS |
+| 80 digits, 25-digit factor | 1.06 / 1.61 | 1.10 / 1.71 | Factor on wide curve 2 |
+| 80 digits, balanced | 10.08 / 73.80 | 9.75 / 71.39 | Eight wide misses, native SIQS split |
+| 100 digits, 30-digit factor | 9.55 / 34.68 | 10.41 / 38.66 | Factor on wide curve 36 |
+| 100 digits, exhausted search | 16.40 / 61.58 | 17.47 / 67.26 | Same 64 wide misses, same unresolved cofactor |
+
+On the balanced 80-digit input, ECM accounts for 2.34 versus 2.26 s
+and native SIQS accounts for 7.66 versus 7.41 s. The 60-digit reference
+has a long first-tier wall interval with little CPU. These are individual
+matched calls. They show the measured complete outcomes and retain the
+earlier opposite 100-digit ordering as a historical comparison.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar
