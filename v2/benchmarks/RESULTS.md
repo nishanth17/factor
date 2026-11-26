@@ -287,6 +287,30 @@ polynomial operation counter changes with the evaluator. The
 independent Horner check covers repeated and nonunit roots of a
 composite modulus and unequal sibling degrees.
 
+On the same eight-curve controls as the earlier threaded reference
+comparison, the updated backend takes 1.56/1.86 s at B2=130 million
+and 5.44/6.46 s at B2=800 million with one worker at 80/100 digits.
+The pinned reference takes 1.48/1.75 s and 5.23/6.20 s. Four B4c
+workers take 0.47/0.61 s and 1.79/2.10 s. Four independent reference
+processes take 0.43/0.53 s and 1.54/1.94 s. All runs exhaust the same
+curve assignments. Continuation geometry differs between engines.
+The deep four-worker B4c calls use 6.54/8.26 aggregate CPU seconds
+and the reference uses 6.14/7.70.
+
+## Fresh native SIQS child routing
+
+A fresh preprocessing screen of 360 raw inputs per size reveals
+one 70-digit, four 80-digit and fifteen 90-digit children from
+100-digit originals with no root SIQS recipe. On the first 70-digit
+child, the two original portfolios exhaust. The explicit child
+recipe completes in about 1.0 s with ECM capped at zero and
+1.06–1.15 s with the full ECM schedule. A fresh 80-digit child from
+another 100-digit original completes in 0.76/1.88 s with full child
+ECM on B4c/B4a, and in 8.78/9.12 s through native SIQS at zero ECM.
+The composed calls use a fresh child recipe and curve stream. On
+two 80-digit originals with 60- and 70-digit children, the fastest
+route differs by case. All 24 runs reconstruct and 20 complete.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

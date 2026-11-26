@@ -5,7 +5,7 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `3722d9d3` passes 2,005 tests with 41 optional
+`eca9b847`. Committed-only `819fa7ab` passes 2,005 tests with 41 optional
 skips, lint and 326 benchmark imports. The opt-in polynomial image reuses
 the Factor F3 continuation with coalesced polling and a separate build identity. The
 [benchmark results](benchmarks/RESULTS.md) include the
@@ -13,8 +13,10 @@ matched stage-one reference gap, exploratory stage-two costs, concurrency
 and native-SIQS handoff feasibility. The eligible-native-SIQS pretest mode is
 explicit. Larger paired wheels and checked PRAC programs are available for
 explicit tiers. The four-worker polynomial portfolio has completed a fresh
-100-digit input with a 30-digit factor. Source review, native profiling and
-allocation calibration continue. Local evidence is in
+100-digit input with a 30-digit factor. Explicit child-routing trials
+complete two fresh 100-digit inputs that exhaust under their root policies.
+Source review, native profiling and allocation calibration continue.
+Local evidence is in
 `v2/audit/b4c/CURRENT.md`.
 
 **Native SIQS automatic admission — 25 November 2026.**
