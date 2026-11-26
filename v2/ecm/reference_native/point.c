@@ -59,6 +59,10 @@ void ref_multiply(ref_point *out, const ref_point *p, uint32_t scalar,
         }
         return;
     }
+    if (scalar == 2) {
+        ref_double(out, p, a24, mod);
+        return;
+    }
 
     /* Adjacent multiples always have the original point as their difference.
      * Keep that point live if the caller reuses its slot for the result. */
@@ -67,7 +71,7 @@ void ref_multiply(ref_point *out, const ref_point *p, uint32_t scalar,
     ref_double(&upper, p, a24, mod);
 
     uint32_t mask = 1u << (30u - (unsigned)__builtin_clz(scalar));
-    for (; mask; mask >>= 1) {
+    for (; mask > 1; mask >>= 1) {
         if (scalar & mask) {
             ref_difference_add(&lower, &lower, &upper, p, mod);
             ref_double(&upper, &upper, a24, mod);
@@ -76,5 +80,12 @@ void ref_multiply(ref_point *out, const ref_point *p, uint32_t scalar,
             ref_double(&lower, &lower, a24, mod);
         }
     }
-    point_copy(out, &lower, mod);
+
+    /* Only the lower multiple survives the final bit. Both point formulas
+     * consume their inputs before overwriting an aliased output. */
+    if (scalar & 1u) {
+        ref_difference_add(out, &lower, &upper, p, mod);
+    } else {
+        ref_double(out, &lower, a24, mod);
+    }
 }

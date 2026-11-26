@@ -1,5 +1,33 @@
 # Benchmark results and decisions
 
+## B4c scoped pretest and final ladder bit
+
+On the existing 60-digit balanced native-SIQS fixture, whole-call wall
+times for full B4a and B4c were 2.613 s and 1.222 s. The zero ECM ceilings
+took 0.294 s and 0.276 s, and the 100 ms ceilings took 0.393 s and 0.369 s.
+The corresponding 80-digit full calls took 10.173 s and 9.279 s. Zero
+ceilings took 8.051 s and 7.801 s, and 450 ms ceilings took 8.376 s and
+7.742 s. Each balanced arm completed through the actual native NEON SIQS
+recipe. The previously affected 60-digit uniform survivor kept full ECM
+under the new scope and completed on both backends in 0.174–0.187 s.
+Preflight plus zero-ceiling ECM-stage overhead was roughly 8–9 ms.
+These exposed fixtures establish feasibility. Variability in the 80-digit
+SIQS calls and the small panel leave ceiling selection open.
+
+A matched batch comparison at B1=10000 removes the unused final ladder
+operation. Retained stage-one-only wall times at 60/80/100 digits change
+from 4.58/5.73/6.86 ms to 4.39/5.57/6.46 ms. Complete scalar wall times at
+B2=554000 are 10.09/11.50/12.97 ms, within 0.5% of the previous build.
+The action counts match across builds and the native test verifies exact
+projective residues over a composite with nonunit coordinates.
+
+The direct C F3 bridge prices both legs, including point conversion.
+At 80 digits and B1=50000/B2=5000000, retained complete calls took
+roughly 50 ms for the paired plan and 61 ms for the polynomial bridge.
+The geometry and continuation coverage differ. Keep the paired plan at
+this depth. Polynomial continuation beyond the paired plan's capacity
+remains a separate experiment.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

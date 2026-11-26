@@ -2,6 +2,7 @@
 #include <stdlib.h>
 
 #include "../../ecm/reference_native/plan.h"
+#include "../../ecm/reference_native/point.h"
 #include "../../ecm/reference_native/residue.h"
 #include "../../ecm/reference_native/team.h"
 
@@ -78,6 +79,51 @@ static bool independent_prime(uint32_t n)
         }
     }
     return n >= 2;
+}
+
+static void test_last_ladder_bit(void)
+{
+    mpz_t n, value;
+    mpz_inits(n, value, NULL);
+    /* 101 divides Z. Check the actual projective residues even when an
+     * affine comparison would require inverting a nonunit. */
+    mpz_ui_pow_ui(n, 2, 260);
+    mpz_add_ui(n, n, 31);
+    mpz_mul_ui(n, n, 101);
+    ref_modulus mod;
+    assert(ref_modulus_init(&mod, n));
+    ref_point p = {0};
+    ref_residue a24 = {{0}};
+    mpz_set_ui(value, 3);
+    assert(ref_encode(&p.x, value, &mod));
+    mpz_set_ui(value, 101);
+    assert(ref_encode(&p.z, value, &mod));
+    mpz_set_ui(value, 42);
+    assert(ref_encode(&a24, value, &mod));
+
+    const uint32_t scalars[] = {2, 3, 4, 5, 6, 7, 101, 102,
+                                UINT32_C(0x80000000), UINT32_MAX};
+    for (size_t i = 0; i < sizeof(scalars) / sizeof(*scalars); ++i) {
+        uint32_t scalar = scalars[i];
+        ref_point lower = p, upper;
+        ref_double(&upper, &p, &a24, &mod);
+        uint32_t mask = 1u << (30u - (unsigned)__builtin_clz(scalar));
+        for (; mask; mask >>= 1) {
+            if (scalar & mask) {
+                ref_difference_add(&lower, &lower, &upper, &p, &mod);
+                ref_double(&upper, &upper, &a24, &mod);
+            } else {
+                ref_difference_add(&upper, &lower, &upper, &p, &mod);
+                ref_double(&lower, &lower, &a24, &mod);
+            }
+        }
+
+        ref_point actual = p;
+        ref_multiply(&actual, &actual, scalar, &a24, &mod);
+        assert(mpn_cmp(actual.x.limb, lower.x.limb, mod.size) == 0);
+        assert(mpn_cmp(actual.z.limb, lower.z.limb, mod.size) == 0);
+    }
+    mpz_clears(n, value, NULL);
 }
 
 static void test_paired_plan(void)
@@ -173,6 +219,7 @@ static void test_team(void)
 int main(void)
 {
     test_residues();
+    test_last_ladder_bit();
     test_paired_plan();
     test_batch();
     test_team();
