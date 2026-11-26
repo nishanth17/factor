@@ -1,5 +1,45 @@
 # Benchmark results and decisions
 
+## B4c initial single-thread GMP-ECM reference gap
+
+Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar
+coalesced yields and 256-action slices. GMP-ECM 7.0.7 source
+`1c038e2224992ebb40cb6a87710f64080e67dd09` and the Homebrew arm64 Tahoe
+library were pinned. The [reference-only probe](ecm/b4c/gmp_ecm_probe.c) uses
+Suyama param 0, degree one and one compute thread. Use the
+[existing fixed corpus](inputs/corpora/b4a_production_3p_v1.json)
+`3p-failed-{60,80,100}-0` rows and the same sigma `5157293332585384241`.
+Two fresh owners per cell run eight identical curves each at B1=10000 and
+B2=554000. Retained figures average the two within-owner medians after the
+first curve. Times are wall ms.
+
+| Digits | B4a stage one only | GMP-ECM stage one only | GMP-ECM MPZ stage one only | B4a full curve | GMP-ECM full curve |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 60 | 10.77 | 4.01 | 10.56 | 19.87 | 5.88 |
+| 80 | 12.81 | 4.93 | 12.16 | 24.45 | 7.25 |
+| 100 | 15.24 | 5.68 | 13.56 | 28.30 | 8.43 |
+
+All stage-one affine states agree. Stage-one-only arms include their
+required preparation and completion boundaries. B4a native phase clocks
+measure about 3–5 microseconds for curve setup, 9.68/11.90/14.12 ms for stage
+one and 7.33/9.27/10.83 ms for stage two. Observed full-call timing with the
+phase clocks enabled differs by 0.2–1.1% from the clean medians. Reference
+full minus stage-one-only costs are 1.87/2.32/2.75 ms, including changed
+setup/continuation paths. Polynomial block geometry and prime coverage
+differ. This establishes an exploratory complete-curve comparison at the
+same requested bounds and extension degree. Factor-finding yield requires
+independent curves and inputs.
+
+First B4a curve calls average 42.82/47.73/51.93 ms including lazy preparation
+after approximately 25 ms of owner setup. Reference first curves take
+5.96/7.38/8.50 ms after 5–6 microseconds of public API owner setup. Whole
+eight-curve cold processes take 281/315/347 ms versus 50/61/71 ms after
+initial binary launch. Both recover 1009 on the separate 80-digit recovery
+fixture. No factor-finding or complete-portfolio speedup is established.
+Proceed with retained residue arithmetic and owned batches. Local
+`v2/audit/b4c/CURRENT.md` retains build identities, all outcomes and charges
+including the superseded phase-r1 evaluator stop.
+
 ## Native SIQS package and automatic admission (25 November 2026)
 
 The implementation is now under `v2/qs`. Fresh eligible SIQS stages prefer the

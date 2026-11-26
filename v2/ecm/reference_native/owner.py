@@ -1,0 +1,289 @@
+"""Native ECM owner with curve-boundary resume and root accounting."""
+
+import json
+import threading
+from dataclasses import dataclass
+from itertools import islice
+from pathlib import Path
+
+from ...common.arithmetic import BackendUnavailableError
+from ...common.utils import require_integer, valid_divisor
+from ...execution.budget import BudgetExhaustedError
+from ...execution.resources import RESOURCE_VERSION
+from ...execution.worker_contract import digest
+from .build import BUILD, LIBRARY, sha, source_hashes
+
+MAX_B2 = 10_000_000
+MAX_CURVES = 4096
+CHECKPOINT_VERSION = "reference-ecm-scalar-v1"
+CDEF = """
+typedef struct ref_plan ref_plan;
+typedef struct ref_batch ref_batch;
+typedef struct {
+    uint64_t actions;
+    uint64_t completed;
+    uint64_t saturated;
+    uint64_t outcome_curve;
+    unsigned factor_stage;
+} ref_progress;
+unsigned ref_abi(void);
+const char *ref_gmp_version(void);
+ref_plan *ref_plan_create(uint32_t, uint32_t);
+void ref_plan_destroy(ref_plan *);
+ref_batch *ref_batch_create(void);
+void ref_batch_destroy(ref_batch *);
+void ref_batch_abandon(ref_batch *);
+int ref_batch_begin_bytes(ref_batch *, const ref_plan *, const unsigned char *,
+                          size_t, const uint64_t *, size_t);
+int ref_batch_step(ref_batch *, unsigned, unsigned, ref_progress *);
+size_t ref_batch_factor_bytes(const ref_batch *, unsigned char *);
+"""
+
+
+@dataclass(frozen=True)
+class SearchResult:
+    """One exact split or the original unresolved cofactor."""
+
+    factor: int | None
+    cofactor: int
+    completed: int
+    saturated: int
+    factor_stage: int | None
+    reason: str
+    checkpoint: dict | None = None
+
+
+def _build():
+    """Fail explicitly before work if the checked build cannot be used."""
+    library_path = BUILD / LIBRARY
+    try:
+        raw_manifest = (BUILD / "manifest.json").read_text()
+        manifest = json.loads(raw_manifest)
+        gmp = Path(manifest["gmp"])
+        checked = (
+            manifest["abi"] == 1
+            and manifest["sources"] == source_hashes()
+            and sha(gmp) == manifest["gmp_sha256"]
+            and sha(library_path) == manifest["library_sha256"]
+        )
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise BackendUnavailableError(
+            "build native reference ECM explicitly before selecting it"
+        ) from error
+    if not checked:
+        raise BackendUnavailableError("reference ECM build identity changed")
+
+    try:
+        from cffi import FFI
+
+        ffi = FFI()
+        ffi.cdef(CDEF)
+        library = ffi.dlopen(str(library_path))
+    except (ImportError, OSError) as error:
+        raise BackendUnavailableError(
+            "cannot load native reference ECM"
+        ) from error
+    if library.ref_abi() != 1:
+        ffi.dlclose(library)
+        raise BackendUnavailableError("reference ECM ABI changed")
+    return ffi, library, manifest["library_sha256"]
+
+
+def _restore(checkpoint, identity, budget):
+    payload = (
+        checkpoint.get("payload") if isinstance(checkpoint, dict) else None
+    )
+    if (
+        not isinstance(payload, dict)
+        or checkpoint.get("version") != CHECKPOINT_VERSION
+        or checkpoint.get("digest") != digest(payload)
+        or payload.get("identity") != identity
+    ):
+        raise ValueError("reference ECM checkpoint identity changed")
+
+    completed, saturated = payload["completed"], payload["saturated"]
+    require_integer(completed, "completed curves", 0)
+    require_integer(saturated, "saturated curves", 0)
+    if not saturated <= completed < identity["curves"]:
+        raise ValueError("invalid reference ECM checkpoint progress")
+    charges = payload["charges"]
+    if charges.get("resource_version") != RESOURCE_VERSION:
+        raise ValueError("reference ECM checkpoint resources changed")
+    budget.restore_charges(
+        work=charges["work"], wall=charges["wall"], cpu=charges["cpu"]
+    )
+    return completed, saturated
+
+
+class NativeECM:
+    """Use one checked native image and a reusable immutable numerical plan.
+
+    This owner permits one active search. Budget polling occurs between
+    bounded native slices, including before publishing completed work.
+    """
+
+    def __init__(self, b1, b2, budget):
+        require_integer(b1, "B1", 2)
+        require_integer(b2, "B2", b1)
+        if b2 > MAX_B2:
+            raise ValueError(f"reference ECM supports B2 up to {MAX_B2}")
+
+        self.b1, self.b2 = b1, b2
+        self.lock = threading.Lock()
+        budget.consume(0)
+        self.ffi, self.lib, self.build = _build()
+        self.plan = self.batch = self.ffi.NULL
+        try:
+            budget.consume(0)
+            self.plan = self.lib.ref_plan_create(b1, b2)
+            if self.plan == self.ffi.NULL:
+                raise MemoryError("reference ECM plan allocation failed")
+            self.batch = self.lib.ref_batch_create()
+            if self.batch == self.ffi.NULL:
+                raise MemoryError("reference ECM scratch allocation failed")
+            budget.publication()
+        except BaseException:
+            self.close()
+            raise
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exception):
+        self.close()
+
+    def close(self):
+        with self.lock:
+            if self.lib is not None:
+                self.lib.ref_batch_destroy(self.batch)
+                self.lib.ref_plan_destroy(self.plan)
+                self.ffi.dlclose(self.lib)
+                self.lib = None
+
+    def run(self, n, sigmas, budget, *, checkpoint=None):
+        require_integer(n, "modulus", 3)
+        if not n & 1 or n.bit_length() > 1024:
+            raise ValueError(
+                "reference ECM requires an odd 3..1024-bit modulus"
+            )
+        stream = tuple(islice(sigmas, MAX_CURVES + 1))
+        if not stream or len(stream) > MAX_CURVES:
+            raise ValueError(f"expected 1..{MAX_CURVES} curve parameters")
+        for sigma in stream:
+            require_integer(sigma, "sigma", 6)
+            if sigma >= 2**64:
+                raise ValueError("reference ECM sigma exceeds 64 bits")
+
+        with self.lock:
+            if self.lib is None:
+                raise RuntimeError("reference ECM owner is closed")
+            identity = dict(
+                build=self.build,
+                n=str(n),
+                b1=self.b1,
+                b2=self.b2,
+                curves=len(stream),
+                stream=digest(stream),
+            )
+            completed, saturated = (0, 0)
+            if checkpoint is not None:
+                completed, saturated = _restore(checkpoint, identity, budget)
+            return self._run(n, stream, budget, identity, completed, saturated)
+
+    def _run(self, n, stream, budget, identity, completed, saturated):
+        ffi, library = self.ffi, self.lib
+        batch = self.batch
+        start, initial_saturated = completed, saturated
+        work = 0
+        try:
+            budget.consume(0)
+            encoded = n.to_bytes((n.bit_length() + 7) // 8, "big")
+            with ffi.new("uint64_t[]", stream[start:]) as sigmas:
+                status = library.ref_batch_begin_bytes(
+                    batch,
+                    self.plan,
+                    encoded,
+                    len(encoded),
+                    sigmas,
+                    len(stream) - start,
+                )
+            if status:
+                raise ArithmeticError("native reference ECM rejected batch")
+            with ffi.new("ref_progress *") as progress:
+                while True:
+                    budget.consume(0)
+                    status = library.ref_batch_step(batch, 1024, 4, progress)
+                    actions = int(progress.actions)
+                    if actions < work:
+                        raise ArithmeticError(
+                            "reference ECM work moved backwards"
+                        )
+                    budget.record_incurred_work(actions - work)
+                    work = actions
+                    if status < 0:
+                        if status == -2:
+                            raise BudgetExhaustedError("cancelled")
+                        raise ArithmeticError(
+                            "reference ECM native step failed"
+                        )
+                    budget.publication()
+                    current = start + int(progress.completed)
+                    saturated_count = initial_saturated + int(
+                        progress.saturated
+                    )
+                    if not completed <= current <= len(stream) or not (
+                        saturated <= saturated_count <= current
+                    ):
+                        raise ArithmeticError("invalid reference ECM progress")
+                    if status == 2:
+                        return self._factor_result(
+                            batch, n, current, saturated_count, progress, start
+                        )
+                    if status == 1 and current == len(stream):
+                        return SearchResult(
+                            None,
+                            n,
+                            current,
+                            saturated_count,
+                            None,
+                            "curves_exhausted",
+                        )
+                    if status != 0 or current == len(stream):
+                        raise ArithmeticError(
+                            "invalid reference ECM completion"
+                        )
+                    completed, saturated = current, saturated_count
+        except BudgetExhaustedError as error:
+            reason = str(error)
+        finally:
+            library.ref_batch_abandon(batch)
+
+        payload = dict(
+            identity=identity,
+            completed=completed,
+            saturated=saturated,
+            charges=budget.charges(),
+        )
+        checkpoint = dict(
+            version=CHECKPOINT_VERSION, payload=payload, digest=digest(payload)
+        )
+        return SearchResult(
+            None, n, completed, saturated, None, reason, checkpoint
+        )
+
+    def _factor_result(self, batch, n, completed, saturated, progress, start):
+        with self.ffi.new("unsigned char[128]") as out:
+            count = self.lib.ref_batch_factor_bytes(batch, out)
+            if not 1 <= count <= 128 or not out[0]:
+                raise ArithmeticError("invalid reference ECM factor encoding")
+            factor = int.from_bytes(self.ffi.buffer(out, count), "big")
+        stage = int(progress.factor_stage)
+        if (
+            not valid_divisor(factor, n)
+            or start + int(progress.outcome_curve) + 1 != completed
+            or stage not in (0, 1, 2)
+        ):
+            raise ArithmeticError("invalid reference ECM factor")
+        return SearchResult(
+            factor, n // factor, completed, saturated, stage, "factor"
+        )

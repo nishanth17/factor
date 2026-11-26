@@ -1,0 +1,142 @@
+#include "curve.h"
+
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+ref_batch *ref_batch_create(void)
+{
+    ref_batch *batch = calloc(1, sizeof(*batch));
+    if (batch) {
+        mpz_init(batch->n);
+        mpz_init(batch->factor);
+        for (unsigned i = 0; i < sizeof(batch->scratch) / sizeof(*batch->scratch); ++i) {
+            mpz_init(batch->scratch[i]);
+        }
+        atomic_init(&batch->cancelled, false);
+        batch->status = REF_ECM_ERROR;
+    }
+    return batch;
+}
+
+void ref_batch_destroy(ref_batch *batch)
+{
+    if (batch) {
+        mpz_clear(batch->n);
+        mpz_clear(batch->factor);
+        for (unsigned i = 0; i < sizeof(batch->scratch) / sizeof(*batch->scratch); ++i) {
+            mpz_clear(batch->scratch[i]);
+        }
+        free(batch);
+    }
+}
+
+int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
+                    const uint64_t *sigmas, size_t count)
+{
+    if (!batch || batch->status == REF_ECM_MORE || !plan || !n || !sigmas ||
+        count == 0 || count > REF_MAX_CURVES) {
+        return -1;
+    }
+    for (size_t i = 0; i < count; ++i) {
+        if (sigmas[i] < 6) {
+            return -1;
+        }
+    }
+    if (!ref_modulus_init(&batch->mod, n)) {
+        return -1;
+    }
+
+    mpz_set(batch->n, n);
+    memcpy(batch->sigmas, sigmas, count * sizeof(*sigmas));
+    batch->curve_count = count;
+    batch->plan = plan;
+    batch->progress = (ref_progress){0};
+    batch->status = REF_ECM_MORE;
+    batch->phase = REF_SETUP;
+    batch->two_ready = false;
+    atomic_store(&batch->cancelled, false);
+    return 0;
+}
+
+void ref_batch_cancel(ref_batch *batch)
+{
+    if (batch) {
+        atomic_store(&batch->cancelled, true);
+    }
+}
+
+void ref_batch_abandon(ref_batch *batch)
+{
+    if (batch) {
+        batch->status = REF_ECM_ERROR;
+        batch->two_ready = false;
+        batch->plan = NULL;
+    }
+}
+
+static uint64_t clock_ns(void)
+{
+    struct timespec now;
+    if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) {
+        return 0;
+    }
+    return 1000000000ull * (uint64_t)now.tv_sec + (uint64_t)now.tv_nsec;
+}
+
+ref_status ref_batch_step(ref_batch *batch, unsigned actions, unsigned millis,
+                          ref_progress *progress)
+{
+    if (!batch || !progress || !actions || !millis || millis > 10) {
+        return REF_ECM_ERROR;
+    }
+    uint64_t start = clock_ns();
+    if (!start) {
+        return REF_ECM_ERROR;
+    }
+
+    uint64_t deadline = start + 1000000ull * millis;
+    for (unsigned i = 0; i < actions && batch->status == REF_ECM_MORE; ++i) {
+        if (atomic_load(&batch->cancelled)) {
+            batch->status = REF_ECM_CANCELLED;
+            break;
+        }
+        if (i % 16 == 0) {
+            uint64_t now = clock_ns();
+            if (!now) {
+                batch->status = REF_ECM_ERROR;
+                break;
+            }
+            if (now >= deadline) {
+                break;
+            }
+        }
+        ++batch->progress.actions;
+        ref_curve_action(batch);
+    }
+
+    *progress = batch->progress;
+    return batch->status;
+}
+
+int ref_batch_factor(const ref_batch *batch, mpz_ptr out)
+{
+    if (!batch || !out || batch->status != REF_ECM_FACTOR) {
+        return -1;
+    }
+    mpz_set(out, batch->factor);
+    return 0;
+}
+
+int ref_batch_stage_one(const ref_batch *batch, mpz_ptr x, mpz_ptr z,
+                        mpz_ptr a24)
+{
+    if (!batch || !x || !z || !a24 || x == z || x == a24 || z == a24 ||
+        !batch->two_ready) {
+        return -1;
+    }
+    ref_decode(x, &batch->point.x, &batch->mod);
+    ref_decode(z, &batch->point.z, &batch->mod);
+    ref_decode(a24, &batch->a24, &batch->mod);
+    return 0;
+}

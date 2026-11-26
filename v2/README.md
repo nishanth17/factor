@@ -45,6 +45,9 @@ These methods have different selection and resource contracts. Experimental
 collectors and family workers are explicit options; GNFS is roadmap work.
 The package guides below describe the available techniques and configuration.
 
+The [experimental native ECM search](ecm/reference_native/README.md)
+accepts explicit Suyama curve batches through Python and C.
+
 ## Python usage
 
 Use the bounded portfolio when stages and recursive children must share one

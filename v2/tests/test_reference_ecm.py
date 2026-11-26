@@ -1,0 +1,87 @@
+"""Exercise the explicit native ECM owner on real and interrupted work."""
+
+import copy
+import json
+import random
+import unittest
+from math import gcd
+from pathlib import Path
+
+from v2.ecm.core import scalar_multiply, setup_curve
+from v2.ecm.reference_native.build import BUILD
+from v2.ecm.reference_native.owner import NativeECM
+from v2.execution.budget import Budget
+
+FIXTURES = (
+    Path(__file__).resolve().parents[1]
+    / "benchmarks/inputs/controls/b4a_native_correctness_v1.json"
+)
+
+
+@unittest.skipUnless((BUILD / "manifest.json").is_file(), "native ECM build")
+class NativeReferenceTests(unittest.TestCase):
+    def budget(self, *, cancelled=None):
+        budget = Budget(seconds=5, cpu_seconds=5, rss_bytes=256 * 2**20)
+        budget.cancelled = cancelled
+        self.addCleanup(budget.close)
+        return budget
+
+    def test_fixed_curve_outcomes(self):
+        cases = json.loads(FIXTURES.read_text())["cases"]
+        budget = self.budget()
+        with NativeECM(11, 47, budget) as owner:
+            for case in cases:
+                if case.get("digits") not in (60, 80, 100):
+                    continue
+                with self.subTest(case=case["id"]):
+                    n = case["n"]
+                    sigma = random.Random(case["seed"]).randrange(6, 2**63)
+                    result = owner.run(n, [sigma], budget)
+                    self.assertEqual(result.factor, case["factor"])
+                    self.assertEqual(result.completed, 1)
+                    self.assertEqual((result.factor or 1) * result.cofactor, n)
+                    if case["stage"] == "stage_two":
+                        # Prime-power execution encounters X=0 modulo the
+                        # smaller factor before the next odd multiplication.
+                        curve = setup_curve(n, sigma)
+                        point = scalar_multiply(8, *curve.point, n, curve.a24)
+                        x, z = scalar_multiply(9, *point, n, curve.a24)
+                        self.assertEqual(gcd(x, n), result.factor)
+                        self.assertEqual(gcd(z, n), 1)
+                        self.assertEqual(result.factor_stage, 1)
+
+    def test_stage_two_and_setup_recovery(self):
+        budget = self.budget()
+        with NativeECM(11, 47, budget) as owner:
+            result = owner.run(101 * 1009, [808], budget)
+            self.assertEqual((result.factor, result.factor_stage), (101, 0))
+            # Compare a genuine stage-two hit after an invertible stage one.
+            result = owner.run(137 * 1009, [7], budget)
+            self.assertEqual((result.factor, result.factor_stage), (137, 2))
+
+    def test_interruption_preserves_work_and_rejects_changed_stream(self):
+        n = 440054034826859056921224347106145832973598799449799064289819
+        stream = [5157293332585384241, 5157293332585384241]
+        budget = self.budget()
+        with NativeECM(1000, 10000, budget) as owner:
+            budget.cancelled = lambda: budget.used > 0
+            stopped = owner.run(n, stream, budget)
+            self.assertEqual(stopped.reason, "cancelled")
+            self.assertEqual(stopped.completed, 0)
+            self.assertEqual(stopped.cofactor, n)
+            saved = stopped.checkpoint
+            self.assertGreater(saved["payload"]["charges"]["work"], 0)
+            budget.cancelled = None
+            with self.assertRaises(ValueError):
+                owner.run(n, stream[:1], budget, checkpoint=saved)
+            damaged = copy.deepcopy(saved)
+            damaged["payload"]["completed"] += 1
+            with self.assertRaises(ValueError):
+                owner.run(n, stream, budget, checkpoint=damaged)
+
+        resumed = self.budget()
+        with NativeECM(1000, 10000, resumed) as owner:
+            result = owner.run(n, stream, resumed, checkpoint=saved)
+            self.assertEqual(result.reason, "curves_exhausted")
+            self.assertEqual(result.completed, 2)
+            self.assertGreater(resumed.used, budget.used)

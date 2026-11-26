@@ -1,0 +1,110 @@
+#include <assert.h>
+#include <stdlib.h>
+
+#include "../../ecm/reference_native/ecm.h"
+#include "../../ecm/reference_native/residue.h"
+
+static void check_residue(mpz_ptr expected, mpz_ptr result, mpz_srcptr n,
+                          const ref_residue *x, const ref_modulus *mod)
+{
+    mpz_mod(expected, expected, n);
+    ref_decode(result, x, mod);
+    assert(mpz_cmp(expected, result) == 0);
+    assert(mpn_cmp(x->limb, mod->n.limb, mod->size) < 0);
+}
+
+static void test_residues(void)
+{
+    mpz_t n, a, b, expected, result;
+    mpz_inits(n, a, b, expected, result, NULL);
+    gmp_randstate_t rng;
+    gmp_randinit_default(rng);
+    gmp_randseed_ui(rng, 77291);
+    ref_modulus mod;
+
+    for (unsigned bits = 1024; bits >= 2; --bits) {
+        mpz_urandomb(n, rng, bits);
+        mpz_setbit(n, bits - 1);
+        mpz_setbit(n, 0);
+        if (bits % 64 == 0) {
+            /* Exercise the carry limb when N is only one below R. */
+            mpz_set_ui(n, 0);
+            mpz_setbit(n, bits);
+            mpz_sub_ui(n, n, 1);
+        }
+        assert(ref_modulus_init(&mod, n));
+        assert(mod.n.limb[0] * mod.negative_inverse == (mp_limb_t)-1);
+        assert(!ref_encode(&mod.one, n, &mod));
+
+        for (unsigned rep = 0; rep < 16; ++rep) {
+            mpz_urandomm(a, rng, n);
+            mpz_urandomm(b, rng, n);
+            if (rep == 0) {
+                mpz_sub_ui(a, n, 1);
+                mpz_set(b, a);
+            } else if (rep == 1) {
+                mpz_set_ui(a, 0);
+            }
+            ref_residue x, y, output;
+            assert(ref_encode(&x, a, &mod));
+            assert(ref_encode(&y, b, &mod));
+
+            mpz_add(expected, a, b);
+            ref_add(&output, &x, &y, &mod);
+            check_residue(expected, result, n, &output, &mod);
+            mpz_sub(expected, a, b);
+            ref_sub(&output, &x, &y, &mod);
+            check_residue(expected, result, n, &output, &mod);
+            mpz_mul(expected, a, b);
+            ref_mul(&y, &x, &y, &mod);
+            check_residue(expected, result, n, &y, &mod);
+            mpz_mul(expected, a, a);
+            ref_square(&x, &x, &mod);
+            check_residue(expected, result, n, &x, &mod);
+        }
+    }
+    mpz_set_ui(n, 42);
+    assert(!ref_modulus_init(&mod, n));
+    mpz_clears(n, a, b, expected, result, NULL);
+    gmp_randclear(rng);
+}
+
+static void test_batch(void)
+{
+    ref_plan *plan = ref_plan_create(11, 47);
+    ref_batch *batch = ref_batch_create();
+    assert(plan && batch);
+    ref_progress progress;
+    mpz_t n, result;
+    mpz_inits(n, result, NULL);
+    assert(mpz_set_str(n, "100000000000000000000000000000000000000000000000000000009201", 10) == 0);
+
+    const uint64_t sigmas[] = {9188888888888ull, 808, 101};
+    assert(ref_batch_begin(batch, plan, n, sigmas, 3) == 0);
+    assert(ref_batch_step(batch, 1, 4, &progress) == REF_ECM_MORE);
+    assert(progress.actions == 1);
+    ref_batch_cancel(batch);
+    assert(ref_batch_step(batch, 10, 4, &progress) == REF_ECM_CANCELLED);
+    assert(progress.actions == 1 && progress.completed == 0);
+    assert(ref_batch_factor(batch, result) != 0);
+
+    assert(ref_batch_begin(batch, plan, n, sigmas + 1, 2) == 0);
+    ref_status status = REF_ECM_MORE;
+    for (unsigned i = 0; status == REF_ECM_MORE && i < 1000; ++i) {
+        status = ref_batch_step(batch, 16, 4, &progress);
+    }
+    assert(status == REF_ECM_FACTOR);
+    assert(progress.outcome_curve == 0 && progress.factor_stage == 0);
+    assert(ref_batch_factor(batch, result) == 0);
+    assert(mpz_cmp_ui(result, 101) == 0);
+    mpz_clears(n, result, NULL);
+    ref_batch_destroy(batch);
+    ref_plan_destroy(plan);
+}
+
+int main(void)
+{
+    test_residues();
+    test_batch();
+    return EXIT_SUCCESS;
+}

@@ -1,0 +1,52 @@
+# Experimental native ECM
+
+The standalone scalar search owns Suyama setup, both stages, nonunit recovery
+and curve batches in C. The public C entry points are in [ecm.h](ecm.h).
+[transport.h](transport.h) provides an unsigned big-endian boundary for PyPy.
+Plans contain the exact stage-one prime powers and stage-two primes. Each
+owner retains one plan and private scratch. Every batch initializes its own
+modulus state.
+
+Build explicitly under the shared performance lock from the repository root.
+
+```sh
+pypy3 -B -m v2.ecm.reference_native.build --gmp-prefix /opt/homebrew/opt/gmp
+```
+
+Run one explicitly selected search.
+
+```python
+from v2.ecm.reference_native.owner import NativeECM
+from v2.execution.budget import Budget
+
+n = 137 * 1009
+with Budget(seconds=10, cpu_seconds=10, rss_bytes=256 * 2**20) as budget:
+    with NativeECM(11, 47, budget) as ecm:
+        result = ecm.run(n, [7], budget)
+
+assert (result.factor or 1) * result.cofactor == n
+```
+
+The initial bounds are odd moduli from 3 through 1024 bits, inclusive
+(2 le B_1 le B_2 le 10^7), and up to 4096 explicit sigma values per batch.
+One owner executes serially. A split returns a proper divisor and its quotient.
+An exhausted or interrupted search returns the unresolved cofactor. The ECM
+search makes no primality classification.
+
+Resume passes `checkpoint=result.checkpoint`, the same input and entire sigma
+stream, and a budget with sufficient cumulative wall, CPU and RSS allowance.
+The receipt binds the build, input, bounds, stream and completed prefix. An
+incomplete curve restarts from setup, and saved work, wall and CPU charges
+carry over. The library checks root resources between slices and before
+publication. Each slice targets four milliseconds. Initial plan creation and
+individual native actions are indivisible observation intervals, so bounds
+are cooperative. Native workers do not run during cleanup or between calls.
+
+The arithmetic uses [Montgomery reduction](https://doi.org/10.1090/S0025-5718-1985-0777282-X)
+with public GMP limb operations, and [Montgomery x-coordinate formulas](https://doi.org/10.1090/S0025-5718-1987-0866113-7)
+with the project's Suyama and independent ladder controls. The first
+continuation uses projective baby and giant steps with exact replay on a
+saturated product. The cross product detects both signs of each wheel offset.
+Denominator checks can expose additional proper divisors, and recoverable
+exceptional coordinates can change the stage that first exposes a split.
+This standalone search is available through `NativeECM` and the C ABI.
