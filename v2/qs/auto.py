@@ -85,6 +85,6 @@ def run(owner, selected, budget, receipt):
                 receipt["stats"] = stats
                 # Positions are diagnostic work, not a grant. Update before
                 # any refused poll so paid work survives a stopped call.
-                budget.used += stats["positions"]
+                budget.record_incurred_work(stats["positions"])
         finally:
             owner.close()
