@@ -61,6 +61,13 @@ class NativeReferenceTests(unittest.TestCase):
             result = owner.run(137 * 1009, [7], budget)
             self.assertEqual((result.factor, result.factor_stage), (137, 2))
 
+    def test_closing_one_checked_image_keeps_another_owner_usable(self):
+        budget = self.budget()
+        with NativeECM(11, 47, budget) as remaining:
+            with NativeECM(11, 47, budget) as closing:
+                first = closing.run(137 * 1009, [7], budget)
+            self.assertEqual(remaining.run(137 * 1009, [7], budget), first)
+
     def test_normalized_wheel_finds_factor(self):
         budget = self.budget()
         n = 1301 * 1_000_003

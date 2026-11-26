@@ -3,6 +3,7 @@
 import json
 import threading
 from dataclasses import dataclass
+from functools import cache
 from itertools import islice
 from pathlib import Path
 
@@ -77,6 +78,16 @@ class SearchResult:
     checkpoint: dict | None = None
 
 
+@cache
+def _ffi():
+    """Retain the parsed ABI declarations independently of library handles."""
+    from cffi import FFI
+
+    ffi = FFI()
+    ffi.cdef(CDEF)
+    return ffi
+
+
 def _build(*, polynomial=False):
     """Fail explicitly before work if the checked build cannot be used."""
     directory = WIDE_BUILD if polynomial else BUILD
@@ -100,10 +111,7 @@ def _build(*, polynomial=False):
         raise BackendUnavailableError("reference ECM build identity changed")
 
     try:
-        from cffi import FFI
-
-        ffi = FFI()
-        ffi.cdef(CDEF)
+        ffi = _ffi()
         library = ffi.dlopen(str(library_path))
     except (ImportError, OSError) as error:
         raise BackendUnavailableError(

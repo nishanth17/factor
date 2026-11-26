@@ -91,6 +91,22 @@ and outcomes match. Stage-one-only controls are within 1.2%, and the first
 deep polynomial panel is within 2%. An injected publication refusal keeps
 the proper divisor private and retains the incurred work.
 
+## B4c repeated tier setup and fresh eligibility
+
+Reusing parsed CFFI declarations across three newly constructed tier owners
+reduces cold complete time from about 70–72 ms to 46–51 ms on the exposed
+three-width controls, including one exact curve per tier. Each owner checks
+and opens its native image independently. Tests verify that closing one
+of two simultaneously live handles leaves the other owner usable.
+
+On 72 fresh uniform inputs per width, preprocessing completes 21/16/8 at
+60/80/100 digits. Three 60-digit and two 80-digit inputs leave a cofactor
+whose native SIQS configuration matches. Three 100-digit originals leave
+a cofactor at a supported native size, with zero configured native SIQS
+routes under the original 100-digit plans. These counts describe the
+observed prefix and configuration. Native admission and complete cost
+are separate checks.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar
