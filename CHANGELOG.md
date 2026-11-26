@@ -23,6 +23,8 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Allow explicit ECM time/work ceilings for cofactors with a configured
   native SIQS route. Record complete outcomes and admission in the
   portfolio receipt.
+- Offer an explicit scoped allocation for fresh 46–49-digit children
+  using the checked short native SIQS image.
 
 ## B5a explicit native SIQS (25 November 2026)
 

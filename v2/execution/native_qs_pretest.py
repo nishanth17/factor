@@ -2,15 +2,16 @@
 
 from dataclasses import replace
 
-from ..qs.auto import admit, native_input
-from .allocation import PretestBudget
+from ..qs.auto import admit, native_input, short_siqs_child
+from .allocation import SHORT_CHILD_PRETEST, PretestBudget
 
 
 class NativeSIQSPretest:
     """Keep one admission decision for the current cofactor's ECM stage."""
 
-    def __init__(self, policy):
+    def __init__(self, policy, *, original=None):
         self.policy = policy
+        self.original = original
         self.current = self.ledger = None
 
     def for_stage(self, stage, current, config, budget):
@@ -24,13 +25,22 @@ class NativeSIQSPretest:
         if not any(quota for _, _, quota in config.ecm_tiers):
             return budget, None
         n = int(current["n"])
-        if not native_input(n):
+        short_child = self.policy.mode == SHORT_CHILD_PRETEST
+        if short_child:
+            if self.original is None or not short_siqs_child(n, self.original):
+                return budget, None
+        elif not native_input(n):
             return budget, "unsupported-input"
 
         work, wall, cpu = budget.used, budget.wall_used, budget.cpu_used
         # The seed affects only numerical setup. This probe borrows no
         # portfolio RNG draws and closes before any ECM or SIQS work begins.
-        admitted, reason = admit(n, config.siqs, budget, seed=0)
+        if short_child:
+            admitted, reason = admit(
+                n, config.siqs, budget, seed=0, short_child=True
+            )
+        else:
+            admitted, reason = admit(n, config.siqs, budget, seed=0)
         if admitted is None:
             return budget, reason
         owner, _ = admitted

@@ -8,7 +8,7 @@ from dataclasses import asdict, replace
 
 from ....ecm.reference_native.executor import ReferenceECMExecutor
 from ....ecm.workers import ECMExecutor
-from ....execution.allocation import ECMAllocation
+from ....execution.allocation import SHORT_CHILD_PRETEST, ECMAllocation
 from ....execution.budget import Budget
 from ....execution.worker_contract import WorkerSettings
 from ....portfolio import PortfolioConfig, factorize_bounded
@@ -52,12 +52,15 @@ def run(
                 ecm_kernel="c-gmp-full" if arm == "b4a" else "python",
             )
             if pretest_seconds is not None:
+                mode = {
+                    "global": "pretest",
+                    "native-siqs": "native-siqs-pretest",
+                    "native-short-child": SHORT_CHILD_PRETEST,
+                }[pretest_scope]
                 config = replace(
                     config,
                     allocation=ECMAllocation(
-                        mode="native-siqs-pretest"
-                        if pretest_scope == "native-siqs"
-                        else "pretest",
+                        mode=mode,
                         pretest_work=2**60,
                         pretest_seconds=pretest_seconds,
                     ),
@@ -121,7 +124,9 @@ def main():
     parser.add_argument("--cpu-seconds", type=float, required=True)
     parser.add_argument("--pretest-seconds", type=float)
     parser.add_argument(
-        "--pretest-scope", choices=("global", "native-siqs"), default="global"
+        "--pretest-scope",
+        choices=("global", "native-siqs", "native-short-child"),
+        default="global",
     )
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--polynomial-workers", type=int, default=1)

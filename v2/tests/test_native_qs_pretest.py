@@ -2,9 +2,14 @@
 
 import os
 import unittest
+from dataclasses import replace
 from unittest.mock import Mock, patch
 
-from v2.execution.allocation import ECMAllocation, HandoffRequiredError
+from v2.execution.allocation import (
+    SHORT_CHILD_PRETEST,
+    ECMAllocation,
+    HandoffRequiredError,
+)
 from v2.execution.budget import Budget
 from v2.execution.native_qs_pretest import NativeSIQSPretest
 from v2.portfolio import PortfolioConfig, factorize_bounded
@@ -66,6 +71,36 @@ class AllocationScopeTests(unittest.TestCase):
         owner.close.assert_called_once()
         admit.assert_called_once()
 
+    def test_short_child_scope_requires_a_loaded_recipe(self):
+        child = 10**46 + 3
+        original = child * 17
+        policy = ECMAllocation(mode=SHORT_CHILD_PRETEST, pretest_work=0)
+        config = PortfolioConfig(siqs=default_siqs_config(MODULUS))
+        current = {"n": child}
+        selector = NativeSIQSPretest(policy, original=original)
+        with (
+            Budget(seconds=5, cpu_seconds=5) as budget,
+            patch(
+                "v2.execution.native_qs_pretest.admit",
+                return_value=(None, "native-unavailable"),
+            ) as admit,
+        ):
+            self.assertEqual(
+                selector.for_stage("ecm", {"n": original}, config, budget),
+                (budget, None),
+            )
+            self.assertEqual(
+                selector.for_stage("ecm", current, config, budget),
+                (budget, "native-unavailable"),
+            )
+            self.assertEqual(
+                selector.for_stage("ecm", current, config, budget),
+                (budget, None),
+            )
+            admit.assert_called_once_with(
+                child, config.siqs, budget, seed=0, short_child=True
+            )
+
 
 @unittest.skipUnless(
     os.environ.get("FACTOR_QS_AUTO_NATIVE") == "1", "selected native builds"
@@ -103,3 +138,41 @@ class NativePretestIntegrationTests(unittest.TestCase):
             if event["stage"] == "ecm_pretest"
         ]
         self.assertEqual(selections, ["native-siqs-ready"])
+
+    def test_explicit_short_native_child_preserves_the_root_scope(self):
+        from v2.ecm.reference_native.build import BUILD
+        from v2.ecm.reference_native.executor import ReferenceECMExecutor
+
+        if not (BUILD / "manifest.json").is_file():
+            self.skipTest("reference native ECM build")
+        original = 681585213484875012025291542535594242233184263184310483531703
+        child = 50386630834812458981626212171242953361439117199
+        seed = 20261125230447
+        config = replace(
+            PortfolioConfig().for_input(original),
+            ecm_kernel="python",
+            allocation=ECMAllocation(
+                mode=SHORT_CHILD_PRETEST, pretest_work=0, pretest_seconds=0
+            ),
+        )
+        executor = ReferenceECMExecutor(
+            seed=seed, paired_tiers=((10000, 554000, 630),), stage_one="prac"
+        )
+        with Budget(seconds=8, cpu_seconds=48, rss_bytes=2 * 2**30) as budget:
+            run = factorize_bounded(
+                original,
+                seed=seed,
+                config=config,
+                budget=budget,
+                ecm_executor=executor,
+            )
+        self.assertTrue(run.result.complete, run.reason)
+        self.assertEqual(run.result.reconstruct(), original)
+        self.assertEqual(run.qs_execution["recipe"], "47")
+        self.assertEqual(run.qs_execution["threads"], 4)
+        handoffs = [
+            (event["n"], event["outcome"])
+            for event in run.events
+            if event["stage"] == "handoff"
+        ]
+        self.assertEqual(handoffs, [(child, "pretest_wall")])

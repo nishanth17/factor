@@ -6,17 +6,17 @@ from dataclasses import dataclass
 from ..common import utils
 
 ALLOCATION_VERSION = "cumulative-pretest/reserved-fallback-v1"
+SHORT_CHILD_PRETEST = "native-siqs-short-child-pretest"
 
 
 @dataclass(frozen=True)
 class ECMAllocation:
     """Bound optional searches against the original cumulative ledger.
 
-    None retains the legacy portfolio policy. A pretest ceiling includes all
-    prior work, setup, classification and earlier recursive/fallback calls;
-    it is never a fresh allowance per child or resume. Campaigns instead run
-    the caller's finite tiers, subject to the same optional fallback reserves.
-    These are service limits, not estimated factor sizes or success guarantees.
+    None retains the legacy portfolio policy. Global ceilings include prior
+    work and setup. Native-scoped ceilings start at each admitted cofactor,
+    while all work uses the original root budget. Campaigns run the caller's
+    finite tiers, subject to the same optional fallback reserves.
     """
 
     mode: str
@@ -28,7 +28,12 @@ class ECMAllocation:
     fallback_cpu_seconds: float = 0.0
 
     def __post_init__(self):
-        if self.mode not in ("pretest", "campaign", "native-siqs-pretest"):
+        if self.mode not in (
+            "pretest",
+            "campaign",
+            "native-siqs-pretest",
+            SHORT_CHILD_PRETEST,
+        ):
             raise ValueError("invalid ECM allocation mode")
         utils.require_integer(self.fallback_work, "fallback_work", 0)
         if self.mode != "campaign":

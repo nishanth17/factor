@@ -8,7 +8,16 @@ def native_input(n):
     )
 
 
-def admit(n, config, budget, *, seed):
+def _short_siqs_input(n):
+    return type(n) is int and n & 1 and 10**45 <= n < 10**49
+
+
+def short_siqs_child(n, original):
+    """Recognize the experimental short-child scope before importing SIQS."""
+    return _short_siqs_input(n) and n < abs(original)
+
+
+def admit(n, config, budget, *, seed, short_child=False):
     """Return a loaded, unstarted owner or a bounded fallback explanation.
 
     Optional absence/identity/load errors permit Python. Mathematical setup
@@ -18,7 +27,10 @@ def admit(n, config, budget, *, seed):
 
     from ..execution.budget import Budget
 
-    if not native_input(n):
+    if short_child:
+        if not _short_siqs_input(n):
+            return None, "unsupported-short-child"
+    elif not native_input(n):
         return None, "unsupported-input"
     if (
         type(budget) is not Budget
@@ -29,10 +41,11 @@ def admit(n, config, budget, *, seed):
         return None, "custom-budget"
     if config.backend != "python-int" or config.mode != "siqs":
         return None, "custom-configuration"
-    from .defaults import default_siqs_config
+    if not short_child:
+        from .defaults import default_siqs_config
 
-    if config != default_siqs_config(n):
-        return None, "custom-configuration"
+        if config != default_siqs_config(n):
+            return None, "custom-configuration"
     from .native_siqs import NativeSIQS
     from .native_siqs.recipes import (
         BUILD_ROOT,
@@ -40,7 +53,14 @@ def admit(n, config, budget, *, seed):
         validate_manifest,
     )
 
-    selected = select_recipe(n, seed=seed)
+    if short_child:
+        from .native_siqs import NativeSIQSConfig
+        from .native_siqs.recipes import SelectedRecipe
+
+        recipe = NativeSIQSConfig.for_input(n, threads=4, seed=seed)
+        selected = SelectedRecipe(len(str(n)), "short", recipe)
+    else:
+        selected = select_recipe(n, seed=seed)
     budget.consume(0)
     owner = None
     try:

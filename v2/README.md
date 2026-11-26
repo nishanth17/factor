@@ -53,6 +53,13 @@ tiers. Exact RNS middle products and a cubic Dickson continuation are
 independent explicit options. The portfolio receipt records each active
 native build and the paid prefix at pretest handoff.
 
+An explicit `ECMAllocation(mode="native-siqs-short-child-pretest", ...)`
+uses the checked short native SIQS image for fresh 46–49-digit children of
+a larger input. It applies the caller's ECM ceiling to those children after
+native admission and bills preflight and search to the root budget. The
+usual configured SIQS fallback applies when the short image is unavailable.
+Checkpoint resumes keep the existing Python SIQS fallback.
+
 ## Python usage
 
 Use the bounded portfolio when stages and recursive children must share one

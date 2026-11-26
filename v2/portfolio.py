@@ -24,6 +24,7 @@ from .ecm.programs import (
 )
 from .execution.allocation import (
     ALLOCATION_VERSION,
+    SHORT_CHILD_PRETEST,
     ECMAllocation,
     HandoffRequiredError,
     PretestBudget,
@@ -316,11 +317,22 @@ def _advance_native_qs(state, config, budget, generator, runtime, receipt):
     if "siqs_seed" not in current:
         budget.consume()
         current["siqs_seed"] = generator.getrandbits(63)
-    from .qs.auto import admit, run
+    from .qs.auto import admit, run, short_siqs_child
 
-    admitted, reason = admit(
-        current["n"], config.siqs, budget, seed=current["siqs_seed"]
+    n = current["n"]
+    short_child = (
+        config.allocation is not None
+        and config.allocation.mode == SHORT_CHILD_PRETEST
+        and short_siqs_child(n, state["original"])
     )
+    if short_child:
+        admitted, reason = admit(
+            n, config.siqs, budget, seed=current["siqs_seed"], short_child=True
+        )
+    else:
+        admitted, reason = admit(
+            n, config.siqs, budget, seed=current["siqs_seed"]
+        )
     runtime["native_checked"] = True
     receipt.clear()
     receipt.update(backend="python", reason=reason)
@@ -1913,12 +1925,15 @@ def _factorize_bounded(
     siqs_runtime = {}
     allocation = config.allocation
     native_pretest = None
-    if allocation is not None and allocation.mode == "native-siqs-pretest":
+    if allocation is not None and allocation.mode in (
+        "native-siqs-pretest",
+        SHORT_CHILD_PRETEST,
+    ):
         optional_budget = budget
         if native_qs and config.siqs is not None:
             from .execution.native_qs_pretest import NativeSIQSPretest
 
-            native_pretest = NativeSIQSPretest(allocation)
+            native_pretest = NativeSIQSPretest(allocation, original=n)
     elif allocation is not None:
         optional_budget = PretestBudget(
             budget, allocation, fallback=bool(config.siqs or config.sss)

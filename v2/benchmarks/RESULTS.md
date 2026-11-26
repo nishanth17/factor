@@ -412,6 +412,25 @@ takes 1.23/1.13 s in current/redundant order. One completed
 seconds. The 64-curve miss takes 18.04/17.18 wall and
 64.36/60.10 CPU seconds. The 60-digit split takes 0.37 s in both.
 
+## B4c short native SIQS for smaller children
+
+In two 60-digit portfolios, the current configuration reaches its
+10-second wall ceiling after exposing a 47- or 48-digit child.
+Using the short native SIQS image for the same children completes
+the root in 0.76 and 0.71 seconds. The image uses its public
+bit-length interpolation with four workers. The measured B4c
+path closes ECM before native SIQS admission.
+
+In the seven-root short-image comparison, all calls complete.
+A zero relative child ECM ceiling saves 0.48 and 0.53 wall seconds
+on two 60-digit roots and 0.20 seconds on a third. Retaining
+ECM saves about 0.05 seconds on one 60- and one 80-digit root.
+The held-out six-root check through the explicit allocation
+finishes all 18 calls at the current, zero and 80 ms settings.
+For the new 48-digit child, times are 0.36, 0.18 and 0.25 s,
+respectively. Other inputs show mixed effects and a single
+ceiling does not follow from these samples.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar
