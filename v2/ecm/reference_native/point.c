@@ -66,17 +66,25 @@ void ref_difference_add(ref_point *out, const ref_point *p, const ref_point *q,
     add_components(out, &a, &b, &c, &d, difference, mod);
 }
 
+static inline void ladder_products(const ref_point *twice, const ref_point *total,
+                                   ref_residue *sum, ref_residue *delta,
+                                   ref_residue *other_sum, ref_residue *other_delta,
+                                   const ref_modulus *mod)
+{
+    ref_add(sum, &twice->x, &twice->z, mod);
+    ref_sub(delta, &twice->x, &twice->z, mod);
+    ref_add(other_sum, &total->x, &total->z, mod);
+    ref_sub(other_delta, &total->x, &total->z, mod);
+    ref_mul(other_delta, sum, other_delta, mod);
+    ref_mul(other_sum, delta, other_sum, mod);
+}
+
 static void ladder_step(ref_point *twice, ref_point *total,
                         const ref_point *difference, const ref_a24 *a24,
                         const ref_modulus *mod)
 {
     ref_residue sum, delta, other_sum, other_delta;
-    ref_add(&sum, &twice->x, &twice->z, mod);
-    ref_sub(&delta, &twice->x, &twice->z, mod);
-    ref_add(&other_sum, &total->x, &total->z, mod);
-    ref_sub(&other_delta, &total->x, &total->z, mod);
-    ref_mul(&other_delta, &sum, &other_delta, mod);
-    ref_mul(&other_sum, &delta, &other_sum, mod);
+    ladder_products(twice, total, &sum, &delta, &other_sum, &other_delta, mod);
 
     /* The two formulas share the doubled point's sum and difference.
      * The differential formula squares the difference of its products,
@@ -84,6 +92,31 @@ static void ladder_step(ref_point *twice, ref_point *total,
     double_components(twice, &sum, &delta, a24, mod);
     add_components(total, &other_delta, &other_sum, &sum, &delta,
                    difference, mod);
+}
+
+void ref_batch_ladder_bit(ref_point *lower, ref_point *upper, bool set, bool last,
+                          const ref_a24 *a24, const ref_modulus *mod)
+{
+    if (last && !set) {
+        ref_double(lower, lower, a24, mod);
+        return;
+    }
+
+    ref_point *twice = set ? upper : lower;
+    ref_point *total = set ? lower : upper;
+    ref_residue sum, delta, other_sum, other_delta;
+    ladder_products(twice, total, &sum, &delta, &other_sum, &other_delta, mod);
+    if (!last) {
+        double_components(twice, &sum, &delta, a24, mod);
+    }
+
+    /* The fixed difference (2:1) needs no modular product with Z and
+     * only an addition to multiply by X. */
+    ref_add(&sum, &other_delta, &other_sum, mod);
+    ref_sub(&delta, &other_delta, &other_sum, mod);
+    ref_square(&total->x, &sum, mod);
+    ref_square(&delta, &delta, mod);
+    ref_add(&total->z, &delta, &delta, mod);
 }
 
 void ref_multiply(ref_point *out, const ref_point *p, uint32_t scalar,

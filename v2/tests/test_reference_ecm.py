@@ -4,7 +4,7 @@ import copy
 import json
 import random
 import unittest
-from math import gcd
+from math import gcd, lcm
 from pathlib import Path
 from unittest.mock import patch
 
@@ -70,6 +70,26 @@ class NativeReferenceTests(unittest.TestCase):
             result = owner.run(n, [101], budget)
             self.assertEqual((result.factor, result.factor_stage), (101, 0))
             self.assertEqual(result.factor * result.cofactor, n)
+
+    def test_batch_ladder_recovers_a_saturated_whole_exponent(self):
+        budget = self.budget()
+        n = 101 * 137
+        sigma = 7
+        d = sigma**2 * pow(2**64, -1, n) % n
+        _, z = scalar_multiply(lcm(*range(1, 12)), 2, 1, n, d)
+        self.assertEqual(gcd(z, n), n)
+
+        with NativeECM(
+            11,
+            11,
+            budget,
+            curve_family="batch-square",
+            stage_one="batch-ladder",
+        ) as owner:
+            factor = owner.run(n, [sigma], budget)
+            self.assertEqual((factor.factor, factor.factor_stage), (137, 1))
+            self.assertGreater(budget.used, 2)
+            self.assertEqual(factor.factor * factor.cofactor, n)
 
     def test_closing_one_checked_image_keeps_another_owner_usable(self):
         budget = self.budget()

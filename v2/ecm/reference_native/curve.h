@@ -9,11 +9,13 @@
 #define REF_GCD_BATCH 128u
 #define REF_GIANT_BLOCK 32u
 #define REF_ONE_GROUP 32u
+#define REF_LADDER_BITS 32u
 
 typedef enum {
     REF_SETUP,
     REF_ONE,
     REF_ONE_RECOVERY,
+    REF_ONE_BATCH,
     REF_TWO_SETUP,
     REF_TWO_POLYNOMIAL,
     REF_TWO,

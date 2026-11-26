@@ -87,6 +87,10 @@ ref_plan *ref_plan_create(uint32_t b1, uint32_t b2)
 void ref_plan_destroy(ref_plan *plan)
 {
     if (plan) {
+        if (plan->exponent) {
+            mpz_clear(plan->exponent);
+            free(plan->exponent);
+        }
         free(plan->one);
         free(plan->two);
         free(plan);
@@ -172,5 +176,45 @@ ref_plan *ref_plan_create_batch_square(uint32_t b1, uint32_t b2,
     if (plan) {
         plan->batch_square = true;
     }
+    return plan;
+}
+
+static void prime_power_product(mpz_ptr out, const ref_prime_power *powers,
+                                size_t count)
+{
+    if (count <= 32) {
+        mpz_set_ui(out, 1);
+        for (size_t i = 0; i < count; ++i) {
+            mpz_mul_ui(out, out, powers[i].power);
+        }
+        return;
+    }
+
+    /* Balanced products bound temporary storage and avoid repeatedly
+     * multiplying a full-size LCM by individual prime powers. */
+    size_t half = count / 2;
+    mpz_t upper;
+    mpz_init(upper);
+    prime_power_product(out, powers, half);
+    prime_power_product(upper, powers + half, count - half);
+    mpz_mul(out, out, upper);
+    mpz_clear(upper);
+}
+
+ref_plan *ref_plan_create_batch_ladder(uint32_t b1, uint32_t b2,
+                                      uint32_t wheel, uint32_t block,
+                                      unsigned codec)
+{
+    ref_plan *plan = ref_plan_create_batch_square(b1, b2, wheel, block, codec);
+    if (!plan) {
+        return NULL;
+    }
+    plan->exponent = malloc(sizeof(*plan->exponent));
+    if (!plan->exponent) {
+        ref_plan_destroy(plan);
+        return NULL;
+    }
+    mpz_init(plan->exponent);
+    prime_power_product(plan->exponent, plan->one, plan->one_count);
     return plan;
 }

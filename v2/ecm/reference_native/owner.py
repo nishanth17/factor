@@ -45,6 +45,8 @@ ref_plan *ref_plan_create_wide_codec(uint32_t, uint32_t, uint32_t, uint32_t,
                                    unsigned);
 ref_plan *ref_plan_create_batch_square(uint32_t, uint32_t, uint32_t, uint32_t,
                                      unsigned);
+ref_plan *ref_plan_create_batch_ladder(uint32_t, uint32_t, uint32_t, uint32_t,
+                                     unsigned);
 void ref_plan_destroy(ref_plan *);
 ref_batch *ref_batch_create(void);
 void ref_batch_destroy(ref_batch *);
@@ -173,6 +175,7 @@ class NativeECM:
         polynomial=None,
         polynomial_codec="gmp",
         curve_family="suyama",
+        stage_one="prime-powers",
     ):
         require_integer(workers, "ECM workers", 1)
         if workers > MAX_WORKERS:
@@ -183,6 +186,10 @@ class NativeECM:
         require_integer(b2, "B2", b1)
         if curve_family not in ("suyama", "batch-square"):
             raise ValueError("unknown native ECM curve family")
+        if stage_one not in ("prime-powers", "batch-ladder"):
+            raise ValueError("unknown native ECM stage-one program")
+        if stage_one == "batch-ladder" and curve_family != "batch-square":
+            raise ValueError("batch ladder requires batch-square curves")
         if (
             not isinstance(polynomial_codec, str)
             or polynomial_codec not in WIDE_CODECS
@@ -209,6 +216,7 @@ class NativeECM:
         self.polynomial = polynomial
         self.polynomial_codec = polynomial_codec
         self.curve_family = curve_family
+        self.stage_one = stage_one
         self.entries = 0
         self.peak_workers = self.discarded_actions = 0
         self.polynomial_work = 0
@@ -233,7 +241,11 @@ class NativeECM:
                     raise BackendUnavailableError(
                         "polynomial ECM codec is unavailable"
                     )
-            if curve_family == "batch-square":
+            if stage_one == "batch-ladder":
+                self.plan = self.lib.ref_plan_create_batch_ladder(
+                    b1, b2, wheel, block, codec
+                )
+            elif curve_family == "batch-square":
                 self.plan = self.lib.ref_plan_create_batch_square(
                     b1, b2, wheel, block, codec
                 )
@@ -309,6 +321,8 @@ class NativeECM:
                     identity["polynomial_codec"] = self.polynomial_codec
             if self.curve_family != "suyama":
                 identity["curve_family"] = self.curve_family
+            if self.stage_one != "prime-powers":
+                identity["stage_one"] = self.stage_one
             completed, saturated = (0, 0)
             if checkpoint is not None:
                 completed, saturated = _restore(checkpoint, identity, budget)

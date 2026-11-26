@@ -124,6 +124,16 @@ matched assignments at B1=10000. Retained stage-one-only costs are
 for the current Suyama control. Complete paired reductions are smaller,
 and the different family requires separate evidence about first factors.
 
+The fixed-base batch ladder computes the same stage-one exponent as the
+prime-power loop for the batch-square family. All 18 checked affine
+points agree with GMP-ECM param 1. It reduces retained stage-one cost
+from 3.97/4.88/5.74 ms to 3.60/4.37/5.06 ms, and complete 554K paired
+curves from 6.59/8.05/9.44 to 6.25/7.51/8.79 ms. At B2=130 million,
+the 80/100-digit C-codec calls take 266/323 ms, down from 277/337 ms
+with the same batch-square parameters and prime-power loop. An
+independent saturated-exponent test verifies exact replay and a proper
+split. The new program is explicit.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

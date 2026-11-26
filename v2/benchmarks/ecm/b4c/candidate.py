@@ -24,6 +24,11 @@ def main():
     parser.add_argument(
         "--curve-family", choices=("suyama", "batch-square"), default="suyama"
     )
+    parser.add_argument(
+        "--stage-one",
+        choices=("prime-powers", "batch-ladder"),
+        default="prime-powers",
+    )
     args = parser.parse_args()
     if not 1 <= args.curves <= 4096:
         parser.error("expected 1..4096 curves per batch")
@@ -39,6 +44,7 @@ def main():
             polynomial=tuple(args.polynomial) if args.polynomial else None,
             polynomial_codec=args.polynomial_codec,
             curve_family=args.curve_family,
+            stage_one=args.stage_one,
         ) as owner:
             print(json.dumps({"owner_setup": time.monotonic() - started}))
             for line in sys.stdin:

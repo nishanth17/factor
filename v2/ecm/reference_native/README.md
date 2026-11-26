@@ -47,6 +47,13 @@ setup and retains the same stage-one prime powers. Its limb-size
 numerator speeds up doubling. Suyama remains the default and the
 portfolio assignment policy.
 
+With batch-square curves, `stage_one="batch-ladder"` selects a retained
+LCM of the stage-one prime powers. The fixed starting point reduces the
+cost of differential addition. The owner advances the ladder in bounded
+groups of bits. A saturated whole-exponent GCD replays the existing
+ordered prime-power recovery from the original point. The curve family
+and stage-one program both bind the saved search.
+
 Resume passes `checkpoint=result.checkpoint`, the same input and entire sigma
 stream, and a budget with sufficient cumulative wall, CPU and RSS allowance.
 The receipt binds the build, input, bounds, stream, worker count and prefix. An

@@ -58,6 +58,12 @@ static bool square_guard(ref_batch *c, mpz_srcptr value)
     return false;
 }
 
+static void square_base(ref_batch *c)
+{
+    c->point.z = c->mod.one;
+    ref_add(&c->point.x, &c->mod.one, &c->mod.one, &c->mod);
+}
+
 static void setup_batch_square(ref_batch *c, uint64_t sigma)
 {
     mp_limb_t numerator = (mp_limb_t)(sigma * sigma);
@@ -88,9 +94,13 @@ static void setup_batch_square(ref_batch *c, uint64_t sigma)
 
     c->a24.dyadic_numerator = numerator;
     ref_mul_dyadic(&c->a24.encoded, &c->mod.one, numerator, &c->mod);
-    c->point.z = c->mod.one;
-    ref_add(&c->point.x, &c->mod.one, &c->mod.one, &c->mod);
+    square_base(c);
     start_one(c);
+    if (c->plan->exponent) {
+        ref_double(&c->previous, &c->point, &c->a24, &c->mod);
+        c->position = mpz_sizeinbase(c->plan->exponent, 2) - 1;
+        c->phase = REF_ONE_BATCH;
+    }
 }
 
 static void setup(ref_batch *c)
@@ -190,6 +200,33 @@ static void stage_one(ref_batch *c)
         } else {
             c->group_start = c->position;
         }
+    }
+}
+
+static void stage_one_batch(ref_batch *c)
+{
+    mp_srcptr words = mpz_limbs_read(c->plan->exponent);
+    for (unsigned i = 0; i < REF_LADDER_BITS && c->position; ++i) {
+        size_t bit = --c->position;
+        bool set = (words[bit / GMP_NUMB_BITS] >> (bit % GMP_NUMB_BITS)) & 1u;
+        ref_batch_ladder_bit(&c->point, &c->previous, set, !bit, &c->a24,
+                             &c->mod);
+    }
+    if (c->position) {
+        return;
+    }
+
+    int result = divisor(c, &c->point.z);
+    if (result > 0) {
+        complete(c, true, 1);
+    } else if (result < 0) {
+        /* A whole-exponent GCD can hide distinct proper factors. Restore
+         * the original point and use the existing ordered prime recovery. */
+        square_base(c);
+        start_one(c);
+    } else {
+        c->two_ready = true;
+        c->phase = REF_TWO_SETUP;
     }
 }
 
@@ -472,6 +509,7 @@ void ref_curve_action(ref_batch *c)
         case REF_SETUP: setup(c); break;
         case REF_ONE: stage_one(c); break;
         case REF_ONE_RECOVERY: recover_one(c); break;
+        case REF_ONE_BATCH: stage_one_batch(c); break;
         case REF_TWO_SETUP: setup_two(c); break;
         case REF_TWO_POLYNOMIAL:
 #ifdef REF_WITH_POLYNOMIAL

@@ -19,6 +19,7 @@ typedef struct {
 
 struct ref_plan {
     ref_prime_power *one;
+    mpz_ptr exponent;
     uint32_t *two;  /* Prime plus REF_PAIR_BIT if its reflection is covered. */
     size_t one_count, two_count;
     uint32_t b1, wide_b2, wheel, block;
