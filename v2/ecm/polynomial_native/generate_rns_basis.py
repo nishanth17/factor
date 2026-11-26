@@ -5,20 +5,20 @@ from pathlib import Path
 
 from ...common.utils import Primality, classify_prime
 
-ROOT_ORDER = 1 << 17
+ROOT_ORDER = 3 * (1 << 17)
 PRIME_COUNT = 12
 HEADER = Path(__file__).with_name("rns_basis.h")
 
 
 def basis():
     """Use deterministic word primality and check the full root order."""
-    prime = ((1 << 62) // ROOT_ORDER - 1) * ROOT_ORDER + 1
+    prime = (((1 << 62) - 1) // ROOT_ORDER) * ROOT_ORDER + 1
     found = []
     for _ in range(4096):
         if classify_prime(prime) is Primality.PROVEN:
-            for generator in range(2, 64):
+            for generator in range(2, 256):
                 root = pow(generator, (prime - 1) // ROOT_ORDER, prime)
-                if pow(root, ROOT_ORDER // 2, prime) == 1:
+                if any(pow(root, ROOT_ORDER // p, prime) == 1 for p in (2, 3)):
                     continue
                 if pow(root, ROOT_ORDER, prime) != 1:
                     raise ArithmeticError("invalid transform root order")

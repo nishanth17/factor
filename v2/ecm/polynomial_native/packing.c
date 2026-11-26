@@ -351,12 +351,12 @@ static int f3_packed_body(f3_context *c, f3_poly *out, const f3_poly *a,
     f3_poly *values, *coefficients, *ar, *br, *even, *odd;
     if (f3_check(c)) return c->error;
     if (c->execution == F3_RNS_MODE && f3_direct_slots(c)) {
-        size_t period = f3_rns_period(c, a, b, start, stop, length);
-        if (period) return f3_rns_window(c, out, a, b, start, stop, period);
         if (!start && stop == length) {
-            period = f3_rns_monic_period(c, a, b, length);
+            size_t period = f3_rns_monic_period(c, a, b, length);
             if (period) return f3_rns_monic(c, out, a, b, period);
         }
+        size_t period = f3_rns_period(c, a, b, start, stop, length);
+        if (period) return f3_rns_window(c, out, a, b, start, stop, period);
     }
     if (!(values = f3_temp(c, 8)) || !(coefficients = f3_temp(c, 1)) ||
         !(ar = f3_temp(c, 1)) || !(br = f3_temp(c, 1)) ||

@@ -574,16 +574,16 @@ static void test_rns_polynomial_window(void)
     assert(memcmp(actual, expected, sizeof(actual)) == 0);
     assert(f3_counter(rns, C_RNS_PRODUCTS) == 2);
 
-    unsigned char monic_expected[(2 * RIGHT - 1) * WIDTH];
-    unsigned char monic_actual[sizeof(monic_expected)];
+    unsigned char full_expected[(2 * RIGHT - 1) * WIDTH];
+    unsigned char full_actual[sizeof(full_expected)];
     memset(left + (RIGHT - 1) * WIDTH, 0, WIDTH);
     memset(right + (RIGHT - 1) * WIDTH, 0, WIDTH);
     left[RIGHT * WIDTH - 1] = right[RIGHT * WIDTH - 1] = 1;
     assert(f3_polynomial(direct, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_OK);
-    assert(f3_output(direct, monic_expected, sizeof(monic_expected)) == F3_OK);
+    assert(f3_output(direct, full_expected, sizeof(full_expected)) == F3_OK);
     assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_OK);
-    assert(f3_output(rns, monic_actual, sizeof(monic_actual)) == F3_OK);
-    assert(memcmp(monic_actual, monic_expected, sizeof(monic_actual)) == 0);
+    assert(f3_output(rns, full_actual, sizeof(full_actual)) == F3_OK);
+    assert(memcmp(full_actual, full_expected, sizeof(full_actual)) == 0);
     assert(f3_counter(rns, C_RNS_PRODUCTS) == 3);
     stop.after = f3_counter(rns, C_RNS_BUTTERFLIES);
     stop.enabled = true;
@@ -597,8 +597,26 @@ static void test_rns_polynomial_window(void)
     assert(stop.tail_start && f3_counter(rns, C_WORK) - stop.tail_start == 128);
     stop.tail = false;
     assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_OK);
-    assert(f3_output(rns, monic_actual, sizeof(monic_actual)) == F3_OK);
-    assert(memcmp(monic_actual, monic_expected, sizeof(monic_actual)) == 0);
+    assert(f3_output(rns, full_actual, sizeof(full_actual)) == F3_OK);
+    assert(memcmp(full_actual, full_expected, sizeof(full_actual)) == 0);
+
+    /* Nonmonic lengths 513 by 513 need the 1536-term mixed transform. */
+    uint64_t transforms = f3_counter(rns, C_RNS_PRODUCTS);
+    left[RIGHT * WIDTH - 1] = right[RIGHT * WIDTH - 1] = 2;
+    assert(f3_polynomial(direct, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_OK);
+    assert(f3_output(direct, full_expected, sizeof(full_expected)) == F3_OK);
+
+    stop.after = f3_counter(rns, C_RNS_BUTTERFLIES);
+    stop.enabled = true;
+    assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_CANCELLED);
+    assert(f3_output_count(rns) == 0 && f3_counter(rns, C_RNS_PRODUCTS) == transforms);
+    assert(f3_counter(rns, C_RNS_BUTTERFLIES) > stop.after);
+
+    stop.enabled = false;
+    assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_OK);
+    assert(f3_output(rns, full_actual, sizeof(full_actual)) == F3_OK);
+    assert(memcmp(full_actual, full_expected, sizeof(full_actual)) == 0);
+    assert(f3_counter(rns, C_RNS_PRODUCTS) == transforms + 1);
     f3_destroy(rns);
     f3_destroy(direct);
 }

@@ -554,6 +554,29 @@ two follow-up pairs, which all finish within 1.11–1.14 s. The adopted
 scope is the explicitly polled PRAC polynomial team, with timed
 admission of continuation and coordinator cancellation throughout.
 
+## B4c exact mixed-radix polynomial transforms
+
+The RNS codec admits exact transforms of length three times a power of
+two. It retains the shorter binary transform when removing the two monic
+leading terms is cheaper. Every checked full product matches direct GMP.
+A cancelled transform retains incurred work and publishes no coefficients.
+
+Six measured misses per cell follow retained warmup on disjoint moduli
+with exact assignments. Baseline versus mixed median CPU is 139.1
+versus 133.8 and 178.8 versus 175.1 ms at 60/80 digits with B1=250,000.
+At B1=1 million it is 470.5 versus 462.0, 625.6 versus 613.1 and 734.1
+versus 720.1 ms at 60/80/100 digits. The arithmetic counter uses the
+operations of the selected codec. Curve quotas and root action counts
+are unchanged in the fixed-work comparison.
+
+Four matched portfolios use polled PRAC in both arms. The same 100-digit
+factor takes 9.78 versus 9.71 wall seconds and 35.29 versus 34.53 CPU
+seconds. The 64-curve miss takes 16.83 versus 16.17 wall seconds.
+The balanced 80-digit case spends 2.37 versus 2.12 s in ECM and reaches
+native SIQS in both arms. The SIQS time also varies independently.
+Adoption in the explicit RNS codec rests on the retained curve gains,
+exact products and matched complete-call checks.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

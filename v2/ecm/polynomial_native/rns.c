@@ -3,6 +3,7 @@
 #include "rns_basis.h"
 
 #include <limits.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -11,6 +12,7 @@ _Static_assert(ULONG_MAX == UINT64_MAX, "RNS needs GMP word arithmetic");
 enum {
     RNS_MIN_COEFFICIENTS = 512,
     RNS_MAX_LENGTH = 8192,
+    RNS_MAX_MIXED_LENGTH = 12288,
     RNS_SIZE_COUNT = 14,
     RNS_MIN_WIDTH = 24,
     RNS_MAX_WIDTH = 42,
@@ -25,6 +27,7 @@ typedef struct {
 typedef struct {
     uint64_t prime, negative_inverse, one;
     size_t length;
+    multiplier radix_three;
     multiplier *powers;
     multiplier inverse_length[RNS_SIZE_COUNT];
 } transform;
@@ -85,6 +88,10 @@ static int initialize(f3_context *c, transform *plan, uint64_t prime,
     plan->powers = f3_allocate(c, length / 2, sizeof(*plan->powers));
     if (c->error) return c->error;
 
+    uint64_t cube = power_mod(root, RNS_ROOT_ORDER / 3, prime);
+    uint64_t square = (double_word)cube * cube % prime;
+    uint64_t diff = reduce_once(cube + prime - square, prime);
+    plan->radix_three = constant_multiplier((diff + (diff & 1) * prime) / 2, prime);
     root = power_mod(root, RNS_ROOT_ORDER / length, prime);
     multiplier forward_step = constant_multiplier(root, prime);
     uint64_t forward = 1;
@@ -174,6 +181,71 @@ static void convolution(uint64_t *left, uint64_t *right, size_t length,
     }
 }
 
+static void radix_three(uint64_t *values, size_t row, const transform *plan,
+                         bool inverse)
+{
+    uint64_t p = plan->prime;
+    for (size_t j = 0; j < row; ++j) {
+        uint64_t a = reduce_once(values[j], p);
+        uint64_t b = reduce_once(values[row + j], p);
+        uint64_t c = reduce_once(values[2 * row + j], p);
+        /* For a primitive cube root w, w+w^2=-1. The other two
+         * outputs share a-(b+c)/2 and add or subtract (b-c)(w-w^2)/2. */
+        uint64_t sum = reduce_once(b + c, p);
+        uint64_t half = (sum + (sum & 1) * p) / 2;
+        uint64_t even = reduce_once(a + p - half, p);
+        uint64_t diff = reduce_once(b + p - c, p);
+        uint64_t odd = reduce_once(multiply_constant(diff, plan->radix_three, p), p);
+
+        values[j] = reduce_once(a + sum, p);
+        uint64_t plus = reduce_once(even + odd, p);
+        uint64_t minus = reduce_once(even + p - odd, p);
+        values[row + j] = inverse ? minus : plus;
+        values[2 * row + j] = inverse ? plus : minus;
+    }
+}
+
+static size_t mixed_index(size_t coefficient, size_t row)
+{
+    /* Input coordinates are the two residue classes. Output frequencies
+     * stay in their matching product-group order until inversion. */
+    return (coefficient % 3) * row + (coefficient & (row - 1));
+}
+
+static void mixed_convolution(uint64_t *left, uint64_t *right, size_t row,
+                              const transform *plan)
+{
+    uint64_t p = plan->prime;
+    size_t length = 3 * row;
+    multiplier to_montgomery = constant_multiplier(plan->one, p);
+    for (size_t i = 0; i < length; ++i) {
+        left[i] = multiply_constant(left[i], to_montgomery, p);
+        right[i] = multiply_constant(right[i], to_montgomery, p);
+    }
+    for (size_t offset = 0; offset < length; offset += row) {
+        forward(left + offset, row, plan);
+        forward(right + offset, row, plan);
+    }
+    radix_three(left, row, plan, false);
+    radix_three(right, row, plan, false);
+    for (size_t i = 0; i < length; ++i) {
+        left[i] = montgomery_product(left[i], right[i], plan);
+    }
+    radix_three(left, row, plan, true);
+    for (size_t offset = 0; offset < length; offset += row) {
+        backward(left + offset, row, plan);
+    }
+
+    /* Divide the ordinary inverse scale by three modulo p. Every mixed
+     * prime is 1 mod 3 and below a quarter of the word radix. */
+    uint64_t value = plan->inverse_length[__builtin_ctzl(row)].value;
+    uint64_t correction = (3 - value % 3) % 3;
+    multiplier scaling = constant_multiplier((value + correction * p) / 3, p);
+    for (size_t i = 0; i < length; ++i) {
+        left[i] = reduce_once(multiply_constant(left[i], scaling, p), p);
+    }
+}
+
 static void clear_transform(transform *plan)
 {
     free(plan->powers);
@@ -219,10 +291,11 @@ uint64_t f3_rns_bytes(const f3_context *c)
     const struct f3_rns *rns = c->rns;
     if (!rns) return 0;
     uint64_t total = sizeof(*rns) + rns->length *
-        (2 * sizeof(uint64_t) + sizeof(double_word) + rns->count * (sizeof(multiplier) / 2));
+        (2 * sizeof(uint64_t) + sizeof(double_word));
     total += (uint64_t)rns->product[0]._mp_alloc * sizeof(mp_limb_t);
     for (size_t i = 0; i < rns->count; ++i) {
         total += (uint64_t)rns->plans[i].coefficient[0]._mp_alloc * sizeof(mp_limb_t);
+        total += rns->plans[i].ntt.length / 2 * sizeof(multiplier);
     }
     return total;
 }
@@ -254,13 +327,17 @@ static int prepare(f3_context *c, size_t length)
         mpz_mul_ui(rns->product, rns->product, rns_basis[count++][0]);
     }
 
+    /* A mixed period uses three rows of one binary transform. The same
+     * table must also cover every shorter eligible pure binary period. */
+    size_t table = 1;
+    while (table <= length / 2) table *= 2;
     for (size_t i = 0; i < count; ++i) {
         if (f3_check(c)) break;
         uint64_t prime = rns_basis[i][0];
         basis_prime *plan = &rns->plans[i];
         mpz_init(plan->coefficient);
         ++rns->count;
-        if (initialize(c, &plan->ntt, prime, rns_basis[i][1], length)) break;
+        if (initialize(c, &plan->ntt, prime, rns_basis[i][1], table)) break;
         mpz_divexact_ui(partial, rns->product, prime);
         uint64_t inverse = power_mod(mpz_fdiv_ui(partial, prime), prime - 2, prime);
         plan->weight_conversion = constant_multiplier(inverse, prime);
@@ -304,10 +381,12 @@ size_t f3_rns_period(const f3_context *c, const f3_poly *a, const f3_poly *b,
     if (needed < a->length) needed = a->length;
     if (needed < b->length) needed = b->length;
 
-    /* For this period, wrapped terms are below start. Require a smaller
-     * transform than the full product so the cyclic path does less work. */
+    /* Satisfy both operand lengths and keep any wrapped terms below start.
+     * A three-row period can fit a window that needs the next binary size. */
     size_t period = 1;
     while (period < needed) period *= 2;
+    size_t mixed = 3 * (period / 4);
+    if (mixed >= needed && mixed <= RNS_MAX_MIXED_LENGTH) return mixed;
     return period < full && period <= RNS_MAX_LENGTH ? period : 0;
 }
 
@@ -379,13 +458,16 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
     if (check_coefficients(c, a) || check_coefficients(c, b) ||
         f3_resize(c, out, stop - start)) return c->error;
     if (!c->rns || c->rns->length < length) {
-        /* The continuation's root count bounds all folded periods. Build
-         * once to that enclosing power of two and stride smaller tables. */
-        size_t capacity = length;
+        /* Reserve the continuation's enclosing binary size and grow if a
+         * larger mixed period is requested. Smaller periods share tables. */
+        size_t capacity = 1;
         while (capacity < c->degree) capacity *= 2;
+        if (capacity < length) capacity = length;
         if (prepare(c, capacity)) return c->error;
     }
     struct f3_rns *rns = c->rns;
+    bool mixed = (length & (length - 1)) != 0;
+    size_t row = mixed ? length / 3 : length;
     /* Including 1/4 in Q64 makes extracting the integer part exact.
      * The true coefficient is at most P/4. Each truncated reciprocal
      * contributes less than two units of error at the Q64 scale. */
@@ -398,21 +480,36 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
         const basis_prime *plan = &rns->plans[i];
         uint64_t prime = plan->ntt.prime;
         uint64_t *left = rns->left, *right = rns->right;
-        for (size_t j = 0; j < a->length; ++j) left[j] = mpz_fdiv_ui(a->v[j], prime);
-        for (size_t j = 0; j < b->length; ++j) right[j] = mpz_fdiv_ui(b->v[j], prime);
-        memset(left + a->length, 0, (length - a->length) * sizeof(*left));
-        memset(right + b->length, 0, (length - b->length) * sizeof(*right));
-        convolution(left, right, length, &plan->ntt);
+        if (mixed) {
+            memset(left, 0, length * sizeof(*left));
+            memset(right, 0, length * sizeof(*right));
+            for (size_t j = 0; j < a->length; ++j) {
+                left[mixed_index(j, row)] = mpz_fdiv_ui(a->v[j], prime);
+            }
+            for (size_t j = 0; j < b->length; ++j) {
+                right[mixed_index(j, row)] = mpz_fdiv_ui(b->v[j], prime);
+            }
+            mixed_convolution(left, right, row, &plan->ntt);
+        } else {
+            for (size_t j = 0; j < a->length; ++j) left[j] = mpz_fdiv_ui(a->v[j], prime);
+            for (size_t j = 0; j < b->length; ++j) right[j] = mpz_fdiv_ui(b->v[j], prime);
+            memset(left + a->length, 0, (length - a->length) * sizeof(*left));
+            memset(right + b->length, 0, (length - b->length) * sizeof(*right));
+            convolution(left, right, length, &plan->ntt);
+        }
 
         for (size_t j = start; j < stop; ++j) {
+            size_t index = mixed ? mixed_index(j, row) : j;
             uint64_t weight = reduce_once(
-                multiply_constant(left[j], plan->weight_conversion, prime), prime);
+                multiply_constant(left[index], plan->weight_conversion, prime), prime);
             rns->scaled[j - start] += weight * plan->reciprocal_high +
                 ((double_word)weight * plan->reciprocal_low >> 64);
             mpz_addmul_ui(out->v[j - start], plan->coefficient, weight);
         }
-        /* Three radix-two transforms and the actual prescribed CRT window. */
-        size_t butterflies = 3 * (length / 2) * __builtin_ctzl(length);
+        /* Count three passes of each binary butterfly and, for a mixed
+         * period, three passes of each radix-three butterfly. */
+        size_t butterflies = 3 * (length / 2) * __builtin_ctzl(row);
+        if (mixed) butterflies += 3 * row;
         c->counts[C_RNS_BUTTERFLIES] += butterflies;
         c->counts[C_WORK] += butterflies + a->length + b->length + stop - start;
     }

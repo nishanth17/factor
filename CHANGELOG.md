@@ -26,6 +26,7 @@ below record decisions in their dated scope; later entries may supersede routes.
   transform-size boundary.
 - Spend finite stage-one action grants in polled PRAC polynomial teams,
   retaining timed admission for polynomial preparation.
+- Add exact mixed-radix RNS periods for eligible wider polynomial products.
 - Allow explicit ECM time/work ceilings for cofactors with a configured
   native SIQS route. Record complete outcomes and admission in the
   portfolio receipt.

@@ -14,10 +14,14 @@ The explicit RNS codec uses the same continuation and final evaluator.
 It recognizes product windows where the requested coefficients are
 unchanged by a shorter cyclic convolution. Word-prime transforms and
 integer CRT reconstruct those coefficients modulo the original composite.
+The transform length can be a power of two or three times a power of two.
+The mixed transform indexes coefficients by their two residue classes so
+that the radix-three and binary transforms run independently.
 The measured scope uses 24–42-byte moduli and operands of 512–8192
-coefficients. Other windows use the direct packed path. One modulus owns
-the transform tables and scratch. A single table per prime supplies both
-the forward and inverse powers. Work completed over each transform
+coefficients, with eligible periods up to 12,288 terms. Other windows use
+the direct packed path. One modulus owns the transform tables and scratch.
+A single table per prime supplies both the forward and inverse powers.
+Work completed over each transform
 prime stays charged if the curve stops. The published polynomial work
 counter includes the incurred transforms, projections and per-prime accumulation.
 

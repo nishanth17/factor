@@ -16,9 +16,9 @@ explicit tiers. Polled PRAC polynomial teams use finite stage-one action
 grants. The four-worker polynomial portfolio has completed a fresh
 100-digit input with a 30-digit factor. Explicit child-routing trials
 complete two fresh 100-digit inputs that exhaust under their root policies.
-The explicit RNS codec reduces eligible middle product costs through exact
-cyclic transforms and shares retained baby-tree storage. An explicit Dickson
-cubic continuation uses native affine
+The explicit RNS codec reduces eligible polynomial costs through exact
+binary and mixed-radix transforms and shares retained baby-tree storage.
+An explicit Dickson cubic continuation uses native affine
 finite differences. Explicit short-image routing covers fresh 46–49-digit
 and 61-digit children. Source review, native profiling and allocation
 calibration continue.
