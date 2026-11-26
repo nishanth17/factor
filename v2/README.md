@@ -60,6 +60,11 @@ native admission and bills preflight and search to the root budget. The
 usual configured SIQS fallback applies when the short image is unavailable.
 Checkpoint resumes keep the existing Python SIQS fallback.
 
+Use `mode="native-siqs-61-child-pretest"` for a fresh 61-digit child of
+a larger input. It uses the short image's bit-length parameter interpolation
+and the same root resource ledger. Set only `pretest_work` to allow ECM up
+to the specified work ceiling before handoff.
+
 ## Python usage
 
 Use the bounded portfolio when stages and recursive children must share one

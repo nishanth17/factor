@@ -1,5 +1,7 @@
 """Lazy native SIQS admission, with an exact Python fallback before setup."""
 
+from ..execution.allocation import CHILD_61_PRETEST, SHORT_CHILD_PRETEST
+
 
 def native_input(n):
     """Recognize selected regimes without imports or build probes."""
@@ -12,9 +14,19 @@ def _short_siqs_input(n):
     return type(n) is int and n & 1 and 10**45 <= n < 10**49
 
 
-def short_siqs_child(n, original):
+def _siqs_61_input(n):
+    return type(n) is int and n & 1 and 10**60 <= n < 10**61
+
+
+def short_siqs_child(n, original, mode=SHORT_CHILD_PRETEST):
     """Recognize the experimental short-child scope before importing SIQS."""
-    return _short_siqs_input(n) and n < abs(original)
+    if mode == CHILD_61_PRETEST:
+        return _siqs_61_input(n) and n < abs(original)
+    return (
+        mode == SHORT_CHILD_PRETEST
+        and _short_siqs_input(n)
+        and n < abs(original)
+    )
 
 
 def admit(n, config, budget, *, seed, short_child=False):
@@ -28,7 +40,7 @@ def admit(n, config, budget, *, seed, short_child=False):
     from ..execution.budget import Budget
 
     if short_child:
-        if not _short_siqs_input(n):
+        if not (_short_siqs_input(n) or _siqs_61_input(n)):
             return None, "unsupported-short-child"
     elif not native_input(n):
         return None, "unsupported-input"

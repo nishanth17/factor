@@ -8,7 +8,11 @@ from dataclasses import asdict, replace
 
 from ....ecm.reference_native.executor import ReferenceECMExecutor
 from ....ecm.workers import ECMExecutor
-from ....execution.allocation import SHORT_CHILD_PRETEST, ECMAllocation
+from ....execution.allocation import (
+    CHILD_61_PRETEST,
+    SHORT_CHILD_PRETEST,
+    ECMAllocation,
+)
 from ....execution.budget import Budget
 from ....execution.worker_contract import WorkerSettings
 from ....portfolio import PortfolioConfig, factorize_bounded
@@ -56,6 +60,7 @@ def run(
                     "global": "pretest",
                     "native-siqs": "native-siqs-pretest",
                     "native-short-child": SHORT_CHILD_PRETEST,
+                    "native-61-child": CHILD_61_PRETEST,
                 }[pretest_scope]
                 config = replace(
                     config,
@@ -125,7 +130,12 @@ def main():
     parser.add_argument("--pretest-seconds", type=float)
     parser.add_argument(
         "--pretest-scope",
-        choices=("global", "native-siqs", "native-short-child"),
+        choices=(
+            "global",
+            "native-siqs",
+            "native-short-child",
+            "native-61-child",
+        ),
         default="global",
     )
     parser.add_argument("--workers", type=int, default=1)

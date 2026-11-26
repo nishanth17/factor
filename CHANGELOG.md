@@ -27,6 +27,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   portfolio receipt.
 - Offer an explicit scoped allocation for fresh 46–49-digit children
   using the checked short native SIQS image.
+- Offer a separate scoped allocation for fresh 61-digit children using the
+  short native SIQS image and its input-size parameter interpolation.
 
 ## B5a explicit native SIQS (25 November 2026)
 

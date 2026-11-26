@@ -3,7 +3,7 @@
 from dataclasses import replace
 
 from ..qs.auto import admit, native_input, short_siqs_child
-from .allocation import SHORT_CHILD_PRETEST, PretestBudget
+from .allocation import NATIVE_CHILD_PRETEST_MODES, PretestBudget
 
 
 class NativeSIQSPretest:
@@ -25,9 +25,11 @@ class NativeSIQSPretest:
         if not any(quota for _, _, quota in config.ecm_tiers):
             return budget, None
         n = int(current["n"])
-        short_child = self.policy.mode == SHORT_CHILD_PRETEST
+        short_child = self.policy.mode in NATIVE_CHILD_PRETEST_MODES
         if short_child:
-            if self.original is None or not short_siqs_child(n, self.original):
+            if self.original is None or not short_siqs_child(
+                n, self.original, self.policy.mode
+            ):
                 return budget, None
         elif not native_input(n):
             return budget, "unsupported-input"

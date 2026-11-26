@@ -431,6 +431,16 @@ For the new 48-digit child, times are 0.36, 0.18 and 0.25 s,
 respectively. Other inputs show mixed effects and a single
 ceiling does not follow from these samples.
 
+An observed 61-digit child factors in 0.22 seconds on four threads
+through the checked short native image. With that route, the
+80-digit parent completes in 1.17 seconds with B4c and 3.13 with
+B4a. Both uncapped current portfolios reach the 18-second limit.
+Two independent constructed inputs that reach the same stage
+complete in 1.02 and 0.99 seconds with the explicit option.
+Their current portfolios reach the same 18-second limit. The
+seven independent natural 80-digit inputs in the follow-up reach
+completion during ECM, before any native SIQS admission.
+
 ## B4c current complete calls against pinned GMP-ECM
 
 The integrated PRAC/RNS engine on 1054d9ea and pinned GMP-ECM 7.0.7

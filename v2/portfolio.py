@@ -24,7 +24,7 @@ from .ecm.programs import (
 )
 from .execution.allocation import (
     ALLOCATION_VERSION,
-    SHORT_CHILD_PRETEST,
+    NATIVE_CHILD_PRETEST_MODES,
     ECMAllocation,
     HandoffRequiredError,
     PretestBudget,
@@ -320,10 +320,8 @@ def _advance_native_qs(state, config, budget, generator, runtime, receipt):
     from .qs.auto import admit, run, short_siqs_child
 
     n = current["n"]
-    short_child = (
-        config.allocation is not None
-        and config.allocation.mode == SHORT_CHILD_PRETEST
-        and short_siqs_child(n, state["original"])
+    short_child = config.allocation is not None and short_siqs_child(
+        n, state["original"], config.allocation.mode
     )
     if short_child:
         admitted, reason = admit(
@@ -1927,7 +1925,7 @@ def _factorize_bounded(
     native_pretest = None
     if allocation is not None and allocation.mode in (
         "native-siqs-pretest",
-        SHORT_CHILD_PRETEST,
+        *NATIVE_CHILD_PRETEST_MODES,
     ):
         optional_budget = budget
         if native_qs and config.siqs is not None:
