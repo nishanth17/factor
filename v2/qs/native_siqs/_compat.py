@@ -8,6 +8,7 @@ from importlib.util import spec_from_loader
 class _Alias:
     def __init__(self, old):
         self.old = old
+        self._specs = {}
 
     def find_spec(self, fullname, path=None, target=None):
         if fullname.removeprefix(self.old + ".") in (
@@ -22,10 +23,14 @@ class _Alias:
         return None
 
     def create_module(self, spec):
-        return import_module(__package__ + spec.name.removeprefix(self.old))
+        module = import_module(__package__ + spec.name.removeprefix(self.old))
+        self._specs[spec.name] = module.__spec__
+        return module
 
     def exec_module(self, module):
-        pass
+        # Import machinery assigns the alias spec to the shared object.
+        # Restore its canonical spec for subsequent imports and runpy.
+        module.__spec__ = self._specs.pop(module.__spec__.name)
 
     def get_code(self, fullname):
         if fullname != self.old + ".build":

@@ -17,6 +17,18 @@ class NativeImportTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("--gmp-prefix", result.stdout)
 
+    def test_old_submodule_import_preserves_canonical_loader(self):
+        self.run_fresh(
+            "import v2.native_siqs.build as old\n"
+            "import v2.qs.native_siqs.build as current\n"
+            "assert old is current\n"
+            "assert current.__spec__.name == 'v2.qs.native_siqs.build'\n"
+            "import sys, runpy\n"
+            "sys.argv = ['builder', '--help']\n"
+            "runpy.run_module('v2.qs.native_siqs.build', "
+            "run_name='__main__')\n"
+        )
+
     def test_lazy_qs_exports_preserve_object_identity(self):
         self.run_fresh(
             "from importlib import import_module\n"
