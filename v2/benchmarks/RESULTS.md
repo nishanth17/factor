@@ -81,6 +81,16 @@ One-curve pthread lane backing lowers each M4 allocation class from
 unchanged issued and completed actions. The short wall measurements leave
 thread timing effects unresolved.
 
+## B4c sampling at curve publication
+
+Routine resource checks still run between native slices. Forced process-tree
+sampling now occurs when publishing a completed prefix or terminal outcome.
+On fresh 60/80/100-digit moduli at B1=10000/B2=554000, retained wall time
+changes from 9.52/11.58/12.92 ms to 6.86/8.45/9.83 ms per curve. All work
+and outcomes match. Stage-one-only controls are within 1.2%, and the first
+deep polynomial panel is within 2%. An injected publication refusal keeps
+the proper divisor private and retains the incurred work.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

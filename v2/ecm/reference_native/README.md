@@ -45,7 +45,9 @@ stream, and a budget with sufficient cumulative wall, CPU and RSS allowance.
 The receipt binds the build, input, bounds, stream, worker count and prefix. An
 incomplete curve restarts from setup, and saved work, wall and CPU charges
 carry over. The library checks root resources between slices and before
-publication. Each slice targets four milliseconds. Initial plan creation and
+publication. An incomplete slice uses the root budget's regular sampling
+cadence. A completed prefix or terminal outcome forces a current tree
+sample. Each slice targets four milliseconds. Initial plan creation and
 individual native actions are indivisible observation intervals, so bounds
 are cooperative. Native workers do not run during cleanup or between calls.
 

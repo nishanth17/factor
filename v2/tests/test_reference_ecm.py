@@ -6,11 +6,12 @@ import random
 import unittest
 from math import gcd
 from pathlib import Path
+from unittest.mock import patch
 
 from v2.ecm.core import scalar_multiply, setup_curve
 from v2.ecm.reference_native.build import BUILD, WIDE_BUILD
 from v2.ecm.reference_native.owner import WIDE_CODECS, NativeECM
-from v2.execution.budget import Budget
+from v2.execution.budget import Budget, BudgetExhaustedError
 
 FIXTURES = (
     Path(__file__).resolve().parents[1]
@@ -96,6 +97,33 @@ class NativeReferenceTests(unittest.TestCase):
             self.assertEqual(owner.peak_workers, 2)
             self.assertEqual(owner.discarded_actions, 1)
             self.assertEqual(budget.used, 2)
+
+    def test_unfinished_slices_use_normal_polling_until_publication(self):
+        budget = self.budget()
+        with NativeECM(10000, 554000, budget) as owner:
+            with patch.object(
+                budget, "publication", wraps=budget.publication
+            ) as publication:
+                result = owner.run(MISSED_MODULUS, [5157293332585384241], budget)
+            self.assertEqual(result.reason, "curves_exhausted")
+            self.assertGreater(owner.entries, 1)
+            publication.assert_called_once_with()
+
+    def test_publication_refusal_withholds_a_native_factor(self):
+        budget = self.budget()
+        with NativeECM(11, 47, budget) as owner:
+            with patch.object(
+                budget,
+                "publication",
+                side_effect=BudgetExhaustedError("rss_limit"),
+            ):
+                stopped = owner.run(137 * 1009, [7], budget)
+
+            self.assertEqual(stopped.reason, "rss_limit")
+            self.assertIsNone(stopped.factor)
+            self.assertEqual(stopped.completed, 0)
+            self.assertEqual(stopped.cofactor, 137 * 1009)
+            self.assertGreater(budget.used, 0)
 
     def test_interruption_preserves_work_and_rejects_changed_stream(self):
         n = 440054034826859056921224347106145832973598799449799064289819

@@ -298,11 +298,8 @@ class NativeECM:
         work = 0
         self.peak_workers = self.discarded_actions = 0
         self.polynomial_work = 0
-        work_ceiling = (
-            budget.policy.pretest_work
-            if isinstance(budget, PretestBudget)
-            else None
-        )
+        pretest = isinstance(budget, PretestBudget)
+        work_ceiling = budget.policy.pretest_work if pretest else None
         poll, callback_error, wide_start = None, None, None
         try:
             budget.consume(0)
@@ -364,13 +361,20 @@ class NativeECM:
                         raise ArithmeticError(
                             "reference ECM native step failed"
                         )
-                    budget.publication()
-                    if isinstance(budget, PretestBudget):
-                        budget.consume(0)
                     current = start + int(progress.completed)
                     saturated_count = initial_saturated + int(
                         progress.saturated
                     )
+                    # An unfinished slice changes only private scratch. Use
+                    # normal clock and resource polling until an outcome or
+                    # a newly completed curve is about to be published.
+                    if status or current != completed:
+                        budget.publication()
+                        if pretest:
+                            budget.consume(0)
+                    else:
+                        budget.consume(0)
+
                     if not completed <= current <= len(stream) or not (
                         saturated <= saturated_count <= current
                     ):
