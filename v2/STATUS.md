@@ -8,6 +8,10 @@ explicit Python and checkpoint resumes retain Python. Native failures after
 admission propagate. A stopped one-shot native collection records its charges
 and discarded state in a schema-15 receipt, resuming at a fresh Python boundary.
 See [scope and build instructions](qs/native_siqs/README.md).
+Committed-only `361cf888` passes 1,975 tests (30 expected optional skips),
+including actual native admission, interruption and balanced 60/70/80 execution.
+All six selected images rebuild; scalar automatic execution also passes.
+Local validation and preserved charges: `v2/audit/qs_auto_20261125/`.
 
 **B5a explicit native SIQS — delivered, 25 November 2026.**
 The standalone C/GMP/pthread engine is packaged for explicit 60/70/80/90-digit

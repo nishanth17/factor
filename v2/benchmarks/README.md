@@ -1130,6 +1130,8 @@ build or persisted cache is silently created by a normal factoring call.
 ## Explicit native SIQS shipping route
 
 Build and select [the frozen native recipes](../qs/native_siqs/README.md).
+Fresh eligible SIQS calls prefer an available checked build; `--qs-kernel python`
+retains Python. Checkpoint calls and custom policies keep their documented route.
 `pypy3.11 -m v2.benchmarks.qs.native_siqs N --seconds 60` uses that public
 interface, records actual backend/build/recipe, and fails when unavailable.
 Its `call_wall`/`call_cpu` exclude interpreter imports; use a parent whole-process
