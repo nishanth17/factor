@@ -5,9 +5,11 @@ Search (SSS/SSSf), and shared relation/filtering/extraction machinery for
 PyPy implementing Python 3.11. The Python-integer backend needs no third-party
 packages.
 
-The separate [explicit native SIQS engine](../native_siqs/README.md) documents
-its C/GMP/NEON builds, packaged recipes and public API. The Python engines
-and process-worker settings below retain their existing routes.
+The [native SIQS engine](native_siqs/README.md) documents
+its C/GMP/NEON builds, packaged recipes and automatic admission. Eligible fresh
+SIQS calls use it when the checked optional build is available; otherwise they
+use Python. `--qs-kernel python`, explicit worker settings and checkpoint calls
+retain the Python engines and process-worker settings described below.
 
 ## Setup and run
 

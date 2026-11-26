@@ -313,7 +313,7 @@ One entry per delivered scope. Detailed measurements, failures and adoption limi
   economics; preparation/medium marking/recovery architecture; genuine
   matched matrix comparisons shared with A8/D1. Current negative outcomes
   remain recorded. No absolute optimality or population speedup is claimed.
-- **Use:** [native SIQS build/API/CLI](native_siqs/README.md). Local delivery
+- **Use:** [native SIQS build/API/CLI](qs/native_siqs/README.md). Local delivery
   evidence: `v2/audit/b5a/shipping_20261125/`.
 
 <!-- Compatibility fragments: detailed contracts and history are in the pinned source above. -->

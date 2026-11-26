@@ -1,5 +1,16 @@
 # v2 changelog
 
+## Native SIQS ownership and automatic admission — 25 November 2026
+
+- Place the native SIQS wrapper, recipes and builder under `v2/qs/native_siqs`;
+  retain lightweight compatibility imports and the former build command.
+  Lazy QS exports preserve public identities without eagerly loading engines.
+- Prefer checked native recipes for fresh eligible 60/70/80/90-digit SIQS
+  stages. Optional-build absence selects Python before setup; explicit Python,
+  custom configurations, worker ownership and checkpoint resumes retain it.
+  Post-admission failures propagate. Schema 15 records stopped/discarded native
+  collection and charges at a fresh Python continuation boundary.
+
 ## A6 default promotion — 9 October 2026
 
 - Promote bounded p−1 recurrence and p−1-only chunk 64 to fresh defaults.

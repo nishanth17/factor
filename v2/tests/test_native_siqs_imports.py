@@ -6,6 +6,27 @@ import unittest
 
 
 class NativeImportTests(unittest.TestCase):
+    def test_build_commands_keep_both_import_paths(self):
+        for module in ("v2.native_siqs.build", "v2.qs.native_siqs.build"):
+            result = subprocess.run(
+                [sys.executable, "-B", "-m", module, "--help"],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("--gmp-prefix", result.stdout)
+
+    def test_lazy_qs_exports_preserve_object_identity(self):
+        self.run_fresh(
+            "from importlib import import_module\n"
+            "import v2.qs as qs\n"
+            "for name, module in qs._EXPORTS.items():\n"
+            "    assert getattr(qs, name) is getattr(\n"
+            "        import_module('v2.qs.' + module), name)\n"
+            "assert set(qs.__all__) <= set(dir(qs))\n"
+        )
+
     def run_fresh(self, program):
         result = subprocess.run(
             [sys.executable, "-B", "-c", program],
@@ -20,8 +41,10 @@ class NativeImportTests(unittest.TestCase):
             "import sys\n"
             "before = set(sys.modules)\n"
             "from v2.native_siqs import NativeSIQS, NativeSIQSConfig\n"
-            "assert 'v2.qs' not in sys.modules\n"
-            "assert not any(k.startswith('v2.qs.') for k in sys.modules)\n"
+            "assert 'v2.qs' in sys.modules\n"
+            "engines = ('siqs', 'sieve_collector', 'linear_algebra', "
+            "'pipeline')\n"
+            "assert not any('v2.qs.' + k in sys.modules for k in engines)\n"
             "added = set(sys.modules) - before\n"
             "assert 'cffi' not in added\n"
             "config = NativeSIQSConfig.for_input(10**69, threads=10)\n"

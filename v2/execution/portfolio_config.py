@@ -309,12 +309,19 @@ class PortfolioConfig:
         if not self._automatic_ecm_tiers:
             return self
         from ..ecm.defaults import resolve_defaults
-        from ..qs.defaults import default_siqs_config, uses_siqs_defaults
+        from ..qs.auto import native_input
 
         selected = resolve_defaults(self, n)
-        if self._automatic_siqs and uses_siqs_defaults(
-            n, backend=self.backend
+        if self._automatic_siqs and (
+            self.backend == "python-int"
+            and (
+                10**39 <= abs(n) < 10**40
+                or 10**49 <= abs(n) < 10**60
+                or native_input(abs(n))
+            )
         ):
+            from ..qs.defaults import default_siqs_config
+
             return replace(
                 selected, siqs=default_siqs_config(n, backend=self.backend)
             )

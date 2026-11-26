@@ -94,6 +94,16 @@ saved portfolio configuration; an explicit conflicting configuration is
 rejected. [Checkpoint guidance](CHECKPOINTS.md) describes replay costs and
 algorithm-specific continuation limits.
 
+Fresh eligible SIQS stages use an available checked C/GMP build through CFFI;
+missing/stale optional builds select Python before mathematical setup. Set
+`qs_kernel="python"` to retain Python explicitly. `run.qs_execution` reports the
+actual route and fallback reason. Custom numerical configurations, explicit
+worker/pool settings, callback/custom-clock budgets and resumed calls retain
+Python. Native errors after admission propagate. A stopped native collection
+is discarded; its portable checkpoint resumes from a charged fresh Python
+boundary. Select Python before starting when collection preservation matters.
+See [native SIQS](../qs/native_siqs/README.md) for eligibility and build commands.
+
 ## Automatic and retained ECM contexts
 
 `factorize_bounded(n)` defaults to `ecm_executor="auto"`. The call lazily selects

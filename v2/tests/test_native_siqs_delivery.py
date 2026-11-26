@@ -10,8 +10,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from v2.execution.budget import Budget, BudgetExhaustedError
-from v2.native_siqs import NativeSIQSResult
-from v2.native_siqs.recipes import (
+from v2.qs.native_siqs import NativeSIQSResult
+from v2.qs.native_siqs.recipes import (
     build_descriptor,
     build_options,
     select_recipe,
@@ -133,7 +133,7 @@ class NativeDeliverySelectionTests(unittest.TestCase):
     def test_existing_default_import_does_not_load_native(self):
         code = (
             "from v2 import factor; import sys; "
-            "assert 'v2.native_siqs' not in sys.modules"
+            "assert 'v2.qs.native_siqs' not in sys.modules"
         )
         subprocess.run(
             [sys.executable, "-B", "-c", code], check=True, timeout=5
@@ -179,7 +179,7 @@ class NativeDeliveryResultTests(unittest.TestCase):
     def test_prime_labels_unresolved_children_and_negative_reconstruction(
         self,
     ):
-        from v2.native_siqs.execution import _factorization
+        from v2.qs.native_siqs.execution import _factorization
 
         cofactor = 10**59 + 7
         native = NativeSIQSResult(
@@ -237,7 +237,7 @@ class NativeDeliveryResultTests(unittest.TestCase):
             path = Path(folder) / "short"
             path.mkdir()
             (path / "manifest.json").write_text(json.dumps(data))
-            with patch("v2.native_siqs.execution.NativeSIQS", Owner):
+            with patch("v2.qs.native_siqs.execution.NativeSIQS", Owner):
                 budget = Budget(seconds=5, rss_bytes=None)
                 run = factorize_native_siqs(
                     number, build_root=folder, budget=budget

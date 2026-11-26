@@ -9,7 +9,7 @@ from pathlib import Path
 from ._identity_digest import sha256_hex
 from .parameters import NativeSIQSConfig
 
-SOURCE = Path(__file__).resolve().parents[1] / "qs" / "native"
+SOURCE = Path(__file__).resolve().parents[1] / "native"
 
 
 def _sha(path):
@@ -29,11 +29,22 @@ class NativeSIQSResult:
 class NativeSIQS:
     """Own one native computation; close releases all native state.
 
-    Construction and library loading happen only after explicit selection.
-    No existing SIQS imports or automatic defaults activate this engine.
+    Library admission is separate from mathematical setup. Automatic callers
+    may fall back before setup; failures after admission remain errors.
     """
 
     def __init__(self, n, config=None, *, build_directory=None):
+        self._load(n, config, build_directory=build_directory)
+        self.prepare()
+
+    @classmethod
+    def load(cls, n, config, *, build_directory):
+        """Load an optional build without starting mathematical work."""
+        owner = cls.__new__(cls)
+        owner._load(n, config, build_directory=build_directory)
+        return owner
+
+    def _load(self, n, config, *, build_directory):
         self._busy = threading.Lock()
         self._lifecycle = threading.RLock()
         if sys.implementation.name != "pypy" or sys.version_info[:2] != (
@@ -123,8 +134,19 @@ class NativeSIQS:
         try:
             if self.lib.nqs_abi() != 1:
                 raise ValueError("native SIQS ABI mismatch")
+        except BaseException:
+            self.close()
+            raise
+
+    def prepare(self):
+        """Create the search after admission; setup errors remain errors."""
+        try:
+            if self.lib is None or self.context != self.ffi.NULL:
+                raise RuntimeError("native SIQS owner cannot prepare twice")
             native_config = self.ffi.new("nqs_config *", asdict(self.config))
-            self.context = self.lib.nqs_create(str(n).encode(), native_config)
+            self.context = self.lib.nqs_create(
+                str(self.n).encode(), native_config
+            )
             if self.context == self.ffi.NULL:
                 raise RuntimeError("native SIQS setup failed")
         except BaseException:
@@ -194,7 +216,7 @@ class NativeSIQS:
         after a refused final poll. All threads join before returning/raising.
         Cancelled collections are not legacy checkpoints and cannot resume.
         """
-        from ..execution.budget import Budget
+        from ...execution.budget import Budget
 
         if not self._busy.acquire(blocking=False):
             raise RuntimeError("native SIQS owner is already running")

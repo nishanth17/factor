@@ -1,9 +1,18 @@
 # Benchmark results and decisions
 
+## Native SIQS package and automatic admission (25 November 2026)
+
+The implementation is now under `v2/qs`. Fresh eligible SIQS stages prefer the
+existing checked native recipes, with Python fallback for unavailable builds
+and ineligible/custom policies. This is a packaging/selection change, not a new
+performance tuning result. Historical explicit-route measurements below retain
+their input, source, startup and power qualifications. See the
+[current admission and checkpoint contract](../qs/native_siqs/README.md).
+
 ## B5a explicit native SIQS delivery (25 November 2026)
 
 The selected standalone C/GMP/pthread engine is delivered behind explicit
-API/CLI selection, with [reproducible recipes and scope](../native_siqs/README.md).
+API/CLI selection, with [reproducible recipes and scope](../qs/native_siqs/README.md).
 The public route admits odd inputs at exactly 60/70/80/90 decimal digits,
 retains negative signs, and reports actual backend/build/recipe. Missing,
 stale, unselected and ineligible builds fail; automatic defaults and the

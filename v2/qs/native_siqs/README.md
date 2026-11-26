@@ -1,4 +1,4 @@
-# Explicit native SIQS
+# Native SIQS
 
 This backend owns setup, polynomial families and roots, sieving, exact relation
 recovery, the relation graph, GF(2) solving and checked factor extraction in C.
@@ -9,17 +9,17 @@ build for fallback. External factorers are never production delegates.
 The packaged recipes cover odd positive inputs of exactly 60, 70, 80 or 90
 decimal digits. Negative inputs retain their sign through the public interface.
 These are the validated regimes, not a claim of optimal parameters or performance
-on every input. Other sizes and missing/stale/unselected builds fail explicitly.
+on every input. Explicit native selection rejects other sizes and missing/stale/unselected builds.
 The lower-level `NativeSIQSConfig` remains available for exact diagnostic
 fixtures; it is not the packaged recipe selector.
 
 For the existing Python QS/MPQS/SIQS engines and process workers, see the
-[QS guide](../qs/README.md).
+[QS guide](../README.md).
 
 On the admitted macOS/PyPy Python 3.11 toolchain:
 
 ```sh
-pypy3.11 -m v2.native_siqs.build --gmp-prefix /opt/homebrew/opt/gmp
+pypy3.11 -m v2.qs.native_siqs.build --gmp-prefix /opt/homebrew/opt/gmp
 pypy3.11 -m v2.factor 184588327429134665274371130716524279307810464092225802093243 --method native-siqs --seconds 60
 ```
 
@@ -57,9 +57,33 @@ raises. Final publication remains budget checked.
 
 Native collections cannot checkpoint or resume. Exhausted/cancelled calls retain
 the unresolved input in their result; they do not serialize a continuation.
-Existing Python checkpoints must use their original Python route. Automatic
-factoring, Python QS and ECM defaults are unchanged; this engine requires
-`--method native-siqs` or `factorize_native_siqs`.
+Existing Python checkpoints use their original Python route.
+
+Fresh automatic portfolio calls and `--method siqs` now prefer the packaged
+native recipe for eligible 60/70/80/90-digit cofactors when its checked build,
+GMP image and CFFI binding are available. Admission is lazy at the SIQS stage;
+there is no runtime build or dependency installation. Missing/stale builds,
+unsupported inputs, custom numerical configurations, explicit worker/pool
+settings and callback/custom-clock budgets retain Python. The Python numerical
+recipes remain unchanged. ECM retains its existing independent admission policy.
+
+Use `factorize_bounded(..., qs_kernel="python")` or `--qs-kernel python` to
+force Python. `--qs-workers serial` also retains Python. The direct
+`--method native-siqs` and `factorize_native_siqs` interfaces still require
+native execution and report optional-build failures explicitly. Automatic
+receipts are available as `run.qs_execution` and with CLI `--verbose`.
+Mathematical setup and execution errors after native admission propagate;
+they never trigger a hidden Python retry.
+
+CLI `--checkpoint`/`--resume` use Python throughout. For a fresh library call,
+a native resource stop joins/releases the native team, retains all root
+wall/CPU/RSS history and diagnostic positions, and records
+`collection_discarded` in the schema-15 trial receipt. Its returned checkpoint
+contains a fresh Python SIQS boundary with the same parent assignment seed,
+not a native continuation. Resume retains the saved Python configuration and
+workers, rebuilding collection from that boundary and paying for the new work.
+No native collection or progress is claimed to survive. Callers requiring
+partial-collection preservation should select `qs_kernel="python"` up front.
 
 The frozen numerical recipes use seed 104729, an eight-million-polynomial cap,
 one-million-relation capacity and 64 excess rows. The 60/70 recipes use one

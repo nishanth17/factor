@@ -163,8 +163,8 @@ for compatible configurations and checkpoints.
 
 <a id="explicit-native-siqs"></a>
 
-- [Explicit native SIQS](native_siqs/README.md): build commands, packaged
-  recipes, public API/CLI selection, eligibility and resource limitations.
+- [Native SIQS](qs/native_siqs/README.md): build commands, packaged recipes,
+  automatic admission, explicit selection, Python fallback and resume limits.
 
 ## Methods and packages
 

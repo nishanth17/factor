@@ -1,12 +1,21 @@
 # Factor status
 
+**Native SIQS automatic admission — 25 November 2026.**
+The complete wrapper/recipe/builder package now lives under `v2/qs/native_siqs`.
+Fresh eligible SIQS stages prefer a checked optional native build; unavailable
+builds select Python before setup. Custom numerical/worker/budget policies,
+explicit Python and checkpoint resumes retain Python. Native failures after
+admission propagate. A stopped one-shot native collection records its charges
+and discarded state in a schema-15 receipt, resuming at a fresh Python boundary.
+See [scope and build instructions](qs/native_siqs/README.md).
+
 **B5a explicit native SIQS — delivered, 25 November 2026.**
 The standalone C/GMP/pthread engine is packaged for explicit 60/70/80/90-digit
 selection, with NEON and scalar builds, independent generated cofactor ECM,
 cached elimination and larger-regime block Lanczos. Source lineage is
-`f6b83017`; selective integration `bf4fc765`, cleanup `a982e289`. Activation
-requires `--method native-siqs` or `factorize_native_siqs`; automatic Python/QS/
-ECM behavior is unchanged. See [build and use](native_siqs/README.md).
+`f6b83017`; selective integration `bf4fc765`, cleanup `a982e289`. The original
+delivery required explicit selection; the later automatic admission above adds
+optional native selection. See [build and use](qs/native_siqs/README.md).
 Committed-only `0f5f5f56` passes 1,953 tests (30 optional skips), lint and
 321 ordinary benchmark imports. All six NEON/scalar images have 470 actual
 native checks without skips, with exact executable-section applicability for
