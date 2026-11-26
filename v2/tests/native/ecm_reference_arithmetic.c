@@ -314,6 +314,69 @@ static void test_team(void)
 }
 
 #ifdef REF_WITH_POLYNOMIAL
+#include "../../ecm/polynomial_native/f3.h"
+
+static void test_direct_polynomial_inverse(void)
+{
+    if (!(f3_simd_capabilities() & 4)) {
+        return;
+    }
+    enum { COEFFICIENTS = 37, PRECISION = 65, WIDTH = 64 };
+    const size_t widths[] = {1, 33, WIDTH};
+    const size_t precisions[] = {1, 9, 16, 17, 32, 33, 64, PRECISION};
+    unsigned char modulus[WIDTH], input[COEFFICIENTS * WIDTH];
+    unsigned char output[PRECISION * WIDTH];
+    mpz_t n, coefficient, sum, inverse[PRECISION];
+    mpz_inits(n, coefficient, sum, NULL);
+    for (size_t i = 0; i < PRECISION; ++i) {
+        mpz_init(inverse[i]);
+    }
+
+    /* The ring need not be a field. Only the constant coefficient of a
+     * must be a unit. Check a*g = 1 independently of either F3 algorithm. */
+    for (size_t w = 0; w < sizeof(widths) / sizeof(widths[0]); ++w) {
+        size_t width = widths[w];
+        for (size_t j = 0; j < width; ++j) {
+            modulus[j] = 255;
+            input[j] = 0;
+        }
+        input[width - 1] = 1;
+        for (size_t i = 1; i < COEFFICIENTS; ++i) {
+            for (size_t j = 0; j < width; ++j) {
+                input[i * width + j] = (37 * i + 19 * j) % 255;
+            }
+        }
+        mpz_import(n, width, 1, 1, 0, 0, modulus);
+        const f3_options options = {.decode_window = 1, .middle_cutoff = 32};
+        f3_context *context = f3_create(modulus, width, &options, NULL, NULL);
+        assert(context && f3_execution(context, 6) == F3_OK);
+
+        for (size_t i = 0; i < sizeof(precisions) / sizeof(precisions[0]); ++i) {
+            size_t limit = precisions[i];
+            assert(f3_polynomial(context, F3_INVERSE, input, COEFFICIENTS,
+                                 NULL, 0, 0, limit) == F3_OK);
+            assert(f3_output_count(context) == limit);
+            assert(f3_output(context, output, limit * width) == F3_OK);
+            for (size_t k = 0; k < limit; ++k) {
+                mpz_import(inverse[k], width, 1, 1, 0, 0, output + k * width);
+                assert(mpz_cmp(inverse[k], n) < 0);
+                mpz_set_ui(sum, 0);
+                for (size_t j = 0; j <= k && j < COEFFICIENTS; ++j) {
+                    mpz_import(coefficient, width, 1, 1, 0, 0, input + j * width);
+                    mpz_addmul(sum, coefficient, inverse[k - j]);
+                }
+                mpz_mod(sum, sum, n);
+                assert(mpz_cmp_ui(sum, k == 0) == 0);
+            }
+        }
+        f3_destroy(context);
+    }
+    for (size_t i = 0; i < PRECISION; ++i) {
+        mpz_clear(inverse[i]);
+    }
+    mpz_clears(n, coefficient, sum, NULL);
+}
+
 static int interrupt_polynomial(void *opaque)
 {
     return ref_batch_wide_work(opaque) > 100;
@@ -400,6 +463,7 @@ int main(void)
     test_batch();
     test_team();
 #ifdef REF_WITH_POLYNOMIAL
+    test_direct_polynomial_inverse();
     test_wide_batch();
     test_wide_team_drains_a_polled_stop();
 #endif

@@ -240,6 +240,41 @@ A 100-digit miss exhausts identical work in 2.98 s with four
 workers versus 7.10 s with one. An earlier-tier factor case never
 starts the polynomial team and finishes in about 0.49 s in both arms.
 
+## B4c threaded reference and fresh deep portfolios
+
+Eight identical seeded Suyama assignments at B1=1 million and
+B2=800 million exhaust in 2.32/2.65 s on four B4c PRAC/direct
+workers at 80/100 digits. Four independent pinned GMP-ECM 7.0.7
+processes take 1.50/1.94 s, using 5.97/7.71 aggregate CPU seconds
+versus 7.33/9.30 s in B4c. The single-worker B4c/reference walls
+are 6.28/5.26 s at 80 digits and 7.49/6.14 s at 100. Both
+continuations are degree one at the requested bounds, with
+different polynomial geometry. A single reference process
+configured for OpenMP four uses about one core at these sizes.
+The thermal query returns an environment error.
+
+On three fresh 100-digit inputs with 30-digit smallest factors,
+the explicit PRAC portfolio follows its 140 paired assignments
+with up to 64 wide curves at the deep bounds above. The second
+input completes on wide curve 36 in 13.86 s wall and 43.28 s
+CPU, with zero work on discarded curves. The others exhaust
+in 21.88/23.80 s wall and 73.27/78.26 s CPU. All results
+reconstruct and no SIQS route engages.
+
+## B4c partial reciprocal lifts through direct slots
+
+On independent 60/80/100-digit misses, direct packed windows and
+high-half reciprocal lifts reduce complete retained CPU per curve
+from 185/236/286 ms to 174/220/267 ms at B2=130 million, and
+from 615/778/933 ms to 588/742/892 ms at B2=800 million. Each
+cell repeats four fixed assignments across two launches. All
+144 measured curves reconstruct and match on outer actions
+and outcomes. Polynomial operation counts change. The 5-million
+cells improve by 1–2%. Window-only comparisons at both deeper
+bounds account for part of the gain. An independent product
+check verifies the reciprocal over composite moduli, including
+non-power-of-two target precisions.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

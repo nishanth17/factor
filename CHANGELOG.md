@@ -10,6 +10,8 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Expose paired geometry, direct polynomial coefficient transport and
   fixed-point curve families for explicit comparison. Keep the existing
   automatic ECM and SIQS policies.
+- Decode coefficient windows and use partial reciprocal lifts in the
+  explicit direct polynomial codec.
 - Allow explicit ECM time/work ceilings for cofactors with a configured
   native SIQS route. Record complete outcomes and admission in the
   portfolio receipt.

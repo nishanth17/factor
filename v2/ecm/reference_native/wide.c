@@ -30,7 +30,10 @@ ref_status ref_wide_begin(ref_batch *batch)
     unsigned char bytes[3][REF_WIDE_INTEGER_BYTES];
     if (!batch->wide) {
         export_fixed(bytes[0], width, batch->n);
-        const f3_options options = {.middle_cutoff = 32};
+        const f3_options options = {
+            .middle_cutoff = 32,
+            .decode_window = plan->codec == 3,
+        };
         batch->wide = f3_create(bytes[0], width, &options, should_stop, batch);
         if (!batch->wide) {
             return REF_ECM_ALLOCATION;

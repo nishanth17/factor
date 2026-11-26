@@ -5,7 +5,8 @@ The C sources in this directory originate in the Factor implementation at
 [polynomial image](../reference_native/README.md#polynomial-continuation)
 builds them with the B4c owner. The C interface is in [f3.h](f3.h).
 B4c's opt-in direct codec adds packed coefficient transport through the
-public GMP limb API to that implementation.
+public GMP limb API. It decodes the requested coefficient windows and lifts
+the polynomial reciprocal by computing only the newly required coefficients.
 
 F3 receives checked canonical Montgomery X, Z and a24. It generates
 affine baby and giant roots, reduces one giant block at a time against

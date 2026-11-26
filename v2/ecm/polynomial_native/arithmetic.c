@@ -343,7 +343,11 @@ static int f3_inverse_body(f3_context *c, f3_poly *out, const f3_poly *a, size_t
     while (precision < length) {
         previous = precision;
         precision = target_count ? targets[--target_count] : smaller(2 * precision, length);
-        if (c->options.products) {
+        if (c->options.products ||
+            (c->options.decode_window && f3_direct_slots(c))) {
+            /* At the previous precision, a*g is already 1. Compute only
+             * the new terms of g by multiplying its low coefficients by
+             * the high part of 1 - a*g. The known prefix stays in place. */
             count = precision - previous;
             size = a->length > 1 ? smaller(a->length - 1, precision - 1) : 1;
             if (f3_slice(c, part, a, 1, size, 0) ||

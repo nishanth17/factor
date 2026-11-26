@@ -280,7 +280,7 @@ class NativePolynomialECMTests(unittest.TestCase):
                 self.assertEqual(miss.reason, "curves_exhausted")
                 self.assertEqual(miss.cofactor, n)
 
-    def test_direct_slots_preserve_packed_continuation_work(self):
+    def test_direct_windows_reduce_packed_work_with_equal_outcome(self):
         n, sigmas = MISSED_MODULUS, [5157293332585384241, 808]
         with Budget(seconds=5, cpu_seconds=5) as budget:
             with NativeECM(2000, 55000, budget, polynomial=(210, 24)) as owner:
@@ -299,7 +299,8 @@ class NativePolynomialECMTests(unittest.TestCase):
                 polynomial_codec="direct",
             ) as owner:
                 self.assertEqual(owner.run(n, sigmas, budget), baseline)
-                self.assertEqual(owner.polynomial_work, work)
+                self.assertGreater(owner.polynomial_work, 0)
+                self.assertLess(owner.polynomial_work, work)
 
     def test_polynomial_team_settles_exact_fixed_work(self):
         n = MISSED_MODULUS
