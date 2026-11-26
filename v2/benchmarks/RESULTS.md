@@ -601,6 +601,30 @@ has a long first-tier wall interval with little CPU. These are individual
 matched calls. They show the measured complete outcomes and retain the
 earlier opposite 100-digit ordering as a historical comparison.
 
+## B4c F2 Edwards and Hessian handoff feasibility
+
+Pinned F2 `26125eff` supplies independently checked stage-one exports
+to the current B4c F3 image. On the 60/80/100-digit pilot at
+B1=2,000 and B2=81,000, 18 states reach continuation. They include
+Suyama-11, GKL4, and both JKL Edwards catalogue points through full
+and mixed stage one. All 72 continuations agree by degree on canonical
+remainder, terminal status and progress across the direct and RNS codecs.
+
+At B1=80,000 and F2's B2 ceiling of 13 million, the 80-digit pilot
+completes 24 continuation calls. Each RNS call uses six polynomial
+products. JKL direct calls take 19.7–22.4 ms and RNS takes 18.3–21.1 ms.
+In matched follow-ups, F2's precomputed stage-one owner uses 2.31 CPU
+seconds for the two curves before checked capture. The mixed owner
+uses 4.31–4.68 CPU seconds. Initial preparation takes about 80 ms.
+The observed cost calls describe the two retained catalogue points
+on one modulus. Representative family yield remains open.
+
+An isolated translated two-torsion cubic input accepts F2's actual
+Hessian coefficients. Six continuations on three moduli match 72
+independently computed remainder coefficients. The beta-one controls
+match the existing ordinary Montgomery continuation. A composite with
+nonunit beta recovers the expected proper divisor in both codecs.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

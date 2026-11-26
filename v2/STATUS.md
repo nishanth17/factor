@@ -22,7 +22,9 @@ binary and mixed-radix transforms and shares retained baby-tree storage.
 An explicit Dickson cubic continuation uses native affine
 finite differences. Explicit short-image routing covers fresh 46–49-digit
 and 61-digit children. Source review, native profiling and allocation
-calibration continue.
+calibration continue. Isolated F2 exports from JKL Edwards, GKL and
+Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
+prototype admits the checked F2 Hessian states.
 Local evidence is in
 `v2/audit/b4c/CURRENT.md`.
 
