@@ -159,6 +159,46 @@ static void recover_one(ref_batch *c)
     }
 }
 
+static int normalize(ref_batch *c, ref_point *points, unsigned count)
+{
+    _Static_assert(REF_GIANT_BLOCK <= REF_WHEEL / 2,
+                   "normalization scratch covers both tables");
+    ref_residue prefix[REF_WHEEL / 2];
+    prefix[0] = points[0].z;
+    for (unsigned i = 1; i < count; ++i) {
+        ref_mul(&prefix[i], &prefix[i - 1], &points[i].z, &c->mod);
+    }
+
+    mpz_ptr inverse = c->scratch[0];
+    ref_decode(inverse, &prefix[count - 1], &c->mod);
+    if (!mpz_invert(inverse, inverse, c->n)) {
+        if (divisor(c, &prefix[count - 1]) > 0) {
+            return 1;
+        }
+        for (unsigned i = 0; i < count; ++i) {
+            if (divisor(c, &points[i].z) > 0) {
+                return 1;
+            }
+        }
+        return -1;
+    }
+
+    /* One inverse of the product gives all reciprocal denominators.
+     * Leave the raw Z slots live until the backwards pass consumes them. */
+    ref_residue carry, reciprocal;
+    if (!ref_encode(&carry, inverse, &c->mod)) {
+        c->status = REF_ECM_ERROR;
+        return -1;
+    }
+    for (unsigned i = count - 1; i > 0; --i) {
+        ref_mul(&reciprocal, &carry, &prefix[i - 1], &c->mod);
+        ref_mul(&points[i].x, &points[i].x, &reciprocal, &c->mod);
+        ref_mul(&carry, &carry, &points[i].z, &c->mod);
+    }
+    ref_mul(&points[0].x, &points[0].x, &carry, &c->mod);
+    return 0;
+}
+
 static void setup_two(ref_batch *c)
 {
     if (!c->plan->two_count) {
@@ -167,85 +207,92 @@ static void setup_two(ref_batch *c)
     }
     c->term_count = 0;
     c->product = c->mod.one;
-    c->center = 0;
+    c->center = c->giant_count = 0;
     c->phase = REF_TWO;
     if (c->plan->two[c->plan->two_count - 1] < REF_WHEEL / 2) {
         c->direct = true;
         return;
     }
 
-    /* Keep both coordinates. A nonunit in the recurrence is a factoring
-     * opportunity. If all factors see infinity, switch to direct multiples
-     * instead of starting a recurrence from unusable projective state. */
     c->baby[1] = c->point;
     ref_double(&c->baby[2], &c->point, &c->a24, &c->mod);
-    ref_residue guard = c->baby[2].z;
     for (unsigned i = 3; i <= REF_WHEEL / 2; ++i) {
         ref_difference_add(&c->baby[i], &c->baby[i - 1], &c->point,
                             &c->baby[i - 2], &c->mod);
-        ref_mul(&guard, &guard, &c->baby[i].z, &c->mod);
     }
-
-    int result = divisor(c, &guard);
-    if (result < 0) {
-        for (unsigned i = 2; i <= REF_WHEEL / 2; ++i) {
-            if (divisor(c, &c->baby[i].z) > 0) {
-                complete(c, true, 2);
-                return;
-            }
-        }
-    }
-    if (result > 0) {
-        complete(c, true, 2);
-        return;
-    }
-
     ref_double(&c->step, &c->baby[REF_WHEEL / 2], &c->a24, &c->mod);
+    int result = normalize(c, c->baby + 1, REF_WHEEL / 2);
     if (result == 0) {
         result = divisor(c, &c->step.z);
     }
     if (result > 0) {
         complete(c, true, 2);
+    } else {
+        c->direct = result < 0;
+    }
+}
+
+static void next_giant(ref_batch *c)
+{
+    ref_point next;
+    if (c->center == REF_WHEEL) {
+        ref_double(&next, &c->step, &c->a24, &c->mod);
+    } else {
+        ref_difference_add(&next, &c->giant, &c->step,
+                           &c->previous, &c->mod);
+    }
+    c->previous = c->giant;
+    c->giant = next;
+    c->center += REF_WHEEL;
+}
+
+static uint32_t wheel_center(uint32_t prime)
+{
+    return (prime + REF_WHEEL / 2) / REF_WHEEL * REF_WHEEL;
+}
+
+static void prepare_giants(ref_batch *c, uint32_t first)
+{
+    if (c->center && c->center + REF_WHEEL == first) {
+        next_giant(c);
+    } else {
+        ref_multiply(&c->giant, &c->step, first / REF_WHEEL,
+                     &c->a24, &c->mod);
+        ref_multiply(&c->previous, &c->step, first / REF_WHEEL - 1,
+                     &c->a24, &c->mod);
+        c->center = first;
+        if (first > REF_WHEEL) {
+            int result = divisor(c, &c->previous.z);
+            if (result > 0) {
+                complete(c, true, 2);
+                return;
+            }
+            if (result < 0) {
+                c->direct = true;
+                return;
+            }
+        }
+    }
+
+    uint32_t last = wheel_center(c->plan->two[c->plan->two_count - 1]);
+    unsigned count = (last - first) / REF_WHEEL + 1;
+    if (count > REF_GIANT_BLOCK) {
+        count = REF_GIANT_BLOCK;
+    }
+    c->giants[0] = c->giant;
+    for (unsigned i = 1; i < count; ++i) {
+        next_giant(c);
+        c->giants[i] = c->giant;
+    }
+
+    int result = normalize(c, c->giants, count);
+    if (result > 0) {
+        complete(c, true, 2);
         return;
     }
     c->direct = result < 0;
-}
-
-static bool advance_giant(ref_batch *c, uint32_t center)
-{
-    ref_point next;
-    bool reseed = c->center == 0;
-    if (reseed) {
-        ref_multiply(&c->giant, &c->step, center / REF_WHEEL,
-                     &c->a24, &c->mod);
-        ref_multiply(&c->previous, &c->step, center / REF_WHEEL - 1,
-                     &c->a24, &c->mod);
-        c->center = center;
-    } else {
-        /* There may be empty wheel cells. Advance only one at an action
-         * boundary so sparse intervals retain bounded observation latency. */
-        if (c->center == REF_WHEEL) {
-            ref_double(&next, &c->step, &c->a24, &c->mod);
-        } else {
-            ref_difference_add(&next, &c->giant, &c->step,
-                               &c->previous, &c->mod);
-        }
-        c->previous = c->giant;
-        c->giant = next;
-        c->center += REF_WHEEL;
-    }
-
-    int result = divisor(c, &c->giant.z);
-    if (result == 0 && reseed && c->center > REF_WHEEL) {
-        result = divisor(c, &c->previous.z);
-    }
-    if (result > 0) {
-        complete(c, true, 2);
-        return false;
-    }
-
-    c->direct = result < 0;
-    return c->direct || c->center == center;
+    c->giant_first = first;
+    c->giant_count = count;
 }
 
 static void direct_term(ref_batch *c, ref_residue *term, uint32_t prime)
@@ -279,23 +326,26 @@ static void stage_two(ref_batch *c)
     }
 
     uint32_t prime = c->plan->two[c->position];
-    uint32_t center = (prime + REF_WHEEL / 2) / REF_WHEEL * REF_WHEEL;
+    uint32_t center = wheel_center(prime);
     uint32_t offset = prime > center ? prime - center : center - prime;
     ref_residue *term = &c->terms[c->term_count];
-    if (!c->direct && center && offset && c->center != center) {
-        if (!advance_giant(c, center)) {
-            return;
+
+    if (!c->direct && center && offset) {
+        if (!c->giant_count || center > c->center) {
+            prepare_giants(c, center);
+            if (c->phase != REF_TWO || c->status != REF_ECM_MORE) {
+                return;
+            }
+        }
+        if (!c->direct) {
+            /* Changing units in either projective scale cannot change the
+             * gcd of a cross product or its product with the other terms. */
+            const ref_point *g = &c->giants[(center - c->giant_first) / REF_WHEEL];
+            ref_sub(term, &g->x, &c->baby[offset].x, &c->mod);
         }
     }
-
     if (c->direct || !center || !offset) {
         direct_term(c, term, prime);
-    } else {
-        ref_residue cross;
-        const ref_point *baby = &c->baby[offset];
-        ref_mul(term, &c->giant.x, &baby->z, &c->mod);
-        ref_mul(&cross, &c->giant.z, &baby->x, &c->mod);
-        ref_sub(term, term, &cross, &c->mod);
     }
 
     ref_mul(&c->product, &c->product, term, &c->mod);

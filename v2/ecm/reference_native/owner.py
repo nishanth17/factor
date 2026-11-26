@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ...common.arithmetic import BackendUnavailableError
 from ...common.utils import require_integer, valid_divisor
+from ...execution.allocation import PretestBudget
 from ...execution.budget import BudgetExhaustedError
 from ...execution.resources import RESOURCE_VERSION
 from ...execution.worker_contract import digest
@@ -129,6 +130,7 @@ class NativeECM:
             raise ValueError(f"reference ECM supports B2 up to {MAX_B2}")
 
         self.b1, self.b2 = b1, b2
+        self.entries = 0
         self.lock = threading.Lock()
         budget.consume(0)
         self.ffi, self.lib, self.build = _build()
@@ -157,6 +159,7 @@ class NativeECM:
             if self.lib is not None:
                 self.lib.ref_batch_destroy(self.batch)
                 self.lib.ref_plan_destroy(self.plan)
+                self.plan = self.batch = self.ffi.NULL
                 self.ffi.dlclose(self.lib)
                 self.lib = None
 
@@ -195,6 +198,11 @@ class NativeECM:
         batch = self.batch
         start, initial_saturated = completed, saturated
         work = 0
+        work_ceiling = (
+            budget.policy.pretest_work
+            if isinstance(budget, PretestBudget)
+            else None
+        )
         try:
             budget.consume(0)
             encoded = n.to_bytes((n.bit_length() + 7) // 8, "big")
@@ -212,7 +220,16 @@ class NativeECM:
             with ffi.new("ref_progress *") as progress:
                 while True:
                     budget.consume(0)
-                    status = library.ref_batch_step(batch, 1024, 4, progress)
+                    quantum = 1024
+                    if work_ceiling is not None:
+                        quantum = min(quantum, work_ceiling - budget.used)
+                        if quantum <= 0:
+                            # The stage must hand off before another action.
+                            budget.consume(1)
+                    status = library.ref_batch_step(
+                        batch, quantum, 4, progress
+                    )
+                    self.entries += 1
                     actions = int(progress.actions)
                     if actions < work:
                         raise ArithmeticError(
@@ -227,6 +244,8 @@ class NativeECM:
                             "reference ECM native step failed"
                         )
                     budget.publication()
+                    if isinstance(budget, PretestBudget):
+                        budget.consume(0)
                     current = start + int(progress.completed)
                     saturated_count = initial_saturated + int(
                         progress.saturated

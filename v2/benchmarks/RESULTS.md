@@ -40,6 +40,39 @@ Proceed with retained residue arithmetic and owned batches. Local
 `v2/audit/b4c/CURRENT.md` retains build identities, all outcomes and charges
 including the superseded phase-r1 evaluator stop.
 
+## B4c scalar continuation and batch normalization
+
+The scalar candidate at `98c271db` completed the same seeded eight-curve
+batches as B4a and the reference on the three exposed moduli. Its retained
+stage-one-only time was 4.66/5.70/6.74 ms per curve versus 4.04/4.93/5.67 ms
+for GMP-ECM. Its full curve cost was 14.14/17.02/19.82 ms versus B4a's
+20.54/24.53/28.41 ms and GMP-ECM's 5.97/7.25/8.39 ms. The continuation arms
+use different geometries.
+
+A scoped 80-digit profile attributed 136 of 769 stack observations to cross
+products and the stage-two accumulator in the predominant compiled caller
+path, and another 85 to a giant-point GCD. Those are inclusive stack counts
+from that path. Native allocation stacks retained a 180,224-byte stage-two
+prime vector, a 10,240-byte stage-one vector and 81,920 bytes of batch
+capacity until owner close. PyPy heap traversal shows little CFFI-managed
+retention relative to the interpreter's heap.
+
+Batch-normalized baby and giant points preserve term GCDs when denominators
+are units. Nonunit and leaf recovery use exact native checks. A separate
+counterbalanced comparison of the two B4c builds completed 576 curves with
+zero failure/censor outcomes. Retained complete-curve wall per curve:
+
+| Digits | Cross product | Batch-normalized |
+| --- | ---: | ---: |
+| 60 | 14.33 ms | 10.86 ms |
+| 80 | 17.63 ms | 12.98 ms |
+| 100 | 19.84 ms | 14.29 ms |
+
+The ratios are 0.76/0.74/0.72 for these exposed workloads. Stage-one-only
+controls are within 2.3% of the previous version. This is a scoped incumbent
+comparison without a population or complete-portfolio effect claim. All
+capture, build and clean run charges are in the local B4c tracker.
+
 ## Native SIQS package and automatic admission (25 November 2026)
 
 The implementation is now under `v2/qs`. Fresh eligible SIQS stages prefer the

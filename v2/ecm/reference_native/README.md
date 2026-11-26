@@ -44,9 +44,19 @@ are cooperative. Native workers do not run during cleanup or between calls.
 
 The arithmetic uses [Montgomery reduction](https://doi.org/10.1090/S0025-5718-1985-0777282-X)
 with public GMP limb operations, and [Montgomery x-coordinate formulas](https://doi.org/10.1090/S0025-5718-1987-0866113-7)
-with the project's Suyama and independent ladder controls. The first
-continuation uses projective baby and giant steps with exact replay on a
-saturated product. The cross product detects both signs of each wheel offset.
+with the project's Suyama and independent ladder controls. Continuation uses baby and giant steps with checked batch normalization.
+The affine difference is equivalent to the projective cross product up to a
+unit, and detects both signs of each wheel offset. Saturated products are
+replayed with exact arithmetic.
 Denominator checks can expose additional proper divisors, and recoverable
 exceptional coordinates can change the stage that first exposes a split.
-This standalone search is available through `NativeECM` and the C ABI.
+## Portfolio use
+
+Supply `ReferenceECMExecutor(seed=...)` as the explicit `ecm_executor` to
+`factorize_bounded`. The executor uses the existing manifest's curve
+assignments and releases its native state at the end of each tier. The
+portfolio's usual preprocessing, certainty, checked split and fallback
+logic apply. `run.ecm_execution` records the actual backend and tier
+progress. A portfolio resume requires the same executor seed and numerical
+configuration as the saved call. The executor follows an explicit
+`ECMAllocation` and charges native actions on the shared root ledger.

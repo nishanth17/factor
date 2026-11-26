@@ -46,7 +46,8 @@ collectors and family workers are explicit options; GNFS is roadmap work.
 The package guides below describe the available techniques and configuration.
 
 The [experimental native ECM search](ecm/reference_native/README.md)
-accepts explicit Suyama curve batches through Python and C.
+accepts explicit Suyama curve batches through Python and C and can be selected
+through the portfolio's executor interface.
 
 ## Python usage
 

@@ -59,6 +59,18 @@ class NativeReferenceTests(unittest.TestCase):
             result = owner.run(137 * 1009, [7], budget)
             self.assertEqual((result.factor, result.factor_stage), (137, 2))
 
+    def test_normalized_wheel_finds_factor(self):
+        budget = self.budget()
+        n = 1301 * 1_000_003
+        curve = setup_curve(n, 8)
+        point = scalar_multiply(27720, *curve.point, n, curve.a24)
+        self.assertEqual(gcd(point[1], n), 1)
+        multiple = scalar_multiply(113, *point, n, curve.a24)
+        self.assertEqual(gcd(multiple[1], n), 1301)
+        with NativeECM(11, 550, budget) as owner:
+            result = owner.run(n, [8], budget)
+        self.assertEqual((result.factor, result.factor_stage), (1301, 2))
+
     def test_interruption_preserves_work_and_rejects_changed_stream(self):
         n = 440054034826859056921224347106145832973598799449799064289819
         stream = [5157293332585384241, 5157293332585384241]
