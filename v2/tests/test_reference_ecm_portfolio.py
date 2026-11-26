@@ -1,9 +1,10 @@
 """Preserve the normal portfolio and checkpoint contracts with explicit ECM."""
 
 import unittest
+from dataclasses import replace
 from unittest.mock import patch
 
-from v2.ecm.reference_native.build import BUILD
+from v2.ecm.reference_native.build import BUILD, WIDE_BUILD
 from v2.ecm.reference_native.executor import ReferenceECMExecutor
 from v2.ecm.reference_native.owner import NativeECM
 from v2.execution.allocation import (
@@ -91,3 +92,51 @@ class NativeReferencePortfolioTests(unittest.TestCase):
             completed.ecm_execution["backend"], "reference-native"
         )
         self.assertEqual(completed.result, self.factorize().result)
+
+    @unittest.skipUnless(
+        (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
+    )
+    def test_mixed_continuation_resume_binds_both_builds(self):
+        n = 440054034826859056921224347106145832973598799449799064289819
+        config = replace(CONFIG, ecm_tiers=((11, 47, 1), (2000, 55000, 1)))
+        geometry = ((2000, 55000, 210, 24, "gmp"),)
+        original = NativeECM._run
+
+        def stop_in_wide(owner, number, stream, budget, *args):
+            if owner.polynomial is None:
+                return original(owner, number, stream, budget, *args)
+            budget.cancelled = (
+                lambda: owner.lib.ref_batch_wide_work(owner.batch) > 100
+            )
+            try:
+                return original(owner, number, stream, budget, *args)
+            finally:
+                budget.cancelled = None
+
+        def factorize(tiers=geometry, **options):
+            executor = ReferenceECMExecutor(seed=9, polynomial_tiers=tiers)
+            with Budget(seconds=5, cpu_seconds=5) as budget:
+                return factorize_bounded(
+                    n,
+                    config=config,
+                    budget=budget,
+                    ecm_executor=executor,
+                    **options,
+                )
+
+        with patch.object(NativeECM, "_run", stop_in_wide):
+            stopped = factorize()
+        self.assertEqual(stopped.reason, "cancelled")
+        job = stopped.ecm_execution["jobs"][0]
+        self.assertTrue(job["build"] and job["polynomial_build"])
+        self.assertGreater(job["polynomial_work"], 100)
+        self.assertEqual(job["tier_decisions"][0]["completed"], 1)
+
+        resumed = factorize(checkpoint=stopped.checkpoint)
+        self.assertEqual(resumed.result, factorize().result)
+        self.assertEqual(resumed.result.reconstruct(), n)
+        self.assertGreater(resumed.work_used, stopped.work_used)
+        with self.assertRaises(ValueError):
+            factorize(
+                ((2000, 55000, 210, 23, "gmp"),), checkpoint=stopped.checkpoint
+            )

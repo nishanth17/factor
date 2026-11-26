@@ -24,6 +24,8 @@ def run(
     pretest_seconds,
     pretest_scope,
     workers,
+    ecm_tiers=None,
+    polynomial_tiers=(),
 ):
     """Use the committed preprocessing and the observed SIQS admission path."""
     started, cpu = time.monotonic(), time.process_time()
@@ -38,6 +40,8 @@ def run(
         options = {}
         if arm != "automatic":
             selected = PortfolioConfig().for_input(n)
+            if ecm_tiers is not None:
+                selected = replace(selected, ecm_tiers=ecm_tiers)
             config = replace(
                 selected,
                 ecm_tiers=() if arm == "skip" else selected.ecm_tiers,
@@ -60,7 +64,11 @@ def run(
                     ECMExecutor(seed=seed, settings=WorkerSettings(workers=1))
                 )
             if arm == "b4c":
-                executor = ReferenceECMExecutor(seed=seed, workers=workers)
+                executor = ReferenceECMExecutor(
+                    seed=seed,
+                    workers=workers,
+                    polynomial_tiers=polynomial_tiers,
+                )
             options.update(config=config, ecm_executor=executor)
 
         result = factorize_bounded(n, seed=seed, budget=budget, **options)
@@ -108,11 +116,35 @@ def main():
         "--pretest-scope", choices=("global", "native-siqs"), default="global"
     )
     parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument(
+        "--tier",
+        nargs=3,
+        type=int,
+        action="append",
+        metavar=("B1", "B2", "CURVES"),
+    )
+    parser.add_argument(
+        "--polynomial-tier",
+        nargs=5,
+        action="append",
+        metavar=("B1", "B2", "WHEEL", "BLOCK", "CODEC"),
+    )
     args = parser.parse_args()
     if args.pretest_seconds is not None and args.arm not in ("b4a", "b4c"):
         parser.error("a pretest ceiling requires an explicit ECM arm")
     if args.workers != 1 and args.arm != "b4c":
         parser.error("worker count is explicit for B4c only")
+    if args.tier and args.arm not in ("b4a", "b4c"):
+        parser.error("explicit numerical tiers require B4a or B4c")
+    if args.polynomial_tier and args.arm != "b4c":
+        parser.error("polynomial continuation requires B4c")
+    try:
+        polynomial = tuple(
+            (*map(int, recipe[:4]), recipe[4])
+            for recipe in args.polynomial_tier or ()
+        )
+    except ValueError:
+        parser.error("polynomial B1, B2, wheel and block must be integers")
 
     result = run(
         args.n,
@@ -123,6 +155,8 @@ def main():
         pretest_seconds=args.pretest_seconds,
         pretest_scope=args.pretest_scope,
         workers=args.workers,
+        ecm_tiers=args.tier,
+        polynomial_tiers=polynomial,
     )
     print(
         json.dumps(

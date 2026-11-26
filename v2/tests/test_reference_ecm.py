@@ -104,7 +104,9 @@ class NativeReferenceTests(unittest.TestCase):
             with patch.object(
                 budget, "publication", wraps=budget.publication
             ) as publication:
-                result = owner.run(MISSED_MODULUS, [5157293332585384241], budget)
+                result = owner.run(
+                    MISSED_MODULUS, [5157293332585384241], budget
+                )
             self.assertEqual(result.reason, "curves_exhausted")
             self.assertGreater(owner.entries, 1)
             publication.assert_called_once_with()

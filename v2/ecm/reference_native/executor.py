@@ -5,20 +5,56 @@ import threading
 from ...execution.budget import BudgetExhaustedError
 from ...execution.worker_contract import Manifest, digest, integer
 from ..workers import WorkerRun, arithmetic_options
-from .owner import MAX_B2, MAX_WORKERS, NativeECM
+from .owner import (
+    MAX_B2,
+    MAX_CURVES,
+    MAX_WORKERS,
+    WIDE_CODECS,
+    WIDE_MAX_B1,
+    WIDE_MAX_B2,
+    WIDE_MAX_BITS,
+    NativeECM,
+)
 
 VERSION = "reference-native-portfolio-v2"
+POLYNOMIAL_VERSION = "reference-native-portfolio-polynomial-v1"
 BACKEND = "reference-native"
 
 
 class ReferenceECMExecutor:
     """Use the portfolio's assignment stream and release ECM before handoff."""
 
-    def __init__(self, *, seed=0, workers=1):
+    def __init__(self, *, seed=0, workers=1, polynomial_tiers=()):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
         self.workers = integer(workers, "workers", 1, MAX_WORKERS)
-        self.identity = digest([VERSION, self.seed, self.workers])
+        geometry = {}
+        for b1, b2, wheel, block, codec in polynomial_tiers:
+            b1 = integer(b1, "polynomial B1", 6, WIDE_MAX_B1)
+            b2 = integer(b2, "polynomial B2", b1 + 1, WIDE_MAX_B2)
+            wheel = integer(wheel, "polynomial wheel", 6, min(100_000, b1))
+            block = integer(block, "polynomial block", 1, 8192)
+            if (
+                wheel & 1
+                or not isinstance(codec, str)
+                or codec not in WIDE_CODECS
+            ):
+                raise ValueError("invalid polynomial tier geometry or codec")
+            if (b1, b2) in geometry:
+                raise ValueError("duplicate polynomial tier bounds")
+            geometry[b1, b2] = (wheel, block, codec)
+        self.polynomial_tiers = tuple(sorted(geometry.items()))
+        self.identity = self._identity()
         self.lock = threading.Lock()
+
+    @property
+    def _version(self):
+        return POLYNOMIAL_VERSION if self.polynomial_tiers else VERSION
+
+    def _identity(self):
+        identity = [self._version, self.seed, self.workers]
+        if self.polynomial_tiers:
+            identity.append(self.polynomial_tiers)
+        return digest(identity)
 
     def run(self, n, *, config, budget, lineage="root", checkpoint=None):
         if (
@@ -32,9 +68,20 @@ class ReferenceECMExecutor:
             raise ValueError(
                 "reference ECM requires an odd 3..1024-bit modulus"
             )
-        if any(b2 > MAX_B2 for _, b2, quota in config.ecm_tiers if quota):
-            raise ValueError("reference ECM B2 exceeds the supported range")
-        if self.identity != digest([VERSION, self.seed, self.workers]):
+        polynomial = dict(self.polynomial_tiers)
+        for b1, b2, quota in config.ecm_tiers:
+            if not quota:
+                continue
+            if quota > MAX_CURVES:
+                raise ValueError("reference ECM tier exceeds its curve limit")
+            if (b1, b2) in polynomial:
+                if n.bit_length() > WIDE_MAX_BITS:
+                    raise ValueError("polynomial ECM modulus exceeds 512 bits")
+            elif b2 > MAX_B2:
+                raise ValueError(
+                    "reference ECM B2 requires polynomial geometry"
+                )
+        if self.identity != self._identity():
             raise ValueError("reference ECM executor configuration changed")
         if not self.lock.acquire(blocking=False):
             raise RuntimeError("reference ECM executor is active")
@@ -42,42 +89,67 @@ class ReferenceECMExecutor:
             manifest = Manifest(
                 n, self.seed, lineage, arithmetic_options(config, None)
             )
-            return self._run(manifest, budget, checkpoint)
+            return self._run(manifest, budget, checkpoint, polynomial)
         finally:
             self.lock.release()
 
     def _resume(self, manifest, checkpoint):
         if checkpoint is None:
-            return 0, None, None
+            return 0, None, {}
 
         payload = (
             checkpoint.get("payload") if isinstance(checkpoint, dict) else None
         )
         if (
             not isinstance(payload, dict)
-            or checkpoint.get("version") != VERSION
+            or checkpoint.get("version") != self._version
             or checkpoint.get("digest") != digest(payload)
             or payload.get("manifest") != manifest.identity
         ):
             raise ValueError("reference ECM portfolio checkpoint changed")
         tier = integer(payload.get("tier"), "tier", 0, len(manifest.tiers) - 1)
         search, build = payload.get("search"), payload.get("build")
-        if (
-            search is not None
-            and (not isinstance(search, dict) or not manifest.tiers[tier][2])
-        ) or (build is not None and not isinstance(build, str)):
+        if search is not None and (
+            not isinstance(search, dict) or not manifest.tiers[tier][2]
+        ):
             raise ValueError("invalid reference ECM portfolio progress")
-        return tier, search, build
+        if self.polynomial_tiers:
+            if (
+                payload.get("executor") != self.identity
+                or not isinstance(build, dict)
+                or any(
+                    name not in ("paired", "polynomial")
+                    or not isinstance(value, str)
+                    for name, value in build.items()
+                )
+            ):
+                raise ValueError("invalid reference ECM build history")
+            return tier, search, dict(build)
+        if build is not None and not isinstance(build, str):
+            raise ValueError("invalid reference ECM portfolio progress")
+        return tier, search, {} if build is None else {"paired": build}
 
-    def _run(self, manifest, budget, checkpoint):
-        start_tier, search, build = self._resume(manifest, checkpoint)
+    def _run(self, manifest, budget, checkpoint, polynomial):
+        start_tier, search, builds = self._resume(manifest, checkpoint)
         decisions = []
         native_entries, peak_workers, discarded_actions = 0, 0, 0
+        polynomial_work = 0
         offset = 0
         factor, reason, saved = None, "curves_exhausted", {}
         for tier, (b1, b2, quota) in enumerate(manifest.tiers):
             decision = dict(tier=tier, b1=b1, b2=b2, quota=quota)
             decisions.append(decision)
+            geometry = polynomial.get((b1, b2))
+            family = "paired" if geometry is None else "polynomial"
+            settings = dict(workers=self.workers)
+            if geometry is not None:
+                wheel, block, codec = geometry
+                settings.update(
+                    workers=1,
+                    polynomial=(wheel, block),
+                    polynomial_codec=codec,
+                )
+                decision["polynomial"] = list(geometry)
             first, offset = offset, offset + quota
             if tier < start_tier:
                 decision.update(completed=quota, progress="saved")
@@ -88,12 +160,11 @@ class ReferenceECMExecutor:
 
             try:
                 budget.consume(0)
-                with NativeECM(b1, b2, budget, workers=self.workers) as owner:
-                    if build is not None and owner.build != build:
+                with NativeECM(b1, b2, budget, **settings) as owner:
+                    if owner.build != builds.setdefault(family, owner.build):
                         raise ValueError(
                             "reference ECM portfolio build changed"
                         )
-                    build = owner.build
                     result = owner.run(
                         manifest.n,
                         (
@@ -106,9 +177,10 @@ class ReferenceECMExecutor:
                     native_entries += owner.entries
                     peak_workers = max(peak_workers, owner.peak_workers)
                     discarded_actions += owner.discarded_actions
+                    polynomial_work += owner.polynomial_work
             except BudgetExhaustedError as error:
                 reason = str(error)
-                saved = self._save(manifest, tier, search, build)
+                saved = self._save(manifest, tier, search, builds)
                 decision.update(completed=0, progress="stopped-before-search")
             else:
                 factor, reason = result.factor, result.reason
@@ -119,7 +191,7 @@ class ReferenceECMExecutor:
                 )
                 if result.checkpoint is not None:
                     saved = self._save(
-                        manifest, tier, result.checkpoint, build
+                        manifest, tier, result.checkpoint, builds
                     )
             search = None
 
@@ -132,10 +204,23 @@ class ReferenceECMExecutor:
             actual_workers=peak_workers,
             discarded_actions=discarded_actions,
             native_entries=native_entries,
-            build=None if build is None else {"library_sha256": build},
+            build={"library_sha256": builds["paired"]}
+            if "paired" in builds
+            else None,
             reason="explicit_executor",
             tier_decisions=decisions,
         )
+        if polynomial:
+            if self.workers > 1 and "polynomial" in builds:
+                execution["topology"] = (
+                    "mixed" if "paired" in builds else "scalar"
+                )
+            execution["polynomial_work"] = polynomial_work
+            execution["polynomial_build"] = (
+                {"library_sha256": builds["polynomial"]}
+                if "polynomial" in builds
+                else None
+            )
         return WorkerRun(
             divisor=factor,
             reason=reason,
@@ -144,9 +229,17 @@ class ReferenceECMExecutor:
             resource_stop=budget.stop,
         )
 
-    @staticmethod
-    def _save(manifest, tier, search, build):
+    def _save(self, manifest, tier, search, builds):
         payload = dict(
-            manifest=manifest.identity, tier=tier, search=search, build=build
+            manifest=manifest.identity,
+            tier=tier,
+            search=search,
+            build=dict(builds)
+            if self.polynomial_tiers
+            else builds.get("paired"),
         )
-        return dict(version=VERSION, payload=payload, digest=digest(payload))
+        if self.polynomial_tiers:
+            payload["executor"] = self.identity
+        return dict(
+            version=self._version, payload=payload, digest=digest(payload)
+        )
