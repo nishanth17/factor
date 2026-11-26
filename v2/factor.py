@@ -849,7 +849,10 @@ def main(*, budget=None):
             )
             result = run.result
             if args.verbose and run.qs_execution is not None:
-                print(json.dumps(run.qs_execution, sort_keys=True))
+                print(
+                    "QS execution:",
+                    json.dumps(run.qs_execution, sort_keys=True),
+                )
             if run.resource_stop is not None:
                 print(
                     json.dumps(run.resource_stop, sort_keys=True),
