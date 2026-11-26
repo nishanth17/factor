@@ -105,7 +105,9 @@ ref_team *ref_team_create(unsigned workers)
     for (unsigned i = 0; i < workers; ++i) {
         ref_lane *lane = &team->lanes[i];
         lane->team = team;
-        lane->batch = ref_batch_create();
+        /* The team owns the submitted stream. Each lane borrows one curve
+         * at a time, so its batch needs only one sigma slot. */
+        lane->batch = ref_batch_create_capacity(1);
         if (!lane->batch || pthread_create(&lane->thread, NULL, lane_main, lane)) {
             ref_team_destroy(team);
             return NULL;

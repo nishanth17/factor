@@ -18,6 +18,7 @@ MAX_B2 = 10_000_000
 WIDE_MAX_B1 = 2_000_000
 WIDE_MAX_B2 = 1_000_000_000
 WIDE_MAX_BITS = 512
+WIDE_CODECS = {"gmp": 0, "c": 1, "neon": 2}
 MAX_CURVES = 4096
 MAX_WORKERS = 16
 CHECKPOINT_VERSION = "reference-ecm-scalar-v1"
@@ -37,8 +38,10 @@ unsigned ref_abi(void);
 const char *ref_gmp_version(void);
 ref_plan *ref_plan_create(uint32_t, uint32_t);
 unsigned ref_wide_supported(void);
+unsigned ref_wide_codecs(void);
 int ref_wide_geometry(uint32_t, uint32_t, uint32_t, uint32_t);
-ref_plan *ref_plan_create_wide(uint32_t, uint32_t, uint32_t, uint32_t);
+ref_plan *ref_plan_create_wide_codec(uint32_t, uint32_t, uint32_t, uint32_t,
+                                   unsigned);
 void ref_plan_destroy(ref_plan *);
 ref_batch *ref_batch_create(void);
 void ref_batch_destroy(ref_batch *);
@@ -150,7 +153,16 @@ class NativeECM:
     bounded native slices, including before publishing completed work.
     """
 
-    def __init__(self, b1, b2, budget, *, workers=1, polynomial=None):
+    def __init__(
+        self,
+        b1,
+        b2,
+        budget,
+        *,
+        workers=1,
+        polynomial=None,
+        polynomial_codec="gmp",
+    ):
         require_integer(workers, "ECM workers", 1)
         if workers > MAX_WORKERS:
             raise ValueError(
@@ -158,6 +170,14 @@ class NativeECM:
             )
         require_integer(b1, "B1", 2)
         require_integer(b2, "B2", b1)
+        if (
+            not isinstance(polynomial_codec, str)
+            or polynomial_codec not in WIDE_CODECS
+        ):
+            raise ValueError("unknown polynomial ECM codec")
+        if polynomial is None and polynomial_codec != "gmp":
+            raise ValueError("a polynomial codec requires explicit geometry")
+        codec = WIDE_CODECS[polynomial_codec]
         if polynomial is not None:
             if workers != 1 or b1 > WIDE_MAX_B1 or b2 > WIDE_MAX_B2:
                 raise ValueError("unsupported polynomial ECM configuration")
@@ -173,6 +193,7 @@ class NativeECM:
 
         self.b1, self.b2, self.workers = b1, b2, workers
         self.polynomial = polynomial
+        self.polynomial_codec = polynomial_codec
         self.entries = 0
         self.peak_workers = self.discarded_actions = 0
         self.polynomial_work = 0
@@ -195,7 +216,13 @@ class NativeECM:
             else:
                 if self.lib.ref_wide_geometry(b1, b2, wheel, block):
                     raise ValueError("invalid polynomial ECM geometry")
-                self.plan = self.lib.ref_plan_create_wide(b1, b2, wheel, block)
+                if not self.lib.ref_wide_codecs() & (1 << codec):
+                    raise BackendUnavailableError(
+                        "polynomial ECM codec is unavailable"
+                    )
+                self.plan = self.lib.ref_plan_create_wide_codec(
+                    b1, b2, wheel, block, codec
+                )
             if self.plan == self.ffi.NULL:
                 raise MemoryError("reference ECM plan allocation failed")
             self.batch = (
@@ -257,6 +284,8 @@ class NativeECM:
             )
             if self.polynomial is not None:
                 identity["polynomial"] = list(self.polynomial)
+                if self.polynomial_codec != "gmp":
+                    identity["polynomial_codec"] = self.polynomial_codec
             completed, saturated = (0, 0)
             if checkpoint is not None:
                 completed, saturated = _restore(checkpoint, identity, budget)

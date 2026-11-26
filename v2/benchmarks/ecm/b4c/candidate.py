@@ -18,6 +18,9 @@ def main():
     parser.add_argument(
         "--polynomial", nargs=2, type=int, metavar=("WHEEL", "BLOCK")
     )
+    parser.add_argument(
+        "--polynomial-codec", choices=("gmp", "c", "neon"), default="gmp"
+    )
     args = parser.parse_args()
     if not 1 <= args.curves <= 4096:
         parser.error("expected 1..4096 curves per batch")
@@ -31,6 +34,7 @@ def main():
             budget,
             workers=args.workers,
             polynomial=tuple(args.polynomial) if args.polynomial else None,
+            polynomial_codec=args.polynomial_codec,
         ) as owner:
             print(json.dumps({"owner_setup": time.monotonic() - started}))
             for line in sys.stdin:

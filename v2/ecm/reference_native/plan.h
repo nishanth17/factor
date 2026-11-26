@@ -20,6 +20,7 @@ struct ref_plan {
     uint32_t *two;  /* Prime plus REF_PAIR_BIT if its reflection is covered. */
     size_t one_count, two_count;
     uint32_t b1, wide_b2, wheel, block;
+    unsigned codec;
 };
 
 static inline uint32_t ref_wheel_center(uint32_t prime)

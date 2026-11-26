@@ -4,6 +4,11 @@
 
 #include "../polynomial_native/f3.h"
 
+unsigned ref_wide_codecs(void)
+{
+    return 1u | (f3_simd_capabilities() << 1);
+}
+
 static int should_stop(void *opaque)
 {
     ref_batch *batch = opaque;
@@ -30,9 +35,12 @@ ref_status ref_wide_begin(ref_batch *batch)
         if (!batch->wide) {
             return REF_ECM_ALLOCATION;
         }
-        if (f3_poll_mode(batch->wide, 1) != F3_OK) {
+        if (f3_poll_mode(batch->wide, 1) != F3_OK ||
+            f3_execution(batch->wide, plan->codec) != F3_OK) {
+            ref_wide_release(batch);
             return REF_ECM_ERROR;
         }
+        batch->wide_codec = plan->codec;
     }
 
     mpz_ptr temporary = batch->scratch[0];

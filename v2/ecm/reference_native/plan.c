@@ -127,10 +127,19 @@ int ref_wide_geometry(uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block)
     return phi / 2 <= 8192 && block <= phi / 2 ? 0 : -1;
 }
 
-ref_plan *ref_plan_create_wide(uint32_t b1, uint32_t b2,
-                              uint32_t wheel, uint32_t block)
+#ifndef REF_WITH_POLYNOMIAL
+unsigned ref_wide_codecs(void)
 {
-    if (ref_wide_geometry(b1, b2, wheel, block)) {
+    return 0;
+}
+#endif
+
+ref_plan *ref_plan_create_wide_codec(uint32_t b1, uint32_t b2,
+                                    uint32_t wheel, uint32_t block,
+                                    unsigned codec)
+{
+    if (ref_wide_geometry(b1, b2, wheel, block) || codec > 2 ||
+        !(ref_wide_codecs() & (1u << codec))) {
         return NULL;
     }
 
@@ -140,6 +149,13 @@ ref_plan *ref_plan_create_wide(uint32_t b1, uint32_t b2,
         plan->wide_b2 = b2;
         plan->wheel = wheel;
         plan->block = block;
+        plan->codec = codec;
     }
     return plan;
+}
+
+ref_plan *ref_plan_create_wide(uint32_t b1, uint32_t b2,
+                              uint32_t wheel, uint32_t block)
+{
+    return ref_plan_create_wide_codec(b1, b2, wheel, block, 0);
 }

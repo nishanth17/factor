@@ -35,9 +35,14 @@ ref_plan *ref_plan_create(uint32_t b1, uint32_t b2);
  * preparation, block processing, recovery or finalization. A stop retains
  * incurred work and the completed curve prefix. */
 unsigned ref_wide_supported(void);
+/* Bit i indicates availability of codec i: GMP, C limbs, or NEON limbs. */
+unsigned ref_wide_codecs(void);
 int ref_wide_geometry(uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block);
 ref_plan *ref_plan_create_wide(uint32_t b1, uint32_t b2,
                               uint32_t wheel, uint32_t block);
+ref_plan *ref_plan_create_wide_codec(uint32_t b1, uint32_t b2,
+                                    uint32_t wheel, uint32_t block,
+                                    unsigned codec);
 void ref_plan_destroy(ref_plan *plan);
 ref_batch *ref_batch_create(void);
 void ref_batch_destroy(ref_batch *batch);

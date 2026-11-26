@@ -83,6 +83,9 @@ as `polynomial_work`. On checkpoint resume, an unfinished curve restarts
 and the input, geometry, build and completed prefix remain bound. The
 wide image retains scratch for repeated curves on one modulus, releases
 it on a modulus change and closes it on owner exit.
+Use `polynomial_codec="c"` or `polynomial_codec="neon"` to select an
+available F3 limb codec explicitly. The default `"gmp"` uses GMP's byte
+codec. The selected codec is bound to a saved search.
 
 ## Portfolio use
 

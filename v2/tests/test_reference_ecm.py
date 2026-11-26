@@ -9,7 +9,7 @@ from pathlib import Path
 
 from v2.ecm.core import scalar_multiply, setup_curve
 from v2.ecm.reference_native.build import BUILD, WIDE_BUILD
-from v2.ecm.reference_native.owner import NativeECM
+from v2.ecm.reference_native.owner import WIDE_CODECS, NativeECM
 from v2.execution.budget import Budget
 
 FIXTURES = (
@@ -129,6 +129,27 @@ class NativeReferenceTests(unittest.TestCase):
     (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
 )
 class NativePolynomialECMTests(unittest.TestCase):
+    def test_polynomial_codecs_preserve_search_outcome(self):
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            with NativeECM(11, 47, budget, polynomial=(6, 1)) as owner:
+                available = owner.lib.ref_wide_codecs()
+                baseline = owner.run(137 * 1009, [7], budget)
+
+            for codec, mode in WIDE_CODECS.items():
+                if codec == "gmp" or not available & (1 << mode):
+                    continue
+                with self.subTest(codec=codec):
+                    with NativeECM(
+                        11,
+                        47,
+                        budget,
+                        polynomial=(6, 1),
+                        polynomial_codec=codec,
+                    ) as owner:
+                        self.assertEqual(
+                            owner.run(137 * 1009, [7], budget), baseline
+                        )
+
     def test_polynomial_rebinds_and_returns_proper_stage_two_factor(self):
         with Budget(seconds=5, cpu_seconds=5) as budget:
             with NativeECM(11, 47, budget, polynomial=(6, 1)) as owner:

@@ -24,9 +24,9 @@ def prime(digits, generator):
     raise RuntimeError("bounded prime sampling exhausted")
 
 
-def generate():
+def generate(*, seed=SEED):
     """Cross modulus length and the latent smaller-factor length."""
-    generator = random.Random(SEED)
+    generator = random.Random(seed)
     cases = []
     for digits in (60, 80, 100):
         for smaller in (20, 25, 30):
@@ -52,7 +52,7 @@ def generate():
                 )
     return dict(
         schema="b4c-independent-strata-v1",
-        seed=SEED,
+        seed=seed,
         primality_rounds=ROUNDS,
         fixtures=cases,
     )
@@ -61,9 +61,10 @@ def generate():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--seed", type=int, default=SEED)
     args = parser.parse_args()
     with args.output.open("x") as stream:
-        json.dump(generate(), stream, indent=2)
+        json.dump(generate(seed=args.seed), stream, indent=2)
         stream.write("\n")
 
 

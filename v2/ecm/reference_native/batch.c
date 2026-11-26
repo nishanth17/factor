@@ -4,10 +4,14 @@
 #include <string.h>
 #include <time.h>
 
-ref_batch *ref_batch_create(void)
+ref_batch *ref_batch_create_capacity(size_t capacity)
 {
-    ref_batch *batch = calloc(1, sizeof(*batch));
+    if (!capacity || capacity > REF_MAX_CURVES) {
+        return NULL;
+    }
+    ref_batch *batch = calloc(1, sizeof(*batch) + capacity * sizeof(uint64_t));
     if (batch) {
+        batch->sigma_capacity = capacity;
         mpz_init(batch->n);
         mpz_init(batch->factor);
         for (unsigned i = 0; i < sizeof(batch->scratch) / sizeof(*batch->scratch); ++i) {
@@ -17,6 +21,11 @@ ref_batch *ref_batch_create(void)
         batch->status = REF_ECM_ERROR;
     }
     return batch;
+}
+
+ref_batch *ref_batch_create(void)
+{
+    return ref_batch_create_capacity(REF_MAX_CURVES);
 }
 
 void ref_batch_destroy(ref_batch *batch)
@@ -56,7 +65,7 @@ int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
                     const uint64_t *sigmas, size_t count)
 {
     if (!batch || batch->status == REF_ECM_MORE || !plan || !n || !sigmas ||
-        count == 0 || count > REF_MAX_CURVES) {
+        count == 0 || count > batch->sigma_capacity) {
         return -1;
     }
     for (size_t i = 0; i < count; ++i) {
@@ -72,7 +81,8 @@ int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
     }
 
 #ifdef REF_WITH_POLYNOMIAL
-    if (batch->wide && (!plan->wheel || mpz_cmp(batch->n, n) != 0)) {
+    if (batch->wide && (!plan->wheel || plan->codec != batch->wide_codec ||
+                        mpz_cmp(batch->n, n) != 0)) {
         ref_wide_release(batch);
     }
 #endif

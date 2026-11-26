@@ -59,6 +59,28 @@ The 100-digit control retained a 90-digit cofactor under its original
 configuration without SIQS. These are single-input screens. Retain
 explicit ceilings while measuring broader survivor and factor-size strata.
 
+## B4c fresh first-factor and polynomial codec screens
+
+On six fresh moduli per smaller-factor band, the 24-curve searches find
+four 20-digit factors at B1=25000/B2=5000000 and one 25-digit factor at
+B1=250000/B2=130000000. Both the B4c and pinned GMP-ECM arms find the same
+proper divisors at the same assigned curves. They complete 108 and 134
+curves per arm across those panels. The reference commands ran separately
+after a probe option mismatch, so timing is a separate-session observation.
+The screened hits price two specific recipes and give limited evidence
+about yield across the full factor-size distribution.
+
+At the wide bound, exact complete four-curve batches from the native
+owner with fresh 80/100-digit moduli have retained median wall times
+of 320/388 ms per curve with GMP packing, 289/352 ms with the C limb
+codec and 286/355 ms with the NEON limb codec. The codecs preserve
+outcomes and incurred work. Both remain explicit selections.
+
+One-curve pthread lane backing lowers each M4 allocation class from
+98,304 to 65,536 bytes. Eight lanes require 256 KiB less backing, with
+unchanged issued and completed actions. The short wall measurements leave
+thread timing effects unresolved.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar
