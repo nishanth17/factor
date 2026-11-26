@@ -21,6 +21,12 @@ the forward and inverse powers. Work completed over each transform
 prime stays charged if the curve stops. The published polynomial work
 counter includes the incurred transforms, projections and per-prime accumulation.
 
+The RNS owner also stores each retained baby-tree level in one coefficient
+buffer with read-only GMP views. The views borrow the level's fixed-width
+limb slots and share a constant for each monic leading term. Root-only
+giant trees use their existing storage. The owner releases the views and
+limb buffers together. Logical tree copies retain their polynomial charge.
+
 Regenerate the certified table with
 `pypy3 -m v2.ecm.polynomial_native.generate_rns_basis`. Pass `--check`
 to verify the checked-in header.

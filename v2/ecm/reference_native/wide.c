@@ -37,6 +37,8 @@ ref_status ref_wide_begin(ref_batch *batch)
             .evaluation = direct,
             .middle_cutoff = 32,
             .decode_window = direct,
+            .tree_layout = plan->codec == REF_WIDE_RNS ?
+                F3_TREE_COMPACT : F3_TREE_NESTED,
         };
         batch->wide = f3_create(bytes[0], width, &options, should_stop, batch);
         if (!batch->wide) {

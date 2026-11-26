@@ -29,6 +29,7 @@ enum {
     F3_REMAINDER = 4, F3_EVALUATE = 5, F3_NEGATE = 6
 };
 
+enum { F3_TREE_NESTED = 0, F3_TREE_FLAT, F3_TREE_COMPACT };
 enum { F3_DIRECT_MODE = 6, F3_RNS_MODE };
 
 unsigned f3_abi(void);

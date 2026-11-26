@@ -20,6 +20,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   radix has enough headroom. Keep the canonical point boundary.
 - Share forward and inverse RNS powers within each prime's table. Preserve
   the paid native curve progress in portfolio handoff receipts.
+- Store retained baby-tree coefficients in shared level buffers in the
+  explicit RNS codec, with the same search and polynomial work receipts.
 - Allow explicit ECM time/work ceilings for cofactors with a configured
   native SIQS route. Record complete outcomes and admission in the
   portfolio receipt.

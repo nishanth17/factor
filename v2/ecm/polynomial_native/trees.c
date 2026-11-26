@@ -5,12 +5,16 @@
 typedef struct {
     f3_poly coefficients, *nodes;
     size_t *offsets, node_capacity, offset_capacity, count;
+    mpz_t *views;
+    mp_limb_t *limbs;
+    size_t view_capacity, limb_capacity;
 } level;
 
 struct f3_tree {
     level levels[15];
     size_t depth, degree;
-    int flat, retained;
+    unsigned layout;
+    int retained;
     f3_poly root_view;
 };
 
@@ -18,11 +22,44 @@ static f3_poly view(f3_tree *tree, size_t height, size_t index)
 {
     level *value = &tree->levels[height];
     f3_poly result;
-    if (!tree->flat) return value->nodes[index];
-    result.v = value->coefficients.v + value->offsets[index];
+    if (tree->layout == F3_TREE_NESTED) return value->nodes[index];
+    mpz_t *coefficients = tree->layout == F3_TREE_COMPACT ?
+        value->views : value->coefficients.v;
+    result.v = coefficients + value->offsets[index];
     result.length = value->offsets[index + 1] - value->offsets[index];
     result.capacity = 0;
     return result;
+}
+
+static int prepare_compact(f3_context *c, level *value, size_t nodes,
+                            size_t degree)
+{
+    /* One modulus bounds every coefficient's limb count. Each monic
+     * node contributes one additional view for its leading one. */
+    size_t terms = degree + nodes;
+    size_t words = degree * mpz_size(c->n);
+    if (terms <= value->view_capacity && words <= value->limb_capacity) {
+        return F3_OK;
+    }
+    if (terms < value->view_capacity) terms = value->view_capacity;
+    if (words < value->limb_capacity) words = value->limb_capacity;
+
+    mpz_t *views = f3_allocate(c, terms, sizeof(*views));
+    if (!views) return c->error;
+    mp_limb_t *limbs = f3_allocate(c, words, sizeof(*limbs));
+    if (!limbs) {
+        free(views);
+        return c->error;
+    }
+
+    /* This level is about to be rebuilt, with no reads from its old limbs. */
+    free(value->views);
+    free(value->limbs);
+    value->views = views;
+    value->limbs = limbs;
+    value->view_capacity = terms;
+    value->limb_capacity = words;
+    return F3_OK;
 }
 
 static int prepare_level(f3_context *c, f3_tree *tree, size_t height,
@@ -31,14 +68,18 @@ static int prepare_level(f3_context *c, f3_tree *tree, size_t height,
     level *value = &tree->levels[height];
     f3_poly *polynomials;
     size_t *offsets;
-    if (tree->flat) {
+    if (tree->layout != F3_TREE_NESTED) {
         if (value->offset_capacity < nodes + 1) {
             offsets = f3_allocate(c, nodes + 1, sizeof(size_t));
             if (!offsets) return c->error;
             free(value->offsets); value->offsets = offsets;
             value->offset_capacity = nodes + 1;
         }
-        if (f3_resize(c, &value->coefficients, degree + nodes)) return c->error;
+        if (tree->layout == F3_TREE_COMPACT) {
+            if (prepare_compact(c, value, nodes, degree)) return c->error;
+        } else if (f3_resize(c, &value->coefficients, degree + nodes)) {
+            return c->error;
+        }
     } else if (value->node_capacity < nodes) {
         polynomials = f3_allocate(c, nodes, sizeof(f3_poly));
         if (!polynomials) return c->error;
@@ -50,14 +91,50 @@ static int prepare_level(f3_context *c, f3_tree *tree, size_t height,
     return F3_OK;
 }
 
+static int store_compact(f3_context *c, level *value, size_t index,
+                         const f3_poly *p, size_t offset)
+{
+    static const mp_limb_t one = 1;
+    size_t width = mpz_size(c->n), length = p->length;
+    if (!length || offset < index || offset > value->view_capacity ||
+        length > value->view_capacity - offset ||
+        offset - index + length - 1 > value->limb_capacity / width ||
+        mpz_cmp_ui(p->v[length - 1], 1) != 0) {
+        return c->error = F3_INVALID;
+    }
+
+    /* Earlier leading ones each consume one view and no limb slot.
+     * The views are read-only inputs and borrow the enclosing level. */
+    mp_limb_t *slot = value->limbs + (offset - index) * width;
+    for (size_t j = 0; j + 1 < length; ++j, slot += width) {
+        size_t used = mpz_size(p->v[j]);
+        if (used > width || mpz_sgn(p->v[j]) < 0) {
+            return c->error = F3_INVALID;
+        }
+        if (used) memcpy(slot, mpz_limbs_read(p->v[j]), used * sizeof(*slot));
+        else *slot = 0;
+        mpz_roinit_n(value->views[offset + j], slot, (mp_size_t)used);
+    }
+    mpz_roinit_n(value->views[offset + length - 1], &one, 1);
+    c->counts[C_COPY] += length;
+    c->counts[C_WORK] += length;
+    return F3_OK;
+}
+
 static int store(f3_context *c, f3_tree *tree, size_t height,
                   size_t index, const f3_poly *p, size_t *offset)
 {
     level *value = &tree->levels[height];
     size_t i;
-    if (!tree->flat) return f3_copy(c, &value->nodes[index], p);
+    if (tree->layout == F3_TREE_NESTED) return f3_copy(c, &value->nodes[index], p);
     value->offsets[index] = *offset;
-    for (i = 0; i < p->length; i++) mpz_set(value->coefficients.v[*offset + i], p->v[i]);
+    if (tree->layout == F3_TREE_COMPACT) {
+        if (store_compact(c, value, index, p, *offset)) return c->error;
+    } else {
+        for (i = 0; i < p->length; i++) {
+            mpz_set(value->coefficients.v[*offset + i], p->v[i]);
+        }
+    }
     *offset += p->length;
     value->offsets[index + 1] = *offset;
     return F3_OK;
@@ -68,6 +145,17 @@ static void clear_nodes(level *value)
     size_t i;
     for (i = 0; i < value->node_capacity; i++) f3_clear(&value->nodes[i]);
     value->count = 0;
+}
+
+static void clear_level(level *value)
+{
+    clear_nodes(value);
+    f3_clear(&value->coefficients);
+    free(value->nodes);
+    free(value->offsets);
+    free(value->views);
+    free(value->limbs);
+    *value = (level){0};
 }
 
 static int root_only(f3_context *c, f3_tree *tree, const f3_poly *roots,
@@ -83,7 +171,7 @@ static int root_only(f3_context *c, f3_tree *tree, const f3_poly *roots,
         clear_nodes(&tree->levels[i]);
         f3_clear(&tree->levels[i].coefficients);
     }
-    if (!tree->flat) {
+    if (tree->layout == F3_TREE_NESTED) {
         clear_nodes(&tree->levels[0]); clear_nodes(&tree->levels[1]);
     }
     if (prepare_level(c, tree, 0, count, roots->length)) return c->error;
@@ -112,7 +200,7 @@ static int root_only(f3_context *c, f3_tree *tree, const f3_poly *roots,
             if (store(c, tree, destination, i / 2, product, &offset)) return c->error;
             c->counts[C_TREE]++;
         }
-        if (!tree->flat) clear_nodes(&tree->levels[source]);
+        if (tree->layout == F3_TREE_NESTED) clear_nodes(&tree->levels[source]);
         source = destination; count = (count + 1) / 2;
     }
     tree->depth = source + 1;
@@ -133,7 +221,14 @@ static int f3_build_tree_body(f3_context *c, f3_tree **owner,
         if (!tree) return c->error;
         *owner = tree;
     }
-    tree->flat = c->options.tree_layout != 0;
+    unsigned layout = c->options.tree_layout;
+    if (!retain && layout == F3_TREE_COMPACT) layout = F3_TREE_NESTED;
+    if (tree->layout != layout) {
+        /* A standalone evaluator and continuation may reuse this owner
+         * with different lifetime requirements for the working tree. */
+        for (i = 0; i < 15; ++i) clear_level(&tree->levels[i]);
+        tree->layout = layout;
+    }
     tree->degree = roots->length;
     tree->retained = retain || roots->length == 1;
     if (!(product = f3_temp(c, 2))) goto done;
@@ -194,6 +289,8 @@ uint64_t f3_tree_bytes(const f3_tree *tree)
         const level *value = &tree->levels[i];
         total += value->node_capacity * sizeof(f3_poly) +
             value->offset_capacity * sizeof(size_t) +
+            value->view_capacity * sizeof(*value->views) +
+            value->limb_capacity * sizeof(*value->limbs) +
             f3_poly_bytes(&value->coefficients);
         for (j = 0; j < value->node_capacity; j++)
             total += f3_poly_bytes(&value->nodes[j]);
@@ -203,14 +300,8 @@ uint64_t f3_tree_bytes(const f3_tree *tree)
 
 void f3_clear_tree(f3_tree *tree)
 {
-    size_t i, j;
     if (!tree) return;
-    for (i = 0; i < 15; i++) {
-        for (j = 0; j < tree->levels[i].node_capacity; j++) f3_clear(&tree->levels[i].nodes[j]);
-        free(tree->levels[i].nodes);
-        free(tree->levels[i].offsets);
-        f3_clear(&tree->levels[i].coefficients);
-    }
+    for (size_t i = 0; i < 15; ++i) clear_level(&tree->levels[i]);
     free(tree);
 }
 

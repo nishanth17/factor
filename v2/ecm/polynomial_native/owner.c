@@ -189,7 +189,7 @@ static int valid_options(const f3_options *o)
     size_t i;
     for (i = 0; i < sizeof(values) / sizeof(values[0]); i++) if (values[i] > 1) return 0;
     return o->evaluation <= 1 && o->products <= 2 && o->packing <= 3 &&
-        o->tree_layout <= 1 && o->evaluation_block_size <= 8192 &&
+        o->tree_layout <= F3_TREE_COMPACT && o->evaluation_block_size <= 8192 &&
         o->middle_cutoff >= 8 && o->middle_cutoff <= 256 &&
         (o->products || o->middle_cutoff == 32) && o->packed_cache_bytes <= 64 * 1024 * 1024;
 }

@@ -431,6 +431,70 @@ For the new 48-digit child, times are 0.36, 0.18 and 0.25 s,
 respectively. Other inputs show mixed effects and a single
 ceiling does not follow from these samples.
 
+## B4c current complete calls against pinned GMP-ECM
+
+The integrated PRAC/RNS engine on 1054d9ea and pinned GMP-ECM 7.0.7
+exhaust eight shared Suyama curve assignments at each width. At B1=1
+million and B2=800 million, single-worker wall times in 60/80/100-digit
+order are 3.91/5.64/6.13 s for B4c and 4.58/5.34/6.22 s for GMP-ECM.
+Four B4c lanes take 1.26/2.07/2.05 s using 4.38/6.38/7.48 CPU s.
+Four independent GMP-ECM processes take 1.20/1.66/1.97 s using
+4.76/6.55/7.81 CPU s. The degree-one stage-two rectangles differ.
+These single matched launches do not isolate the source of the
+elapsed-time spread.
+
+The reference-only whole-portfolio comparison uses 1fd66f1b for both
+arms, with common preprocessing, Suyama sigma streams, nominal ECM
+bounds, and native SIQS fallback. Both finish the 60- and 80-digit
+roots through native SIQS after 140 ECM misses. Both find the same
+30-digit factor of one 100-digit input on wide curve 36. The other
+100-digit input retains its unresolved cofactor after the full
+64-curve wide quota. Four ECM workers are used only in the wide tier.
+Every input reconstructs.
+
+| Root | Outcome | B4c wall / CPU s | GMP-ECM wall / CPU s |
+| --- | --- | ---: | ---: |
+| 60 digits | Complete through native SIQS | 1.09 / 1.72 | 1.22 / 1.61 |
+| 80 digits | Complete through native SIQS | 8.40 / 67.56 | 8.15 / 64.86 |
+| 100 digits | Complete on wide curve 36 | 10.12 / 35.28 | 9.95 / 36.91 |
+| 100 digits | Exhausted at 64 wide curves | 17.89 / 62.77 | 17.20 / 65.71 |
+
+The reference-only adapter drains its processes before SIQS and
+bills final child CPU. These four pairs give scoped costs and
+outcomes. The 60-digit Factor control was carried forward when the
+first reference adapter failed before entering ECM.
+
+A fresh eight-curve panel lets the reference choose its continuation
+degree, with Suyama inputs and nominal bounds held fixed. With the
+cubic continuation at 1M/800M, one-worker B4c and reference walls
+are 5.76/5.42 s at 80 digits and 6.01/6.36 s at 100. Four-worker
+wall/CPU pairs are 1.72/5.67 versus 1.55/6.03 s at 80 digits and
+1.84/6.79 versus 1.85/7.34 s at 100. All curves exhaust.
+
+A separate 80-digit B4c trace attributes about 10% of four-lane
+capacity to dispatch startup and idle lanes around slice barriers.
+Letting polled lanes spend their full action quantum lowers the
+fixed deep 80-digit batch from 1.61–1.86 to 1.36–1.42 s across
+two pairs. In paired full calls, the 100-digit success moves
+9.85 to 9.12 wall s with more CPU, while the 64-curve miss takes
+16.02 s in both arms with more CPU in the candidate. The current
+scheduler is retained.
+
+## B4c compact retained RNS tree
+
+In a separate four-lane capture at 80 digits and 1M/800M, compact
+retained storage reduces attributed native live bytes from 90.77
+to 86.30 MB. The reduction is in the baby-tree owner. Native
+allocations are released on close in both arms.
+
+The integrated implementation counts the same polynomial stores.
+Matched tests cover allocation failure, uneven tree sizes and exact
+evaluation. Four-worker fixed batches preserve search outcomes and
+paid work. Complete elapsed results vary. A fresh 100-digit shallow
+panel shows serial wall times within 0.7% and three of four
+four-worker pairs within 1%, with one slower compact launch. This
+change targets retained memory in the explicit RNS codec.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

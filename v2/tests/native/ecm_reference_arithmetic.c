@@ -467,6 +467,46 @@ static void test_direct_polynomial_evaluation(void)
     f3_destroy(context);
 }
 
+static void test_compact_polynomial_tree(void)
+{
+    enum { COEFFICIENTS = 55, ROOTS = 93, MODULUS = 35 };
+    unsigned char n = MODULUS, input[COEFFICIENTS], roots[ROOTS];
+    unsigned char expected[ROOTS], actual[ROOTS];
+    const size_t sizes[] = {31, 93, 1, 93};
+    f3_options options = {.evaluation = 1, .middle_cutoff = 32};
+    f3_context *nested = f3_create(&n, 1, &options, NULL, NULL);
+    options.tree_layout = F3_TREE_COMPACT;
+    f3_context *compact = f3_create(&n, 1, &options, NULL, NULL);
+    assert(nested && compact);
+
+    for (size_t i = 0; i < COEFFICIENTS; ++i) input[i] = (i * i + 9 * i) % MODULUS;
+    for (size_t i = 0; i < ROOTS; ++i) roots[i] = (i * i + 6 * i) % MODULUS;
+
+    assert(f3_fail_allocation(compact, 20) == F3_OK);
+    assert(f3_polynomial(compact, F3_EVALUATE, input, COEFFICIENTS,
+                         roots, ROOTS, 0, 0) == F3_ALLOC);
+    assert(f3_output_count(compact) == 0);
+    assert(f3_fail_allocation(compact, 0) == F3_OK);
+
+    /* Rebind a partially allocated tree through uneven and singleton sizes. */
+    for (size_t i = 0; i < sizeof(sizes) / sizeof(*sizes); ++i) {
+        size_t count = sizes[i];
+        uint64_t nested_start = f3_counter(nested, C_WORK);
+        uint64_t compact_start = f3_counter(compact, C_WORK);
+        assert(f3_polynomial(nested, F3_EVALUATE, input, COEFFICIENTS,
+                             roots, count, 0, 0) == F3_OK);
+        assert(f3_polynomial(compact, F3_EVALUATE, input, COEFFICIENTS,
+                             roots, count, 0, 0) == F3_OK);
+        assert(f3_counter(nested, C_WORK) - nested_start ==
+               f3_counter(compact, C_WORK) - compact_start);
+        assert(f3_output(nested, expected, count) == F3_OK);
+        assert(f3_output(compact, actual, count) == F3_OK);
+        assert(memcmp(expected, actual, count) == 0);
+    }
+    f3_destroy(compact);
+    f3_destroy(nested);
+}
+
 typedef struct {
     f3_context *context;
     uint64_t after;
@@ -668,6 +708,7 @@ int main(void)
 #ifdef REF_WITH_POLYNOMIAL
     test_direct_polynomial_inverse();
     test_direct_polynomial_evaluation();
+    test_compact_polynomial_tree();
     test_rns_polynomial_window();
     test_dickson_continuation();
     test_wide_batch();
