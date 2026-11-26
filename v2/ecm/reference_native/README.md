@@ -115,6 +115,8 @@ it on a modulus change and closes it on owner exit.
 Use `polynomial_codec="c"`, `"neon"` or `"direct"` to select an
 available F3 limb codec explicitly. Direct mode reads and writes packed
 coefficient slots in little-endian, nail-free 64-bit GMP limb arrays.
+The ordinary packed product uses one reusable integer to reduce each
+slot directly into the canonical polynomial output.
 The default `"gmp"` uses GMP's byte codec. The selected codec is bound
 to a saved search.
 

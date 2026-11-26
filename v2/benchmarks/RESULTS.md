@@ -174,6 +174,13 @@ parameters per modulus and two launches per cell. The new codec
 changes representation transport only and leaves numerical defaults
 unchanged.
 
+Reducing ordinary packed slots through one reusable integer lowers
+native live allocations attributed to the polynomial image from
+29.13 MB to 25.97 MB after two 80-digit misses at B2=800 million.
+The capture includes product trees and arithmetic scratch. Both
+owners release the native allocations on close. Fixed-work timings
+are within 1% across the three measured widths at 130 and 800 million.
+
 ## B4c deep 30-digit factors and fixed-point parameter 2
 
 At B1=1 million and B2=800 million, the direct polynomial codec and

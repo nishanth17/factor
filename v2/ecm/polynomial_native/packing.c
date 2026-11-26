@@ -194,6 +194,49 @@ static int packed_multiply(f3_context *c, mpz_t out, const mpz_t a, const mpz_t 
     return f3_check(c);
 }
 
+static int load_limb_slot(f3_context *c, mpz_ptr out,
+                           const unsigned char *source, size_t available,
+                           size_t slot, size_t index)
+{
+    size_t offset = slot * index;
+    size_t width = offset < available ? available - offset : 0;
+    if (width > slot) width = slot;
+    return f3_load_bytes(c, out, width ? source + offset : NULL, width, 0);
+}
+
+static int reduce_limb_slots(f3_context *c, f3_poly *out, mpz_srcptr value,
+                              mpz_ptr digit, size_t slot, size_t count,
+                              size_t start, size_t stop)
+{
+    if (start > stop || (c->options.decode_window && start > count) ||
+        mpz_sgn(value) < 0 ||
+        (mpz_sgn(value) && mpz_sizeinbase(value, 2) > 8 * slot * count)) {
+        return c->error = F3_INVALID;
+    }
+    if (f3_resize(c, out, stop - start)) return c->error;
+
+    /* The packed product lives for the entire decode. Reduce each slot
+     * through a single scratch integer into the canonical output owners. */
+    const unsigned char *source = (const unsigned char *)mpz_limbs_read(value);
+    size_t available = mpz_size(value) * sizeof(mp_limb_t);
+    size_t end = stop < count ? stop : count;
+    size_t first_digit = c->options.decode_window ? start : 0;
+    size_t last_digit = c->options.decode_window ? end : count;
+    for (size_t i = first_digit; i < last_digit; ++i) {
+        if (load_limb_slot(c, digit, source, available, slot, i)) return c->error;
+        if (i >= start && i < stop) {
+            mpz_mod(out->v[i - start], digit, c->n);
+        }
+    }
+    for (size_t i = end < start ? start : end; i < stop; ++i) {
+        mpz_set_ui(out->v[i - start], 0);
+    }
+    c->counts[C_UNPACK_BYTES] += slot * count;
+    c->counts[C_DECODE] += last_digit - first_digit;
+    c->counts[C_WORK] += last_digit - first_digit + stop - start;
+    return F3_OK;
+}
+
 static int digit_window(f3_context *c, f3_poly *out, const mpz_t value,
                          size_t slot, size_t count, size_t start, size_t stop)
 {
@@ -208,11 +251,9 @@ static int digit_window(f3_context *c, f3_poly *out, const mpz_t value,
         size_t available = mpz_size(value) * sizeof(mp_limb_t);
         if (f3_resize(c, out, stop - start)) return c->error;
         for (i = start; i < stop; ++i) {
-            size_t offset = slot * i;
-            size_t width = offset < available ? available - offset : 0;
-            if (width > slot) width = slot;
-            if (f3_load_bytes(c, out->v[i - start],
-                              width ? source + offset : NULL, width, 0)) return c->error;
+            if (load_limb_slot(c, out->v[i - start], source, available, slot, i)) {
+                return c->error;
+            }
         }
     } else {
         raw = f3_bytes(c, slot * count);
@@ -318,6 +359,11 @@ static int f3_packed_body(f3_context *c, f3_poly *out, const f3_poly *a,
         slot = (bits + 7) / 8;
         if (pack(c, values->v[1], a, slot) || pack(c, values->v[2], b, slot) ||
             packed_multiply(c, values->v[3], values->v[1], values->v[2])) goto done;
+        if (f3_direct_slots(c)) {
+            reduce_limb_slots(c, out, values->v[3], values->v[4],
+                              slot, length, start, stop);
+            goto done;
+        }
         if (c->options.decode_window) {
             origin = start;
             if (digit_window(c, coefficients, values->v[3], slot, length, start, end)) goto done;
