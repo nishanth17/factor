@@ -377,6 +377,40 @@ static void test_direct_polynomial_inverse(void)
     mpz_clears(n, coefficient, sum, NULL);
 }
 
+static void test_direct_polynomial_evaluation(void)
+{
+    if (!(f3_simd_capabilities() & 4)) {
+        return;
+    }
+    enum { COEFFICIENTS = 73, ROOTS = 35, MODULUS = 255 };
+    unsigned char n = MODULUS, input[COEFFICIENTS], roots[ROOTS], values[ROOTS];
+    for (size_t i = 0; i < COEFFICIENTS; ++i) {
+        input[i] = (9 + 19 * i) % MODULUS;
+    }
+    /* Repeated roots and zero divisors exercise evaluation over a ring.
+     * Odd tree sizes force unequal sibling degrees in the transpose. */
+    for (size_t i = 0; i < ROOTS; ++i) {
+        roots[i] = 3 * (i % 17);
+    }
+    const f3_options options = {
+        .evaluation = 1, .decode_window = 1, .middle_cutoff = 32
+    };
+    f3_context *context = f3_create(&n, 1, &options, NULL, NULL);
+    assert(context && f3_execution(context, 6) == F3_OK);
+    assert(f3_polynomial(context, F3_EVALUATE, input, COEFFICIENTS,
+                         roots, ROOTS, 0, 0) == F3_OK);
+    assert(f3_output_count(context) == ROOTS);
+    assert(f3_output(context, values, ROOTS) == F3_OK);
+    for (size_t i = 0; i < ROOTS; ++i) {
+        unsigned expected = 0;
+        for (size_t j = COEFFICIENTS; j > 0; --j) {
+            expected = (expected * roots[i] + input[j - 1]) % MODULUS;
+        }
+        assert(values[i] == expected);
+    }
+    f3_destroy(context);
+}
+
 static int interrupt_polynomial(void *opaque)
 {
     return ref_batch_wide_work(opaque) > 100;
@@ -464,6 +498,7 @@ int main(void)
     test_team();
 #ifdef REF_WITH_POLYNOMIAL
     test_direct_polynomial_inverse();
+    test_direct_polynomial_evaluation();
     test_wide_batch();
     test_wide_team_drains_a_polled_stop();
 #endif

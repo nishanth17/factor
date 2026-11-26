@@ -12,6 +12,7 @@ below record decisions in their dated scope; later entries may supersede routes.
   automatic ECM and SIQS policies.
 - Decode coefficient windows and use partial reciprocal lifts in the
   explicit direct polynomial codec.
+- Use transposed final evaluation in the explicit direct codec.
 - Allow explicit ECM time/work ceilings for cofactors with a configured
   native SIQS route. Record complete outcomes and admission in the
   portfolio receipt.

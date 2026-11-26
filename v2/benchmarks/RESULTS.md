@@ -275,6 +275,18 @@ bounds account for part of the gain. An independent product
 check verifies the reciprocal over composite moduli, including
 non-power-of-two target precisions.
 
+## B4c transposed final polynomial evaluation
+
+After partial reciprocal lifts, the transposed evaluator reduces
+complete retained CPU per curve at 60/80/100 digits from
+174/218/266 ms to 154/192/232 ms at B2=130 million, and from
+588/740/888 ms to 533/673/802 ms at B2=800 million. The held-out
+panel repeats four assignments in two launches per arm and cell.
+All outcomes, reconstruction and outer actions agree. The
+polynomial operation counter changes with the evaluator. The
+independent Horner check covers repeated and nonunit roots of a
+composite modulus and unequal sibling degrees.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

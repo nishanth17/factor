@@ -31,6 +31,7 @@ ref_status ref_wide_begin(ref_batch *batch)
     if (!batch->wide) {
         export_fixed(bytes[0], width, batch->n);
         const f3_options options = {
+            .evaluation = plan->codec == 3,
             .middle_cutoff = 32,
             .decode_window = plan->codec == 3,
         };
