@@ -125,6 +125,9 @@ configuration as the saved call. The executor follows an explicit
 
 Set `polynomial_tiers=((B1, B2, wheel, block, codec), ...)` on the executor
 to select polynomial continuation for matching configured numerical tiers.
+Set `paired_tiers=((B1, B2, wheel), ...)` for explicit paired geometry.
+Pick one continuation per pair of bounds. Both selections preserve the
+portfolio's curve assignments and bind the saved search.
 The outstanding paired and polynomial work shares the same curve manifest
 and both build identities are recorded when engaged. Polynomial tiers use
 one compute thread. Paired tiers use the requested worker count.

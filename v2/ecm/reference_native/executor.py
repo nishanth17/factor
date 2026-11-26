@@ -9,6 +9,7 @@ from .owner import (
     MAX_B2,
     MAX_CURVES,
     MAX_WORKERS,
+    PAIRED_WHEELS,
     WIDE_CODECS,
     WIDE_MAX_B1,
     WIDE_MAX_B2,
@@ -18,13 +19,16 @@ from .owner import (
 
 VERSION = "reference-native-portfolio-v2"
 POLYNOMIAL_VERSION = "reference-native-portfolio-polynomial-v1"
+GEOMETRY_VERSION = "reference-native-portfolio-paired-geometry-v1"
 BACKEND = "reference-native"
 
 
 class ReferenceECMExecutor:
     """Use the portfolio's assignment stream and release ECM before handoff."""
 
-    def __init__(self, *, seed=0, workers=1, polynomial_tiers=()):
+    def __init__(
+        self, *, seed=0, workers=1, polynomial_tiers=(), paired_tiers=()
+    ):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
         self.workers = integer(workers, "workers", 1, MAX_WORKERS)
         geometry = {}
@@ -43,17 +47,32 @@ class ReferenceECMExecutor:
                 raise ValueError("duplicate polynomial tier bounds")
             geometry[b1, b2] = (wheel, block, codec)
         self.polynomial_tiers = tuple(sorted(geometry.items()))
+        paired = {}
+        for b1, b2, wheel in paired_tiers:
+            b1 = integer(b1, "paired B1", 2, MAX_B2)
+            b2 = integer(b2, "paired B2", b1, MAX_B2)
+            wheel = integer(wheel, "paired wheel", 1, MAX_B2)
+            if wheel not in PAIRED_WHEELS:
+                raise ValueError("invalid paired tier wheel")
+            if (b1, b2) in paired or (b1, b2) in geometry:
+                raise ValueError("duplicate continuation tier bounds")
+            paired[b1, b2] = wheel
+        self.paired_tiers = tuple(sorted(paired.items()))
         self.identity = self._identity()
         self.lock = threading.Lock()
 
     @property
     def _version(self):
+        if self.paired_tiers:
+            return GEOMETRY_VERSION
         return POLYNOMIAL_VERSION if self.polynomial_tiers else VERSION
 
     def _identity(self):
         identity = [self._version, self.seed, self.workers]
         if self.polynomial_tiers:
             identity.append(self.polynomial_tiers)
+        if self.paired_tiers:
+            identity.append(self.paired_tiers)
         return digest(identity)
 
     def run(self, n, *, config, budget, lineage="root", checkpoint=None):
@@ -113,7 +132,7 @@ class ReferenceECMExecutor:
             not isinstance(search, dict) or not manifest.tiers[tier][2]
         ):
             raise ValueError("invalid reference ECM portfolio progress")
-        if self.polynomial_tiers:
+        if self._version != VERSION:
             if (
                 payload.get("executor") != self.identity
                 or not isinstance(build, dict)
@@ -131,6 +150,7 @@ class ReferenceECMExecutor:
 
     def _run(self, manifest, budget, checkpoint, polynomial):
         start_tier, search, builds = self._resume(manifest, checkpoint)
+        paired = dict(self.paired_tiers)
         decisions = []
         native_entries, peak_workers, discarded_actions = 0, 0, 0
         polynomial_work = 0
@@ -150,6 +170,9 @@ class ReferenceECMExecutor:
                     polynomial_codec=codec,
                 )
                 decision["polynomial"] = list(geometry)
+            elif (b1, b2) in paired:
+                settings["paired_wheel"] = paired[b1, b2]
+                decision["paired_wheel"] = settings["paired_wheel"]
             first, offset = offset, offset + quota
             if tier < start_tier:
                 decision.update(completed=quota, progress="saved")
@@ -235,10 +258,10 @@ class ReferenceECMExecutor:
             tier=tier,
             search=search,
             build=dict(builds)
-            if self.polynomial_tiers
+            if self._version != VERSION
             else builds.get("paired"),
         )
-        if self.polynomial_tiers:
+        if self._version != VERSION:
             payload["executor"] = self.identity
         return dict(
             version=self._version, payload=payload, digest=digest(payload)

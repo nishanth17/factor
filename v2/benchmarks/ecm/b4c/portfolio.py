@@ -26,6 +26,7 @@ def run(
     workers,
     ecm_tiers=None,
     polynomial_tiers=(),
+    paired_tiers=(),
 ):
     """Use the committed preprocessing and the observed SIQS admission path."""
     started, cpu = time.monotonic(), time.process_time()
@@ -68,6 +69,7 @@ def run(
                     seed=seed,
                     workers=workers,
                     polynomial_tiers=polynomial_tiers,
+                    paired_tiers=paired_tiers,
                 )
             options.update(config=config, ecm_executor=executor)
 
@@ -129,6 +131,13 @@ def main():
         action="append",
         metavar=("B1", "B2", "WHEEL", "BLOCK", "CODEC"),
     )
+    parser.add_argument(
+        "--paired-tier",
+        nargs=3,
+        type=int,
+        action="append",
+        metavar=("B1", "B2", "WHEEL"),
+    )
     args = parser.parse_args()
     if args.pretest_seconds is not None and args.arm not in ("b4a", "b4c"):
         parser.error("a pretest ceiling requires an explicit ECM arm")
@@ -138,6 +147,8 @@ def main():
         parser.error("explicit numerical tiers require B4a or B4c")
     if args.polynomial_tier and args.arm != "b4c":
         parser.error("polynomial continuation requires B4c")
+    if args.paired_tier and args.arm != "b4c":
+        parser.error("paired geometry requires B4c")
     try:
         polynomial = tuple(
             (*map(int, recipe[:4]), recipe[4])
@@ -157,6 +168,7 @@ def main():
         workers=args.workers,
         ecm_tiers=args.tier,
         polynomial_tiers=polynomial,
+        paired_tiers=args.paired_tier or (),
     )
     print(
         json.dumps(

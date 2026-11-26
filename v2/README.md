@@ -48,8 +48,8 @@ The package guides below describe the available techniques and configuration.
 The [experimental native ECM search](ecm/reference_native/README.md)
 accepts explicit Suyama curve batches through Python and C and can be selected
 through the portfolio's executor interface. The executor accepts explicit
-polynomial continuation geometry for selected numerical tiers and records
-each active native build in the portfolio receipt.
+paired wheels and polynomial continuation geometry for selected numerical
+tiers and records each active native build in the portfolio receipt.
 
 ## Python usage
 

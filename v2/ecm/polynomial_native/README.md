@@ -1,9 +1,11 @@
 # Native F3 continuation
 
-The C sources in this directory are the Factor implementation from
+The C sources in this directory originate in the Factor implementation at
 `827f30d556d75d2cb12a3067c553ca0c1c4d5537`. The experimental ECM
 [polynomial image](../reference_native/README.md#polynomial-continuation)
 builds them with the B4c owner. The C interface is in [f3.h](f3.h).
+B4c's opt-in direct codec adds packed coefficient transport through the
+public GMP limb API to that implementation.
 
 F3 receives checked canonical Montgomery X, Z and a24. It generates
 affine baby and giant roots, reduces one giant block at a time against

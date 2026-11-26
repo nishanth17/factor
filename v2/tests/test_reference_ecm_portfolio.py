@@ -93,6 +93,43 @@ class NativeReferencePortfolioTests(unittest.TestCase):
         )
         self.assertEqual(completed.result, self.factorize().result)
 
+    def test_paired_tier_resume_binds_selected_wheel(self):
+        n = 440054034826859056921224347106145832973598799449799064289819
+        config = replace(CONFIG, ecm_tiers=((1000, 10000, 2),))
+        original = NativeECM._run
+
+        def stop_during_curve(owner, number, stream, budget, *args):
+            initial_work = budget.used
+            budget.cancelled = lambda: budget.used > initial_work
+            return original(owner, number, stream, budget, *args)
+
+        def factorize(wheel, **options):
+            executor = ReferenceECMExecutor(
+                seed=9, paired_tiers=((1000, 10000, wheel),)
+            )
+            with Budget(seconds=5, cpu_seconds=5) as budget:
+                return factorize_bounded(
+                    n,
+                    config=config,
+                    budget=budget,
+                    ecm_executor=executor,
+                    **options,
+                )
+
+        with patch.object(NativeECM, "_run", stop_during_curve):
+            stopped = factorize(630)
+        self.assertEqual(stopped.reason, "cancelled")
+        job = stopped.ecm_execution["jobs"][0]
+        self.assertEqual(job["tier_decisions"][0]["paired_wheel"], 630)
+        self.assertEqual(job["tier_decisions"][0]["completed"], 0)
+        with self.assertRaises(ValueError):
+            factorize(2310, checkpoint=stopped.checkpoint)
+
+        resumed = factorize(630, checkpoint=stopped.checkpoint)
+        self.assertEqual(resumed.result.reconstruct(), n)
+        self.assertEqual(resumed.result, factorize(630).result)
+        self.assertGreater(resumed.work_used, stopped.work_used)
+
     @unittest.skipUnless(
         (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
     )
