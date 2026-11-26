@@ -68,3 +68,12 @@ logic apply. `run.ecm_execution` records the actual backend and tier
 progress. A portfolio resume requires the same executor settings and numerical
 configuration as the saved call. The executor follows an explicit
 `ECMAllocation` and charges native actions on the shared root ledger.
+
+An explicit `ECMAllocation(mode="native-siqs-pretest", pretest_work=...,
+pretest_seconds=...)` starts its allowance at the current cofactor's ECM
+boundary after checking the native SIQS recipe and build. The preflight
+load and release are billed in that allowance. Off-size cofactors and
+fresh calls without an available native recipe retain their full ECM
+schedule. Resumed, explicitly Python, and custom worker QS calls follow
+their existing fallback path. This mode works with either explicit ECM
+executor.

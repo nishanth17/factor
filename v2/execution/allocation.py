@@ -28,10 +28,10 @@ class ECMAllocation:
     fallback_cpu_seconds: float = 0.0
 
     def __post_init__(self):
-        if self.mode not in ("pretest", "campaign"):
-            raise ValueError("ECM allocation mode must be pretest or campaign")
+        if self.mode not in ("pretest", "campaign", "native-siqs-pretest"):
+            raise ValueError("invalid ECM allocation mode")
         utils.require_integer(self.fallback_work, "fallback_work", 0)
-        if self.mode == "pretest":
+        if self.mode != "campaign":
             utils.require_integer(self.pretest_work, "pretest_work", 0)
         elif any(
             value is not None

@@ -1908,13 +1908,20 @@ def _factorize_bounded(
 
     reason = "exhausted"
     siqs_runtime = {}
-    optional_budget = (
-        PretestBudget(
-            budget, config.allocation, fallback=bool(config.siqs or config.sss)
+    allocation = config.allocation
+    native_pretest = None
+    if allocation is not None and allocation.mode == "native-siqs-pretest":
+        optional_budget = budget
+        if native_qs and config.siqs is not None:
+            from .execution.native_qs_pretest import NativeSIQSPretest
+
+            native_pretest = NativeSIQSPretest(allocation)
+    elif allocation is not None:
+        optional_budget = PretestBudget(
+            budget, allocation, fallback=bool(config.siqs or config.sss)
         )
-        if config.allocation is not None
-        else budget
-    )
+    else:
+        optional_budget = budget
 
     context = programs = None
     owned_qs_pool = None
@@ -1980,6 +1987,18 @@ def _factorize_bounded(
                 ):
                     _handoff(state, config, budget, current["pending_handoff"])
                     continue
+                if optional and allocation is not None and native_pretest:
+                    ledger, selected = native_pretest.for_stage(
+                        stage, current, config, budget
+                    )
+                    if selected is not None:
+                        _event(
+                            state,
+                            config,
+                            stage="ecm_pretest",
+                            n=current["n"],
+                            outcome=selected,
+                        )
                 if ledger is not budget:
                     ledger.consume(0)
                 if context is None and stage in ("trial", "pm1", "ecm"):

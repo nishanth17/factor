@@ -14,7 +14,17 @@ from ....execution.worker_contract import WorkerSettings
 from ....portfolio import PortfolioConfig, factorize_bounded
 
 
-def run(n, arm, *, seed, seconds, cpu_seconds, pretest_seconds, workers):
+def run(
+    n,
+    arm,
+    *,
+    seed,
+    seconds,
+    cpu_seconds,
+    pretest_seconds,
+    pretest_scope,
+    workers,
+):
     """Use the committed preprocessing and the observed SIQS admission path."""
     started, cpu = time.monotonic(), time.process_time()
     with ExitStack() as stack:
@@ -37,7 +47,9 @@ def run(n, arm, *, seed, seconds, cpu_seconds, pretest_seconds, workers):
                 config = replace(
                     config,
                     allocation=ECMAllocation(
-                        mode="pretest",
+                        mode="native-siqs-pretest"
+                        if pretest_scope == "native-siqs"
+                        else "pretest",
                         pretest_work=2**60,
                         pretest_seconds=pretest_seconds,
                     ),
@@ -85,6 +97,9 @@ def main():
     parser.add_argument("--seconds", type=float, required=True)
     parser.add_argument("--cpu-seconds", type=float, required=True)
     parser.add_argument("--pretest-seconds", type=float)
+    parser.add_argument(
+        "--pretest-scope", choices=("global", "native-siqs"), default="global"
+    )
     parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args()
     if args.pretest_seconds is not None and args.arm not in ("b4a", "b4c"):
@@ -99,6 +114,7 @@ def main():
         seconds=args.seconds,
         cpu_seconds=args.cpu_seconds,
         pretest_seconds=args.pretest_seconds,
+        pretest_scope=args.pretest_scope,
         workers=args.workers,
     )
     print(

@@ -122,6 +122,34 @@ factors. The availability and scope of the explicit interface are documented
 in the [backend guide](../ecm/reference_native/README.md). Worker selection
 and complete-portfolio confirmation remain open.
 
+## B4c uniform-input pretest pilot and independent strata
+
+The first two uniform inputs per 60/80/100-digit band from
+[b12_f4_master_comparison_v1](inputs/corpora/b12_f4_master_comparison_v1.json)
+ran under full matched scalar ECM, skipped ECM, and global pretest caps for
+each backend. All outputs reconstruct. No input reached native SIQS. The
+global 120 ms cap lost a 60-digit completion because the surviving cofactor
+could only use Python SIQS. Full B4a/B4c completed that input in 0.185/0.196 s,
+while the capped and skipped routes censored at 16 s. Both full routes also
+censored on the second 60-digit input. The 450 ms cap completes both 80-digit
+inputs under B4c and only the cheap exit under B4a; full ECM completes both
+for each backend. Each 100-digit arm completes only its cheap exit.
+
+The explicit native-SIQS pretest policy checks the current cofactor and
+actual native-build eligibility before cutting ECM. Its cap starts at the
+ECM boundary and includes the admission probe. A targeted test executes the
+selected 60-digit native SIQS recipe after a zero-ECM cap. No population
+crossover or cap is selected by this small pilot.
+
+The [independent strata](inputs/corpora/b4c_effectiveness_strata_v1.json)
+screen runs 20 matching curves on each of 18 independent moduli at
+`B1=50000,B2=5000000`, including two inputs per size/factor-size combination.
+B4c and GMP-ECM both exhaust 360 curves with zero proper divisors. The 20,
+25 and 30-digit strata each have 120 curves per arm. Failed-search execution
+is priced. Useful-factor rates and expected time to discovery remain
+unidentified at this recipe and sample size. A changed high-yield recipe
+requires separate calibration before spending more on this cohort.
+
 ## Native SIQS package and automatic admission (25 November 2026)
 
 The implementation is now under `v2/qs`. Fresh eligible SIQS stages prefer the
