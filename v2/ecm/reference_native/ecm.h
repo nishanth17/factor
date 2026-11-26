@@ -30,6 +30,8 @@ typedef struct {
  * it alive through every bound batch. Each batch has one execution owner.
  * Only cancel may run concurrently with a live step. */
 ref_plan *ref_plan_create(uint32_t b1, uint32_t b2);
+/* Select a paired continuation cell of 210, 630 or 2310. */
+ref_plan *ref_plan_create_paired(uint32_t b1, uint32_t b2, uint32_t wheel);
 /* The optional polynomial build covers explicit wider bounds on scalar
  * owners. Each call owns one block; the coarse callback can stop it during
  * preparation, block processing, recovery or finalization. A stop retains

@@ -5,7 +5,7 @@ import json
 import sys
 import time
 
-from ....ecm.reference_native.owner import NativeECM
+from ....ecm.reference_native.owner import PAIRED_WHEELS, NativeECM
 from ....execution.budget import Budget
 
 
@@ -20,6 +20,9 @@ def main():
     )
     parser.add_argument(
         "--polynomial-codec", choices=("gmp", "c", "neon"), default="gmp"
+    )
+    parser.add_argument(
+        "--paired-wheel", type=int, choices=PAIRED_WHEELS, default=210
     )
     parser.add_argument(
         "--curve-family", choices=("suyama", "batch-square"), default="suyama"
@@ -45,6 +48,7 @@ def main():
             polynomial_codec=args.polynomial_codec,
             curve_family=args.curve_family,
             stage_one=args.stage_one,
+            paired_wheel=args.paired_wheel,
         ) as owner:
             print(json.dumps({"owner_setup": time.monotonic() - started}))
             for line in sys.stdin:

@@ -161,6 +161,9 @@ int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
     }
     for (unsigned i = 0; i < team->workers; ++i) {
         ref_batch *batch = team->lanes[i].batch;
+        if (ref_batch_reserve_babies(batch, plan)) {
+            return -1;
+        }
         batch->mod = mod;
         mpz_set(batch->n, team->modulus);
     }

@@ -34,7 +34,7 @@ struct ref_batch {
     void *poll_data;
     ref_modulus mod;
     mpz_t n, factor, scratch[6];
-    size_t sigma_capacity, curve_count;
+    size_t sigma_capacity, curve_count, baby_capacity;
     size_t position, group_start, group_end, term_count, recovery;
     uint32_t recovery_power, center, giant_first;
     unsigned giant_count;
@@ -42,11 +42,13 @@ struct ref_batch {
     ref_a24 a24;
     ref_residue terms[REF_GCD_BATCH], product;
     ref_point point, previous, step, giant;
-    ref_point saved, baby[REF_WHEEL / 2 + 1], giants[REF_GIANT_BLOCK];
+    ref_point *baby, *expanded_baby;
+    ref_point saved, small_baby[REF_WHEEL / 2 + 1], giants[REF_GIANT_BLOCK];
     uint64_t sigmas[];
 };
 
 ref_batch *ref_batch_create_capacity(size_t capacity);
+int ref_batch_reserve_babies(ref_batch *batch, const ref_plan *plan);
 void ref_curve_action(ref_batch *batch);
 #ifdef REF_WITH_POLYNOMIAL
 ref_status ref_wide_begin(ref_batch *batch);

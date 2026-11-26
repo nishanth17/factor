@@ -22,7 +22,7 @@ struct ref_plan {
     mpz_ptr exponent;
     uint32_t *two;  /* Prime plus REF_PAIR_BIT if its reflection is covered. */
     size_t one_count, two_count;
-    uint32_t b1, wide_b2, wheel, block;
+    uint32_t paired_wheel, b1, wide_b2, wheel, block;
     unsigned codec;
     bool batch_square;
 };
@@ -32,9 +32,9 @@ static inline bool ref_sigma_valid(const ref_plan *plan, uint64_t sigma)
     return sigma >= 6 && (!plan->batch_square || sigma <= UINT32_MAX);
 }
 
-static inline uint32_t ref_wheel_center(uint32_t prime)
+static inline uint32_t ref_wheel_center(uint32_t prime, uint32_t wheel)
 {
-    return (prime + REF_WHEEL / 2) / REF_WHEEL * REF_WHEEL;
+    return (prime + wheel / 2) / wheel * wheel;
 }
 
 static inline uint32_t ref_continuation_prime(uint32_t record)

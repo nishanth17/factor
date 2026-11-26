@@ -256,9 +256,8 @@ static void recover_one(ref_batch *c)
 
 static int normalize(ref_batch *c, ref_point *points, unsigned count)
 {
-    _Static_assert(REF_GIANT_BLOCK <= REF_WHEEL / 2,
-                   "normalization scratch covers both tables");
-    ref_residue prefix[REF_WHEEL / 2];
+    /* The caller bounds this by a giant block or half the admitted wheel. */
+    ref_residue prefix[count];
     prefix[0] = points[0].z;
     for (unsigned i = 1; i < count; ++i) {
         ref_mul(&prefix[i], &prefix[i - 1], &points[i].z, &c->mod);
@@ -311,21 +310,22 @@ static void setup_two(ref_batch *c)
     c->product = c->mod.one;
     c->center = c->giant_count = 0;
     c->phase = REF_TWO;
+    unsigned half = c->plan->paired_wheel / 2;
     uint32_t last_prime =
         ref_continuation_prime(c->plan->two[c->plan->two_count - 1]);
-    if (last_prime < REF_WHEEL / 2) {
+    if (last_prime < half) {
         c->direct = true;
         return;
     }
 
     c->baby[1] = c->point;
     ref_double(&c->baby[2], &c->point, &c->a24, &c->mod);
-    for (unsigned i = 3; i <= REF_WHEEL / 2; ++i) {
+    for (unsigned i = 3; i <= half; ++i) {
         ref_difference_add(&c->baby[i], &c->baby[i - 1], &c->point,
                             &c->baby[i - 2], &c->mod);
     }
-    ref_double(&c->step, &c->baby[REF_WHEEL / 2], &c->a24, &c->mod);
-    int result = normalize(c, c->baby + 1, REF_WHEEL / 2);
+    ref_double(&c->step, &c->baby[half], &c->a24, &c->mod);
+    int result = normalize(c, c->baby + 1, half);
     if (result == 0) {
         result = divisor(c, &c->step.z);
     }
@@ -351,7 +351,8 @@ static void stage_two_polynomial(ref_batch *c)
 static void next_giant(ref_batch *c)
 {
     ref_point next;
-    if (c->center == REF_WHEEL) {
+    uint32_t wheel = c->plan->paired_wheel;
+    if (c->center == wheel) {
         ref_double(&next, &c->step, &c->a24, &c->mod);
     } else {
         ref_difference_add(&next, &c->giant, &c->step,
@@ -359,20 +360,22 @@ static void next_giant(ref_batch *c)
     }
     c->previous = c->giant;
     c->giant = next;
-    c->center += REF_WHEEL;
+    c->center += wheel;
 }
 
 static void prepare_giants(ref_batch *c, uint32_t first)
 {
-    if (c->center && c->center + REF_WHEEL == first) {
+    uint32_t wheel = c->plan->paired_wheel;
+    if (c->center && c->center + wheel == first) {
         next_giant(c);
     } else {
-        ref_multiply(&c->giant, &c->step, first / REF_WHEEL,
+        uint32_t multiple = first / wheel;
+        ref_multiply(&c->giant, &c->step, multiple,
                      &c->a24, &c->mod);
-        ref_multiply(&c->previous, &c->step, first / REF_WHEEL - 1,
+        ref_multiply(&c->previous, &c->step, multiple - 1,
                      &c->a24, &c->mod);
         c->center = first;
-        if (first > REF_WHEEL) {
+        if (multiple > 1) {
             int result = divisor(c, &c->previous.z);
             if (result > 0) {
                 complete(c, true, 2);
@@ -387,8 +390,8 @@ static void prepare_giants(ref_batch *c, uint32_t first)
 
     uint32_t last_prime =
         ref_continuation_prime(c->plan->two[c->plan->two_count - 1]);
-    uint32_t last = ref_wheel_center(last_prime);
-    unsigned count = (last - first) / REF_WHEEL + 1;
+    uint32_t last = ref_wheel_center(last_prime, wheel);
+    unsigned count = (last - first) / wheel + 1;
     if (count > REF_GIANT_BLOCK) {
         count = REF_GIANT_BLOCK;
     }
@@ -440,7 +443,8 @@ static void stage_two(ref_batch *c)
 
     uint32_t record = c->plan->two[c->position];
     uint32_t prime = ref_continuation_prime(record);
-    uint32_t center = ref_wheel_center(prime);
+    uint32_t wheel = c->plan->paired_wheel;
+    uint32_t center = ref_wheel_center(prime, wheel);
     uint32_t offset = prime > center ? prime - center : center - prime;
     ref_residue *term = &c->terms[c->term_count];
 
@@ -454,7 +458,7 @@ static void stage_two(ref_batch *c)
         if (!c->direct) {
             /* Changing units in either projective scale cannot change the
              * gcd of a cross product or its product with the other terms. */
-            const ref_point *g = &c->giants[(center - c->giant_first) / REF_WHEEL];
+            const ref_point *g = &c->giants[(center - c->giant_first) / wheel];
             ref_sub(term, &g->x, &c->baby[offset].x, &c->mod);
         }
     }
@@ -482,7 +486,8 @@ static void recover_two(ref_batch *c)
          * signs can expose different factors of a saturated term. */
         uint32_t record = c->plan->two[c->recovery];
         uint32_t prime = ref_continuation_prime(record);
-        uint32_t other = ref_partner(record, ref_wheel_center(prime));
+        uint32_t other = ref_partner(
+            record, ref_wheel_center(prime, c->plan->paired_wheel));
         ref_residue term;
         direct_term(c, &term, prime);
         result = divisor(c, &term);

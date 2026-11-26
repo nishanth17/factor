@@ -3,9 +3,10 @@
 #include <stdlib.h>
 
 static uint32_t continuation_record(uint32_t prime, uint32_t b1, uint32_t b2,
+                                    uint32_t wheel,
                                     const unsigned char *composite)
 {
-    uint32_t center = ref_wheel_center(prime);
+    uint32_t center = ref_wheel_center(prime, wheel);
     if (!center || prime == center) {
         return prime;
     }
@@ -19,9 +20,10 @@ static uint32_t continuation_record(uint32_t prime, uint32_t b1, uint32_t b2,
     return prime;
 }
 
-ref_plan *ref_plan_create(uint32_t b1, uint32_t b2)
+ref_plan *ref_plan_create_paired(uint32_t b1, uint32_t b2, uint32_t wheel)
 {
-    if (b1 < 2 || b2 < b1 || b2 > REF_MAX_B2) {
+    if (b1 < 2 || b2 < b1 || b2 > REF_MAX_B2 ||
+        (wheel != REF_WHEEL && wheel != 630 && wheel != 2310)) {
         return NULL;
     }
 
@@ -43,12 +45,13 @@ ref_plan *ref_plan_create(uint32_t b1, uint32_t b2)
         }
     }
 
+    plan->paired_wheel = wheel;
     plan->one_count = 1;
     for (uint32_t p = 3; p <= b2; p += 2) {
         if (!composite[p / 2]) {
             if (p <= b1) {
                 ++plan->one_count;
-            } else if (continuation_record(p, b1, b2, composite)) {
+            } else if (continuation_record(p, b1, b2, wheel, composite)) {
                 ++plan->two_count;
             }
         }
@@ -73,7 +76,7 @@ ref_plan *ref_plan_create(uint32_t b1, uint32_t b2)
                 }
                 plan->one[first++] = (ref_prime_power){p, power};
             } else {
-                uint32_t record = continuation_record(p, b1, b2, composite);
+                uint32_t record = continuation_record(p, b1, b2, wheel, composite);
                 if (record) {
                     plan->two[second++] = record;
                 }
@@ -82,6 +85,11 @@ ref_plan *ref_plan_create(uint32_t b1, uint32_t b2)
     }
     free(composite);
     return plan;
+}
+
+ref_plan *ref_plan_create(uint32_t b1, uint32_t b2)
+{
+    return ref_plan_create_paired(b1, b2, REF_WHEEL);
 }
 
 void ref_plan_destroy(ref_plan *plan)

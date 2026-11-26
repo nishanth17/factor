@@ -134,6 +134,35 @@ with the same batch-square parameters and prime-power loop. An
 independent saturated-exponent test verifies exact replay and a proper
 split. The new program is explicit.
 
+## B4c current scalar, worker and paired geometry costs
+
+On fixed failed Suyama curves at B1=10000 and B2=554000, complete
+median wall per curve at 60/80/100 digits is 6.79/8.39/9.87 ms for
+B4c, 20.30/24.59/28.45 ms for B4a, and 5.99/7.28/8.43 ms for
+pinned GMP-ECM. The measured stage-one-only B4c/reference gap is
+5–9%. Continuation work differs across implementations.
+
+At the same bounds, B4c settles identical 37-curve batches in
+234/293/361 ms at one worker, 78/94/113 ms at four and 57/71/87 ms at
+eight. Four workers add 3–7% aggregate CPU. Eight add about 30%.
+The comparison measures complete failed batches and does not select
+a worker count for short, successful searches.
+
+On fresh exact misses, explicitly selecting wheel 630 instead of 210
+takes median 6.38/7.78/9.21 ms at B2=554000 versus 6.80/8.37/9.84 ms.
+Wheel 2310 takes 35.57/43.51/51.52 ms at B2=5000000 versus
+42.09/52.02/61.43 ms. The 81000 results offer little separation.
+Prime-interval coverage, independent recovery and serial/threaded
+accounting pass targeted checks.
+
+An explicit additional 250000/130000000 tier on three 100-digit
+semiprimes yields two exact completions under 12 seconds without a
+configured SIQS stage. The 25-digit factor arrives on the sixth wide
+curve (3.20 s total). The 20-digit factor arrives in the unchanged
+earlier numerical tier (0.50 s total) on a changed manifest stream.
+The 30-digit input remains unresolved after 20 wide curves (8.10 s).
+Both standard portfolios exhaust all three cases.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

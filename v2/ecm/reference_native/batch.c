@@ -28,6 +28,25 @@ ref_batch *ref_batch_create(void)
     return ref_batch_create_capacity(REF_MAX_CURVES);
 }
 
+int ref_batch_reserve_babies(ref_batch *batch, const ref_plan *plan)
+{
+    size_t count = plan->paired_wheel / 2 + 1;
+    if (!plan->two_count || count <= sizeof(batch->small_baby) / sizeof(ref_point)) {
+        batch->baby = batch->small_baby;
+        return 0;
+    }
+    if (count > batch->baby_capacity) {
+        ref_point *points = realloc(batch->expanded_baby, count * sizeof(*points));
+        if (!points) {
+            return -1;
+        }
+        batch->expanded_baby = points;
+        batch->baby_capacity = count;
+    }
+    batch->baby = batch->expanded_baby;
+    return 0;
+}
+
 void ref_batch_destroy(ref_batch *batch)
 {
     if (batch) {
@@ -39,6 +58,7 @@ void ref_batch_destroy(ref_batch *batch)
         for (unsigned i = 0; i < sizeof(batch->scratch) / sizeof(*batch->scratch); ++i) {
             mpz_clear(batch->scratch[i]);
         }
+        free(batch->expanded_baby);
         free(batch);
     }
 }
@@ -76,7 +96,7 @@ int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
     if (plan->wheel && mpz_sizeinbase(n, 2) > 8 * REF_WIDE_INTEGER_BYTES) {
         return -1;
     }
-    if (!ref_modulus_init(&batch->mod, n)) {
+    if (ref_batch_reserve_babies(batch, plan) || !ref_modulus_init(&batch->mod, n)) {
         return -1;
     }
 

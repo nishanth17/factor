@@ -16,6 +16,7 @@ from ...execution.worker_contract import digest
 from .build import BUILD, LIBRARY, WIDE_BUILD, WIDE_LIBRARY, sha, source_hashes
 
 MAX_B2 = 10_000_000
+PAIRED_WHEELS = (210, 630, 2310)
 WIDE_MAX_B1 = 2_000_000
 WIDE_MAX_B2 = 1_000_000_000
 WIDE_MAX_BITS = 512
@@ -38,6 +39,7 @@ typedef struct {
 unsigned ref_abi(void);
 const char *ref_gmp_version(void);
 ref_plan *ref_plan_create(uint32_t, uint32_t);
+ref_plan *ref_plan_create_paired(uint32_t, uint32_t, uint32_t);
 unsigned ref_wide_supported(void);
 unsigned ref_wide_codecs(void);
 int ref_wide_geometry(uint32_t, uint32_t, uint32_t, uint32_t);
@@ -176,6 +178,7 @@ class NativeECM:
         polynomial_codec="gmp",
         curve_family="suyama",
         stage_one="prime-powers",
+        paired_wheel=210,
     ):
         require_integer(workers, "ECM workers", 1)
         if workers > MAX_WORKERS:
@@ -190,6 +193,13 @@ class NativeECM:
             raise ValueError("unknown native ECM stage-one program")
         if stage_one == "batch-ladder" and curve_family != "batch-square":
             raise ValueError("batch ladder requires batch-square curves")
+        require_integer(paired_wheel, "paired ECM wheel", 1)
+        if paired_wheel not in PAIRED_WHEELS:
+            raise ValueError("unsupported paired ECM wheel")
+        if paired_wheel != 210 and (
+            polynomial is not None or curve_family != "suyama"
+        ):
+            raise ValueError("an alternate paired wheel requires paired Suyama")
         if (
             not isinstance(polynomial_codec, str)
             or polynomial_codec not in WIDE_CODECS
@@ -217,6 +227,7 @@ class NativeECM:
         self.polynomial_codec = polynomial_codec
         self.curve_family = curve_family
         self.stage_one = stage_one
+        self.paired_wheel = paired_wheel
         self.entries = 0
         self.peak_workers = self.discarded_actions = 0
         self.polynomial_work = 0
@@ -249,6 +260,8 @@ class NativeECM:
                 self.plan = self.lib.ref_plan_create_batch_square(
                     b1, b2, wheel, block, codec
                 )
+            elif polynomial is None and paired_wheel != 210:
+                self.plan = self.lib.ref_plan_create_paired(b1, b2, paired_wheel)
             elif polynomial is None:
                 self.plan = self.lib.ref_plan_create(b1, b2)
             else:
@@ -323,6 +336,8 @@ class NativeECM:
                 identity["curve_family"] = self.curve_family
             if self.stage_one != "prime-powers":
                 identity["stage_one"] = self.stage_one
+            if self.paired_wheel != 210:
+                identity["paired_wheel"] = self.paired_wheel
             completed, saturated = (0, 0)
             if checkpoint is not None:
                 completed, saturated = _restore(checkpoint, identity, budget)

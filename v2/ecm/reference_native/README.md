@@ -54,6 +54,13 @@ groups of bits. A saturated whole-exponent GCD replays the existing
 ordered prime-power recovery from the original point. The curve family
 and stage-one program both bind the saved search.
 
+For Suyama with paired continuation, the direct owner accepts
+`paired_wheel=630` or `paired_wheel=2310`. The default wheel is 210.
+The wheel changes how primes are reflected around giant steps while
+preserving coverage of the requested prime interval. Scalar and pthread
+owners retain their baby-point table across curves. Saved searches bind the
+selected wheel.
+
 Resume passes `checkpoint=result.checkpoint`, the same input and entire sigma
 stream, and a budget with sufficient cumulative wall, CPU and RSS allowance.
 The receipt binds the build, input, bounds, stream, worker count and prefix. An

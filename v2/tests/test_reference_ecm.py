@@ -110,21 +110,41 @@ class NativeReferenceTests(unittest.TestCase):
             result = owner.run(n, [8], budget)
         self.assertEqual((result.factor, result.factor_stage), (1301, 2))
 
+    def test_wider_wheels_cover_large_prime_continuations(self):
+        n = 13_933 * 1_000_000_007
+        curve = setup_curve(n, 8)
+        point = scalar_multiply(27720, *curve.point, n, curve.a24)
+        self.assertEqual(gcd(point[0] * point[1], n), 1)
+        multiple = scalar_multiply(1163, *point, n, curve.a24)
+        self.assertEqual(gcd(multiple[1], n), 13_933)
+
+        budget = self.budget()
+        for wheel in (210, 630, 2310):
+            with self.subTest(wheel=wheel):
+                with NativeECM(11, 1400, budget, paired_wheel=wheel) as owner:
+                    result = owner.run(n, [8], budget)
+                self.assertEqual(
+                    (result.factor, result.factor_stage), (13_933, 2)
+                )
+
     def test_pthread_curves_match_serial_completed_work(self):
         n = 440054034826859056921224347106145832973598799449799064289819
         stream = [
             random.Random(seed).randrange(6, 2**63) for seed in range(20, 29)
         ]
-        outcomes = []
-        for workers in (1, 4):
-            budget = self.budget()
-            with NativeECM(1000, 10_000, budget, workers=workers) as owner:
-                result = owner.run(n, stream, budget)
-                self.assertEqual(result.reason, "curves_exhausted")
-                self.assertEqual(owner.peak_workers, workers)
-                self.assertEqual(owner.discarded_actions, 0)
-                outcomes.append((result, budget.used))
-        self.assertEqual(outcomes[0], outcomes[1])
+        for wheel in (210, 2310):
+            outcomes = []
+            for workers in (1, 4):
+                budget = self.budget()
+                with NativeECM(
+                    1000, 10_000, budget, workers=workers, paired_wheel=wheel
+                ) as owner:
+                    result = owner.run(n, stream, budget)
+                    self.assertEqual(result.reason, "curves_exhausted")
+                    self.assertEqual(owner.peak_workers, workers)
+                    self.assertEqual(owner.discarded_actions, 0)
+                    outcomes.append((result, budget.used))
+            self.assertEqual(outcomes[0], outcomes[1])
 
     def test_pthread_success_retires_prefix_and_charges_discarded_work(self):
         budget = self.budget()

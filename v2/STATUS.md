@@ -11,8 +11,10 @@ with coalesced budget polling and a separate build identity. The
 [benchmark results](benchmarks/RESULTS.md) include the
 matched stage-one reference gap, exploratory stage-two costs, concurrency
 and native-SIQS handoff feasibility. The eligible-native-SIQS pretest mode is
-explicit. Source review, deeper continuation, native profiling and allocation
-calibration continue. Local evidence is in `v2/audit/b4c/CURRENT.md`.
+explicit. Larger paired wheels are available on the direct scalar and
+pthread owners. Source review, deeper continuation, native profiling and
+allocation calibration continue. Local evidence is in
+`v2/audit/b4c/CURRENT.md`.
 
 **Native SIQS automatic admission — 25 November 2026.**
 The complete wrapper/recipe/builder package now lives under `v2/qs/native_siqs`.

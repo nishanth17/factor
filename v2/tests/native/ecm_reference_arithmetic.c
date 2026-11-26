@@ -133,10 +133,10 @@ static void test_last_ladder_bit(void)
     mpz_clears(n, value, NULL);
 }
 
-static void test_paired_plan(void)
+static void test_paired_plan(uint32_t wheel)
 {
     const uint32_t b1 = 113, b2 = 11003;
-    ref_plan *plan = ref_plan_create(b1, b2);
+    ref_plan *plan = ref_plan_create_paired(b1, b2, wheel);
     assert(plan);
     unsigned char covered[11004] = {0};
     size_t pairs = 0;
@@ -146,12 +146,12 @@ static void test_paired_plan(void)
         assert(prime > b1 && prime <= b2);
         assert(!covered[prime]);
         covered[prime] = 1;
-        uint32_t center = ref_wheel_center(prime);
+        uint32_t center = ref_wheel_center(prime, wheel);
         uint32_t partner = ref_partner(record, center);
         if (partner) {
             assert(partner > prime && partner <= b2);
             assert(!covered[partner]);
-            assert(center == ref_wheel_center(partner));
+            assert(center == ref_wheel_center(partner, wheel));
             covered[partner] = 1;
             ++pairs;
         }
@@ -264,7 +264,9 @@ int main(void)
 {
     test_residues();
     test_last_ladder_bit();
-    test_paired_plan();
+    test_paired_plan(210);
+    test_paired_plan(630);
+    test_paired_plan(2310);
     test_batch();
     test_team();
 #ifdef REF_WITH_POLYNOMIAL
