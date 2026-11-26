@@ -28,6 +28,7 @@ def run(
     polynomial_tiers=(),
     paired_tiers=(),
     polynomial_workers=1,
+    stage_one="prime-powers",
 ):
     """Use the committed preprocessing and the observed SIQS admission path."""
     started, cpu = time.monotonic(), time.process_time()
@@ -72,6 +73,7 @@ def run(
                     polynomial_tiers=polynomial_tiers,
                     paired_tiers=paired_tiers,
                     polynomial_workers=polynomial_workers,
+                    stage_one=stage_one,
                 )
             options.update(config=config, ecm_executor=executor)
 
@@ -122,6 +124,9 @@ def main():
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--polynomial-workers", type=int, default=1)
     parser.add_argument(
+        "--stage-one", choices=("prime-powers", "prac"), default="prime-powers"
+    )
+    parser.add_argument(
         "--tier",
         nargs=3,
         type=int,
@@ -146,6 +151,8 @@ def main():
         parser.error("a pretest ceiling requires an explicit ECM arm")
     if args.workers != 1 and args.arm != "b4c":
         parser.error("worker count is explicit for B4c only")
+    if args.stage_one != "prime-powers" and args.arm != "b4c":
+        parser.error("PRAC requires B4c")
     if args.tier and args.arm not in ("b4a", "b4c"):
         parser.error("explicit numerical tiers require B4a or B4c")
     if args.polynomial_tier and args.arm != "b4c":
@@ -177,6 +184,7 @@ def main():
         polynomial_tiers=polynomial,
         paired_tiers=args.paired_tier or (),
         polynomial_workers=args.polynomial_workers,
+        stage_one=args.stage_one,
     )
     print(
         json.dumps(

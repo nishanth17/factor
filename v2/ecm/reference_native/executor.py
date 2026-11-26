@@ -21,6 +21,7 @@ VERSION = "reference-native-portfolio-v2"
 POLYNOMIAL_VERSION = "reference-native-portfolio-polynomial-v1"
 GEOMETRY_VERSION = "reference-native-portfolio-paired-geometry-v1"
 POLYNOMIAL_TEAM_VERSION = "reference-native-portfolio-polynomial-team-v1"
+STAGE_ONE_VERSION = "reference-native-portfolio-stage-one-v1"
 BACKEND = "reference-native"
 
 
@@ -35,9 +36,15 @@ class ReferenceECMExecutor:
         polynomial_tiers=(),
         paired_tiers=(),
         polynomial_workers=1,
+        stage_one="prime-powers",
     ):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
         self.workers = integer(workers, "workers", 1, MAX_WORKERS)
+        if stage_one not in ("prime-powers", "prac"):
+            raise ValueError(
+                "unsupported reference portfolio stage-one program"
+            )
+        self.stage_one = stage_one
         geometry = {}
         for b1, b2, wheel, block, codec in polynomial_tiers:
             b1 = integer(b1, "polynomial B1", 6, WIDE_MAX_B1)
@@ -75,6 +82,8 @@ class ReferenceECMExecutor:
 
     @property
     def _version(self):
+        if self.stage_one != "prime-powers":
+            return STAGE_ONE_VERSION
         if self.polynomial_workers != 1:
             return POLYNOMIAL_TEAM_VERSION
         if self.paired_tiers:
@@ -89,6 +98,8 @@ class ReferenceECMExecutor:
             identity.append(self.paired_tiers)
         if self.polynomial_workers != 1:
             identity.append(self.polynomial_workers)
+        if self.stage_one != "prime-powers":
+            identity.append(self.stage_one)
         return digest(identity)
 
     def run(self, n, *, config, budget, lineage="root", checkpoint=None):
@@ -177,7 +188,7 @@ class ReferenceECMExecutor:
             decisions.append(decision)
             geometry = polynomial.get((b1, b2))
             family = "paired" if geometry is None else "polynomial"
-            settings = dict(workers=self.workers)
+            settings = dict(workers=self.workers, stage_one=self.stage_one)
             if geometry is not None:
                 wheel, block, codec = geometry
                 settings.update(
@@ -252,6 +263,8 @@ class ReferenceECMExecutor:
             reason="explicit_executor",
             tier_decisions=decisions,
         )
+        if self.stage_one != "prime-powers":
+            execution["stage_one"] = self.stage_one
         if polynomial:
             if "polynomial" in builds:
                 threaded = self.polynomial_workers > 1

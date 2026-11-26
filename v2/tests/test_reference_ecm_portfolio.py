@@ -181,7 +181,7 @@ class NativeReferencePortfolioTests(unittest.TestCase):
     @unittest.skipUnless(
         (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
     )
-    def test_mixed_polynomial_team_resume_binds_worker_count(self):
+    def test_mixed_polynomial_team_resume_binds_workers_and_program(self):
         n = 440054034826859056921224347106145832973598799449799064289819
         config = replace(CONFIG, ecm_tiers=((11, 47, 1), (2000, 55000, 2)))
         original = NativeECM._run
@@ -195,11 +195,12 @@ class NativeReferencePortfolioTests(unittest.TestCase):
             finally:
                 budget.cancelled = None
 
-        def factorize(workers=2, **options):
+        def factorize(workers=2, stage_one="prac", **options):
             executor = ReferenceECMExecutor(
                 seed=9,
                 polynomial_tiers=((2000, 55000, 210, 24, "gmp"),),
                 polynomial_workers=workers,
+                stage_one=stage_one,
             )
             with Budget(seconds=5, cpu_seconds=5) as budget:
                 return factorize_bounded(
@@ -217,9 +218,12 @@ class NativeReferencePortfolioTests(unittest.TestCase):
         self.assertEqual(job["topology"], "mixed")
         self.assertEqual(job["actual_workers"], 2)
         self.assertEqual(job["polynomial_workers"], 2)
+        self.assertEqual(job["stage_one"], "prac")
         self.assertGreater(job["polynomial_work"], 100)
         with self.assertRaises(ValueError):
             factorize(workers=1, checkpoint=stopped.checkpoint)
+        with self.assertRaises(ValueError):
+            factorize(stage_one="prime-powers", checkpoint=stopped.checkpoint)
         resumed = factorize(checkpoint=stopped.checkpoint)
         self.assertEqual(resumed.result, factorize().result)
         self.assertGreater(resumed.work_used, stopped.work_used)

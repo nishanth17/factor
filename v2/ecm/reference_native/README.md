@@ -148,6 +148,8 @@ Pick one continuation per pair of bounds. Both selections preserve the
 portfolio's curve assignments and bind the saved search.
 To use threads for the selected polynomial tiers, set
 `polynomial_workers=2..16` explicitly.
+Set `stage_one="prac"` to use the retained Suyama programs in both
+paired and polynomial tiers.
 The outstanding paired and polynomial work shares the same curve manifest
 and both build identities are recorded when engaged. Polynomial tiers use
 one compute thread. Paired tiers use the requested worker count.
