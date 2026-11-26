@@ -20,7 +20,7 @@ PAIRED_WHEELS = (210, 630, 2310)
 WIDE_MAX_B1 = 2_000_000
 WIDE_MAX_B2 = 1_000_000_000
 WIDE_MAX_BITS = 512
-WIDE_CODECS = {"gmp": 0, "c": 1, "neon": 2}
+WIDE_CODECS = {"gmp": 0, "c": 1, "neon": 2, "direct": 3}
 MAX_CURVES = 4096
 MAX_WORKERS = 16
 CHECKPOINT_VERSION = "reference-ecm-scalar-v1"
@@ -199,7 +199,9 @@ class NativeECM:
         if paired_wheel != 210 and (
             polynomial is not None or curve_family != "suyama"
         ):
-            raise ValueError("an alternate paired wheel requires paired Suyama")
+            raise ValueError(
+                "an alternate paired wheel requires paired Suyama"
+            )
         if (
             not isinstance(polynomial_codec, str)
             or polynomial_codec not in WIDE_CODECS
@@ -261,7 +263,9 @@ class NativeECM:
                     b1, b2, wheel, block, codec
                 )
             elif polynomial is None and paired_wheel != 210:
-                self.plan = self.lib.ref_plan_create_paired(b1, b2, paired_wheel)
+                self.plan = self.lib.ref_plan_create_paired(
+                    b1, b2, paired_wheel
+                )
             elif polynomial is None:
                 self.plan = self.lib.ref_plan_create(b1, b2)
             else:

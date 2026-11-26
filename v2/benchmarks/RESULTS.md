@@ -163,6 +163,17 @@ earlier numerical tier (0.50 s total) on a changed manifest stream.
 The 30-digit input remains unresolved after 20 wide curves (8.10 s).
 Both standard portfolios exhaust all three cases.
 
+## B4c direct polynomial coefficient transport
+
+On fresh 80/100-digit fixed misses, the explicit direct-limb codec
+preserves outcomes and exact continuation work. Against the C byte
+codec, median wall per curve is 39.94/48.55 ms versus 45.00/54.30 at
+B2=5 million, 246/304 ms versus 288/350 at 130 million, and
+826/994 ms versus 928/1120 at 800 million. The panel uses three
+parameters per modulus and two launches per cell. The new codec
+changes representation transport only and leaves numerical defaults
+unchanged.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar

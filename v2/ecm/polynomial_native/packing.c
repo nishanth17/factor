@@ -98,6 +98,28 @@ static int ensure_cache(f3_context *c)
     return F3_OK;
 }
 
+static int pack_limbs(f3_context *c, mpz_t out, const f3_poly *p, size_t slot)
+{
+    size_t limbs = (slot * p->length + sizeof(mp_limb_t) - 1) / sizeof(mp_limb_t);
+    /* Little-endian, nail-free limbs are already the slot byte order.
+     * Coefficients and the packed scratch integer have distinct owners. */
+    mp_limb_t *target = mpz_limbs_write(out, limbs);
+    unsigned char *raw = (unsigned char *)target;
+    memset(target, 0, limbs * sizeof(*target));
+    for (size_t i = 0; i < p->length; ++i) {
+        mpz_srcptr coefficient = p->v[i];
+        size_t width = mpz_sgn(coefficient) ?
+            (mpz_sizeinbase(coefficient, 2) + 7) / 8 : 0;
+        if (width > slot || f3_store_bytes(c, raw + slot * i, coefficient, width, 0)) {
+            mpz_limbs_finish(out, 0);
+            return c->error = F3_INVALID;
+        }
+    }
+    while (limbs && !target[limbs - 1]) --limbs;
+    mpz_limbs_finish(out, limbs);
+    return F3_OK;
+}
+
 static int pack(f3_context *c, mpz_t out, const f3_poly *p, size_t slot)
 {
     size_t i, written, width;
@@ -120,16 +142,20 @@ static int pack(f3_context *c, mpz_t out, const f3_poly *p, size_t slot)
             return F3_OK;
         }
     } else cache = NULL;
-    raw = f3_bytes(c, slot * p->length);
-    if (!raw) return c->error;
-    for (i = 0; i < p->length; i++) {
-        width = mpz_sgn(p->v[i]) ? (mpz_sizeinbase(p->v[i], 2) + 7) / 8 : 0;
-        if (width > slot) return c->error = F3_INVALID;
-        if (f3_codec_enabled(c)) {
-            if (f3_store_bytes(c, raw + slot * i, p->v[i], width, 0)) return c->error;
-        } else mpz_export(raw + slot * i, &written, -1, 1, 0, 0, p->v[i]);
+    if (f3_direct_slots(c)) {
+        if (pack_limbs(c, out, p, slot)) return c->error;
+    } else {
+        raw = f3_bytes(c, slot * p->length);
+        if (!raw) return c->error;
+        for (i = 0; i < p->length; i++) {
+            width = mpz_sgn(p->v[i]) ? (mpz_sizeinbase(p->v[i], 2) + 7) / 8 : 0;
+            if (width > slot) return c->error = F3_INVALID;
+            if (f3_codec_enabled(c)) {
+                if (f3_store_bytes(c, raw + slot * i, p->v[i], width, 0)) return c->error;
+            } else mpz_export(raw + slot * i, &written, -1, 1, 0, 0, p->v[i]);
+        }
+        mpz_import(out, slot * p->length, -1, 1, 0, 0, raw);
     }
-    mpz_import(out, slot * p->length, -1, 1, 0, 0, raw);
     c->counts[C_PACK_BYTES] += slot * p->length;
     if (!cache) return F3_OK;
     item = f3_allocate(c, 1, sizeof(*item));
@@ -177,13 +203,26 @@ static int digit_window(f3_context *c, f3_poly *out, const mpz_t value,
         (mpz_sgn(value) && mpz_sizeinbase(value, 2) > 8 * slot * count))
         return c->error = F3_INVALID;
     if (!count) return f3_resize(c, out, 0);
-    raw = f3_bytes(c, slot * count);
-    if (!raw || f3_resize(c, out, stop - start)) return c->error;
-    mpz_export(raw, &written, -1, 1, 0, 0, value);
-    for (i = start; i < stop; i++) {
-        if (f3_codec_enabled(c)) {
-            if (f3_load_bytes(c, out->v[i - start], raw + slot * i, slot, 0)) return c->error;
-        } else mpz_import(out->v[i - start], slot, -1, 1, 0, 0, raw + slot * i);
+    if (f3_direct_slots(c)) {
+        const unsigned char *source = (const unsigned char *)mpz_limbs_read(value);
+        size_t available = mpz_size(value) * sizeof(mp_limb_t);
+        if (f3_resize(c, out, stop - start)) return c->error;
+        for (i = start; i < stop; ++i) {
+            size_t offset = slot * i;
+            size_t width = offset < available ? available - offset : 0;
+            if (width > slot) width = slot;
+            if (f3_load_bytes(c, out->v[i - start],
+                              width ? source + offset : NULL, width, 0)) return c->error;
+        }
+    } else {
+        raw = f3_bytes(c, slot * count);
+        if (!raw || f3_resize(c, out, stop - start)) return c->error;
+        mpz_export(raw, &written, -1, 1, 0, 0, value);
+        for (i = start; i < stop; i++) {
+            if (f3_codec_enabled(c)) {
+                if (f3_load_bytes(c, out->v[i - start], raw + slot * i, slot, 0)) return c->error;
+            } else mpz_import(out->v[i - start], slot, -1, 1, 0, 0, raw + slot * i);
+        }
     }
     c->counts[C_UNPACK_BYTES] += slot * count;
     c->counts[C_DECODE] += stop - start;

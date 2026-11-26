@@ -5,7 +5,11 @@ import json
 import sys
 import time
 
-from ....ecm.reference_native.owner import PAIRED_WHEELS, NativeECM
+from ....ecm.reference_native.owner import (
+    PAIRED_WHEELS,
+    WIDE_CODECS,
+    NativeECM,
+)
 from ....execution.budget import Budget
 
 
@@ -19,7 +23,7 @@ def main():
         "--polynomial", nargs=2, type=int, metavar=("WHEEL", "BLOCK")
     )
     parser.add_argument(
-        "--polynomial-codec", choices=("gmp", "c", "neon"), default="gmp"
+        "--polynomial-codec", choices=WIDE_CODECS, default="gmp"
     )
     parser.add_argument(
         "--paired-wheel", type=int, choices=PAIRED_WHEELS, default=210

@@ -46,7 +46,8 @@ uint64_t f3_counter(const f3_context *context, unsigned index);
 int f3_fail_allocation(f3_context *context, uint64_t after);
 int f3_poll_mode(f3_context *context, unsigned coalesce);
 /* Execution choices are separate from the 17 numerical options. Zero keeps
- * the original GMP codecs/tree leaves. Explicit candidates never auto-adopt. */
+ * the original GMP codecs/tree leaves. Mode 6 uses direct packed limbs when
+ * capability bit 2 is present. */
 unsigned f3_simd_capabilities(void);
 int f3_execution(f3_context *context, unsigned mode);
 int f3_codec_bytes(unsigned mode, unsigned reverse, unsigned char *out,

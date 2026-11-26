@@ -83,6 +83,7 @@ void f3_trim(f3_poly *p);
 int f3_import(f3_context *c, f3_poly *out,
               const unsigned char *data, size_t count);
 int f3_codec_enabled(const f3_context *);
+int f3_direct_slots(const f3_context *);
 int f3_roots_enabled(const f3_context *);
 int f3_load_bytes(f3_context *, mpz_t, const unsigned char *, size_t, unsigned);
 int f3_store_bytes(f3_context *, unsigned char *, const mpz_t, size_t, unsigned);

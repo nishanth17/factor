@@ -252,6 +252,27 @@ class NativePolynomialECMTests(unittest.TestCase):
                 self.assertEqual(miss.reason, "curves_exhausted")
                 self.assertEqual(miss.cofactor, n)
 
+    def test_direct_slots_preserve_packed_continuation_work(self):
+        n, sigmas = MISSED_MODULUS, [5157293332585384241, 808]
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            with NativeECM(2000, 55000, budget, polynomial=(210, 24)) as owner:
+                direct = WIDE_CODECS["direct"]
+                if not owner.lib.ref_wide_codecs() & (1 << direct):
+                    self.skipTest("direct packed limbs unavailable")
+                baseline = owner.run(n, sigmas, budget)
+                work = owner.polynomial_work
+                self.assertGreater(work, 1000)
+
+            with NativeECM(
+                2000,
+                55000,
+                budget,
+                polynomial=(210, 24),
+                polynomial_codec="direct",
+            ) as owner:
+                self.assertEqual(owner.run(n, sigmas, budget), baseline)
+                self.assertEqual(owner.polynomial_work, work)
+
     def test_polynomial_budget_stop_retains_paid_prefix(self):
         n = MISSED_MODULUS
         sigma = [5157293332585384241]
