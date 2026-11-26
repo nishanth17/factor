@@ -11,7 +11,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from v2.native_siqs import NativeSIQS, NativeSIQSConfig
+from v2.qs.native_siqs import NativeSIQS, NativeSIQSConfig
 
 
 def strong_witnesses(value, bases):

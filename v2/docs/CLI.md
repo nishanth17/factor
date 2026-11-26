@@ -32,6 +32,7 @@ sign. Exit status is 0 for complete results, 1 for unresolved composites and
 | `--method qs` | Preprocessing followed by the fixed-polynomial control |
 | `--method mpqs` | Preprocessing followed by multiple-polynomial QS |
 | `--method siqs` | Preprocessing followed by SIQS |
+| `--method native-siqs` | Require the packaged native SIQS recipe |
 | `--siqs` | Add SIQS after rho/p−1/ECM |
 | `--method sss` / `--method sssf` | Select experimental Smooth Subsum Search |
 
@@ -40,6 +41,12 @@ methods disable rho/p−1/ECM; all routes recursively validate returned splits.
 Omitted native configurations enable SIQS in the calibrated bands documented
 in [current status](../STATUS.md#current-automatic-defaults). That table also
 records numerical recipes and their evidence limits.
+
+Fresh eligible SIQS calls prefer an available checked native C/GMP build.
+`--qs-kernel python` forces Python; `--checkpoint` and `--resume` retain Python
+collection state. Missing/stale optional builds fall back before setup;
+`--verbose` reports the actual QS route. Explicit native selection reports
+unavailable builds as errors. See [native SIQS](../qs/native_siqs/README.md).
 
 ```sh
 pypy3 -m v2.factor 10002200057 --method siqs --seed 7

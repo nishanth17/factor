@@ -95,6 +95,7 @@ OPTIONAL_CHAIN_CHECKPOINT_VERSION = 11
 ALLOCATION_CHECKPOINT_VERSION = 12
 AUTOMATIC_CHECKPOINT_VERSION = 13
 AUTOMATIC_NATIVE_CHECKPOINT_VERSION = 14
+NATIVE_QS_CHECKPOINT_VERSION = 15
 SCHEDULE_VERSION = "half-open-prime-powers/ecm-even-baby-v1"
 
 
@@ -112,6 +113,7 @@ class PortfolioRun:
     checkpoint: dict
     resource_stop: dict | None = None
     ecm_execution: dict | None = None
+    qs_execution: dict | None = None
 
 
 def _canonical(value):
@@ -303,6 +305,54 @@ def _admit_fallback(current, config, budget):
     if reason is not None:
         raise BudgetExhaustedError(reason)
     current["fallback_admitted"] = True
+
+
+def _advance_native_qs(state, config, budget, generator, runtime, receipt):
+    """Try optional native admission once at a fresh SIQS boundary."""
+    if runtime.get("native_checked"):
+        return False
+    current = state["current"]
+    _admit_fallback(current, config, budget)
+    if "siqs_seed" not in current:
+        budget.consume()
+        current["siqs_seed"] = generator.getrandbits(63)
+    from .qs.auto import admit, run
+
+    admitted, reason = admit(
+        current["n"], config.siqs, budget, seed=current["siqs_seed"]
+    )
+    runtime["native_checked"] = True
+    receipt.clear()
+    receipt.update(backend="python", reason=reason)
+    if admitted is None:
+        return False
+
+    owner, selected = admitted
+    receipt.clear()
+    # This envelope records the one-shot trial and its paid work. There is
+    # never an in-progress native collection in a portable checkpoint.
+    try:
+        result = run(owner, selected, budget, receipt)
+        budget.publication()
+    except BudgetExhaustedError:
+        receipt.update(status="cancelled", collection_discarded=True)
+        _event(state, config, stage="siqs", n=current["n"], **receipt)
+        raise
+    finally:
+        state["qs_execution"] = dict(receipt)
+    _event(state, config, stage="siqs", n=current["n"], **receipt)
+    if result.factors:
+        if (
+            len(result.factors) != 2
+            or math.prod(result.factors) != current["n"]
+        ):
+            raise ValueError("native SIQS returned an invalid factor pair")
+        _split(state, result.factors[0])
+    else:
+        state["remaining"].extend([current["n"]] * current["mult"])
+        state["current"] = None
+    runtime.clear()
+    return True
 
 
 def _advance(
@@ -1003,6 +1053,9 @@ def _pack(state, config, budget, generator, policy):
     if config.ecm_kernel == "auto-full":
         payload["portfolio_version"] = version
         payload["version"] = AUTOMATIC_NATIVE_CHECKPOINT_VERSION
+    if "qs_execution" in state:
+        payload["qs_portfolio_version"] = payload["version"]
+        payload["version"] = NATIVE_QS_CHECKPOINT_VERSION
     encoded = _canonical(payload)
     checkpoint = {
         "payload": json.loads(encoded),
@@ -1178,6 +1231,26 @@ def _unpack(checkpoint, config):
             != checkpoint["sha256"]
         ):
             raise ValueError("checkpoint checksum mismatch")
+
+        if payload["version"] == NATIVE_QS_CHECKPOINT_VERSION:
+            base_version = payload.get("qs_portfolio_version")
+            receipt = payload.get("state", {}).get("qs_execution")
+            if (
+                type(base_version) is not int
+                or not 2 <= base_version <= AUTOMATIC_NATIVE_CHECKPOINT_VERSION
+                or type(receipt) is not dict
+                or receipt.get("backend")
+                not in ("native-siqs-neon", "native-siqs-scalar")
+                or receipt.get("status")
+                not in ("factored", "exhausted", "cancelled")
+            ):
+                raise ValueError("invalid native SIQS trial envelope")
+            payload["version"] = base_version
+        elif "qs_portfolio_version" in payload or (
+            isinstance(payload.get("state"), dict)
+            and "qs_execution" in payload["state"]
+        ):
+            raise ValueError("native SIQS trial requires version 15")
 
         if payload["version"] == AUTOMATIC_NATIVE_CHECKPOINT_VERSION:
             base_version = payload.get("portfolio_version")
@@ -1558,6 +1631,7 @@ def factorize_bounded(
     ecm_executor="auto",
     qs_workers="auto",
     qs_pool=None,
+    qs_kernel="auto",
 ):
     """Factor with automatic ECM and selected QS; None forces serial QS.
 
@@ -1575,6 +1649,7 @@ def factorize_bounded(
         stop_after_split=stop_after_split,
         qs_workers=qs_workers,
         qs_pool=qs_pool,
+        qs_kernel=qs_kernel,
     )
     if isinstance(ecm_executor, str):
         if ecm_executor != "auto":
@@ -1607,6 +1682,7 @@ def _factorize_bounded(
     _automatic_ecm=False,
     qs_workers=None,
     qs_pool=None,
+    qs_kernel="auto",
 ):
     """Factor under one budget, retaining exact state on pause/exhaustion.
 
@@ -1622,6 +1698,8 @@ def _factorize_bounded(
         raise ValueError("zero has no finite prime factorization")
     if type(stop_after_split) is not bool:
         raise TypeError("stop_after_split must be Boolean")
+    if qs_kernel not in ("auto", "python"):
+        raise ValueError("QS kernel must be auto or python")
     automatic_qs = isinstance(qs_workers, str) and qs_workers == "auto"
     if qs_workers is not None and not automatic_qs:
         from .qs.current_parallel import QSWorkerConfig
@@ -1800,7 +1878,7 @@ def _factorize_bounded(
                 from .qs.current_parallel import QSWorkerConfig
 
                 qs_workers = QSWorkerConfig(**saved_workers)
-        else:
+        elif config.siqs is not None:
             from .qs.production_policy import default_qs_workers, qs_recipe
 
             qs_workers = default_qs_workers(n, config.siqs)
@@ -1812,12 +1890,21 @@ def _factorize_bounded(
                     anchor=recipe.anchor,
                     extrapolated=recipe.extrapolated,
                 )
+        else:
+            qs_workers = None
     worker_marker = qs_workers.record() if qs_workers is not None else None
     if checkpoint is not None and state.get("qs_workers") != worker_marker:
         raise ValueError("resume QS worker settings changed")
     if worker_marker is not None:
         state["qs_workers"] = worker_marker
     effective_qs_workers = qs_workers
+    native_qs = (
+        qs_kernel == "auto"
+        and automatic_qs
+        and checkpoint is None
+        and qs_pool is None
+    )
+    qs_execution = dict(backend="not-engaged", reason="SIQS-not-reached")
 
     reason = "exhausted"
     siqs_runtime = {}
@@ -1899,26 +1986,51 @@ def _factorize_bounded(
                     context, programs = _execution_context(
                         state, config, ledger
                     )
-                if stage == "siqs" and own_qs_pool and qs_pool is None:
+                native_done = (
+                    stage == "siqs"
+                    and native_qs
+                    and _advance_native_qs(
+                        state,
+                        config,
+                        budget,
+                        generator,
+                        siqs_runtime,
+                        qs_execution,
+                    )
+                )
+                if stage == "siqs" and not native_qs:
+                    qs_execution.update(
+                        backend="python",
+                        reason="checkpoint"
+                        if checkpoint is not None
+                        else "explicit-python",
+                    )
+                if (
+                    not native_done
+                    and stage == "siqs"
+                    and own_qs_pool
+                    and qs_pool is None
+                ):
                     from .qs.parallel import CollectionPool
 
                     owned_qs_pool = CollectionPool(
                         effective_qs_workers.mode, effective_qs_workers.workers
                     )
                     qs_pool = owned_qs_pool
-                _advance(
-                    state,
-                    config,
-                    ledger,
-                    context,
-                    generator,
-                    siqs_runtime,
-                    programs,
-                    policy,
-                    ecm_executor,
-                    qs_workers=effective_qs_workers,
-                    qs_pool=qs_pool,
-                )
+                if not native_done:
+                    _advance(
+                        state,
+                        config,
+                        ledger,
+                        context,
+                        generator,
+                        siqs_runtime,
+                        programs,
+                        policy,
+                        ecm_executor,
+                        qs_workers=effective_qs_workers,
+                        qs_pool=qs_pool,
+                    )
             except HandoffRequiredError as error:
                 # Any retained chunk is already atomic and charged. Do not
                 # retry a partial curve after the one-way fallback transition.
@@ -1974,6 +2086,7 @@ def _factorize_bounded(
         snapshot,
         budget.stop,
         summary(state, state["ecm_requested"]),
+        qs_execution,
     )
 
 

@@ -30,7 +30,7 @@ only the standard library; GMP is optional.
 | [Command line](v2/docs/CLI.md) | Engine selection and resource options |
 | [Python API](v2/docs/API.md) | Results, bounded calls and library imports |
 | [QS/SIQS](v2/qs/README.md) | Relation engines, configuration and process workers |
-| [Native SIQS](v2/native_siqs/README.md) | Explicit native builds, recipes and invocation |
+| [Native SIQS](v2/qs/native_siqs/README.md) | Native builds, automatic admission and Python fallback |
 | [ECM](v2/ecm/README.md) | Curve algorithms, execution and native builds |
 | [Checkpoints](v2/docs/CHECKPOINTS.md) | Saving progress and cumulative resume limits |
 | [Current status](v2/STATUS.md) | Default routing, evidence limits and next work |

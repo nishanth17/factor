@@ -5,10 +5,10 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..common import utils
-from ..execution.budget import Budget, BudgetExhaustedError
-from ..execution.resources import accounted_entry, active_owner
-from ..factor import FactorizationResult, PrimeFactor
+from ...common import utils
+from ...execution.budget import Budget, BudgetExhaustedError
+from ...execution.resources import accounted_entry, active_owner
+from ...factor import FactorizationResult, PrimeFactor
 from . import NativeSIQS
 from .recipes import BUILD_ROOT, select_recipe, validate_manifest
 
@@ -69,7 +69,7 @@ def _run(n, *, build_root, threads, seed, budget):
     if not path.is_file():
         raise RuntimeError(
             "selected native SIQS build is missing; "
-            "run pypy3.11 -m v2.native_siqs.build"
+            "run pypy3.11 -m v2.qs.native_siqs.build"
         )
     if path.stat().st_size > 65536:
         raise ValueError("native SIQS manifest exceeds its load envelope")

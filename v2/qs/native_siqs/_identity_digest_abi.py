@@ -3,7 +3,7 @@
 import _cffi_backend
 
 ffi = _cffi_backend.FFI(
-    "v2.native_siqs._identity_digest_abi",
+    "v2.qs.native_siqs._identity_digest_abi",
     _version=0x2601,
     _types=(
         b"\x00\x00\x03\x0d\x00\x00\x06\x03\x00\x00\x08\x01\x00\x00"

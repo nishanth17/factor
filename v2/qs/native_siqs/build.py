@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .recipes import BUILD_ROOT, build_descriptor, build_options
 
-SOURCE = Path(__file__).resolve().parents[1] / "qs/native"
+SOURCE = Path(__file__).resolve().parents[1] / "native"
 _MACROS = {
     "cached_matrix": "MATRIX_CACHE",
     "carried_medium_roots": "CARRIED_MEDIUM",

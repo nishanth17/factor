@@ -64,3 +64,13 @@ QS. Missing/changed native state raises rather than silently rerunning Python.
 Accepted historical checkpoints with an omitted kernel retain Python;
 legacy `auto` retains its old stage-one semantics. Existing resource-version
 admission still applies. See the [current default scope](../ecm/EXECUTION.md#automatic-ecm-execution-scope).
+
+Schema 15 wraps a one-shot native SIQS trial receipt and its underlying
+portfolio schema. Native SIQS has no collection checkpoint. A stopped fresh
+automatic library call joins/releases the team, records discarded collection
+and paid positions, and retains the unresolved cofactor at a fresh Python SIQS
+boundary. Its saved seed, Python recipe, worker settings and cumulative charges
+remain binding; resume rebuilds collection in Python and pays for new work.
+Native faults propagate rather than starting Python. CLI `--checkpoint` and
+`--resume`, or library `qs_kernel="python"`, select Python before starting so
+partial collection remains resumable. See [native SIQS](../qs/native_siqs/README.md).

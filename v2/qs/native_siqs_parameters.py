@@ -2,6 +2,6 @@
 
 import sys
 
-from ..native_siqs import parameters as _parameters
+from .native_siqs import parameters as _parameters
 
 sys.modules[__name__] = _parameters

@@ -282,7 +282,7 @@ def factorize_native_siqs(
     The returned run contains a reconstructed ``result`` and actual recipe,
     build, backend and counters. Native collections do not support resume.
     """
-    from .native_siqs.execution import run
+    from .qs.native_siqs.execution import run
 
     return run(
         n, build_root=build_root, threads=threads, seed=seed, budget=budget
@@ -339,6 +339,12 @@ def main(*, budget=None):
     )
     qs_options.add_argument("--native-siqs-build-root", type=Path)
     qs_options.add_argument("--native-siqs-threads", type=int)
+    qs_options.add_argument(
+        "--qs-kernel",
+        choices=("auto", "python"),
+        default="auto",
+        help="use an available native SIQS recipe, or force Python QS",
+    )
     qs_options.add_argument(
         "--qs-workers",
         choices=("auto", "serial"),
@@ -826,6 +832,9 @@ def main(*, budget=None):
                 parameters["ecm_kernel"] = saved.get("ecm_kernel", "python")
             config = PortfolioConfig(**parameters)
             worker_options = {}
+            worker_options["qs_kernel"] = (
+                "python" if args.checkpoint or args.resume else args.qs_kernel
+            )
             if args.qs_workers == "serial":
                 worker_options["qs_workers"] = None
             if args.method != "auto" or args.ecm_workers == "serial":
@@ -839,6 +848,11 @@ def main(*, budget=None):
                 budget=budget,
             )
             result = run.result
+            if args.verbose and run.qs_execution is not None:
+                print(
+                    "QS execution:",
+                    json.dumps(run.qs_execution, sort_keys=True),
+                )
             if run.resource_stop is not None:
                 print(
                     json.dumps(run.resource_stop, sort_keys=True),

@@ -7,7 +7,7 @@ from .parameters import NativeSIQSConfig
 
 RECIPE_VERSION = 1
 SOURCE_FRONTIER = "f6b830177a765191a3890efcce23567bab134ef5"
-BUILD_ROOT = Path(__file__).resolve().parents[1] / "qs/native/build/selected"
+BUILD_ROOT = Path(__file__).resolve().parents[1] / "native/build/selected"
 
 # These are the validated complete configurations, including the larger
 # solver and cofactor choices. They do not depend on local audit records.
@@ -212,7 +212,7 @@ def validate_manifest(data, group):
     ):
         raise ValueError(
             "native SIQS build is not the packaged selected recipe; "
-            "rebuild with v2.native_siqs.build"
+            "rebuild with v2.qs.native_siqs.build"
         )
     if data.get("abi_binding") is None:
         raise ValueError(

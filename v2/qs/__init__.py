@@ -1,104 +1,68 @@
-"""Exact QS/MPQS contracts, bounded collection and SIQS family primitives."""
+"""Exact QS contracts, with engines imported only when requested."""
 
-from .defaults import default_siqs_config
-from .extended_policy import BoundedYieldSieveConfig, ExtendedYieldSieveConfig
-from .extraction import (
-    CongruenceResult,
-    DependencyExtractor,
-    PreparedRelations,
-    extract_dependency,
-    prepare_relations,
-)
-from .factor_base import (
-    FactorBase,
-    FactorBaseBuild,
-    FactorBaseEntry,
-    build_factor_base,
-    modular_square_roots,
-)
-from .families import FamilyStep, PolynomialFamily, family_assignments
-from .linear_algebra import (
-    DependencySolver,
-    FilteredMatrix,
-    filter_matrix,
-    verify_dependency,
-)
-from .pipeline import QSJob, QSResult
-from .polynomial import (
-    Polynomial,
-    PolynomialRoots,
-    a_target,
-    mpqs_polynomial,
-    polynomial_roots,
-    qs_polynomial,
-)
-from .reference_collector import CollectionResult, collect_block
-from .relations import (
-    AtomicRelation,
-    CombinationResult,
-    CombinedRelation,
-    combine_relations,
-    parity_bits,
-    verify_atomic,
-    verify_combined,
-)
-from .sieve_collector import (
-    CombinedYieldSieveConfig,
-    DoubleLargeSieveConfig,
-    GrowingDoubleLargeSieveConfig,
-    SieveCollector,
-    SieveConfig,
-    SieveResult,
-    YieldSieveConfig,
-)
-from .siqs import CountedSIQSConfig, SIQSConfig, SIQSJob
+from importlib import import_module
 
-__all__ = [
-    "BoundedYieldSieveConfig",
-    "ExtendedYieldSieveConfig",
-    "default_siqs_config",
-    "AtomicRelation",
-    "DoubleLargeSieveConfig",
-    "GrowingDoubleLargeSieveConfig",
-    "YieldSieveConfig",
-    "CombinedYieldSieveConfig",
-    "CollectionResult",
-    "CombinationResult",
-    "CombinedRelation",
-    "CongruenceResult",
-    "DependencyExtractor",
-    "DependencySolver",
-    "FactorBase",
-    "FactorBaseBuild",
-    "FactorBaseEntry",
-    "FamilyStep",
-    "FilteredMatrix",
-    "Polynomial",
-    "PolynomialFamily",
-    "PolynomialRoots",
-    "PreparedRelations",
-    "QSJob",
-    "QSResult",
-    "CountedSIQSConfig",
-    "SIQSConfig",
-    "SIQSJob",
-    "SieveCollector",
-    "SieveConfig",
-    "SieveResult",
-    "a_target",
-    "build_factor_base",
-    "collect_block",
-    "combine_relations",
-    "extract_dependency",
-    "family_assignments",
-    "filter_matrix",
-    "modular_square_roots",
-    "mpqs_polynomial",
-    "parity_bits",
-    "polynomial_roots",
-    "prepare_relations",
-    "qs_polynomial",
-    "verify_atomic",
-    "verify_combined",
-    "verify_dependency",
-]
+_EXPORTS = {
+    "BoundedYieldSieveConfig": "extended_policy",
+    "ExtendedYieldSieveConfig": "extended_policy",
+    "default_siqs_config": "defaults",
+    "AtomicRelation": "relations",
+    "DoubleLargeSieveConfig": "sieve_collector",
+    "GrowingDoubleLargeSieveConfig": "sieve_collector",
+    "YieldSieveConfig": "sieve_collector",
+    "CombinedYieldSieveConfig": "sieve_collector",
+    "CollectionResult": "reference_collector",
+    "CombinationResult": "relations",
+    "CombinedRelation": "relations",
+    "CongruenceResult": "extraction",
+    "DependencyExtractor": "extraction",
+    "DependencySolver": "linear_algebra",
+    "FactorBase": "factor_base",
+    "FactorBaseBuild": "factor_base",
+    "FactorBaseEntry": "factor_base",
+    "FamilyStep": "families",
+    "FilteredMatrix": "linear_algebra",
+    "Polynomial": "polynomial",
+    "PolynomialFamily": "families",
+    "PolynomialRoots": "polynomial",
+    "PreparedRelations": "extraction",
+    "QSJob": "pipeline",
+    "QSResult": "pipeline",
+    "CountedSIQSConfig": "siqs",
+    "SIQSConfig": "siqs",
+    "SIQSJob": "siqs",
+    "SieveCollector": "sieve_collector",
+    "SieveConfig": "sieve_collector",
+    "SieveResult": "sieve_collector",
+    "a_target": "polynomial",
+    "build_factor_base": "factor_base",
+    "collect_block": "reference_collector",
+    "combine_relations": "relations",
+    "extract_dependency": "extraction",
+    "family_assignments": "families",
+    "filter_matrix": "linear_algebra",
+    "modular_square_roots": "factor_base",
+    "mpqs_polynomial": "polynomial",
+    "parity_bits": "relations",
+    "polynomial_roots": "polynomial",
+    "prepare_relations": "extraction",
+    "qs_polynomial": "polynomial",
+    "verify_atomic": "relations",
+    "verify_combined": "relations",
+    "verify_dependency": "linear_algebra",
+}
+
+__all__ = list(_EXPORTS)
+
+
+def __getattr__(name):
+    module = _EXPORTS.get(name)
+    if module is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    value = getattr(import_module(f".{module}", __name__), name)
+    globals()[name] = value
+    return value
+
+
+def __dir__():
+    return sorted(set(globals()) | set(__all__))

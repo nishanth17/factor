@@ -6,7 +6,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
-from v2.native_siqs import _identity_digest as digest
+from v2.qs.native_siqs import _identity_digest as digest
 
 
 class IdentityDigestTests(unittest.TestCase):

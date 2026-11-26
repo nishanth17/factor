@@ -87,16 +87,21 @@ class CompletionStudyTests(unittest.TestCase):
         )
         self.assertFalse(hasattr(actual.siqs, "memory_bytes"))
         self.assertFalse(hasattr(actual.siqs, "checkpoint_bytes"))
-        self.assertIsNone(configuration(10**69 + 123, root, funded=False).siqs)
+        n70 = 10**69 + 123
+        self.assertEqual(
+            configuration(n70, root, funded=False).siqs,
+            PortfolioConfig().for_input(n70).siqs,
+        )
 
     def test_seventy_digit_fallback_is_an_explicit_common_configuration(self):
         from v2.portfolio import PortfolioConfig
+        from v2.qs.defaults import default_siqs_config
 
         n = 10**69 + 123
         root = Path(__file__).resolve().parents[2]
         original = PortfolioConfig().for_input(n)
         funded = configuration(n, root)
-        self.assertIsNone(original.siqs)
+        self.assertEqual(original.siqs, default_siqs_config(n))
         self.assertEqual(original.ecm_tiers, funded.ecm_tiers)
         self.assertEqual(funded.siqs.base_count, 10500)
         self.assertEqual(funded.siqs.multiplier_policy, "parity2_wide")
