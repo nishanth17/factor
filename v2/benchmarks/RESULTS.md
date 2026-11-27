@@ -1166,6 +1166,25 @@ in 0.560, 0.365 and 0.254 s with no charged later lanes in this
 case. Both families reconstruct identically. These comparisons
 reuse the earlier exposed roots and price the worker-count change.
 
+### Sharing RNS tables across workers
+
+A four-worker profile on the 100-digit Suyama-11 continuation now
+retains 11 twiddle allocations instead of 44. The allocator reports
+528 KiB instead of 2.06 MiB for those arrays, plus a 1.5 KiB table
+owner. The private transform buffers, CRT coefficients and tree
+state remain per lane. The shared allocations are absent after close.
+
+Twelve pairs of 100-digit whole calls compare the two images with the
+same F2 assignments on three previously measured roots. Root outcomes,
+actions and F2 and F3 work agree. Median shared-to-private wall and CPU
+ratios are 0.996 and 0.999. The 80-digit early hit keeps wide curve six
+and takes 0.218 s in both arms. The balanced 60-digit calls enter the
+same SIQS recipe with identical ECM work and reconstruct the same
+factors. Parallel SIQS sieves different numbers of positions in the
+two calls, accounting for the entire difference in end-to-end work.
+These measurements support a memory saving with similar elapsed time
+on the tested configurations.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and

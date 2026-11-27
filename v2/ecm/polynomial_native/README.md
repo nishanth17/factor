@@ -54,6 +54,12 @@ the baby product, and uses exact composite-ring checks to recover
 factors from nonunit normalization or a saturated evaluation. Its
 scratch and product trees belong to one modulus-specific context.
 
+An RNS pthread team shares one immutable twiddle table for each prime
+and binary length it uses. Each lane retains its own transform buffers,
+CRT coefficients, reciprocal and trees. The team releases its tables
+after the contexts stop using them. `f3_retained_bytes` counts private
+context storage, and `f3_rns_tables_bytes` reports the shared capacity.
+
 ## Standalone continuation
 
 The standalone Python owner in [native_polynomial.py](../native_polynomial.py)

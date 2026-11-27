@@ -32,6 +32,7 @@ struct ref_batch {
     ref_phase phase;
     atomic_bool cancelled;
     struct f3_context *wide;
+    struct f3_rns_tables *rns_tables;
     unsigned wide_codec;
     bool wide_custom;
     ref_poll poll;

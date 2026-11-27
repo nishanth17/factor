@@ -12,6 +12,9 @@
 #include <time.h>
 
 #include "curve.h"
+#ifdef REF_WITH_POLYNOMIAL
+#include "../polynomial_native/f3.h"
+#endif
 
 typedef struct {
     ref_team *team;
@@ -39,6 +42,9 @@ struct ref_team {
     ref_curve_source source;
     void *source_data;
     const ref_plan *plan;
+#ifdef REF_WITH_POLYNOMIAL
+    f3_rns_tables *rns_tables;
+#endif
     mpz_t modulus, factor;
     uint64_t sigmas[REF_MAX_CURVES];
     size_t curve_count, wave_first;
@@ -149,6 +155,9 @@ void ref_team_destroy(ref_team *team)
     for (unsigned i = 0; i < team->workers; ++i) {
         ref_batch_destroy(team->lanes[i].batch);
     }
+#ifdef REF_WITH_POLYNOMIAL
+    f3_rns_tables_destroy(team->rns_tables);
+#endif
     mpz_clears(team->modulus, team->factor, NULL);
     must(pthread_cond_destroy(&team->settled));
     must(pthread_cond_destroy(&team->dispatch));
@@ -172,6 +181,13 @@ static int bind_team(ref_team *team, const ref_plan *plan,
     if (!ref_modulus_init(&mod, team->modulus)) {
         return -1;
     }
+#ifdef REF_WITH_POLYNOMIAL
+    bool rns = plan->wheel && (plan->codec == REF_WIDE_RNS || plan->codec == REF_WIDE_RNS_RADIX4);
+    if (rns && !team->rns_tables) {
+        team->rns_tables = f3_rns_tables_create();
+        if (!team->rns_tables) return -1;
+    }
+#endif
     for (unsigned i = 0; i < team->workers; ++i) {
         ref_lane *lane = &team->lanes[i];
         ref_batch *batch = lane->batch;
@@ -180,6 +196,7 @@ static int bind_team(ref_team *team, const ref_plan *plan,
         }
         batch->mod = mod;
 #ifdef REF_WITH_POLYNOMIAL
+        batch->rns_tables = rns ? team->rns_tables : NULL;
         if (batch->wide && (!plan->wheel || plan->codec != batch->wide_codec ||
                             mpz_cmp(batch->n, team->modulus) != 0)) {
             ref_wide_release(batch);
@@ -188,6 +205,12 @@ static int bind_team(ref_team *team, const ref_plan *plan,
         lane->charged_polynomial = ref_batch_wide_work(batch);
         mpz_set(batch->n, team->modulus);
     }
+#ifdef REF_WITH_POLYNOMIAL
+    if (!rns) {
+        f3_rns_tables_destroy(team->rns_tables);
+        team->rns_tables = NULL;
+    }
+#endif
 
     team->curve_count = count;
     team->plan = plan;
@@ -239,6 +262,16 @@ int ref_team_set_poll(ref_team *team, ref_poll poll, void *opaque)
 uint64_t ref_team_wide_work(const ref_team *team)
 {
     return team ? team->polynomial_work : 0;
+}
+
+uint64_t ref_team_rns_table_bytes(const ref_team *team)
+{
+#ifdef REF_WITH_POLYNOMIAL
+    return team ? f3_rns_tables_bytes(team->rns_tables) : 0;
+#else
+    (void)team;
+    return 0;
+#endif
 }
 
 uint64_t ref_team_discarded_wide_work(const ref_team *team)

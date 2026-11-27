@@ -14,6 +14,8 @@ void ref_team_destroy(ref_team *team);
 /* For polynomial waits, the stepping thread alone may call this poll. */
 int ref_team_set_poll(ref_team *team, ref_poll poll, void *opaque);
 uint64_t ref_team_wide_work(const ref_team *team);
+/* Retained immutable table capacity, counted once per idle team. */
+uint64_t ref_team_rns_table_bytes(const ref_team *team);
 uint64_t ref_team_discarded_wide_work(const ref_team *team);
 int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
                          const unsigned char *n, size_t nbytes,

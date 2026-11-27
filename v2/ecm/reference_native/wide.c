@@ -89,7 +89,8 @@ ref_status ref_wide_begin(ref_batch *batch)
         static const unsigned execution[] = {
             0, 1, 2, F3_DIRECT_MODE, F3_RNS_MODE, 3, 4, 5, F3_RNS_RADIX4_MODE,
         };
-        if (f3_poll_mode(batch->wide, 1) != F3_OK ||
+        if ((batch->rns_tables && f3_bind_rns_tables(batch->wide, batch->rns_tables) != F3_OK) ||
+            f3_poll_mode(batch->wide, 1) != F3_OK ||
             f3_execution(batch->wide, execution[plan->codec]) != F3_OK) {
             ref_wide_release(batch);
             return REF_ECM_ERROR;

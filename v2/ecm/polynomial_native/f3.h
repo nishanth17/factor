@@ -7,6 +7,7 @@
 /* Public transport uses fixed-width unsigned big-endian residues. Packing
  * inside GMP uses explicitly separate little-endian coefficient slots. */
 typedef struct f3_context f3_context;
+typedef struct f3_rns_tables f3_rns_tables;
 typedef int (*f3_poll)(void *opaque);
 
 typedef struct f3_options {
@@ -40,6 +41,13 @@ int f3_matches_options(const f3_context *context, const f3_options *options);
 f3_context *f3_create(const unsigned char *n, size_t nbytes,
                       const f3_options *options, f3_poll poll, void *opaque);
 void f3_destroy(f3_context *context);
+/* Optional immutable twiddles for independent polynomial contexts. Bind
+ * while idle before allocating RNS scratch. Destroy after the borrowers.
+ * Observe shared capacity only while all borrowers are idle. */
+f3_rns_tables *f3_rns_tables_create(void);
+int f3_bind_rns_tables(f3_context *context, f3_rns_tables *tables);
+uint64_t f3_rns_tables_bytes(const f3_rns_tables *tables);
+void f3_rns_tables_destroy(f3_rns_tables *tables);
 int f3_polynomial(f3_context *context, unsigned operation,
                   const unsigned char *a, size_t acount,
                   const unsigned char *b, size_t bcount,
@@ -62,7 +70,8 @@ int f3_polynomial_repeat(f3_context *context, unsigned operation,
                   const unsigned char *b, size_t bcount,
                   size_t start, size_t stop, unsigned repeats);
 /* Observation is separate from numerical options. Exclusive phase clocks
- * and retained allocation inventory are diagnostic, never resource quotas. */
+ * and retained allocation inventory are diagnostic, never resource quotas.
+ * The context's retained bytes exclude borrowed RNS tables. */
 int f3_observe(f3_context *context, unsigned enabled);
 uint64_t f3_phase_counter(const f3_context *context, unsigned phase, unsigned cpu);
 uint64_t f3_retained_bytes(const f3_context *context);

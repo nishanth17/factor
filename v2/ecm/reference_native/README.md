@@ -144,6 +144,11 @@ Setup observes the wave's action and wall allowance. A setup factor prevents
 later charts from being prepared, and the earliest successful curve wins.
 Any work already done on later lanes stays charged.
 
+Polynomial pthread lanes using either RNS codec borrow read-only
+twiddles from the team. Each lane keeps its own transform operands
+and reconstruction state. The C counter `ref_team_rns_table_bytes`
+reports shared capacity while the lanes are idle.
+
 For Suyama with paired continuation, the direct owner accepts
 `paired_wheel=630` or `paired_wheel=2310`. The default wheel is 210.
 The wheel changes how primes are reflected around giant steps while

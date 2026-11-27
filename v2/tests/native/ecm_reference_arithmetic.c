@@ -736,6 +736,60 @@ static int poll_rns(void *opaque)
            f3_counter(stop->context, C_RNS_BUTTERFLIES) > stop->after;
 }
 
+static void test_shared_rns_tables(void)
+{
+    if (!(f3_simd_capabilities() & 4)) return;
+
+    enum { WIDTH = 33, START = 256, STOP = 512 };
+    unsigned char n[WIDTH];
+    memset(n, 255, sizeof(n));
+    const f3_options options = {.decode_window = 1, .middle_cutoff = 32};
+    f3_context *direct = f3_create(n, WIDTH, &options, NULL, NULL);
+    f3_context *first = f3_create(n, WIDTH, &options, NULL, NULL);
+    n[WIDTH - 1] -= 2;
+    f3_context *second = f3_create(n, WIDTH, &options, NULL, NULL);
+    f3_rns_tables *tables = f3_rns_tables_create();
+    assert(direct && first && second && tables);
+    assert(f3_bind_rns_tables(first, tables) == F3_OK);
+    assert(f3_bind_rns_tables(second, tables) == F3_OK);
+
+    f3_poly a = {0}, b = {0}, expected = {0}, actual = {0};
+    assert(f3_resize(direct, &a, 257) == F3_OK);
+    assert(f3_resize(direct, &b, 512) == F3_OK);
+    for (size_t i = 0; i < a.length; ++i) mpz_sub_ui(a.v[i], second->n, 17 * i + 1);
+    for (size_t i = 0; i < b.length; ++i) mpz_sub_ui(b.v[i], second->n, 29 * i + 1);
+    assert(f3_window(direct, &expected, &a, &b, START, STOP) == F3_OK);
+
+    /* Four allocations reserve the private RNS owner and its arrays.
+     * A failed first twiddle must leave the common slot unpublished. */
+    assert(f3_resize(first, &actual, STOP - START) == F3_OK);
+    uint64_t empty = f3_rns_tables_bytes(tables);
+    assert(f3_fail_allocation(first, 5) == F3_OK);
+    assert(f3_rns_window(first, &actual, &a, &b, START, STOP, 512) == F3_ALLOC);
+    assert(f3_rns_tables_bytes(tables) == empty);
+    first->error = F3_OK;
+    assert(f3_rns_window(first, &actual, &a, &b, START, STOP, 512) == F3_OK);
+    for (size_t i = 0; i < actual.length; ++i) assert(mpz_cmp(actual.v[i], expected.v[i]) == 0);
+    uint64_t filled = f3_rns_tables_bytes(tables);
+    assert(filled > empty);
+    assert(f3_bind_rns_tables(first, NULL) == F3_INVALID);
+    f3_destroy(first);
+
+    /* The new modulus rebuilds private CRT coefficients while the prime
+     * transforms retain exactly the same storage. */
+    f3_destroy(direct);
+    direct = f3_create(n, WIDTH, &options, NULL, NULL);
+    assert(direct);
+    assert(f3_window(direct, &expected, &a, &b, START, STOP) == F3_OK);
+    assert(f3_rns_window(second, &actual, &a, &b, START, STOP, 512) == F3_OK);
+    for (size_t i = 0; i < actual.length; ++i) assert(mpz_cmp(actual.v[i], expected.v[i]) == 0);
+    assert(f3_rns_tables_bytes(tables) == filled);
+    f3_clear(&a); f3_clear(&b); f3_clear(&expected); f3_clear(&actual);
+    f3_destroy(direct);
+    f3_destroy(second);
+    f3_rns_tables_destroy(tables);
+}
+
 static void test_rns_polynomial_window(unsigned mode)
 {
     if (!(f3_simd_capabilities() & 4)) {
@@ -1003,6 +1057,7 @@ int main(void)
     test_compact_polynomial_tree();
     test_rns_polynomial_window(F3_RNS_MODE);
     test_rns_polynomial_window(F3_RNS_RADIX4_MODE);
+    test_shared_rns_tables();
     test_dickson_continuation();
     test_wide_batch();
     test_wide_team_drains_a_polled_stop(false);

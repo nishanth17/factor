@@ -66,6 +66,7 @@ struct f3_context {
     f3_poly point, a24, giant_cursor;
     f3_cache *cache;
     struct f3_rns *rns;
+    f3_rns_tables *rns_tables;
     f3_tree *tree, *working_tree;
     uint32_t b1, b2, wheel, block, first, last, next;
     unsigned begun, ready, terminal, extension;

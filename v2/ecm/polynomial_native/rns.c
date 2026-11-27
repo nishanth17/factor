@@ -3,6 +3,7 @@
 #include "rns_basis.h"
 
 #include <limits.h>
+#include <pthread.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,9 +31,54 @@ typedef struct {
     uint64_t prime, negative_inverse, one;
     size_t length;
     multiplier radix_three;
-    multiplier *powers;
+    const multiplier *powers;
     multiplier inverse_length[RNS_SIZE_COUNT];
 } transform;
+
+/* Prime and binary length determine every twiddle. Publish complete tables
+ * under the mutex and keep their addresses stable until the owner closes. */
+struct f3_rns_tables {
+    pthread_mutex_t lock;
+    multiplier *powers[RNS_SIZE_COUNT][sizeof(rns_basis) / sizeof(*rns_basis)];
+    uint64_t bytes;
+};
+
+f3_rns_tables *f3_rns_tables_create(void)
+{
+    f3_rns_tables *tables = calloc(1, sizeof(*tables));
+    if (tables && pthread_mutex_init(&tables->lock, NULL)) {
+        free(tables);
+        return NULL;
+    }
+    return tables;
+}
+
+void f3_rns_tables_destroy(f3_rns_tables *tables)
+{
+    if (!tables) return;
+    for (size_t size = 0; size < RNS_SIZE_COUNT; ++size) {
+        for (size_t i = 0; i < sizeof(rns_basis) / sizeof(*rns_basis); ++i) {
+            free(tables->powers[size][i]);
+        }
+    }
+    if (pthread_mutex_destroy(&tables->lock)) abort();
+    free(tables);
+}
+
+uint64_t f3_rns_tables_bytes(const f3_rns_tables *tables)
+{
+    return tables ? sizeof(*tables) + tables->bytes : 0;
+}
+
+int f3_bind_rns_tables(f3_context *c, f3_rns_tables *tables)
+{
+    if (!c) return F3_INVALID;
+    if (atomic_exchange(&c->busy, 1)) return F3_BUSY;
+    int status = c->rns ? F3_INVALID : F3_OK;
+    if (status == F3_OK) c->rns_tables = tables;
+    atomic_store(&c->busy, 0);
+    return status;
+}
 
 /* Shoup multiplication uses the high word of x times the scaled twiddle
  * to estimate the quotient. For p < 2^62 this trails by at most one,
@@ -77,9 +123,51 @@ static uint64_t power_mod(uint64_t x, uint64_t exponent, uint64_t prime)
     return value;
 }
 
-static int initialize(f3_context *c, transform *plan, uint64_t prime,
-                      uint64_t root, size_t length)
+static multiplier *create_powers(f3_context *c, size_t index, size_t length)
 {
+    multiplier *powers = f3_allocate(c, length / 2, sizeof(*powers));
+    if (!powers) return NULL;
+    uint64_t prime = rns_basis[index][0];
+    uint64_t root = power_mod(rns_basis[index][1], RNS_ROOT_ORDER / length, prime);
+    multiplier forward_step = constant_multiplier(root, prime);
+    uint64_t forward = 1;
+    for (size_t i = 0; i < length / 2; ++i) {
+        powers[i] = constant_multiplier(forward, prime);
+        forward = reduce_once(multiply_constant(forward, forward_step, prime), prime);
+    }
+    return powers;
+}
+
+static const multiplier *transform_powers(f3_context *c, size_t index, size_t length)
+{
+    f3_rns_tables *tables = c->rns_tables;
+    if (!tables) return create_powers(c, index, length);
+
+    if (pthread_mutex_lock(&tables->lock)) {
+        c->error = F3_INVALID;
+        return NULL;
+    }
+    size_t size = __builtin_ctzl(length);
+    multiplier *powers = tables->powers[size][index];
+    if (!powers) {
+        /* A single table is a bounded allocation interval. No polling or
+         * foreign callback runs while holding the publication mutex. */
+        powers = create_powers(c, index, length);
+        if (powers) {
+            tables->powers[size][index] = powers;
+            tables->bytes += length / 2 * sizeof(*powers);
+        }
+    }
+    if (pthread_mutex_unlock(&tables->lock)) abort();
+    return powers;
+}
+
+static int initialize(f3_context *c, transform *plan, size_t index, size_t length)
+{
+    plan->powers = transform_powers(c, index, length);
+    if (!plan->powers) return c->error;
+    uint64_t prime = rns_basis[index][0];
+    uint64_t root = rns_basis[index][1];
     uint64_t inverse = 1;
     for (unsigned step = 0; step < 6; ++step) {
         inverse *= 2 - prime * inverse;
@@ -88,20 +176,11 @@ static int initialize(f3_context *c, transform *plan, uint64_t prime,
     plan->negative_inverse = -inverse;
     plan->one = ((double_word)1 << 64) % prime;
     plan->length = length;
-    plan->powers = f3_allocate(c, length / 2, sizeof(*plan->powers));
-    if (c->error) return c->error;
 
     uint64_t cube = power_mod(root, RNS_ROOT_ORDER / 3, prime);
     uint64_t square = (double_word)cube * cube % prime;
     uint64_t diff = reduce_once(cube + prime - square, prime);
     plan->radix_three = constant_multiplier((diff + (diff & 1) * prime) / 2, prime);
-    root = power_mod(root, RNS_ROOT_ORDER / length, prime);
-    multiplier forward_step = constant_multiplier(root, prime);
-    uint64_t forward = 1;
-    for (size_t i = 0; i < length / 2; ++i) {
-        plan->powers[i] = constant_multiplier(forward, prime);
-        forward = reduce_once(multiply_constant(forward, forward_step, prime), prime);
-    }
 
     /* The inputs and pointwise products are in a Montgomery domain.
      * Combine inverse scaling and the domain conversion at publication. */
@@ -363,11 +442,6 @@ static void mixed_convolution(uint64_t *left, uint64_t *right, size_t row,
     }
 }
 
-static void clear_transform(transform *plan)
-{
-    free(plan->powers);
-}
-
 typedef struct {
     transform ntt;
     multiplier weight_conversion;
@@ -384,11 +458,11 @@ struct f3_rns {
     basis_prime plans[sizeof(rns_basis) / sizeof(*rns_basis)];
 };
 
-static void destroy(struct f3_rns *rns)
+static void destroy(struct f3_rns *rns, bool shared_tables)
 {
     if (!rns) return;
     for (size_t i = 0; i < rns->count; ++i) {
-        clear_transform(&rns->plans[i].ntt);
+        if (!shared_tables) free((void *)rns->plans[i].ntt.powers);
         mpz_clear(rns->plans[i].coefficient);
     }
     mpz_clear(rns->product);
@@ -400,7 +474,7 @@ static void destroy(struct f3_rns *rns)
 
 void f3_rns_release(f3_context *c)
 {
-    destroy(c->rns);
+    destroy(c->rns, c->rns_tables != NULL);
     c->rns = NULL;
 }
 
@@ -413,7 +487,7 @@ uint64_t f3_rns_bytes(const f3_context *c)
     total += (uint64_t)rns->product[0]._mp_alloc * sizeof(mp_limb_t);
     for (size_t i = 0; i < rns->count; ++i) {
         total += (uint64_t)rns->plans[i].coefficient[0]._mp_alloc * sizeof(mp_limb_t);
-        total += rns->plans[i].ntt.length / 2 * sizeof(multiplier);
+        if (!c->rns_tables) total += rns->plans[i].ntt.length / 2 * sizeof(multiplier);
     }
     return total;
 }
@@ -455,7 +529,7 @@ static int prepare(f3_context *c, size_t length)
         basis_prime *plan = &rns->plans[i];
         mpz_init(plan->coefficient);
         ++rns->count;
-        if (initialize(c, &plan->ntt, prime, rns_basis[i][1], table)) break;
+        if (initialize(c, &plan->ntt, i, table)) break;
         uint64_t power = plan->ntt.one;
         for (size_t j = 0; j < (c->width + 7) / 8; ++j) {
             plan->input_radix[j] = constant_multiplier(power, prime);
@@ -475,7 +549,7 @@ static int prepare(f3_context *c, size_t length)
     mpz_mod(rns->product, rns->product, c->n);
     mpz_clears(bound, partial, NULL);
 done:
-    if (c->error) destroy(rns);
+    if (c->error) destroy(rns, c->rns_tables != NULL);
     else c->rns = rns;
     return c->error;
 }

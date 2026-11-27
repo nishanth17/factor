@@ -132,6 +132,7 @@ void ref_team_destroy(ref_team *);
 void ref_team_abandon(ref_team *);
 int ref_team_set_poll(ref_team *, ref_poll, void *);
 uint64_t ref_team_wide_work(const ref_team *);
+uint64_t ref_team_rns_table_bytes(const ref_team *);
 uint64_t ref_team_discarded_wide_work(const ref_team *);
 int ref_team_begin_bytes(ref_team *, const ref_plan *, const unsigned char *,
                          size_t, const uint64_t *, size_t);
