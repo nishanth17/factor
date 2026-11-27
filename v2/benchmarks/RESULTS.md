@@ -915,6 +915,22 @@ are 0.990–0.992, 0.983–0.990, and 0.993–0.996. The deeper
 remainders, factors and charged work agree. The screen and
 confirmation used 17.056 and 12.070 controller wall seconds.
 
+Three whole-call checks on the packaged dispatch at `c86c306f`
+reproduce the factors, settled curve prefixes and SIQS choices
+from `27fca7a2`. Before-to-after wall seconds are 0.902 to 0.888
+for the 60-digit fallback, 4.866 to 4.739 for the 78-digit child,
+and 6.210 to 6.122 for the four-lane 100-digit search. The
+corresponding ECM times are 0.718 to 0.707, 0.965 to 0.952,
+and 6.158 to 6.070. Each result is one matched pair. The deeper
+pair again finds the same factor on curve 36. The controller
+charges 24.733 wall and 116.100 aggregate child CPU seconds.
+
+On the mapped 80-digit profile stream, the clean next-four
+curve CPU changes from 0.1546 to 0.1525 s with the same F3
+work and charged actions. Native allocation ancestry retains
+the same 2,388,912 bytes after five curves and releases the
+plan, batch and F3 buffers at close.
+
 ## B4c allocation with the five-limb ARM64 image
 
 The short experimental policy holds the same six-curve prefix and
@@ -1037,6 +1053,15 @@ outside that count.
 The pilot, census and matched comparison use 10.269, 24.472 and
 58.115 controller wall seconds, and 63.990, 24.157 and 373.814
 child CPU seconds, respectively.
+
+Exploratory smaller caps of 4,410 and 14,000 actions repeat the
+same 13 53-digit roots on `c86c306f`. All 39 calls complete.
+Median whole wall is 0.137 s with zero ECM, 0.183 s with the
+4,410-action cap and 0.220 s with the 14,000-action cap.
+Each nonzero cap is faster on two inputs. The controller uses
+14.976 wall and 18.370 aggregate child CPU seconds.
+The packaged sized policy separately reproduces the favored arm's
+factors, ECM decisions and SIQS seeds on all 25 replayed roots.
 
 ## B4c F3 option and radix-four screens
 
