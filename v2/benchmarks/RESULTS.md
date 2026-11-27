@@ -887,6 +887,82 @@ models. This file-level census covers the releases. The paper
 describes which models the full parameterized family generates.
 [JKL-ECM paper](https://doi.org/10.1112/S1461157016000231)
 
+### Deep family screen at 100 digits
+
+On committed `72d2bf50`, two fresh 100-digit composites with 30-digit
+smaller factors price two stage-one depths at B2=800M. The smaller
+factors occupy the two nonzero residue classes modulo three. Each
+recipe has up to 12 attempts per input. Each family keeps its assigned
+starts across both depths. Variable-base recipes use cubic RNS
+continuation and fixed-base recipes use linear RNS continuation. The
+GMP-ECM reference uses its automatic geometry. The EECM arm uses the
+released 2-by-8 starts mapped into Factor's Montgomery stage one.
+
+Cells give successful ECM splits and aggregate serial CPU seconds
+across both inputs, including native batch setup and cleanup.
+
+| Recipe | B1 250K, B2 800M | B1 1M, B2 800M |
+| --- | ---: | ---: |
+| B4c Suyama | 0/2 at 5.80 | 0/2 at 11.38 |
+| Suyama-11 quotient | 0/2 at 5.81 | 0/2 at 11.53 |
+| GKL4 quotient | 0/2 at 5.81 | 0/2 at 11.39 |
+| Cd | 0/2 at 5.80 | 0/2 at 11.44 |
+| Batch parameter 2 | 0/2 at 7.28 | 0/2 at 17.09 |
+| Batch-square | 0/2 at 7.06 | 0/2 at 16.07 |
+| JKL Edwards mapped | 0/2 at 5.76 | 1/2 at 7.52 |
+| JKL Hessian translated | 0/2 at 8.22 | 0/2 at 21.18 |
+| EECM 2-by-8 mapped | 0/2 at 5.77 | 0/2 at 11.36 |
+| GMP-ECM 7.0.7 | 0/2 at 8.63 | 0/2 at 19.04 |
+
+Mapped JKL Edwards finds the residue-one factor in stage two on
+curve three in 1.466 CPU seconds. Its 12-curve miss on the other
+case costs 6.049 seconds. All other cells exhaust 12 attempts.
+This screen supports testing the deeper mapped Edwards recipe on
+fresh inputs with a matched resource budget. The sample contains
+40 settled batches and 471 paid attempts, with zero failed or
+censored cells. The controller uses 213.021 wall and 211.620
+aggregate child CPU seconds. See `family-regime-p30-r1` in the
+local B4c receipts.
+
+### 80-digit p30 and 100-digit p25 portfolio screen
+
+On committed `72d2bf50`, ten recipes each run through the Factor
+portfolio on four fresh inputs. The smaller factors at each width
+cover both nonzero residues modulo three. Each call gets six
+ordinary 200/7,700 curves and up to 12 wide curves. The 80-digit
+wide tier uses 500K/400M with wheel 60,060 and block 5,760. The
+100-digit tier uses 250K/130M with wheel 30,030 and block 2,160.
+Variable-base arms use cubic RNS, batch arms use linear RNS, and
+GMP-ECM uses its automatic continuation.
+
+Cells give wall seconds for the whole bounded Factor call. The two
+80-digit inputs finish in native SIQS in every arm. At 100 digits,
+the curve ranks mark complete factorizations. The other 100-digit
+calls exhaust both ECM tiers and return the original cofactor unresolved.
+
+| Recipe | 80 p30, residue 1 | 80 p30, residue 2 | 100 p25, residue 1 | 100 p25, residue 2 |
+| --- | ---: | ---: | ---: | ---: |
+| B4c Suyama | 7.308 | 10.222 | 1.816 | 1.929 |
+| Suyama-11 quotient | 7.237 | 10.754 | 1.822 | 1.826 |
+| GKL4 quotient | 7.416 | 10.648 | 1.924 | 1.821 |
+| Cd | 7.424 | 10.286 | 1.840 | 1.827 |
+| Batch parameter 2 | 8.661 | 12.262 | 0.851, curve 4 | 2.308, curve 11 |
+| Batch-square | 8.538 | 11.681 | 2.380 | 2.380 |
+| JKL Edwards mapped | 7.383 | 10.477 | 1.928 | 1.917 |
+| JKL Hessian translated | 9.576 | 12.393 | 3.324 | 3.044 |
+| EECM 2-by-8 mapped | 7.497 | 10.497 | 1.929 | 1.918 |
+| GMP-ECM 7.0.7 | 9.129 | 12.252 | 2.811 | 2.793 |
+
+Each 80-digit input uses the same native SIQS recipe, seed, binary
+and ten-thread configuration across arms. Suyama takes 2.593/2.613
+seconds in ECM and GMP-ECM takes 4.548/4.588. The two 100-digit
+batch-2 splits justify a fresh p25 trial with independently seeded
+inputs and matched budgets. All 40 receipts reconstruct, with
+zero validation failures or resource stops. The controller uses
+241.909 wall and 1,209.678 aggregate child CPU seconds, with
+308,445,184 B peak child RSS. Thermal readings were unavailable.
+See `family-regime-gap-portfolio-r1` in the local B4c receipts.
+
 ### Same-curve Edwards coordinate comparison
 
 `same-edwards-r2` uses the same published JKL rows, exact prime powers

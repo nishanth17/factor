@@ -52,7 +52,11 @@ The [shared family portfolio screen](benchmarks/RESULTS.md#b4c-family-feasibilit
 covers all current family representatives on 60/80-digit failed ECM
 searches followed by native SIQS. The [family bounds trials](benchmarks/RESULTS.md#per-family-stage-one-and-stage-two-bounds)
 compare all current families on fresh p20 inputs at 60/80 digits and
-on a smaller 80-digit p25 panel. The [F3 options and radix-four screen](benchmarks/RESULTS.md#b4c-f3-option-and-radix-four-screens)
+on a smaller 80-digit p25 panel. The [deep family screen](benchmarks/RESULTS.md#deep-family-screen-at-100-digits)
+compares ten recipes at two stage-one depths on fresh 100-digit p30 inputs.
+The [gap portfolio screen](benchmarks/RESULTS.md#80-digit-p30-and-100-digit-p25-portfolio-screen)
+prices all ten recipes at 80-digit p30 and 100-digit p25.
+The [F3 options and radix-four screen](benchmarks/RESULTS.md#b4c-f3-option-and-radix-four-screens)
 establishes exactness and identifies two improvement candidates for
 independent confirmation.
 Local evidence is in
