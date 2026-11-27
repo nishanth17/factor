@@ -799,7 +799,7 @@ separate evidence. The family matrix does not extend its ranking to them.
 | --- | --- | --- | --- |
 | 60 digits | Bounds screen and held-out complete Factor calls | Broad end-to-end screen against immediate native SIQS | Balanced full portfolio screen against immediate native SIQS |
 | 70 digits | Broad complete Factor screen and fresh comparable-CPU comparison | Broad screen and matched Suyama allowance checks | CPU-priced complete handoff screen against GMP-ECM, B4a and immediate native SIQS |
-| 80 digits | Bounds screen and held-out complete Factor calls, plus independent Hessian catalogue and allowance comparisons | CPU-priced family screen, fresh selected complete calls, and matched four-worker Hessian allowances | Broad complete Factor screen with native SIQS and fresh longer ECM-only screen |
+| 80 digits | Bounds screen and held-out complete Factor calls, plus independent Hessian catalogue and allowance comparisons | CPU-priced family screen, fresh selected complete calls, and matched four-worker Hessian allowances | Broad complete Factor screen and fresh longer comparisons against GMP-ECM and immediate SIQS |
 | 90 digits | Broad scalar ECM screen and fresh complete Factor calls through native SIQS | Broad depth screen and fresh GKL4/GMP-ECM/initial SIQS portfolios | Broad depth screen and fresh mapped Edwards/GMP-ECM/initial SIQS portfolios |
 | 100 digits | Broad end-to-end screen with eligible incumbent controls | Broad complete Factor screen and fresh comparable-CPU comparison | Broad depth screen and selected complete Factor calls |
 
@@ -819,9 +819,10 @@ PRAC at 60, 80 and 100 digits. The scaled Hessian chart has
 fixed-work evidence at those widths. An earlier matched JKL
 trial covers both stages on three starts at 60 and 80 digits.
 The native F2 Edwards and quotient alternatives have complete
-fallback screening at 60 and 80 digits. Full-point versus
-x-only Hessian and broader coverage of the F2 alternatives at
-70, 90 and 100 digits remain open.
+fallback screening at 60 and 80 digits. The [matched Hessian
+replay](#same-curve-hessian-representations) covers both stages
+at all five widths. Broader portfolio coverage of the F2
+alternatives remains open at 70, 90 and 100 digits.
 
 Use exact replays across 60/80/100 digits for alternative coordinates
 on a shared curve and point. Check a boundary width when the arithmetic
@@ -1546,8 +1547,10 @@ Commit `9d0fc474` packages the fixed-limb Montgomery variant as the
 explicit `rns-montgomery-crt` codec. Committed-only targeted QA passes
 the packaged stage-two factor check with both codecs, the native UBSan
 suite, lint and 328 benchmark imports. The reference test module runs
-35 checks with seven optional image skips. Full-suite validation is
-pending for this commit.
+35 checks with seven optional image skips. A separate packaged check
+cancels the new codec mid-continuation. Its saved checkpoint rejects
+ordinary RNS and resumes to the same outcome as a fresh run. Full-suite
+validation is pending for this commit.
 
 The matching 80-digit four-worker miss profile charges
 the same 60 completed curves, 470,580 outer actions and
@@ -1952,6 +1955,80 @@ against the same bridge by absolute path. The combined controller
 charge is 110.857 wall and 109.960 child CPU seconds with peak child
 RSS 101,056,512 B. All 22 final outcomes validate. The 60 thermal
 queries record no warning. See `family-regime-80p30-depth-r1` and `-r2`.
+
+### Complete 80-digit p30 calls with the longer allowance
+
+Four disjoint 80-digit semiprimes with 30-digit smaller factors
+compare the two candidates to standard Suyama, GMP-ECM and
+immediate native SIQS. Two smaller factors fall in each nonzero
+residue class modulo three. The ECM arms receive six ordinary
+200/7,700 starts and up to 20 scalar starts at 500K/400M.
+Native wide tiers use cubic RNS with wheel 60,060 and block
+5,760. GMP-ECM 7.0.7 uses its own continuation. The table sums
+actual Factor wall and CPU times over the four inputs.
+
+| Policy | ECM splits | Factor wall | Factor CPU |
+| --- | ---: | ---: | ---: |
+| Immediate native SIQS | 0/4 | 25.906 s | 220.689 s |
+| Author JKL Hessian | 1/4 | 38.129 s | 182.052 s |
+| Suyama-11 quotient | 0/4 | 41.543 s | 234.794 s |
+| Ordinary Suyama | 0/4 | 41.795 s | 234.578 s |
+| GMP-ECM 7.0.7 | 0/4 | 56.596 s | 248.835 s |
+
+Hessian splits one input in stage two at wide rank 17, on
+author row 3296. The hit takes 4.375 s versus 6.375 s with
+immediate SIQS. Its three misses bring the total wall above
+immediate SIQS, which leads on those three inputs. Hessian
+uses the least total CPU because its hit avoids one ten-worker
+SIQS call. Each fallback agrees with the immediate arm's image,
+recipe, seed and ten-thread configuration on the same input.
+The first run validates the first SIQS control and stops when
+the paired ARM64 ECM image is missing. The repair builds that
+image from the same committed source, retains the control and
+settles all 19 remaining calls. All 20 calls reconstruct with
+zero censors. Combined controller cost is 215.867 wall and
+1,132.378 child CPU seconds, with peak RSS 358,121,472 B.
+All 42 thermal queries report no warning. See
+`family-regime-80p30-depth-whole-r1` and `-r2`.
+
+### Same-curve Hessian representations
+
+Two independently generated Hessian starts per modulus run
+on one balanced composite at each of 60, 70, 80, 90 and 100
+digits. All three execution paths use the same full stage-one
+prime powers at B1=25K and the same cubic RNS continuation
+at B2=13M, with wheel 6,930 and block 720. The first path maps
+the start and runs translated x-only PRAC. The other two
+run the original Hessian coordinates through the F2 full-point
+windowed or precomputed stage one and map its output into F3.
+
+All ten matched starts exhaust both stages. Their translated
+projective points agree modulo the input and their stage-two
+remainder hashes match. Each cell shows CPU seconds for both
+curves, including the method's local setup and release.
+
+| Modulus digits | Translated PRAC | Full-point windowed | Full-point precomputed |
+| ---: | ---: | ---: | ---: |
+| 60 | 0.040 | 0.554 | 0.972 |
+| 70 | 0.044 | 0.561 | 0.979 |
+| 80 | 0.051 | 0.583 | 1.001 |
+| 90 | 0.054 | 0.595 | 1.029 |
+| 100 | 0.064 | 0.622 | 1.039 |
+
+The first study stopped at 70 digits because the existing F2
+map certifies only cube roots up to 1,024. The revised benchmark
+checks the exact cube and supplies `(hX, Y, Z)` to the same
+native converter with unit scale when `a = h³` exceeds that
+domain. This preserves the original full-point stage-one
+calculations. The guard and rare recovery outside the existing
+F2 catalogue still need their own evidence. The measured
+translated path uses roughly one tenth to one fourteenth of
+the CPU of the faster full-point path. This result applies
+to the tested implementations and miss bounds. The two stages
+use the same mathematical work for each matched start.
+Combined controller cost is 16.553 wall and 16.054 child CPU
+seconds, peak RSS 108,019,712 B, with no warnings in 40
+thermal queries. See `hessian-representation-r1` and `-r2`.
 
 ### Broad 60-digit p25 and 100-digit p20 portfolio screen
 

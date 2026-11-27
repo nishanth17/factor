@@ -130,7 +130,9 @@ The [gap portfolio screen](benchmarks/RESULTS.md#80-digit-p30-and-100-digit-p25-
 prices all ten recipes at 80-digit p30 and 100-digit p25.
 The [longer 80-digit p30 screen](benchmarks/RESULTS.md#longer-80-digit-p30-curve-family-screen)
 finds different stage-two splits from Suyama-11 quotient and the author
-Hessian catalogue. Complete-call comparisons at that allowance remain open.
+Hessian catalogue. The [fresh complete calls](benchmarks/RESULTS.md#complete-80-digit-p30-calls-with-the-longer-allowance)
+favor immediate SIQS for wall time at that allowance. The author Hessian
+recipe finds one of four splits and leads aggregate CPU.
 A [fresh p25 comparison](benchmarks/RESULTS.md#fresh-100-digit-p25-recipes-at-comparable-cpu-cost)
 uses independently priced family quotas. A [scaled Hessian chart](benchmarks/RESULTS.md#short-coefficients-for-translated-hessian-curves)
 passes full native curve checks in a benchmark image.
@@ -153,6 +155,9 @@ finds immediate native SIQS ahead of all ten priced ECM recipes
 and automatic B4a on four fresh semiprimes.
 The [matched JKL representation comparison](benchmarks/RESULTS.md#matched-jkl-edwards-representations-through-stage-one)
 checks equivalent stage-one output from the same author starts at all three widths.
+The [matched Hessian representation comparison](benchmarks/RESULTS.md#same-curve-hessian-representations)
+checks both stages at 60/70/80/90/100 digits. Translated x-only PRAC
+has the lowest complete ECM CPU on those fixed starts.
 Complete-curve measurements also price the rational doubling prototype
 and attribute the 100-digit short-plan cost to polynomial continuation.
 The [F3 options and radix-four screen](benchmarks/RESULTS.md#b4c-f3-option-and-radix-four-screens)
