@@ -256,6 +256,10 @@ lane retains its transform tables and scratch for one modulus. Canonical
 GMP limbs project directly into the transform's Montgomery domain.
 The experimental `"rns-radix4"` codec keeps the same coverage and uses
 register-fused pairs of Cooley–Tukey stages for the binary transform.
+Select `polynomial_codec="rns-montgomery-crt"` to use the ordinary RNS
+transform selection with fixed-limb coefficient reconstruction. Each
+lane owns the accumulation buffer. The same option can be selected in
+the codec field of a polynomial tier.
 The default `"gmp"` uses GMP's byte codec. The selected codec is bound
 to a saved search.
 

@@ -1480,6 +1480,7 @@ int main(void)
     test_compact_polynomial_tree();
     test_rns_polynomial_window(F3_RNS_MODE);
     test_rns_polynomial_window(F3_RNS_RADIX4_MODE);
+    test_rns_polynomial_window(F3_RNS_MONTGOMERY_CRT_MODE);
     test_shared_rns_tables();
     test_rebound_wheel_geometry();
     test_dickson_continuation();

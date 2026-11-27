@@ -31,6 +31,7 @@ WIDE_CODECS = {
     "roots-neon": 6,
     "codec-roots-neon": 7,
     "rns-radix4": 8,
+    "rns-montgomery-crt": 9,
 }
 WIDE_OPTION_MAXIMUM = {
     "evaluation": 1,

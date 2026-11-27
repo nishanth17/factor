@@ -117,6 +117,8 @@ cofactor admitted to native SIQS, the limit takes a prefix of the saved
 ECM schedule while preserving its curve assignments. The
 [reference backend guide](ecm/reference_native/README.md) describes its
 checkpoint behavior.
+An explicit polynomial tier can select `rns-montgomery-crt` for fixed-limb
+CRT reconstruction with the ordinary RNS transform geometry.
 
 ## Python usage
 

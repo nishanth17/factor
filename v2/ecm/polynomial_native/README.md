@@ -43,6 +43,10 @@ counter includes the incurred transforms, projections and per-prime accumulation
 The opt-in fused radix-four mode keeps two adjacent binary passes in
 registers. It preserves the same redundant modular residues, twiddle
 ordering, coefficient reconstruction and measured work counters.
+The explicit `rns-montgomery-crt` mode keeps the ordinary RNS transforms.
+It accumulates CRT terms in a reusable fixed-limb buffer and uses one
+Montgomery reduction per output coefficient. Transform and settlement
+charges follow the ordinary RNS path.
 
 Factor uses exact modular counterparts of FFTW's fixed-size codelets
 and coprime transform lengths. [FFTW transform algorithms](https://www.fftw.org/doc/Introduction.html)

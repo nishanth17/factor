@@ -16,7 +16,14 @@
 enum {
     REF_WIDE_DIRECT = 3, REF_WIDE_RNS,
     REF_WIDE_ROOTS_C, REF_WIDE_ROOTS_NEON, REF_WIDE_CODEC_ROOTS_NEON, REF_WIDE_RNS_RADIX4,
+    REF_WIDE_RNS_MONTGOMERY_CRT,
 };
+
+static inline bool ref_wide_uses_rns(unsigned codec)
+{
+    return codec == REF_WIDE_RNS || codec == REF_WIDE_RNS_RADIX4 ||
+        codec == REF_WIDE_RNS_MONTGOMERY_CRT;
+}
 
 typedef struct {
     uint32_t prime, power;

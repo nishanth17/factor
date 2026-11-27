@@ -191,7 +191,7 @@ static int bind_team(ref_team *team, const ref_plan *plan,
         return -1;
     }
 #ifdef REF_WITH_POLYNOMIAL
-    bool rns = plan->wheel && (plan->codec == REF_WIDE_RNS || plan->codec == REF_WIDE_RNS_RADIX4);
+    bool rns = plan->wheel && ref_wide_uses_rns(plan->codec);
     if (rns && !team->rns_tables) {
         team->rns_tables = f3_rns_tables_create();
         if (!team->rns_tables) return -1;

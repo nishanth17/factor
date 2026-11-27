@@ -1,6 +1,7 @@
 /* Exact cyclic convolution for the explicitly selected RNS codec. */
 #include "internal.h"
 #include "rns_basis.h"
+#include "../reference_native/reduction.h"
 
 #include <limits.h>
 #include <pthread.h>
@@ -451,10 +452,18 @@ typedef struct {
     mpz_t coefficient;
 } basis_prime;
 
+typedef struct {
+    ref_modulus modulus;
+    mp_limb_t *accumulated;
+    mp_limb_t correction[RNS_MAX_LIMBS];
+    mp_limb_t weights[sizeof(rns_basis) / sizeof(*rns_basis)][RNS_MAX_LIMBS];
+} rns_limb_crt;
+
 struct f3_rns {
     size_t count, length;
     uint64_t *left, *right;
     double_word *scaled;
+    rns_limb_crt *crt;
     mpz_t product;
     basis_prime plans[sizeof(rns_basis) / sizeof(*rns_basis)];
 };
@@ -470,6 +479,10 @@ static void destroy(struct f3_rns *rns, bool shared_tables)
     free(rns->left);
     free(rns->right);
     free(rns->scaled);
+    if (rns->crt) {
+        free(rns->crt->accumulated);
+        free(rns->crt);
+    }
     free(rns);
 }
 
@@ -486,11 +499,59 @@ uint64_t f3_rns_bytes(const f3_context *c)
     uint64_t total = sizeof(*rns) + rns->length *
         (2 * sizeof(uint64_t) + sizeof(double_word));
     total += (uint64_t)rns->product[0]._mp_alloc * sizeof(mp_limb_t);
+    if (rns->crt) {
+        total += sizeof(*rns->crt) +
+            rns->length * (rns->crt->modulus.size + 2) * sizeof(mp_limb_t);
+    }
     for (size_t i = 0; i < rns->count; ++i) {
         total += (uint64_t)rns->plans[i].coefficient[0]._mp_alloc * sizeof(mp_limb_t);
         if (!c->rns_tables) total += rns->plans[i].ntt.length / 2 * sizeof(multiplier);
     }
     return total;
+}
+
+/* Store a reduced CRT coefficient times R. The page of output
+ * accumulators is private to this continuation, like the transform arrays. */
+static void crt_montgomery_coefficient(mp_limb_t *out, mpz_ptr value,
+                                      mpz_srcptr n, size_t limbs)
+{
+    mpz_mul_2exp(value, value, limbs * GMP_NUMB_BITS);
+    mpz_mod(value, value, n);
+    size_t used = mpz_size(value);
+    if (used) memcpy(out, mpz_limbs_read(value), used * sizeof(*out));
+    memset(out + used, 0, (limbs - used) * sizeof(*out));
+}
+
+static void crt_add_weight(mp_limb_t *out, const mp_limb_t *coefficient,
+                           size_t limbs, uint64_t weight)
+{
+    mp_limb_t carry = mpn_addmul_1(out, coefficient, limbs, weight);
+    mp_limb_t high = out[limbs] + carry;
+    out[limbs + 1] += high < out[limbs];
+    out[limbs] = high;
+}
+
+static void crt_reduce(mpz_ptr out, const mp_limb_t *words, const ref_modulus *mod)
+{
+    /* Each prime contributes less than N * 2^62. The correction
+     * weight is at most the basis size. With the admitted modulus
+     * widths their sum is below N * R and a single subtraction
+     * canonicalizes the Montgomery quotient. */
+    size_t limbs = mod->size;
+    mp_limb_t product[2 * RNS_MAX_LIMBS + 1] = {0};
+    memcpy(product, words, (limbs + 2) * sizeof(*words));
+    ref_reduce_product(product, mod);
+    mp_limb_t *value = product + limbs;
+    if (product[2 * limbs] || mpn_cmp(value, mod->n.limb, limbs) >= 0) {
+        mpn_sub_n(value, value, mod->n.limb, limbs);
+    }
+    while (limbs && !value[limbs - 1]) --limbs;
+    if (limbs) {
+        memcpy(mpz_limbs_write(out, limbs), value, limbs * sizeof(*value));
+        mpz_limbs_finish(out, limbs);
+    } else {
+        mpz_set_ui(out, 0);
+    }
 }
 
 static int prepare(f3_context *c, size_t length)
@@ -504,6 +565,17 @@ static int prepare(f3_context *c, size_t length)
     rns->right = f3_allocate(c, length, sizeof(*rns->right));
     rns->scaled = f3_allocate(c, length, sizeof(*rns->scaled));
     if (c->error) goto done;
+    if (c->execution == F3_RNS_MONTGOMERY_CRT_MODE) {
+        rns->crt = f3_allocate(c, 1, sizeof(*rns->crt));
+        if (!rns->crt) goto done;
+        size_t limbs = mpz_size(c->n);
+        if (limbs < 3 || limbs > RNS_MAX_LIMBS || !ref_modulus_init(&rns->crt->modulus, c->n)) {
+            c->error = F3_INVALID;
+            goto done;
+        }
+        rns->crt->accumulated = f3_allocate(c, length * (limbs + 2), sizeof(mp_limb_t));
+        if (c->error) goto done;
+    }
 
     mpz_t bound, partial;
     mpz_inits(bound, partial, NULL);
@@ -545,7 +617,18 @@ static int prepare(f3_context *c, size_t length)
         double_word reciprocal = ~(double_word)0 / prime;
         plan->reciprocal_high = reciprocal >> 64;
         plan->reciprocal_low = (uint64_t)reciprocal;
-        mpz_mod(plan->coefficient, partial, c->n);
+        if (rns->crt) {
+            crt_montgomery_coefficient(rns->crt->weights[i], partial, c->n,
+                                       rns->crt->modulus.size);
+        } else {
+            mpz_mod(plan->coefficient, partial, c->n);
+        }
+    }
+    if (!c->error && rns->crt) {
+        /* Use -P mod N so every word accumulation stays nonnegative. */
+        mpz_neg(partial, rns->product);
+        crt_montgomery_coefficient(rns->crt->correction, partial, c->n,
+                                   rns->crt->modulus.size);
     }
     mpz_mod(rns->product, rns->product, c->n);
     mpz_clears(bound, partial, NULL);
@@ -692,6 +775,17 @@ int f3_rns_monic(f3_context *c, f3_poly *out, const f3_poly *a,
     return F3_OK;
 }
 
+static inline uint64_t crt_weight(double_word *scaled, uint64_t residue,
+                                  const basis_prime *plan)
+{
+    uint64_t prime = plan->ntt.prime;
+    uint64_t weight = reduce_once(
+        multiply_constant(residue, plan->weight_conversion, prime), prime);
+    *scaled += weight * plan->reciprocal_high +
+        ((double_word)weight * plan->reciprocal_low >> 64);
+    return weight;
+}
+
 /* Project coefficients into several word-prime fields, convolve within
  * each field, then reconstruct only the requested coefficients via CRT.
  * This coefficient CRT is separate from the Good-Thomas index mapping. */
@@ -700,7 +794,8 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
 {
     if (check_coefficients(c, a) || check_coefficients(c, b) ||
         f3_resize(c, out, stop - start)) return c->error;
-    if (!c->rns || c->rns->length < length) {
+    bool limb_crt = c->execution == F3_RNS_MONTGOMERY_CRT_MODE;
+    if (!c->rns || c->rns->length < length || (c->rns->crt != NULL) != limb_crt) {
         /* Reserve the continuation's enclosing binary size and grow if a
          * larger mixed period is requested. Smaller periods share tables. */
         size_t capacity = 1;
@@ -714,17 +809,25 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
     transform_pass backward_pass = fused ? backward_fused : backward;
     bool mixed = (length & (length - 1)) != 0;
     size_t row = mixed ? length / 3 : length;
+    size_t limbs = limb_crt ? rns->crt->modulus.size : 0;
+    size_t pitch = limbs + 2;
     /* Including 1/4 in Q64 makes extracting the integer part exact.
      * The true coefficient is at most P/4. Each truncated reciprocal
      * contributes less than two units of error at the Q64 scale. */
-    for (size_t j = 0; j < out->length; ++j) {
-        mpz_set_ui(out->v[j], 0);
-        rns->scaled[j] = UINT64_C(1) << 62;
+    if (limb_crt) {
+        memset(rns->crt->accumulated, 0, out->length * pitch * sizeof(mp_limb_t));
+        for (size_t j = 0; j < out->length; ++j) {
+            rns->scaled[j] = UINT64_C(1) << 62;
+        }
+    } else {
+        for (size_t j = 0; j < out->length; ++j) {
+            mpz_set_ui(out->v[j], 0);
+            rns->scaled[j] = UINT64_C(1) << 62;
+        }
     }
     for (size_t i = 0; i < rns->count; ++i) {
         if (f3_check(c)) return c->error;
         const basis_prime *plan = &rns->plans[i];
-        uint64_t prime = plan->ntt.prime;
         uint64_t *left = rns->left, *right = rns->right;
         if (mixed) {
             memset(left, 0, length * sizeof(*left));
@@ -744,13 +847,19 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
             convolution(left, right, length, &plan->ntt, forward_pass, backward_pass);
         }
 
-        for (size_t j = start; j < stop; ++j) {
-            size_t index = mixed ? mixed_index(j, row) : j;
-            uint64_t weight = reduce_once(
-                multiply_constant(left[index], plan->weight_conversion, prime), prime);
-            rns->scaled[j - start] += weight * plan->reciprocal_high +
-                ((double_word)weight * plan->reciprocal_low >> 64);
-            mpz_addmul_ui(out->v[j - start], plan->coefficient, weight);
+        if (limb_crt) {
+            for (size_t j = start; j < stop; ++j) {
+                size_t index = mixed ? mixed_index(j, row) : j;
+                uint64_t weight = crt_weight(&rns->scaled[j - start], left[index], plan);
+                crt_add_weight(rns->crt->accumulated + (j - start) * pitch,
+                               rns->crt->weights[i], limbs, weight);
+            }
+        } else {
+            for (size_t j = start; j < stop; ++j) {
+                size_t index = mixed ? mixed_index(j, row) : j;
+                uint64_t weight = crt_weight(&rns->scaled[j - start], left[index], plan);
+                mpz_addmul_ui(out->v[j - start], plan->coefficient, weight);
+            }
         }
         /* Count three passes of each binary butterfly and, for a mixed
          * period, three passes of each radix-three butterfly. */
@@ -760,9 +869,17 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
         c->counts[C_WORK] += butterflies + a->length + b->length + stop - start;
     }
     if (f3_check(c)) return c->error;
-    for (size_t j = 0; j < out->length; ++j) {
-        mpz_submul_ui(out->v[j], rns->product, (uint64_t)(rns->scaled[j] >> 64));
-        mpz_mod(out->v[j], out->v[j], c->n);
+    if (limb_crt) {
+        for (size_t j = 0; j < out->length; ++j) {
+            mp_limb_t *words = rns->crt->accumulated + j * pitch;
+            crt_add_weight(words, rns->crt->correction, limbs, (uint64_t)(rns->scaled[j] >> 64));
+            crt_reduce(out->v[j], words, &rns->crt->modulus);
+        }
+    } else {
+        for (size_t j = 0; j < out->length; ++j) {
+            mpz_submul_ui(out->v[j], rns->product, (uint64_t)(rns->scaled[j] >> 64));
+            mpz_mod(out->v[j], out->v[j], c->n);
+        }
     }
     c->counts[C_RNS_PRODUCTS]++;
     return F3_OK;

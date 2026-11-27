@@ -27,6 +27,7 @@ EXECUTIONS = (
     "direct",
     "rns",
     "rns-radix4",
+    "rns-montgomery-crt",
 )
 COUNTERS = (
     "work",

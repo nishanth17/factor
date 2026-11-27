@@ -788,18 +788,21 @@ class NativePolynomialECMTests(unittest.TestCase):
                 if not capabilities & (1 << WIDE_CODECS["rns"]):
                     self.skipTest("RNS packed convolution unavailable")
 
-            with NativeECM(
-                1_000_000,
-                800_000_000,
-                budget,
-                polynomial=(60060, 5760),
-                polynomial_codec="rns",
-                stage_one="prac",
-            ) as owner:
-                result = owner.run(n, [sigma], budget)
-        self.assertEqual(result.factor, expected)
-        self.assertEqual(result.factor_stage, 2)
-        self.assertEqual(result.factor * result.cofactor, n)
+            for codec in ("rns", "rns-montgomery-crt"):
+                with self.subTest(codec=codec):
+                    with NativeECM(
+                        1_000_000,
+                        800_000_000,
+                        budget,
+                        polynomial=(60060, 5760),
+                        polynomial_codec=codec,
+                        stage_one="prac",
+                    ) as owner:
+                        result = owner.run(n, [sigma], budget)
+
+                    self.assertEqual(result.factor, expected)
+                    self.assertEqual(result.factor_stage, 2)
+                    self.assertEqual(result.factor * result.cofactor, n)
 
     def test_dickson_cancellation_binds_the_curve_checkpoint(self):
         n = MISSED_MODULUS
