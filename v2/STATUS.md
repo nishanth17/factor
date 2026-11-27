@@ -68,6 +68,10 @@ ARM64 polynomial image. A
 prices the resulting allowance against ordinary Suyama, GMP-ECM,
 automatic B4a, and immediate SIQS. Polynomial pthread teams
 accept the same translated C source and preserve ordered setup.
+The [matched four-worker family panel](benchmarks/RESULTS.md#four-worker-hessian-and-suyama-on-fresh-80-digit-p25-inputs)
+measures complete p25 calls against GMP-ECM and immediate SIQS.
+Fresh CPU and heap captures locate most active lane work in
+the polynomial continuation and verify release after drain.
 The in-tree [explicit F2 feature](ecm/native/README.md#explicit-f2-curve-packages)
 includes the v4 Kummer and Edwards owners, v5 chain and differential
 owners, and checked stage-one exports. The [native C entry point](ecm/reference_native/ecm.h)

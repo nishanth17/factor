@@ -29,6 +29,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   with checked setup, native PRAC and Dickson continuation.
 - Use integrated ARM64 products for eligible translated PRAC chains.
 - Accept translated cubic sources on the native polynomial pthread team.
+- Reuse affine point doubles while seeding each Dickson continuation
+  progression.
 - Add explicit scalar Suyama-11 quotient, GKL4 quotient, and Cd tiers with
   native curve setup and duplicate-history reconstruction on resume.
 - Run explicit F2 tiers on pthread lanes with one ordered curve source

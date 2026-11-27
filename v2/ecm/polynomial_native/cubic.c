@@ -222,20 +222,37 @@ static int add(f3_context *c, cubic_curve *curve, cubic_point *out,
     return F3_OK;
 }
 
-static int multiply(f3_context *c, cubic_curve *curve, cubic_point *out,
-                     __int128 scalar, uint32_t label)
+typedef struct {
+    /* The seed scalars are the absolute values of signed 128-bit integers. */
+    cubic_point points[128];
+    unsigned known;
+} cubic_powers;
+
+static int multiply(f3_context *c, cubic_curve *curve, cubic_powers *powers,
+                     cubic_point *out, __int128 scalar, uint32_t label)
 {
-    cubic_point point = curve->base;
     *out = (cubic_point){.infinity = true};
-    if (scalar < 0) {
-        const ref_residue origin = {{0}};
-        ref_sub(&point.y, &origin, &point.y, &curve->mod);
-        scalar = -scalar;
-    }
-    while (scalar) {
-        if ((scalar & 1) && add(c, curve, out, out, &point, label)) return c->error;
-        scalar >>= 1;
-        if (scalar && add(c, curve, &point, &point, &point, label)) return c->error;
+    bool negative = scalar < 0;
+    unsigned __int128 bits = negative ? -(unsigned __int128)scalar : (unsigned __int128)scalar;
+    for (unsigned bit = 0; bits; ++bit) {
+        const cubic_point *point = &powers->points[bit];
+        if (bits & 1) {
+            if (negative && !point->infinity) {
+                const ref_residue origin = {{0}};
+                cubic_point reverse = *point;
+                ref_sub(&reverse.y, &origin, &reverse.y, &curve->mod);
+                if (add(c, curve, out, out, &reverse, label)) return c->error;
+            } else if (add(c, curve, out, out, point, label)) {
+                return c->error;
+            }
+        }
+        bits >>= 1;
+        if (bits && bit + 1 == powers->known) {
+            /* Only extend after the current addition. A new double can
+             * expose a nonunit at the same position as the old ladder. */
+            if (add(c, curve, &powers->points[bit + 1], point, point, label)) return c->error;
+            ++powers->known;
+        }
     }
     return F3_OK;
 }
@@ -328,6 +345,9 @@ static int seed(f3_context *c, cubic_curve *curve, cubic_progression *out,
      * the earlier direction, then read G_d at every lane's start. This
      * needs ten scalar products instead of four per lane. */
     cubic_progression polynomials[CUBIC_DEGREE + 1];
+    cubic_powers powers;
+    powers.points[0] = curve->base;
+    powers.known = 1;
     for (unsigned d = 0; d <= CUBIC_DEGREE; ++d) {
         cubic_progression *work = &polynomials[d];
         work->position = first;
@@ -345,7 +365,7 @@ static int seed(f3_context *c, cubic_curve *curve, cubic_progression *out,
             net[e] = values[0];
         }
         for (unsigned e = 0; e <= work->degree; ++e) {
-            if (f3_check(c) || multiply(c, curve, &work->point[e], net[0], first)) {
+            if (f3_check(c) || multiply(c, curve, &powers, &work->point[e], net[0], first)) {
                 return c->error;
             }
             differences(net, work->degree - e);

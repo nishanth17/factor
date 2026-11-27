@@ -1143,6 +1143,74 @@ preserve the factor outcomes and paid work. Controller cost is
 17.985 wall and 116.417 child CPU seconds. See
 `hessian-translated-team-whole-r1` in the local receipts.
 
+### Four-worker Hessian and Suyama on fresh 80-digit p25 inputs
+
+Six disjoint p25 inputs, three per nonzero residue class modulo
+three, use the committed `1cca8925` executable. Both native arms
+use four workers and their earlier measured curve allowances.
+The arithmetic, bounds, quotas and continuation differ across
+families. GMP-ECM 7.0.7 uses its automatic continuation.
+
+| Recipe | Wide curves | ECM splits | Total Factor wall | Total Factor CPU |
+| --- | ---: | ---: | ---: | ---: |
+| GMP-ECM | 8 | 2/6 | 36.955 s | 251.709 s |
+| JKL Hessian, four workers | 21 | 1/6 | 39.048 s | 318.255 s |
+| Immediate native SIQS | 0 | 0/6 | 43.003 s | 368.120 s |
+| Suyama, four workers | 14 | 0/6 | 46.796 s | 382.471 s |
+
+Hessian completes its unique hit in 0.407 s at wide curve 10
+and charges 15,686 discarded outer actions and 304,851,076
+discarded polynomial units from the same wave. The two GMP-ECM
+hits occur on different inputs at wide curves six and seven.
+Immediate SIQS leads on the three universal ECM misses. For
+each cofactor the native SIQS recipe, image, seed and worker
+count agree across arms reaching it. All 24 calls reconstruct
+and 48 thermal readings report no warning. Controller cost
+is 173.240 wall and 1,327.721 child CPU seconds. These six
+inputs compare the named complete policies. See
+`hessian-suyama-team-fresh-r1` in the local receipts.
+
+A diagnostic replays the first Hessian miss three times through
+the same retained four-worker owner. The clean replay uses
+1.679 s wall and 5.679 s CPU. The sampled and heap runs use
+5.632 and 7.731 s CPU and preserve all paid work. The four
+worker stacks contain 2,751 active step samples and 258
+condition-wait samples out of 3,012. The coordinator is waiting
+in 723 of 753 samples. F3 continuation accounts for 1,939
+active worker samples, including 722 under RNS multiplication,
+681 under tree construction and 339 under cubic roots.
+
+Allocator retention is about 26.2 MiB below the lane continuations,
+including about 15.8 MiB attributed to polynomial tree construction.
+These inclusive sizes overlap GMP and transform allocations.
+The compact tree level buffers account for about 9.9 MiB.
+Native owners and storage release after close. PyPy retains an
+additional 54 KiB across the three batches, with argument buffers
+owned by the caller closure. The allocation capture costs about
+36% extra CPU on this fixed work. Controller cost is 9.544 wall
+and 22.611 child CPU seconds. See `hessian-team-profile-r1`.
+
+### Shared affine doubles in Dickson seed setup
+
+Each Dickson seed needs ten scalar products of the same point.
+A lazy table extends the positive powers only when the current
+scalar reaches them. This preserves the order of factor checks
+and reuses successful doubles across signed scalar products.
+
+The isolated candidate runs twice per arm on each of two moduli
+per width, with matching six-curve streams. CPU falls about
+3–4% at 60 digits, 2% at 80 and 1% at 100. Affine points,
+settled attempts and outer actions agree. Across six curves
+the continuation saves 110,016, 122,904 and 123,552 F3 work
+units, respectively. Each delta corresponds to the charge for
+omitted affine doubles.
+
+Existing C UBSan checks and six independent affine and polynomial
+oracles pass. A seed that doubles into two-torsion modulo 101
+still reports a factor of 101 at the same label. Controller cost
+is 25.712 wall and 24.659 child CPU seconds. See
+`f3-cubic-seed-powers-r1` in the local receipts.
+
 ### Deep family screen at 100 digits
 
 On committed `72d2bf50`, two fresh 100-digit composites with 30-digit

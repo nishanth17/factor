@@ -1092,6 +1092,23 @@ static void test_dickson_continuation(void)
     f3_destroy(context);
 }
 
+static void test_dickson_seed_nonunit(void)
+{
+    /* x=102 is 1 modulo 101. Doubling reaches two-torsion modulo
+     * 101 while the same point remains finite modulo 1009. */
+    const unsigned char n[] = {0x01, 0x8e, 0x15};
+    const unsigned char x[] = {0, 0, 102}, z[] = {0, 0, 1}, a24[] = {0, 0, 2};
+    const f3_options options = {.middle_cutoff = 32};
+    f3_context *context = f3_create(n, sizeof(n), &options, NULL, NULL);
+    assert(context);
+    assert(f3_begin_extended(context, x, z, a24, 210, 500, 210, 24, 3) == F3_OK);
+    assert(f3_advance(context, 1, 1) == F3_FACTOR);
+    assert(!context->ready && context->next == context->first);
+    assert(context->event == 30 && context->event_a == 1);
+    assert(mpz_cmp_ui(context->factor, 101) == 0);
+    f3_destroy(context);
+}
+
 typedef struct {
     unsigned calls;
     unsigned long alpha, beta;
@@ -1443,6 +1460,7 @@ int main(void)
     test_shared_rns_tables();
     test_rebound_wheel_geometry();
     test_dickson_continuation();
+    test_dickson_seed_nonunit();
     test_translated_prac_headroom();
     test_translated_source();
     test_team_translated_source();
