@@ -70,12 +70,12 @@ separately charged action.
 On macOS ARM64, pass `--prac-arm64` to the build command and select
 `stage_one="prac-arm64"` on `NativeECM` or `ReferenceECMExecutor`.
 The separate image can be built with or without `--polynomial`.
-For a five-limb modulus with at least four bits of headroom, the PRAC
-multiply uses [coarsely integrated operand scanning](https://www.microsoft.com/en-us/research/wp-content/uploads/1996/01/j37acmon.pdf)
-with the accumulator resident in ARM64 registers. The implementation
-retains the existing squaring, chain programs and GMP paths for
-other modulus widths and tight five-limb moduli. The search receipt
-binds the selected stage-one option and image.
+For a five-limb modulus with at least four bits of headroom, PRAC
+multiplication uses coarsely integrated operand scanning with the
+accumulator resident in ARM64 registers. Squaring, other modulus widths
+and tight five-limb moduli use the GMP path. The search receipt binds
+the selected stage-one option and image.
+[Montgomery multiplication algorithms](https://www.microsoft.com/en-us/research/wp-content/uploads/1996/01/j37acmon.pdf)
 
 C callers can submit one existing Montgomery curve with
 `ref_batch_begin_mapped`, supplying the canonical `(X, Z, a24)` residues.

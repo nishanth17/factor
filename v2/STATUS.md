@@ -5,7 +5,7 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `daccff98` passes 2,141 tests with 41 optional
+`eca9b847`. Committed-only `1ba189c7` passes 2,142 tests with 41 optional
 skips, C arithmetic under UBSan, lint and 328 benchmark imports. The opt-in
 polynomial image reuses the Factor F3 continuation with coalesced polling
 and a separate build identity. The
@@ -13,7 +13,9 @@ and a separate build identity. The
 matched stage-one reference gap, exploratory stage-two costs, concurrency
 and native-SIQS handoff feasibility. The eligible-native-SIQS pretest mode is
 explicit. Larger paired wheels and checked PRAC programs are available for
-explicit tiers. Polled PRAC polynomial teams use finite stage-one action
+explicit tiers. A dedicated macOS ARM64 image uses register-resident
+Montgomery multiplication for eligible five-limb PRAC products.
+Polled PRAC polynomial teams use finite stage-one action
 grants. The four-worker polynomial portfolio has completed a fresh
 100-digit input with a 30-digit factor. Explicit child-routing trials
 complete two fresh 100-digit inputs that exhaust under their root policies.
