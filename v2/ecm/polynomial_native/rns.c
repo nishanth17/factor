@@ -11,6 +11,7 @@ _Static_assert(ULONG_MAX == UINT64_MAX, "RNS needs GMP word arithmetic");
 
 enum {
     RNS_MIN_COEFFICIENTS = 512,
+    RNS_MIN_SHORT_OPERAND = 192,
     RNS_MAX_LENGTH = 8192,
     RNS_MAX_MIXED_LENGTH = 12288,
     RNS_SIZE_COUNT = 14,
@@ -506,9 +507,12 @@ static int check_coefficients(f3_context *c, const f3_poly *input)
 size_t f3_rns_period(const f3_context *c, const f3_poly *a, const f3_poly *b,
                      size_t start, size_t stop, size_t full)
 {
+    /* One long operand is enough for the transform to compete with
+     * asymmetric packing. Keep smaller products on the packed path. */
     if (!c->begun || !c->options.decode_window || c->options.packing ||
         c->width < RNS_MIN_WIDTH || c->width > RNS_MAX_WIDTH ||
-        a->length < RNS_MIN_COEFFICIENTS || b->length < RNS_MIN_COEFFICIENTS ||
+        a->length < RNS_MIN_SHORT_OPERAND || b->length < RNS_MIN_SHORT_OPERAND ||
+        (a->length < RNS_MIN_COEFFICIENTS && b->length < RNS_MIN_COEFFICIENTS) ||
         a->length > RNS_MAX_LENGTH || b->length > RNS_MAX_LENGTH ||
         start >= stop || stop > full) {
         return 0;

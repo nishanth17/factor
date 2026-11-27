@@ -17,9 +17,11 @@ integer CRT reconstruct those coefficients modulo the original composite.
 The transform length can be a power of two or three times a power of two.
 The mixed transform indexes coefficients by their two residue classes so
 that the radix-three and binary transforms run independently.
-The measured scope uses 24–42-byte moduli and operands of 512–8192
-coefficients, with eligible periods up to 12,288 terms. Other windows use
-the direct packed path. One modulus owns the transform tables and scratch.
+The selector uses 24–42-byte moduli and operands up to 8,192 coefficients.
+At least one operand must have 512 coefficients. The shorter operand
+can have as few as 192 when the window admits a supported period.
+Eligible periods reach 12,288 terms. Other windows use the direct packed
+path. One modulus owns the transform tables and scratch.
 A single table per prime supplies both the forward and inverse powers.
 Work completed over each transform
 prime stays charged if the curve stops. The published polynomial work

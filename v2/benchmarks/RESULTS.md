@@ -968,6 +968,39 @@ children. Independent inputs are needed to select a general ECM ceiling.
 The controller used 30.133 wall and 208.669 aggregate child CPU seconds,
 with peak child RSS of 303,448,064 bytes.
 
+### Independent child cofactors and a short ECM allowance
+
+The packaged ARM64 engine on `8e4b9669` runs six curves at
+(200, 7,700) and up to 24 at (80,000, 13 million). A short arm
+keeps the same assignments and caps an eligible child at 48,000
+native actions. The GMP-ECM 7.0.7 reference uses the same ordered
+Suyama parameters, bounds and quotas with its own continuation
+geometry. Each cell reports a single complete call in wall seconds.
+Rows with a 53- or 78-digit child start from an even 60- or 80-digit
+parent. Factor sizes characterize the workload.
+
+| Parent / child / smaller factor digits | B4c full | B4c short | Zero ECM on child | GMP-ECM full |
+| --- | ---: | ---: | ---: | ---: |
+| 60 / 53 / 19 | 0.310 | — | 0.141 | — |
+| 60 / 53 / 25 | 1.018 | 0.367 | 0.126 | 1.092 |
+| 80 / 78 / 17 | 0.302 | 0.338 | 4.658 | 0.403 |
+| 80 / 78 / 19 | 0.260 | 0.261 | 4.648 | 0.382 |
+| 80 / 78 / 23 | 4.743 | 4.065 | 3.823 | 5.498 |
+| 80 / 78 / 38 | 5.082 | — | 4.087 | — |
+
+Both versions of full ECM and the short B4c arm find both exposed
+78-digit hits on the fifth wide-tier curve. Skipping ECM on those
+inputs takes about 41 aggregate CPU seconds per call. On the
+53-digit p25 and 78-digit p23 misses, the short arm settles five
+wide curves before handoff and the paired SIQS seeds agree. The full
+and zero costs for those two inputs come from the preceding bounded
+comparison on the same code and fixtures. All 20 calls reconstruct
+and complete. The controllers used 20.706 and 24.115 wall seconds
+and 140.954 and 156.128 child CPU seconds. The targeted strata
+show how the value of ECM changes with early hit frequency.
+Estimating that frequency requires a representative sample of
+eligible children.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
@@ -1008,6 +1041,27 @@ Two complete matched 80/100 calls reconstruct identically. The balanced
 of which ECM takes 9.138 versus 9.084 s. The kernel improvement supports
 the explicit `rns-radix4` experiment. The whole calls leave portfolio
 selection open.
+
+### Asymmetric RNS products
+
+A packed-product census on five matched 80-digit curves observes
+150 packed calls taking 29–30 ms and 30 RNS calls taking 8 ms
+with both operands at least 128 coefficients. The largest packed
+cost is the 513-by-209 full product. The diagnostic and clean
+arms have the same curve and work receipts, with next-four CPU
+within 0.002 s in both orders.
+
+The screen compares a shorter-window rule, an asymmetric
+operand rule, and a lower monic cutoff. The asymmetric rule
+allows a minimum of 192 coefficients on one side and 512 on
+the other. It has the lowest complete ECM CPU in all four
+comparisons across two 80-digit moduli. Fresh matched pairs at
+80,000/13 million reduce 60-, 80-, and 100-digit curve CPU by
+3.5–4.5%, 3.6–3.8%, and 3.3–3.4%, respectively. A deeper
+100-digit pair at 250,000/130 million gives 1.7–1.8%. Curve
+outcomes, charged actions and F3 remainders agree throughout.
+The screen and confirmation use 16.877 and 12.222 controller
+wall seconds. These are matched curve comparisons.
 
 
 ## B4c F2 Edwards and Hessian handoff feasibility

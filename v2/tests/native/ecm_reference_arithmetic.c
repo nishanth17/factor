@@ -675,6 +675,32 @@ static void test_rns_polynomial_window(unsigned mode)
     assert(f3_output(rns, full_actual, sizeof(full_actual)) == F3_OK);
     assert(memcmp(full_actual, full_expected, sizeof(full_actual)) == 0);
     assert(f3_counter(rns, C_RNS_PRODUCTS) == transforms + 1);
+
+    /* Cover the mixed full product and binary middle product that motivated
+     * asymmetric admission. Either minimum length can keep GMP packing. */
+    const struct {
+        size_t left, right, start, stop;
+        bool uses_rns;
+    } shapes[] = {
+        {513, 209, 0, 721, true},
+        {257, 512, 256, 512, true},
+        {512, 191, 0, 702, false},
+        {511, 209, 0, 719, false},
+    };
+    for (size_t i = 0; i < sizeof(shapes) / sizeof(*shapes); ++i) {
+        size_t size = (shapes[i].stop - shapes[i].start) * WIDTH;
+        transforms = f3_counter(rns, C_RNS_PRODUCTS);
+        assert(f3_polynomial(direct, F3_WINDOW, left, shapes[i].left,
+                             right, shapes[i].right, shapes[i].start,
+                             shapes[i].stop) == F3_OK);
+        assert(f3_polynomial(rns, F3_WINDOW, left, shapes[i].left,
+                             right, shapes[i].right, shapes[i].start,
+                             shapes[i].stop) == F3_OK);
+        assert(f3_output(direct, full_expected, size) == F3_OK);
+        assert(f3_output(rns, full_actual, size) == F3_OK);
+        assert(memcmp(full_actual, full_expected, size) == 0);
+        assert(f3_counter(rns, C_RNS_PRODUCTS) == transforms + shapes[i].uses_rns);
+    }
     f3_destroy(rns);
     f3_destroy(direct);
 }
