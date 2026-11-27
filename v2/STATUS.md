@@ -5,16 +5,17 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `2c85f2fb` passes native builds, C arithmetic
-under UBSan, lint and 328 benchmark imports. The 2,153-test suite reports
-41 optional skips and one SIQS worker-retirement timeout. The timed-out
-case passes in isolation in the same committed checkout. The opt-in
+`eca9b847`. Committed-only `af089a67` passes native builds, C arithmetic
+under UBSan, lint, 328 benchmark imports, and the 2,157-test suite
+with 41 optional skips. The packaged prefix check verifies native SIQS
+handoff and capped ECM resume. The opt-in
 polynomial image reuses the Factor F3 continuation with coalesced polling
 and a separate build identity. The
 [benchmark results](benchmarks/RESULTS.md) include the
 matched stage-one reference gap, exploratory stage-two costs, concurrency
-and native-SIQS handoff feasibility. The eligible-native-SIQS pretest mode is
-explicit. Larger paired wheels and checked PRAC programs are available for
+and native-SIQS handoff feasibility. The explicit native-SIQS pretest
+mode can take a fixed curve prefix with the reference executor. Larger
+paired wheels and checked PRAC programs are available for
 explicit tiers. A dedicated macOS ARM64 image uses register-resident
 Montgomery multiplication for eligible four-, five-, and six-limb PRAC products.
 Polled PRAC polynomial teams use finite stage-one action

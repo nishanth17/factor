@@ -57,6 +57,9 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Allow explicit ECM time/work ceilings for cofactors with a configured
   native SIQS route. Record complete outcomes and admission in the
   portfolio receipt.
+- Expose a native SIQS pretest curve limit for the reference executor.
+  It preserves curve assignments, F2 chart order, and the saved limit
+  on resume.
 - Offer an explicit scoped allocation for fresh 46–49-digit children
   using the checked short native SIQS image.
 - Offer a separate scoped allocation for fresh 61-digit children using the

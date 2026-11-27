@@ -1397,6 +1397,29 @@ and 580.13 child CPU seconds at 60 and 80 digits respectively.
 Peak child RSS is 120,520,704 and 316,801,024 B. Thermal readings
 were unavailable.
 
+#### Packed F3 coefficient reduction
+
+A retained Barrett inverse passes 3,072 exact comparisons against
+`mpz_mod`, including aliased output and the largest numerator for
+each tested limb width. Median isolated CPU ratios are 0.695,
+0.696 and 0.730 at 60, 80 and 100 digits. Reusing only the normalized
+divisor gives 0.939, 0.922 and 0.968.
+
+The same reducer in an isolated `af089a67` F3 image agrees on
+all ten canonical continuation outputs and work counters. Direct
+F3 CPU medians fall by 0.9–1.6% at 60 and 80 digits. RNS median
+ratios are 0.991–0.998, with overlap in the control repeats.
+The additional retained capacity is 64 bytes per owner.
+
+Eight matched six-curve native batches with the direct codec agree
+on every outcome, settled curve, action charge and polynomial work.
+Median complete native CPU ratios on the two 60-digit inputs are
+0.995 and 0.995, and on the two 80-digit inputs 0.989 and 0.989.
+These are exploratory fixed-work measurements. The continuation
+and complete-batch controllers use 11.92 and 8.43 wall seconds
+and 10.78 and 8.32 child CPU seconds. Thermal readings were
+unavailable.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
