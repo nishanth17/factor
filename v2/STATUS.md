@@ -26,7 +26,11 @@ calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
 prototype admits the checked F2 Hessian states. An isolated native
 Hessian x-only stage one now also passes exact affine and F3 controls
-with source-catalogue curves.
+with source-catalogue curves. The [shared family portfolio screen](benchmarks/RESULTS.md#b4c-family-feasibility-against-gmp-ecm)
+covers all current family representatives on 60/80-digit failed ECM
+searches followed by native SIQS. The [F3 options and radix-four screen](benchmarks/RESULTS.md#b4c-f3-option-and-radix-four-screens)
+establishes exactness and identifies two improvement candidates for
+independent confirmation.
 Local evidence is in
 `v2/audit/b4c/CURRENT.md`.
 

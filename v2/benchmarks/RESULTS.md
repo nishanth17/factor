@@ -700,6 +700,84 @@ discarded actions. Its matched eight-worker controls take 1.206 and
 7.587 s. The matched 64-curve miss takes 11.600 versus 12.047 s with
 the opening change. This is a scheduling experiment.
 
+## B4c family feasibility against GMP-ECM
+
+The opt-in F2/B4c experiment runs complete Factor calls on the same 60-digit
+p25 and 80-digit p20 inputs with pinned GMP-ECM 7.0.7, B4c `07da73cb`,
+and F2 `26125eff`. Each arm gets 10, 30, and 12 curves at nominal bounds
+200/7,700, 2,000/81,000, and 10,000/554,000. B4c uses its Suyama paired
+prefix, then the selected family with a polynomial wheel of 630 and block
+of 72. The reference uses Suyama throughout and automatic continuation
+geometry. These are complete-portfolio comparisons with different curve
+streams and stage-two coverage.
+
+Each completed arm exhausted all 52 ECM attempts and the same native SIQS
+recipe factored the input. Times are one measured full call per column,
+in seconds. The batch-square row uses contemporaneous controls from the
+repair run, shown separately.
+
+| ECM recipe | 60-digit wall | 60-digit ECM | 80-digit wall | 80-digit ECM |
+| --- | ---: | ---: | ---: | ---: |
+| GMP-ECM | 0.366 | 0.157 | 7.406 | 0.192 |
+| B4c Suyama | 0.449 | 0.243 | 7.481 | 0.299 |
+| JKL Edwards mapped to Montgomery PRAC | 0.452 | 0.248 | 8.213 | 0.310 |
+| JKL Hessian using translated cubic PRAC | 0.485 | 0.282 | 8.230 | 0.627 |
+| JKL Edwards using native F2 full points | 0.922 | 0.712 | 8.008 | 0.854 |
+| Suyama-11 using native F2 Edwards | 0.927 | 0.718 | 8.372 | 0.794 |
+| Suyama-11 using native F2 quotient Kummer | 0.954 | 0.750 | 8.171 | 0.814 |
+| GKL4 using native F2 Edwards | 0.934 | 0.731 | 7.920 | 0.765 |
+| GKL4 using native F2 quotient Kummer | 0.970 | 0.763 | 8.029 | 0.829 |
+| Cd Kummer using native F2 | 0.950 | 0.748 | 9.667 | 0.844 |
+| Batch parameter 2 and ladder | 0.378 | 0.174 | 8.100 | 0.208 |
+| Batch-square repair and ladder | 0.367 | 0.169 | 6.993 | 0.196 |
+| GMP-ECM repair control | 0.357 | 0.152 | 7.366 | 0.172 |
+| B4c Suyama repair control | 0.446 | 0.243 | 7.558 | 0.296 |
+
+Batch-square needs a 32-bit parameter. The initial experiment passed the
+64-bit assignment directly and retained both failures. The repair preserves
+assignment order and maps parameters into the admitted domain. The fixed-base
+batch recipes use linear continuation. The other B4c recipes use degree
+three. Native F2 coverage uses the checked stage-one boundary followed by
+the B4c polynomial owner. At 80 digits, SIQS alone accounts for 6.723–8.744
+seconds, so the first screen estimates miss costs and handoff feasibility.
+Fresh useful-factor comparisons are needed to rank family effectiveness.
+
+Evidence identities are `whole-families-gmp-r2` and `whole-batch-square-r1`
+in the local B4c receipts. They charged 104.927 wall/712.943 CPU seconds
+and 24.283 wall/187.708 CPU seconds respectively.
+
+## B4c F3 option and radix-four screens
+
+On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
+eight arithmetic execution modes on checked F2 states. The controls cover
+shallow 60 and 100 digits and deeper linear and cubic 80-digit continuation.
+Candidate runs agree in status, progress, baby roots, canonical remainder
+and evaluation values. An independent Horner check validates each anchor.
+All 96 supplementary F2 v4 bridge continuations agree across direct and RNS.
+
+The local search over block size, tree layout, linear giant reuse and small
+kernels repeats the experiment with a second curve family at each anchor.
+On 16-block linear cases, combining giant reuse, flat trees and small kernels
+reduces median clean CPU from 1.38 to 0.86 ms at 60 digits and from 2.03 to
+1.34 ms at 100 digits. The original block size stays preferable within
+that neighborhood. At 80 digits with three blocks, flat trees and small
+kernels reduce linear CPU from about 17.9 to 17.2 ms. Cubic CPU is about
+19.9 to 19.4 ms with those two settings. These are cold F3 owner screens
+on two points per geometry. The route still needs retained and end-to-end
+confirmation before selecting a recipe.
+
+An isolated radix-four prototype on `0cc3e5ea` fuses pairs of binary
+Cooley–Tukey passes while preserving the inverse ordering and word ranges.
+The arrays agree exactly in 936 forward and inverse comparisons over the
+full basis and every supported binary length. Complete degree-three
+continuations on two checked 80-digit points preserve coefficients,
+outcomes, retained bytes and arithmetic work. At the 13-million ceiling,
+matched median stage-two CPU drops by less than 1%. At the 800-million
+ceiling, with 57 RNS products per continuation, it drops by 2.5–2.8%.
+The controller charged 13.891 wall and 12.351 CPU seconds. The result
+supports testing the fused arithmetic on independent 60/80/100 inputs.
+
+
 ## B4c F2 Edwards and Hessian handoff feasibility
 
 Pinned F2 `26125eff` supplies independently checked stage-one exports
