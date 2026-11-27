@@ -1026,6 +1026,35 @@ pass across all 92 cells without resource stops. The controller
 uses 87.296 wall and 151.591 child CPU seconds. All 184 thermal
 queries report no warning. This is a fixed-recipe screen.
 
+### Local bounds refinement at 100 digits with p20 factors
+
+Four new inputs cover both nonzero residues modulo three.
+Suyama, Suyama-11 quotient, mapped JKL Edwards, and GMP-ECM
+price four nearby bound pairs. Each recipe keeps the same 12
+curve assignments across bounds. Factor's cubic RNS geometry
+is fixed at wheel 30,030 and block 2,160. GMP-ECM selects its
+own stage-two geometry.
+
+Cells give ECM splits out of four and total CPU seconds.
+
+| Recipe | 50K/40M | 50K/130M | 80K/40M | 80K/130M |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary Suyama | 3 at 1.919 | 3 at 2.609 | 3 at 2.179 | 3 at 2.872 |
+| GMP-ECM 7.0.7 | 3 at 1.940 | 3 at 3.342 | 3 at 2.467 | 3 at 3.864 |
+| Suyama-11 quotient | 1 at 2.758 | 1 at 3.797 | 2 at 2.957 | 2 at 3.905 |
+| JKL Edwards mapped | 0 at 2.943 | 1 at 4.108 | 1 at 3.184 | 2 at 4.249 |
+
+Suyama and GMP-ECM recover the same factors at the same
+ranks and stages at all four settings. The lower bounds give
+the cheapest observed Suyama recipe. Suyama-11 finds the
+factor missed by the other three families. Its 80K/40M recipe
+finds both observed Suyama-11 splits at lower cost than 80K/130M. JKL needs 80K/130M to
+retain both its stage-two splits in this panel. The different
+outcomes from the bounded portfolio screen illustrate why
+curve coverage needs disjoint confirmation. All 64 ECM batches
+reconstruct with no resource stops or thermal warnings.
+Controller cost is 59.814 wall and 59.310 CPU seconds.
+
 ### Matched JKL Edwards representations through stage one
 
 On the same committed image, two balanced moduli each at 60,
@@ -1048,6 +1077,18 @@ these implementations. The comparison stops at the projective
 stage-one export. All 12 batches settle exactly. The controller
 charges 11.844 wall and 11.726 child CPU seconds with no thermal
 warning. Keep mapped PRAC as the current JKL stage-one route.
+
+A separate doubling prototype uses a reduced positive ratio
+for a24, scaling both result coordinates by its denominator
+divided by the limb radix. Two one-word Montgomery reductions
+replace the full coefficient product. The ratio fits the
+tested bound on 408 of the 700 released author curves. Across
+two inputs per width, exact projective and residue checks
+pass, including three moduli near the 4-, 5-, and 6-limb
+headroom boundary under UBSan. Isolated doubling CPU improves
+by 4.9–5.4% on the 80-digit samples and 7.2–7.5% at 100 digits.
+The 60-digit samples use 0.8–1.3% more CPU. The full PRAC and
+stage-two costs remain open.
 
 ### Fresh 100-digit p25 recipes at comparable CPU cost
 

@@ -5,10 +5,10 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `6b4de20a` passes native builds, C arithmetic
-under UBSan, lint, 328 benchmark imports, and the 2,158-test suite
-with 41 optional skips. The packaged checks verify capped ECM resume
-and both ECM backends' native SIQS handoff on 54- and 79-digit children.
+`eca9b847`. Committed-only `f59edbe6` passes native builds, C arithmetic
+under UBSan, lint, 328 benchmark imports, and the 2,159-test suite
+with 41 optional skips. Packaged checks verify capped ECM resume
+and native SIQS handoff through both ECM backends, including the ranged-child mode.
 The opt-in polynomial image reuses the Factor F3 continuation with
 coalesced polling and a separate build identity. The
 [benchmark results](benchmarks/RESULTS.md) include the
