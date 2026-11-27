@@ -794,8 +794,8 @@ three.
 | --- | --- | --- | --- |
 | 60 digits | Bounds screen and held-out complete Factor calls | Broad end-to-end screen against immediate native SIQS | Balanced full portfolio screen against immediate native SIQS |
 | 70 digits | Broad complete Factor screen and fresh comparable-CPU comparison | Broad screen and matched Suyama allowance checks | CPU-priced complete handoff screen against GMP-ECM, B4a and immediate native SIQS |
-| 80 digits | Bounds screen and held-out complete Factor calls, plus two independent Hessian catalogue comparisons | CPU-priced family screen, fresh selected complete calls, and matched four-worker Hessian allowances | Broad complete Factor screen with native SIQS |
-| 90 digits | Broad scalar ECM screen and fresh complete Factor calls through native SIQS | Broad deeper ECM-only screen with verified splits | Broad deeper ECM-only screen with verified splits |
+| 80 digits | Bounds screen and held-out complete Factor calls, plus independent Hessian catalogue and allowance comparisons | CPU-priced family screen, fresh selected complete calls, and matched four-worker Hessian allowances | Broad complete Factor screen with native SIQS |
+| 90 digits | Broad scalar ECM screen and fresh complete Factor calls through native SIQS | Broad depth screen and fresh GKL4/GMP-ECM/initial SIQS portfolios | Broad depth screen and fresh mapped Edwards/GMP-ECM/initial SIQS portfolios |
 | 100 digits | Broad end-to-end screen with eligible incumbent controls | Broad complete Factor screen and fresh comparable-CPU comparison | Broad depth screen and selected complete Factor calls |
 
 The broad panels cover ordinary Suyama, Suyama-11 and GKL4
@@ -1354,6 +1354,31 @@ input buffers remain reachable from the diagnostic caller.
 Controller cost is 13.395 wall and 35.673 child CPU seconds.
 See `cubic-arm64-team-profile-r1`.
 
+### Retaining the Dickson doubling ladder across blocks
+
+The candidate keeps one initialized affine curve and its binary
+doubling ladder per F3 owner. The same stage-one point seeds
+the baby and giant blocks. Beginning a new curve invalidates
+the stored chart and retrying a cancelled root block restores the
+previously completed ladder prefix. The first test fixture
+cancelled before the first seeding operation, so its claimed
+check of incurred work could not pass. A revised injection
+after the first scalar product checks exact retry output and
+work, alongside new-curve invalidation and allocation failure.
+
+The native arithmetic suite passes under UBSan. Six independent
+shallow starts match affine stage one and the checked F3
+remainder. On 24 complete six-curve scalar Hessian batches
+at 60, 80 and 100 digits, outcomes, terminal affine coordinates
+and outer actions agree. The candidate avoids 10,656 F3 work
+units per batch at 60 digits and 11,952 at 80 and 100 digits.
+CPU falls by 0.24–0.33% at 80 and 100 digits. One 60-digit
+control launch is slow and the other modulus is within 0.15%.
+The retained doubling table adds at least 32 KiB per owner.
+The measured gain keeps the change experimental. Combined
+controller cost is 26.916 wall and 25.323 child CPU seconds.
+See `f3-cubic-cache-screen-r1` and `-r2`.
+
 ### Paired forward transforms in the RNS convolution
 
 An isolated `508511e8` variant interleaves the two radix-two
@@ -1403,6 +1428,44 @@ complete-call counterpart. The paired kernel remains in the
 benchmark image. The two retained diagnostics charge 30.690
 wall and 108.463 child CPU seconds. See
 `f3-paired-forwards-retained-r1` and `-r2`.
+
+### Exact truncated transforms for zero-tail products
+
+An experimental binary truncated transform evaluates only the
+needed bit-reversed spectral prefix. The inverse starts with
+that prefix and the known zero spatial tail. It recursively
+reconstructs the leading spatial coefficients without leaving
+the Montgomery domain. Non-wrapping products qualify for the
+new path and selected shorter products use it in place of the
+mixed-radix period. Wrapped windows and the fused radix-four
+codec use the existing inverse. The derivation follows the
+truncated-transform technique. [Van der Hoeven's TFT paper](https://www.texmacs.org/joris/issac04/issac04.pdf)
+
+Under UBSan, 811,668 forward and 811,668 inverse coefficients
+match the full transform in all 12 RNS fields. The inverse
+test includes arbitrary known tails. The complete coefficient
+digests match NTL 11.6.0 on 14 shape-and-modulus combinations.
+Values below are median CPU milliseconds for 96 products,
+including one import and export.
+
+| Shape | 80-digit current / TFT / NTL | 100-digit current / TFT / NTL |
+| --- | ---: | ---: |
+| Full 513 × 209 | 16.08 / 15.50 / 11.08 | 19.68 / 19.27 / 13.38 |
+| Full 1,025 × 1,025 | 62.57 / 50.59 / 35.59 | 75.91 / 61.55 / 42.57 |
+| Full 1,025 × 800 | 44.70 / 42.08 / 29.30 | 54.57 / 51.42 / 35.33 |
+| 2,881 × 721, coefficients [1,024, 3,584) | 85.00 / 78.14 / 62.99 | 104.76 / 95.91 / 76.42 |
+| 2,881 × 721, coefficients [800, 3,072) | 68.16 / 68.15 / 60.71 | 84.02 / 84.26 / 73.33 |
+
+Six independent shallow checks pass. All 16 complete
+six-curve scalar Hessian batches preserve curve settlement,
+outer actions and affine state. At B2=130M, three per-modulus
+batches use 0.45–0.57% less CPU by the mean of each two
+launches. The fourth modulus has one slower control launch.
+The experimental selector charges more logical F3 work on
+some shapes because it schedules the enclosing binary period.
+The product gain supports pricing a deeper continuation.
+Controller cost is 30.246 wall and 27.317 child CPU seconds
+with peak child RSS 153,698,304 B. See `f3-rns-tft-screen-r1`.
 
 ### Independently generated JKL Hessian charts
 
@@ -1467,6 +1530,36 @@ the author pool six of 12. The fresh p25 panel favors GMP-ECM
 at its tested allowance. The p20 controller uses 129.263 wall
 and 995.380 child CPU seconds with peak child RSS 333,971,456 B.
 See `jkl-hessian-independent-p20-portfolio-r1`.
+
+### Short and diverse independent Hessian allowances at 80 digits
+
+Four fresh 80-digit p20 inputs compare 12 and 20 independent
+Hessian starts, plus a mixed arm that keeps the first 12 and
+adds up to eight Suyama-11 quotient starts. All three use
+the same six cheap prefix curves and the same wide bounds,
+80K/13M, with four wide workers. The two shorter Hessian
+prefixes use the same ordered first 12 catalogue entries as
+the 20-curve arm. Accepted work agrees for shared prefixes
+that produce the same result. The receipts account separately
+for paid work from later lanes.
+
+| Policy | ECM splits | Total Factor wall | Total Factor CPU |
+| --- | ---: | ---: | ---: |
+| Twenty independent Hessian | 3/4 | 8.727 s | 71.731 s |
+| Twelve independent Hessian | 2/4 | 15.564 s | 133.263 s |
+| Twelve Hessian and eight Suyama-11 | 2/4 | 15.761 s | 132.561 s |
+| Immediate native SIQS | 0/4 | 28.389 s | 250.399 s |
+
+All three ECM policies split two inputs on wide curve one.
+The 20-curve Hessian policy also finds a stage-two split on
+wide curve 14 in 0.338 s total. The mixed suffix exhausts
+on that input and the remaining miss. All 16 calls validate
+and reach the same per-input native SIQS when needed. This
+trial prices the last two independent Hessian waves and
+supports carrying the 20-curve allowance forward at these
+bounds. Controller cost is 75.031 wall and 594.369 child
+CPU seconds with peak RSS 326,139,904 B. See
+`jkl-hessian-p20-allowance-r1`.
 
 ### Broad scalar family screen at 90 digits
 
@@ -1584,6 +1677,46 @@ outcomes and settles all 72 remaining cells. Combined controller
 cost is 303.877 wall and 296.234 child CPU seconds, with peak
 child RSS 101,695,488 B. See `family-regime-90-depth-r1` and
 `-r2`.
+
+### Fresh 90-digit p25 and p30 portfolios through native SIQS
+
+The committed `508511e8` image runs three policies on two
+disjoint semiprimes per stratum, one in each of the two
+nonzero factor residue classes modulo three. Both ECM policies
+use six 200/7,700 prefix starts and up to 20 wide starts with
+one worker. The p25 candidate is GKL4 quotient at 80K/130M.
+The p30 candidate is mapped JKL Edwards at 500K/400M.
+Each candidate uses the cubic RNS continuation from the
+scalar screen. GMP-ECM uses the same nominal bounds and its
+own continuation. Every miss reaches the same checked native
+SIQS recipe, seed, binary and ten-thread configuration for
+that input.
+
+| Factor width | Policy | ECM splits | Total Factor wall | Total Factor CPU | Cold process wall |
+| --- | --- | ---: | ---: | ---: | ---: |
+| p25 | GKL4 quotient | 0/2 | 121.548 s | 1,111.034 s | 122.138 s |
+| p25 | GMP-ECM 7.0.7 | 0/2 | 124.950 s | 1,130.441 s | 125.560 s |
+| p25 | Immediate native SIQS | 0/2 | 122.034 s | 1,141.542 s | 122.654 s |
+| p30 | JKL Edwards mapped | 1/2 | 61.437 s | 523.475 s | 62.039 s |
+| p30 | GMP-ECM 7.0.7 | 0/2 | 129.146 s | 1,074.089 s | 129.766 s |
+| p30 | Immediate native SIQS | 0/2 | 117.729 s | 1,098.972 s | 118.351 s |
+
+Mapped Edwards splits the residue-one p30 input in stage one
+on wide curve seven using catalogue row 611. The full call
+takes 1.563 s, versus 60.636 s for immediate SIQS and 66.987 s
+for GMP-ECM followed by SIQS. On the other p30 input its
+4.488 s ECM miss is cheaper than GMP-ECM's 7.700 s miss
+and adds time relative to immediate SIQS. At p25, the GKL4
+ECM phases take 1.474 and 1.612 s, versus 2.248 and 2.337 s
+for GMP-ECM. Both pairs complete in SIQS and whole wall
+differences also reflect downstream variation. This panel
+supports further mapped Edwards p30 testing. GKL4's p25
+split advantage from the scalar panel does not repeat here.
+
+All 12 results reconstruct. Controller cost is 680.718 wall
+and 6,083.288 aggregate child CPU seconds, with peak child
+RSS 603,717,632 B and zero censored calls. See
+`family-regime-90-depth-whole-r1`.
 
 ### Deep family screen at 100 digits
 

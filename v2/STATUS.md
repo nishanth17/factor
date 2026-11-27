@@ -96,13 +96,18 @@ tracks work by both modulus and smaller-factor width.
 The [independent Hessian chart check](benchmarks/RESULTS.md#independently-generated-jkl-hessian-charts)
 verifies 27 rational starts through both native stages on all three anchor widths.
 Fresh 80-digit complete calls favor the independent catalogue for p20
-and GMP-ECM at its tested p25 allowance. The paired forward transform
+and GMP-ECM at its tested p25 allowance. A
+[matched 80-digit p20 allowance comparison](benchmarks/RESULTS.md#short-and-diverse-independent-hessian-allowances-at-80-digits)
+finds an additional factor in the fourth Hessian wave. The paired forward transform
 prototype improves scalar CPU slightly and has mixed whole-call results.
 The [90-digit scalar screen](benchmarks/RESULTS.md#broad-scalar-family-screen-at-90-digits)
 prices ten recipes on p20, p25 and p30. The
 [deeper p25 and p30 screen](benchmarks/RESULTS.md#deeper-ecm-only-family-screen-at-90-digits)
 finds complementary splits from GKL4 and independent Hessian at p25
-and mapped JKL Edwards and Cd at p30. A
+and mapped JKL Edwards and Cd at p30. The
+[fresh p25 and p30 full calls](benchmarks/RESULTS.md#fresh-90-digit-p25-and-p30-portfolios-through-native-siqs)
+find a mapped Edwards p30 split and price GKL4 misses against
+GMP-ECM and immediate native SIQS. A
 [fresh complete 90-digit p20 panel](benchmarks/RESULTS.md#fresh-90-digit-p20-portfolios-through-native-siqs)
 finds one batch-square factor and validates the native SIQS fallback.
 The [shared family portfolio screen](benchmarks/RESULTS.md#b4c-family-feasibility-against-gmp-ecm)
@@ -144,7 +149,10 @@ Complete-curve measurements also price the rational doubling prototype
 and attribute the 100-digit short-plan cost to polynomial continuation.
 The [F3 options and radix-four screen](benchmarks/RESULTS.md#b4c-f3-option-and-radix-four-screens)
 establishes exactness and identifies two improvement candidates for
-independent confirmation.
+independent confirmation. The
+[truncated RNS transform screen](benchmarks/RESULTS.md#exact-truncated-transforms-for-zero-tail-products)
+verifies the new inverse against the full transform and NTL, with
+small complete-curve gains at B2=130M.
 Local evidence is in
 `v2/audit/b4c/CURRENT.md`.
 
