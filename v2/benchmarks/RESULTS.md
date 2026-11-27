@@ -2897,6 +2897,144 @@ curve conversion, both stages and cleanup. The controller uses
 peak child RSS. Thermal readings were unavailable. See
 `hessian-dyadic-ecm-r1` in the local B4c receipts.
 
+### One-limb products for both Hessian coefficients
+
+On the current `9d0fc474` executable, an isolated benchmark
+rescales the translated chart by `L/2^32`, where `L` clears
+the coefficient denominators. Both coefficients then fit the
+proved signed one-word product range for 26 of 27 independent
+Hessian models. The remaining row uses ordinary products.
+An independent affine and polynomial oracle checks all 27
+rows at each of 60, 80 and 100 digits under UBSan, including
+nonunit recovery and owner reuse. The short and full products
+on the scaled chart give identical remainders and work counts.
+
+Six balanced composites take eight fixed curves with four
+native lanes. The experiment uses two interleaved repeats
+per input, the existing cubic continuation and a separate
+unmodified executable control. The table gives median
+paired CPU changes for the two inputs at each width.
+
+| Width and bounds | One-word vs full products on the same scaled chart | One-word scaled chart vs committed engine |
+| --- | ---: | ---: |
+| 60 digits, 80K/13M | −2.29%, −2.02% | −12.94%, −0.44% |
+| 80 digits, 250K/130M | −2.96%, −1.98% | +2.12%, −1.22% |
+| 100 digits, 1M/800M | −3.45%, −3.16% | −2.35%, −4.17% |
+
+The first 60-digit comparison includes a slow committed
+sample. Both 100-digit pairs favor the short path by median
+CPU and wall. The rank-13 80-digit p25 replay preserves the
+stage-two factor with 2.381/2.383 CPU seconds and 0.651/0.701
+elapsed seconds for committed/one-word. Outer actions and
+discarded actions match across the replays. Scaling changes
+some packed coefficient widths, with measured polynomial
+charges changing by at most 0.0013% on complete misses.
+This is a complete ECM measurement. It leaves the cost
+through native SIQS and the result on independent practical
+inputs open.
+
+The first run stopped when its validator required equal work
+across scaled and unscaled charts. The second passed the
+arithmetic checks and stopped when a JSON list reached the
+tuple-only team entry. The third used the same binaries and
+settled all 52 timed calls with 104 clear thermal readings.
+Combined controller cost is 59.867 wall and 140.245 child
+CPU seconds, peak RSS 144,752,640 B. See
+`hessian-half-radix-native-r1` through `-r3`.
+
+### Fused one-word coefficient multiplication
+
+The isolated fused kernel combines the numerator product and
+Montgomery correction in one limb pass. Under UBSan it agrees
+with the two-pass kernel and an independent GMP-integer oracle
+on 16,384 cases with one to eight limbs, including aliasing and
+redundant inputs. All 81 shallow scalar ECM checks retain the
+same affine points, polynomial remainders and spent work.
+
+A four-worker replay compares identical scaled charts in both
+images. Across two paired repeats on each 80- and 100-digit
+composite, median fused CPU changes are +3.95%, −0.63%,
+−4.93% and −0.85%. One 80-digit fused call has a large elapsed
+outlier. The 80-digit rank-13 hit again has the same factor
+and stage, with 2.160/2.146 CPU seconds for two-pass/fused.
+This leaves the gain size uncertain at 100 digits. The
+first build stopped in the test fixture. The corrected
+test uses the same binaries and settles all 18 timed calls.
+Combined controller cost is 23.842 wall and 59.134 child CPU
+seconds, peak RSS 143,851,520 B. The 36 timed thermal readings
+report no warning. See `hessian-fused-dyadic-native-r1` and `-r2`.
+
+### Short Hessian coefficients in bounded 100-digit portfolios
+
+Four fresh p30 semiprimes take six short starts at 200/7,700
+and up to 16 wide starts at 1M/800M. The three Hessian arms
+share the same ordered curve and point assignments, with
+four native lanes per wide tier. The GMP-ECM 7.0.7 reference
+runs the corresponding nominal bounds with its own ordinary
+Suyama starts, continuation and four processes. The 100-digit
+roots have no eligible native SIQS recipe.
+
+All four fresh roots exhaust ECM in every arm and reconstruct
+with the original modulus as the unresolved cofactor.
+
+| Portfolio | Total wall, s | Total CPU, s |
+| --- | ---: | ---: |
+| Committed independent Hessian | 11.092 | 41.272 |
+| Scaled Hessian, two-pass products | 11.059 | 39.180 |
+| Scaled Hessian, fused products | 11.330 | 38.983 |
+| GMP-ECM | 15.048 | 59.434 |
+
+Both short-product variants use less CPU than the committed
+Hessian on each fresh root. The fused variant's lower CPU
+aggregate comes with higher elapsed time in this panel.
+A retained stage-two success completes on wide rank 16
+with all three Hessian images at 2.787/2.811/2.793 wall
+seconds and 10.625/10.026/9.884 CPU seconds in table order.
+GMP-ECM exhausts on that input. The retained case establishes
+preserved search coverage and recovery on a known hit.
+Selection among curve families still needs fresh yield evidence.
+
+The first run completed a control and exposed a missing
+paired prefix build in the isolated candidate. The next
+run built both prefixes under the lock and replayed all
+20 calls, with exact reconstruction, no censored calls
+and 40 clear thermal readings. Combined controller cost
+is 69.322 wall and 240.496 child CPU seconds, with peak RSS
+153,354,240 B. See `hessian-p30-short-products-whole-r1`
+and `-r2`.
+
+### CPU and allocation capture on a deep 100-digit Hessian miss
+
+A retained four-lane owner replays the first fresh miss from
+the bounded portfolio. Within each image, the clean, sampled
+and allocation-logged runs advance the same 16 curves and
+1,256,064 outer actions, with matching F3 charges. CPU sampling
+costs 1.3% and 2.6% in the committed and fused captures.
+Allocation logging raises CPU by about 21% in both, and the
+whole-call rankings use the clean comparisons.
+
+For the fused image, 4,825 of 7,257 active lane stacks include
+translated PRAC. The six-limb integrated multiply is the leaf
+in 4,222 samples, including both squaring and multiplication
+callers. The fused coefficient loop appears in 136. Stage two
+appears in 2,383 active stacks, including 1,198 with RNS and
+1,005 with tree construction. The coordinator spends most of
+its native time waiting for the lanes. Sample counts overlap
+where callees share paths.
+
+Both images retain about 60.6 MB below the lane continuation
+owners after the miss. The baby-tree paths account for 38.3 MB
+inclusive, including 23.2 MB of compact level storage. RNS
+paths retain about 17.4 MB inclusive. GMP reallocation sites
+appear throughout these paths. The 0.90 MB of shared transform
+tables is charged once. The paths overlap and the snapshots
+report live storage. The native plan, lane continuation and
+transform allocations release on owner close. Reachable PyPy
+storage stays near 24.2 MB, with a small caller-owned CFFI
+packet still reachable. Controller cost is 26.745 wall and
+68.120 child CPU seconds, peak RSS 440,139,776 B in the
+instrumented campaign. See `hessian-p30-short-profile-r1`.
+
 ### Same-curve Edwards coordinate comparison
 
 `same-edwards-r2` uses the same published JKL rows, exact prime powers

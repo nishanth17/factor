@@ -112,6 +112,15 @@ has three p25 splits, while Hessian and EECM split different p30 inputs.
 A [fresh 80-digit p25 portfolio trial](benchmarks/RESULTS.md#eight-and-sixteen-independent-hessian-curves-before-native-siqs)
 finds two shared Hessian hits and one additional split in the longer
 prefix. The 16-curve policy leads aggregate wall and CPU on those six roots.
+An [isolated coefficient representation](benchmarks/RESULTS.md#one-limb-products-for-both-hessian-coefficients)
+preserves the rank-13 factor and lowers complete ECM CPU in both
+tested balanced 100-digit batches. The 80-digit results are mixed.
+In [bounded 100-digit p30 portfolios](benchmarks/RESULTS.md#short-hessian-coefficients-in-bounded-100-digit-portfolios),
+the two short-product variants use about 5% less CPU on four
+fresh misses and preserve a retained rank-16 factor.
+A [fresh four-lane profile](benchmarks/RESULTS.md#cpu-and-allocation-capture-on-a-deep-100-digit-hessian-miss)
+puts deep stage-one PRAC ahead of polynomial continuation in
+active samples and verifies that retained native storage releases.
 The [independent Hessian chart check](benchmarks/RESULTS.md#independently-generated-jkl-hessian-charts)
 verifies 27 rational starts through both native stages on all three anchor widths.
 Fresh 80-digit complete calls favor the independent catalogue for p20
