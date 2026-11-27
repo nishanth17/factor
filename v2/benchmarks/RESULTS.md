@@ -783,6 +783,31 @@ or family speedup. The controller charged 63.298 wall/232.750 CPU seconds
 with all 18 factorizations checked.
 
 
+### Family and representation coverage
+
+Here p20, p25 and p30 describe the decimal width of the smaller
+factor. The modulus width governs arithmetic cost. Each broad
+enriched panel includes both nonzero smaller-factor residues modulo
+three.
+
+| Modulus | p20 | p25 | p30 |
+| --- | --- | --- | --- |
+| 60 digits | Bounds screen and held-out complete Factor calls | Individual complete calls and representation checks | Balanced fixed-work misses and SIQS controls |
+| 80 digits | Bounds screen and held-out complete Factor calls | Bounds screen and individual complete calls | Broad complete Factor screen with native SIQS |
+| 100 digits | Individual route controls | Broad complete Factor screen and fresh comparable-CPU comparison | Broad depth screen and selected complete Factor calls |
+
+The broad panels cover ordinary Suyama, Suyama-11 and GKL4
+quotients, Cd Kummer, batch parameter 2, batch-square, mapped
+JKL Edwards, translated JKL Hessian, and GMP-ECM 7.0.7. Mapped
+EECM 2-by-8 joins the deeper and gap panels. Mapped Edwards and
+full-point twisted Edwards use different arithmetic for the
+same family. The full-point F2 and mapped catalogue trials used
+different curve prefixes. A coordinate comparison needs the same
+ordered starts. The candidate sequence also includes the isolated
+scaled translated Hessian chart, which has fixed-work evidence
+across all three widths. Family-specific quotas, workers and
+intermediate widths need independent confirmation.
+
 ### Per-family stage-one and stage-two bounds
 
 On committed `87ea7d5d`, the first bounds screen searches four fresh
@@ -1487,6 +1512,44 @@ matched pairs settle identical curves, factors and actions.
 The whole-batch screen used 17.306 wall and 20.240 child CPU seconds.
 The observations support retaining the current stage-one schedule.
 
+### Six-limb zero-accumulator first row
+
+The explicit ARM64 image computes the first Montgomery multiply
+row directly when the accumulator is zero. The remaining rows
+use the ordinary carry schedule. A dependent-chain comparison
+checks 69,120 inputs with a GMP raw-residue oracle, including
+aliasing. The narrower first-row change reduces median six-limb
+multiply and square CPU by about 3%. Full row unrolling saves
+more only on one of the multiply samples and less on the squares.
+
+On two independently generated 100-digit inputs, six-curve
+native batches at 1M/800M use 1.6–2.4% less median CPU with
+one or four workers. The 80-digit guard is within 0.4%. Curve
+outcomes, discarded work, and outer and polynomial charges agree.
+Two initial four-worker whole factorizations move in opposite
+directions. Two counterbalanced pairs per input then give these
+candidate/control ratios on the same factors and ordered ranks.
+
+| 100-digit p30 input | Wall ratios | CPU ratios |
+| --- | ---: | ---: |
+| Split on deep curve 50 | 1.010, 0.966 | 1.012, 0.965 |
+| Split on deep curve 36 | 0.978, 0.987 | 0.978, 0.985 |
+
+The two medians are 1.2% and 1.7% lower in whole wall.
+The thermal queries record no warning in the counterbalanced
+trial. The two native and whole-call controllers use 86.405
+and 53.525 wall seconds and 176.701 and 188.808 child CPU
+seconds. The measured instructions are packaged in explicit
+`6b4de20a`.
+
+A fresh four-worker capture at 1M/800M on a balanced
+100-digit modulus still finds six-limb Montgomery arithmetic
+on 48% of sampled worker stacks. NTT appears on 19%.
+The retained native allocation snapshots agree across both
+images. The direct stage, RNS window and baby tree allocations
+are released at owner close. The instrumented timings serve
+only to account for capture overhead.
+
 ### Paired ARM64 PRAC sums and differences
 
 The explicit ARM64 kernel loads both point coordinates once for the
@@ -1821,6 +1884,91 @@ no resource stops, with unchanged SIQS identities across
 the B4c arms. Controller cost is 88.013 wall and 680.148
 child CPU seconds, with 294,109,184 B peak child RSS. Thermal
 readings were unavailable.
+
+### Intermediate B4c allowance on 79-digit children
+
+Five fresh 79-digit children and two replays compare a 104,000
+relative work cap with the prior short, full and immediate-SIQS
+policies. Every B4c arm keeps the same original 6+24 curve
+stream and continuation geometry. The intermediate cap reaches
+12 completed wide curves on misses.
+
+| B4c policy | Fresh ECM splits | Total wall | Aggregate CPU |
+| --- | ---: | ---: | ---: |
+| Immediate SIQS | 0/5 | 26.919 s | 236.157 s |
+| 48,000 work units | 1/5 | 23.020 s | 182.140 s |
+| 104,000 work units | 3/5 | 10.975 s | 79.783 s |
+| Full 6+24 curves | 4/5 | 7.378 s | 43.948 s |
+
+The intermediate allowance retains wide ranks seven, eight and
+four on fresh p16, p17 and p22 cases. The full plan also finds
+the fresh p19 at rank 14. On the balanced fresh miss, the
+intermediate policy takes 5.227 s, compared with 5.733 s for the
+full schedule and 4.814 s with immediate SIQS. Both intermediate
+replays split at their original ranks, 12 and one. The small
+constructed panel supports pricing late opportunities around
+those ranks on a separate input population.
+
+All 28 calls complete and reconstruct, with matching downstream
+identities and no resource stops. Controller cost is 92.008 wall
+and 698.034 child CPU seconds, with 291,520,512 B peak child RSS.
+Thermal readings were unavailable.
+
+### First ECM admission on uniform 79-digit children
+
+Draw 160 uniform odd 79-digit integers and multiply each by a
+power of two to form a 100-digit parent. Run ordinary preprocessing
+and stop at the first actual ECM entry. Nine 79-digit and fourteen
+78-digit cofactors admit native SIQS. Twenty-nine calls finish in
+preprocessing. The remaining 108 reach other ECM boundaries.
+All inputs reconstruct and the observation has zero resource
+stops. This is the declared population of embedded uniform
+79-digit integers. The 5.753-wall-second census freezes an admitted
+cohort for complete policy comparisons.
+
+### ECM allowance and descendant SIQS on admitted 79-digit children
+
+On committed `6b4de20a`, compare allocations on all nine admitted
+79-digit cases from the uniform census. The B4c arms use
+six 200/7,700 curves and up to 24 at 80K/13M. The middle
+allowance caps work at 118,000. The automatic B4a reference
+uses its existing tiers and worker policy. The aggregate times
+include incomplete bounded calls.
+
+| Allocation | 79-digit ECM splits | Complete factorizations | Wall | CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Immediate SIQS | 0/9 | 8/9 | 49.776 s | 423.435 s |
+| B4c middle | 7/9 | 6/9 | 15.502 s | 97.031 s |
+| B4c full | 7/9 | 6/9 | 15.952 s | 96.821 s |
+| Automatic B4a full | 8/9 | 7/9 | 11.386 s | 70.316 s |
+
+After ECM splits, the B4c arms exhaust their schedules on
+60-, 64- and 67-digit descendants. The experimental expanded mode
+has no native SIQS recipe at those widths when the original
+100-digit configuration has no SIQS selection. B4a finishes
+the 67-digit descendant with ECM and leaves the other two.
+Immediate SIQS on the 79-digit case leaves the same 64-digit
+descendant on its incomplete call. All 48 calls, including
+three cheap-exit guards per arm, reconstruct without a
+resource stop. Controller cost is 100.801 wall and 695.269
+child CPU seconds. Thermal queries record no warnings.
+
+Both existing native SIQS images split each of the three
+observed residuals in direct arithmetic checks. With four
+threads, the numeric image takes 0.194, 0.355 and 0.819 wall
+seconds at 60, 64 and 67 digits. The short image takes 0.207,
+0.374 and 0.914 seconds. All six direct splits reconstruct.
+
+Adding just those widths to the expanded-child lookup in a
+benchmark prototype completes all nine replayed parents at
+the 118,000 allowance. The matched control completes six.
+Aggregate wall is 15.743 s for the prototype and 15.128 s
+for the control, and CPU is 95.976 and 93.606 s. The 79-digit
+tier receipts and shared SIQS identities agree. All 24 calls
+include three cheap-exit guard pairs and have no resource
+stops. Controller cost is 34.873 wall and 193.365 child CPU seconds,
+with no recorded thermal warning. The prototype was selected
+from these residuals and needs independent confirmation.
 
 ## B4c F3 option and radix-four screens
 

@@ -5,7 +5,7 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `72d2bf50` passes native builds, C arithmetic
+`eca9b847`. Committed-only `6b4de20a` passes native builds, C arithmetic
 under UBSan, lint, 328 benchmark imports, and the 2,158-test suite
 with 41 optional skips. The packaged checks verify capped ECM resume
 and both ECM backends' native SIQS handoff on 54- and 79-digit children.
@@ -18,6 +18,8 @@ mode can take a fixed curve prefix with the reference executor. Larger
 paired wheels and checked PRAC programs are available for
 explicit tiers. A dedicated macOS ARM64 image uses register-resident
 Montgomery multiplication for eligible four-, five-, and six-limb PRAC products.
+The [six-limb first-row specialization](benchmarks/RESULTS.md#six-limb-zero-accumulator-first-row)
+removes carries from the zero-initialized accumulator.
 Polled PRAC polynomial teams use finite stage-one action
 grants. The four-worker polynomial portfolio has completed a fresh
 100-digit input with a 30-digit factor. Explicit child-routing trials
@@ -35,6 +37,8 @@ The sized-child mode skips ECM on an admitted 53-digit child and
 applies the caller's allowance at 78 digits.
 [Allowance comparisons](benchmarks/RESULTS.md#ten-b4c-curves-before-the-54-digit-handoff)
 price the original curve prefix at 54 and the short and full search at 79.
+The [uniform 79-digit trial and descendant replay](benchmarks/RESULTS.md#ecm-allowance-and-descendant-siqs-on-admitted-79-digit-children)
+identify three downstream gaps and validate a narrow prototype on the observed cases.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
@@ -50,6 +54,8 @@ for the saved prefix to reconstruct duplicate history on resume.
 The pthread option shares one ordered source across all lanes.
 The ordinary stage-one export also reaches the
 [standalone native F3 owner](ecm/polynomial_native/README.md#standalone-continuation).
+The [family coverage matrix](benchmarks/RESULTS.md#family-and-representation-coverage)
+tracks work by both modulus and smaller-factor width.
 The [shared family portfolio screen](benchmarks/RESULTS.md#b4c-family-feasibility-against-gmp-ecm)
 covers all current family representatives on 60/80-digit failed ECM
 searches followed by native SIQS. The [family bounds trials](benchmarks/RESULTS.md#per-family-stage-one-and-stage-two-bounds)
