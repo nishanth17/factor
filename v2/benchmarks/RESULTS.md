@@ -1544,13 +1544,27 @@ source of the first-launch delay remains unmeasured. See
 `f3-rns-cold-hit-timeline-r1`.
 
 Commit `9d0fc474` packages the fixed-limb Montgomery variant as the
-explicit `rns-montgomery-crt` codec. Committed-only targeted QA passes
-the packaged stage-two factor check with both codecs, the native UBSan
-suite, lint and 328 benchmark imports. The reference test module runs
-35 checks with seven optional image skips. A separate packaged check
-cancels the new codec mid-continuation. Its saved checkpoint rejects
-ordinary RNS and resumes to the same outcome as a fresh run. Full-suite
-validation is pending for this commit.
+explicit `rns-montgomery-crt` codec. The committed-only package passes
+the full 2,160-test suite with 41 optional skips, native UBSan
+arithmetic, lint, 328 benchmark imports and the packaged prefix and
+native-SIQS handoff checks. A separate packaged test cancels the new
+codec mid-continuation. Its saved checkpoint rejects ordinary RNS and
+resumes to the same outcome as a fresh run. See `qa-9d0fc474-full-r2`.
+
+An interleaved comparison selects the two codecs in the same
+committed image. Each fresh balanced 60/80/100-digit input uses
+eight scalar starts at 80K/13M, 250K/130M and 500K/400M,
+respectively. The explicit fixed-limb mode uses 0.26–0.35%,
+1.15–1.64% and 2.25–2.45% less CPU in the two pairs at each
+width. On the repeated four-worker 100-digit p30 call at
+1M/800M, the same factor settles at curve 36. Whole wall is
+5.535 to 5.235 s and 5.591 to 5.574 s across the two pairs.
+The scalar runs match exact actions and polynomial work. The
+deep replays match the accepted polynomial count, hit rank and
+complete factorization. All 16 calls validate. Controller cost
+is 38.816 wall and 93.816 child CPU seconds, peak RSS
+162,185,216 B, with no warning in 32 thermal queries. See
+`rns-montgomery-crt-packaged-r1`.
 
 The matching 80-digit four-worker miss profile charges
 the same 60 completed curves, 470,580 outer actions and
@@ -1570,6 +1584,28 @@ of about 45 KB. Allocation logging adds 45–50% CPU and is
 kept separate from clean measurements. Controller cost
 is 16.935 wall and 39.728 child CPU seconds. See
 `f3-rns-limb-crt-profile-r1`.
+
+### Two-fold projection into the RNS prime fields
+
+The fixed basis uses primes \(p=2^{62}-\delta\) with
+\(0<\delta<2^{27}\). The six unsigned radix weights for each
+prime sum to less than \(2^{64}\), so the exact projection
+dot product fits in 128 bits. Two folds replace each high
+part above bit 62 by its product with \(\delta\), leaving a
+lazy residue below \(2p\). This replaces the per-limb modular
+reductions without changing the NTT or CRT.
+
+The isolated build passes 40,488 integer projection checks
+and the reference-native C arithmetic suite under UBSan. All
+16 scalar batches agree in outcome and accepted work. Ordinary
+RNS gains 0.14–0.24% CPU at 80 digits and 0.34–0.56% at 100.
+The 80-digit Montgomery CRT pairs range from a 0.34% gain to a
+0.87% loss. At 60 digits the first freshly linked candidate
+takes 0.511 s wall versus 0.256 s for control. The reversed
+pair costs 0.255 s in both arms. The candidate remains in the
+isolated build. Controller cost is 25.741 wall and 24.542 CPU
+seconds, peak RSS 152,518,656 B, with no warnings in 32 thermal
+queries. See `rns-near-prime-projection-r1`.
 
 ### Independently generated JKL Hessian charts
 
@@ -1990,6 +2026,36 @@ zero censors. Combined controller cost is 215.867 wall and
 1,132.378 child CPU seconds, with peak RSS 358,121,472 B.
 All 42 thermal queries report no warning. See
 `family-regime-80p30-depth-whole-r1` and `-r2`.
+
+### Fixed-stream Hessian worker replay at 80-digit p30
+
+The same four inputs and the same 20 author-catalogue
+assignments replay through one and four native polynomial
+workers. Both routes supply the same checked chart packet
+to the normal budget loop, using the 500K/400M bounds and
+unchanged short prefix. Immediate native SIQS runs again
+on each input. Times sum all four Factor calls in seconds.
+
+| Policy | Factor wall | Factor CPU | ECM wall |
+| --- | ---: | ---: | ---: |
+| Immediate native SIQS | 25.508 | 223.772 | 0.036 |
+| Hessian, one worker | 38.643 | 184.776 | 19.800 |
+| Hessian, four workers | 25.709 | 192.607 | 6.435 |
+
+Both Hessian arms recover the same factor in stage two
+at rank 17. The complete hit drops from 4.367 to 1.722 s.
+The four-lane hit charges 124,629 discarded outer actions
+and 656,135,551 discarded polynomial units. Each paired call
+agrees in accepted work, settled starts and factor outcome.
+The three four-lane misses take 1.476–1.680 s in ECM and
+then use the same per-input SIQS image, recipe, seed and
+thread count as immediate handoff. Four workers bring the
+aggregate wall close to immediate SIQS on this replay. The
+sample reuses the selection inputs and leaves the fresh
+portfolio ranking open. All 12 calls validate. Controller
+cost is 93.786 wall and 604.946 child CPU seconds, peak RSS
+369,246,208 B, with no warnings in 24 thermal queries. See
+`hessian-p30-topology-r1`.
 
 ### Same-curve Hessian representations
 

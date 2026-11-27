@@ -35,8 +35,9 @@ The explicit RNS codec uses exact binary and mixed-radix transforms for
 eligible symmetric and asymmetric products and shares retained baby-tree storage. It also admits narrowly
 padded binary periods at the established RNS boundaries.
 The explicit `rns-montgomery-crt` codec packages the fixed-limb
-CRT accumulator at `9d0fc474`. Committed-only targeted native checks,
-UBSan arithmetic, lint and benchmark imports pass.
+CRT accumulator at `9d0fc474`. The committed-only package passes the
+2,160-test suite with 41 optional skips, native UBSan arithmetic,
+lint, 328 benchmark imports and codec-bound cancellation and resume.
 An explicit Dickson cubic continuation uses native affine
 finite differences and
 [shares point doubles within each seed](benchmarks/RESULTS.md#shared-affine-doubles-in-dickson-seed-setup).
@@ -133,6 +134,8 @@ finds different stage-two splits from Suyama-11 quotient and the author
 Hessian catalogue. The [fresh complete calls](benchmarks/RESULTS.md#complete-80-digit-p30-calls-with-the-longer-allowance)
 favor immediate SIQS for wall time at that allowance. The author Hessian
 recipe finds one of four splits and leads aggregate CPU.
+The [fixed-stream worker replay](benchmarks/RESULTS.md#fixed-stream-hessian-worker-replay-at-80-digit-p30)
+brings four-worker Hessian wall close to immediate SIQS on those inputs.
 A [fresh p25 comparison](benchmarks/RESULTS.md#fresh-100-digit-p25-recipes-at-comparable-cpu-cost)
 uses independently priced family quotas. A [scaled Hessian chart](benchmarks/RESULTS.md#short-coefficients-for-translated-hessian-curves)
 passes full native curve checks in a benchmark image.
