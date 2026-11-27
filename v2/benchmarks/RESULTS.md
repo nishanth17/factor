@@ -783,6 +783,74 @@ or family speedup. The controller charged 63.298 wall/232.750 CPU seconds
 with all 18 factorizations checked.
 
 
+### Per-family stage-one and stage-two bounds
+
+On committed `87ea7d5d`, the first bounds screen searches four fresh
+semiprimes with 20-digit smaller factors. Each modulus width, 60
+and 80 digits, has one input in each nonzero residue class modulo
+three. Each recipe can settle up to 12 attempts. Every family keeps
+its assigned curve prefix across the three recipes. Variable-base
+families use PRAC and cubic RNS continuation. The fixed-base
+families use their batch ladder and linear RNS continuation.
+The GMP-ECM reference uses automatic continuation at the requested
+bounds. The independent Hessian affine oracle and F3 coefficient
+checks pass at 60, 80 and 100 digits on the rebased chart image.
+
+The table gives successful ECM splits and aggregate internal CPU
+seconds over four inputs. It includes factor misses and native
+owner setup and cleanup.
+
+| Family | B1 25K, B2 13M | B1 80K, B2 13M | B1 80K, B2 130M |
+| --- | ---: | ---: | ---: |
+| B4c Suyama | 0/4 at 1.20 | 2/4 at 1.56 | 3/4 at 2.84 |
+| Suyama-11 quotient | 1/4 at 1.14 | 1/4 at 1.60 | 2/4 at 2.95 |
+| GKL4 quotient | 1/4 at 1.16 | 2/4 at 1.38 | 2/4 at 2.61 |
+| Cd | 1/4 at 1.02 | 2/4 at 1.31 | 2/4 at 2.54 |
+| Batch parameter 2 | 2/4 at 0.97 | 3/4 at 1.37 | 3/4 at 2.32 |
+| Batch-square | 2/4 at 1.25 | 2/4 at 2.17 | 3/4 at 3.09 |
+| JKL Edwards mapped | 1/4 at 1.00 | 2/4 at 1.07 | 2/4 at 2.11 |
+| JKL Hessian translated | 0/4 at 1.66 | 1/4 at 2.66 | 2/4 at 2.83 |
+| GMP-ECM 7.0.7 | 0/4 at 1.41 | 1/4 at 2.59 | 3/4 at 3.34 |
+
+The Suyama, Suyama-11 quotient, batch-square and Hessian screens
+favor carrying the longer B2 into complete calls. GKL4 quotient,
+Cd, batch-2 and mapped Edwards keep B2=13M when ranked first
+by splits and then by CPU. These are small exploratory samples.
+The 84 packaged/reference and 24 JKL calls have no failed or
+censored cells. Their controllers use 53.292/16.323 wall seconds
+and 52.300/15.711 aggregate child CPU seconds. The two controllers
+preserve stage, rank and full charge for each scheduled outcome.
+
+Four fresh p20 inputs then test the chosen recipe for every family
+in complete Factor calls. The selection rule maximizes training splits
+first and minimizes training CPU second. The portfolio uses six
+ordinary 200/7,700 curves followed by the selected schedule with a
+12-attempt quota. Normal schedules bind their own manifest and curve
+assignments, so the table compares the complete recipes. All 36 calls
+return the independently checked prime factors.
+
+Cells give wall seconds. Column headers include the smaller
+factor's residue modulo three. SIQS marks completion by that fallback.
+
+| Family | Chosen B1 / B2 | 60, residue 1 | 60, residue 2 | 80, residue 1 | 80, residue 2 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| B4c Suyama | 80K / 130M | 0.987 SIQS | 0.197 | 7.555 SIQS | 9.146 SIQS |
+| Suyama-11 quotient | 80K / 130M | 0.582 | 0.207 | 0.853 | 0.228 |
+| GKL4 quotient | 80K / 13M | 0.595 SIQS | 0.623 SIQS | 7.057 SIQS | 0.517 |
+| Cd | 80K / 13M | 0.617 SIQS | 0.449 | 7.261 SIQS | 0.442 |
+| Batch parameter 2 | 80K / 13M | 0.472 | 0.791 SIQS | 7.262 SIQS | 8.323 SIQS |
+| Batch-square | 80K / 130M | 1.266 SIQS | 1.182 SIQS | 7.628 SIQS | 8.718 SIQS |
+| JKL Edwards mapped | 80K / 13M | 0.346 | 0.438 | 0.427 | 8.396 SIQS |
+| JKL Hessian translated | 80K / 130M | 1.300 SIQS | 1.429 SIQS | 1.227 | 9.184 SIQS |
+| GMP-ECM 7.0.7 | 80K / 130M | 1.323 SIQS | 0.195 | 8.059 SIQS | 9.661 SIQS |
+
+Suyama-11 quotient reaches an ECM split on all four cases. Mapped
+JKL Edwards leads on two cases with successful wide curves. The four
+inputs give a held-out feasibility check and leave population ranking,
+higher factor strata and per-family quota calibration open. The
+controller charges 123.165 wall and 771.621 aggregate child CPU seconds.
+The panel has zero failed or censored cells and no recorded thermal warning.
+
 ### Same-curve Edwards coordinate comparison
 
 `same-edwards-r2` uses the same published JKL rows, exact prime powers
@@ -1601,6 +1669,39 @@ the ECM wall reduction in that pair. Each case has one pair. The
 controller uses 24.560 wall and 134.584 aggregate child CPU seconds.
 Thermal queries report no recorded warning for the three codec
 experiments.
+
+### NTL exact polynomial arithmetic reference
+
+A reference-only build of NTL 11.6.0 uses the same GMP library
+as the Factor F3 image from `87ea7d5d`. The two 80/100-digit
+composite moduli and all operand coefficients match across arms.
+The table gives median CPU milliseconds across three cold launches
+per arm, each measuring 64 identical products with one import and
+export. A separate single-product pass tests cold setup. An integer
+dot-product oracle checks three coefficients per execution. The hashes
+of each requested result agree across all arms and repeats.
+
+| Product or window | 80-digit direct / RNS / NTL | 100-digit direct / RNS / NTL |
+| --- | ---: | ---: |
+| 256 × 129, coefficients [128, 256) | 8.00 / 2.79 / 3.76 | 10.55 / 3.66 / 4.76 |
+| 513 × 209, full | 21.48 / 10.54 / 7.21 | 21.88 / 13.12 / 8.76 |
+| 1,025 × 1,025, full | 58.00 / 41.20 / 23.20 | 69.38 / 50.71 / 28.41 |
+| 2,881 × 721, coefficients [1,024, 3,584) | 93.55 / 95.92 / 41.73 | 131.96 / 131.47 / 50.79 |
+| 2,881 × 721, coefficients [800, 3,072) | 92.42 / 45.41 / 40.34 | 130.63 / 56.54 / 49.11 |
+
+The RNS column records 64 products using transforms per eligible batch. The
+[1,024, 3,584) window stays on packed multiplication under the
+current period selector. NTL is faster for the full products
+and F3 is faster for the short cyclic middle window in this panel.
+NTL uses a small-prime FFT for these inputs. Its full products use
+truncated transforms. The public window comparison computes a low
+product and shifts to the requested coefficients. The first
+standalone screen left F3 unbound and therefore measured packed
+multiplication in both Factor arms. The accepted screen binds an
+actual continuation and verifies the transform count explicitly.
+The build and corrected comparison charge 22.155/7.835 wall
+seconds and 44.222/6.326 aggregate child CPU seconds. These results
+price products and imports, and leave complete stage-two costs open.
 
 ### Asymmetric RNS products
 

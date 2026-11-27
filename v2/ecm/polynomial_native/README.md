@@ -38,6 +38,13 @@ The opt-in fused radix-four mode keeps two adjacent binary passes in
 registers. It preserves the same redundant modular residues, twiddle
 ordering, coefficient reconstruction and measured work counters.
 
+Factor uses exact modular counterparts of FFTW's fixed-size codelets
+and coprime transform lengths. [FFTW transform algorithms](https://www.fftw.org/doc/Introduction.html)
+
+A reference-only comparison prices NTL's truncated small-prime FFT
+against Factor's packed and RNS paths on the same composite-ring
+products. [NTL polynomial timings](../../benchmarks/RESULTS.md#ntl-exact-polynomial-arithmetic-reference)
+
 The RNS owner also stores each retained baby-tree level in one coefficient
 buffer with read-only GMP views. The views borrow the level's fixed-width
 limb slots and share a constant for each monic leading term. Root-only
