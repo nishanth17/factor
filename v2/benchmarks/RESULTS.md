@@ -1320,6 +1320,42 @@ of this specific admission mode and leaves completion cost on the
 affected random inputs open. The controller used 9.82 wall and 9.71
 aggregate child CPU seconds. Thermal readings were unavailable.
 
+#### Complete calls on the four uniform admissions
+
+The four inputs selected by the census run both allowances through
+the actual native SIQS boundary. This comparison includes the B4a
+scalar image, B4c ARM64 PRAC with one lane, and the ordinary B4a
+automatic portfolio, which uses eight ECM workers on these inputs.
+Times are seconds inside Factor in fresh processes.
+
+| Native SIQS admission | B4a scalar short / full | B4c short / full | B4a automatic | Outcome with both quotas |
+| --- | ---: | ---: | ---: | --- |
+| 60-digit root | 0.654 / 0.641 | 0.309 / 0.309 | 0.351 | First-tier curve 5 |
+| 60-digit child | 1.095 / 3.076 | 0.404 / 0.682 | 0.953 | Native SIQS |
+| 80-digit root | 0.104 / 0.104 | 0.129 / 0.127 | 0.182 | First-tier curve 4 |
+| 80-digit child | 8.810 / 10.869 | 8.218 / 8.236 | 8.784 | Native SIQS |
+
+All 20 calls reconstruct completely and the fixed quotas verify
+their common curve prefixes. Both child pairs preserve the native
+SIQS seed and recipe. On the 80-digit child, reducing B4c from 140
+to 60 curves saves 0.363 s of ECM. Native SIQS takes 7.593–7.937 s
+across that pair, and their total wall times are close. Both roots
+settle in the first tier, before the quotas differ. The scoped
+allowance uses the B4a scalar library's policy-checked polling path.
+The controller used 57.92 wall and 377.42 child CPU seconds with a
+peak child RSS of 324,550,656 B. Thermal readings were unavailable.
+
+A follow-up on the same four inputs uses the existing zero-second
+native-SIQS pretest allowance. It skips ECM on the admitted cofactor
+and completes through native SIQS with the same terminal factors.
+The 60-digit root and child take 0.437 and 0.306 s. The 80-digit
+root and child take 7.634 and 7.812 s. On the 80-digit root, the
+four-curve split is worth preserving. On the 80-digit child, the
+SIQS seed, recipe and binary match the automatic control. The
+zero allowance is exploratory on these exposed inputs. Its
+controller uses 16.85 wall and 134.70 child CPU seconds, with a
+peak child RSS of 305,332,224 B and unavailable thermal readings.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
