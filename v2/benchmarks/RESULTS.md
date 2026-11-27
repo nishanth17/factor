@@ -793,6 +793,7 @@ three.
 | Modulus | p20 | p25 | p30 |
 | --- | --- | --- | --- |
 | 60 digits | Bounds screen and held-out complete Factor calls | Broad end-to-end screen against immediate native SIQS | Balanced fixed-work misses and SIQS controls |
+| 70 digits | Broad complete Factor screen against GMP-ECM, B4a and immediate native SIQS | Same broad screen, at deeper bounds | Family-wide screen pending |
 | 80 digits | Bounds screen and held-out complete Factor calls | Bounds screen and individual complete calls | Broad complete Factor screen with native SIQS |
 | 100 digits | Broad end-to-end screen with eligible incumbent controls | Broad complete Factor screen and fresh comparable-CPU comparison | Broad depth screen and selected complete Factor calls |
 
@@ -1055,6 +1056,68 @@ curve coverage needs disjoint confirmation. All 64 ECM batches
 reconstruct with no resource stops or thermal warnings.
 Controller cost is 59.814 wall and 59.310 CPU seconds.
 
+### Broad 70-digit p20 and p25 portfolio screen
+
+Two inputs per smaller-factor width cover the two nonzero
+residues modulo three. The checked `f59edbe6` archive supplies
+the ECM and SIQS owners. The ten numerical recipes use six
+200/7,700 prefix attempts and up to twelve wide attempts.
+The p20 wide bounds are 80K/13M and the p25 bounds 250K/130M.
+The GMP-ECM reference selects its continuation internally.
+Automatic B4a and immediate native SIQS use their own policies.
+Misses use the same SIQS image and worker count. B4a derives its
+SIQS seed through its incumbent schedule. The other arms agree
+on the per-input SIQS seed.
+
+Each cell is complete Factor wall time in seconds. Parenthesized
+numbers identify the wide ECM split rank. All other calls
+complete through native SIQS.
+
+| Recipe | p20, mod 3 = 1 | p20, mod 3 = 2 | p25, mod 3 = 1 | p25, mod 3 = 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Immediate native SIQS | 1.047 | 1.292 | 0.747 | 1.009 |
+| Automatic B4a | 1.326 | 1.517 | 0.957 | 1.253 |
+| Ordinary Suyama | 1.466 | 1.651 | 1.021 (10) | 2.143 |
+| Suyama-11 quotient | 1.695 | 0.391 (9) | 1.903 | 2.141 |
+| GKL4 quotient | 0.139 (1) | 1.721 | 1.951 | 2.164 |
+| Cd Kummer | 0.384 (9) | 0.334 (7) | 1.924 | 2.215 |
+| Batch parameter 2 | 0.331 (5) | 1.800 | 1.247 (8) | 2.742 |
+| Batch-square | 1.617 | 1.862 | 2.491 | 2.671 |
+| JKL Edwards mapped | 0.376 (9) | 1.689 | 1.957 | 2.136 |
+| JKL Hessian translated | 1.784 | 1.988 | 2.813 | 3.066 |
+| EECM 2-by-8 mapped | 1.459 | 1.710 | 1.890 | 2.120 |
+| GMP-ECM 7.0.7 | 1.659 | 1.960 | 1.705 (10) | 2.950 |
+
+Cd splits both p20 inputs. GKL4 wins the first p20 input,
+where it splits on its first wide curve. Immediate SIQS leads
+both p25 inputs even where ECM finds the factor. These outcomes
+screen useful bounds and quota neighbors. All 48 calls return
+the checked factors with zero resource stops or thermal warnings.
+Controller cost is 93.511 wall and 358.432 child CPU seconds.
+See `family-regime-70-r1` in the local B4c receipts.
+
+Four additional 70-digit p20 inputs compare stage-one bounds of
+25K and 80K at B2=13M. The twelve assigned starts per input and
+family are held fixed across bounds. Cells give successful
+ECM splits and aggregate CPU seconds for the four batches.
+
+| Recipe | 25K / 13M | 80K / 13M |
+| --- | ---: | ---: |
+| Ordinary Suyama | 0/4 at 1.122 | 2/4 at 1.194 |
+| Suyama-11 quotient | 3/4 at 0.946 | 3/4 at 1.277 |
+| GKL4 quotient | 0/4 at 1.173 | 2/4 at 1.389 |
+| Cd Kummer | 2/4 at 0.953 | 3/4 at 1.307 |
+| JKL Edwards mapped | 3/4 at 0.861 | 3/4 at 1.213 |
+| GMP-ECM 7.0.7 | 0/4 at 1.274 | 2/4 at 1.712 |
+
+Mapped JKL and Suyama-11 retain their factor and curve rank
+at the lower bound. Their misses differ. Cd splits three at
+80K, including one additional split on curve twelve. The
+low-bound JKL and Suyama-11 recipes and the 80K Cd recipe
+advance to independent portfolio comparison. All 48 batches
+settle without resource stops or thermal warnings. Controller
+cost is 23.820 wall and 23.400 child CPU seconds.
+
 ### Matched JKL Edwards representations through stage one
 
 On the same committed image, two balanced moduli each at 60,
@@ -1163,6 +1226,16 @@ The new-to-old ratios are 1.048 and 0.986 wall, and 1.025 and
 0.985 CPU. The existing transform remains the selected path.
 The combined confirmation uses 52.754 wall and 134.235 child
 CPU seconds. Thermal queries report no warnings.
+
+Two separately built images per arm isolate first-load cost on
+the same six-curve 60-digit miss. The first dynamic-library load
+takes 148–280 ms across stock and candidate images. The later
+loads in fresh processes take 0.7–5 ms. Each first curve batch
+takes 185–193 ms and each subsequent batch 171–173 ms, with
+identical factor outcomes and work counters throughout. The
+initial wall outlier is concentrated in dynamic loading. The
+12 checks and four builds use 12.329 wall and 9.808 child CPU
+seconds with no thermal warning.
 
 ### Fresh 100-digit p25 recipes at comparable CPU cost
 
@@ -2235,6 +2308,17 @@ factorization in 0.122–0.123 seconds, versus 0.910 seconds for
 immediate SIQS and 0.151 seconds for full B4a. Three cheap-exit
 guards finish without engaging ECM or SIQS. All 64 calls
 reconstruct without resource stops.
+
+On a replay of the affected parent, the existing short SIQS
+image factors the exact 47-digit residual directly in 0.028 s
+with four threads. A benchmark-only 46–48-digit immediate
+handoff completes the parent in 0.252 s under B4c and 0.442 s
+under B4a. The corresponding stock runs exhaust on the same
+47-digit residual in 1.041 and 0.998 s. Each pair retains the
+same settled ancestor tiers and exact factors agree with the
+complete oracle. A 68-digit guard retains its ECM route.
+This verifies the handoff on one observed parent, with fresh
+46–48-digit admissions needed to value a broader policy.
 
 The width rule saves CPU on the affected embedded cohort with
 the same wall and completion as immediate SIQS. The uniform

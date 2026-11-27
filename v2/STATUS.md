@@ -75,6 +75,9 @@ uses independently priced family quotas. A [scaled Hessian chart](benchmarks/RES
 passes full native curve checks in a benchmark image.
 The [60 p25 and 100 p20 screen](benchmarks/RESULTS.md#broad-60-digit-p25-and-100-digit-p20-portfolio-screen)
 includes immediate native SIQS and automatic B4a controls.
+The [70-digit family screen](benchmarks/RESULTS.md#broad-70-digit-p20-and-p25-portfolio-screen)
+extends those controls to both p20 and p25, with Cd splitting both
+p20 cases and immediate native SIQS leading both p25 cases.
 The [matched JKL representation comparison](benchmarks/RESULTS.md#matched-jkl-edwards-representations-through-stage-one)
 checks equivalent stage-one output from the same author starts at all three widths.
 Complete-curve measurements also price the rational doubling prototype
