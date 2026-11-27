@@ -1087,8 +1087,82 @@ two inputs per width, exact projective and residue checks
 pass, including three moduli near the 4-, 5-, and 6-limb
 headroom boundary under UBSan. Isolated doubling CPU improves
 by 4.9–5.4% on the 80-digit samples and 7.2–7.5% at 100 digits.
-The 60-digit samples use 0.8–1.3% more CPU. The full PRAC and
-stage-two costs remain open.
+The 60-digit samples use 0.8–1.3% more CPU.
+
+The complete-curve trial feeds identical starts to the native
+PRAC and cubic RNS owners. Six of eight starts per modulus
+can use the ratio. Across six balanced moduli, stage-one
+points, factors, saturation, ECM actions, and F3 work match.
+A retained 100-digit p20 start recovers the same stage-two
+factor. UBSan rejects invalid ratios and accepts a subsequent
+valid start on the same owner. Complete-batch median CPU
+changes range from 0.8% lower to 0.2% higher. The 100-digit
+medians fall by about 0.3%. The committed formula remains the
+control. All 56 batches settle. Controller cost is 40.487 wall
+and 39.123 child CPU seconds, with no thermal warning.
+
+On the 100-digit 80K/130M miss batch, 1,139 of 1,544 baseline
+CPU stacks include polynomial stage two and 388 include PRAC.
+Those stacks include product-tree construction, transposed
+evaluation and RNS transforms. Native snapshots retain about
+8.25 MB under the wide owner, with 4.55 MB in tree construction
+and 1.99 MB under transforms. These paths overlap. The native
+allocations disappear after closing the owner. Reachable PyPy
+objects stay close to 24.74 MB. Sampled CPU stays within 1%
+of clean, while allocation tracing adds about 10%. The matched
+clean run uses 2.839 versus 2.857 CPU seconds for four batches.
+
+An isolated tree evaluator reads immutable parent segments
+and reciprocal prefixes directly. It agrees with a Horner
+oracle on 18,468 values under UBSan, across ordinary and scaled
+descent, all layouts, and odd and even trees. The 80- and
+100-digit batches record 568,320 fewer coefficient-copy work
+units each, with identical factors and outer ECM actions. The
+matched medians at those widths remain within 0.5% of control.
+The prototype stays out of the committed path.
+
+### Lazy pointwise multiplication in the RNS transform
+
+The binary butterflies leave residues below twice the prime.
+With primes below 2^62, a pointwise Montgomery product can
+keep that same range. Both inverse paths already accept it.
+The prototype removes three conditional corrections per
+product. Under UBSan, 49,152 raw products agree with the
+independent modular relation, including redundant boundary
+inputs. All 42 complete mapped batches agree on factors,
+points, and both paid-work counters. Complete-batch CPU at
+80 and 100 digits is 0.5–0.9% lower in the initial panel.
+
+A separate native confirmation uses six fresh ordinary Suyama
+moduli and a complete four-worker 100-digit p30 replay. At 80
+and 100 digits the four fresh batch medians are 0.29–0.41%
+lower in CPU, with identical useful work. One 60-digit pair
+has an outlier at 2.78× wall and 1.16× CPU. The other three
+60-digit pairs fall within 0.9% of the control in CPU.
+Both complete p30 replays recover the same factor at the same
+curve and paid work. Their new-to-old wall ratios are 1.100
+and 0.988, and CPU ratios are 1.034 and 0.986. These samples
+leave whole-factor performance uncertain. The confirmation
+cost is 42.603 wall and 98.680 child CPU seconds.
+
+A second prototype carries the same redundant range through
+the mixed radix-three butterfly. An independent three-point
+DFT verifies 98,304 forward and inverse triples under UBSan.
+Compared with the pointwise-only prototype, the complete
+mapped 100-digit batches save another 0.4–0.7% CPU. The
+60- and 80-digit mapped medians are within 0.2% of that
+control, with the same exact outputs and arithmetic work.
+
+Against stock on six further Suyama roots, the combined
+prototype saves 0.4–0.6% median CPU at 80 and 100 digits.
+The first 60-digit candidate call again has an isolated
+outlier. The next five pairs are within 1.5% in CPU.
+Two complete replays of a second 100-digit p30 case recover
+the same factor with 9,594,692 work units in all four calls.
+The new-to-old ratios are 1.048 and 0.986 wall, and 1.025 and
+0.985 CPU. The existing transform remains the selected path.
+The combined confirmation uses 52.754 wall and 134.235 child
+CPU seconds. Thermal queries report no warnings.
 
 ### Fresh 100-digit p25 recipes at comparable CPU cost
 
@@ -2114,6 +2188,59 @@ stops. Controller 20.736 wall and 26.521 child CPU seconds.
 Thermal queries report no warnings. These observations price
 an explicit handoff on the sampled widths. Unsampled interior
 widths use bit-length interpolation.
+
+### ECM allowances before the ranged native SIQS handoff
+
+A committed-image replay on the twelve previously observed
+55–69-digit admissions includes three cheap exits and compares
+immediate SIQS, two B4c caps, and two incumbent B4a allowances.
+B4c retains the same plan and starts, with six 200/7,700 curves
+and up to 24 at 80K/13M. The B4a comparisons use the incumbent's
+own plan. The same admitted SIQS owner and seed are used on
+B4c misses. All 75 calls complete and reconstruct.
+
+| Allowance | In-band wall | In-band CPU | Initial native SIQS handoffs |
+| --- | ---: | ---: | ---: |
+| Immediate SIQS | 7.165 s | 24.173 s | 12 |
+| B4c 48,000 | 7.249 s | 19.509 s | 7 |
+| B4c 118,000 | 6.729 s | 12.664 s | 5 |
+| B4a 48,000 | 7.554 s | 24.462 s | 12 |
+| B4a full | 13.749 s | 46.999 s | 8 |
+
+The replay favors immediate SIQS at 55, 58 and 61 digits, and
+additional B4c work at 67 and 69. Freeze a per-cofactor trial
+rule of zero work at 49–63 digits, 48,000 at 64–65 and
+118,000 at 66–69. The thresholds interpolate between the
+sampled widths. Controller cost is 55.313 wall and 140.002
+child CPU seconds.
+
+A separate census observes the first actual ECM admission in
+256 uniformly drawn original 100-digit integers and 384
+100-digit parents formed from independent odd 79-digit draws.
+Six uniform originals admit ranged-mode SIQS, one at 68,
+three at 78, and two at 79 digits. The two populations have
+44 and 100 preprocessing completions, and the embedded sample
+has 129 admissions. All 640 reconstruct with no resource stop.
+
+On four previously untimed embedded admissions per band, both
+the frozen rule and zero work complete 12/12 in about 7.12 wall
+seconds. The rule uses 17.167 CPU seconds versus 23.581 at zero
+work. Flat B4c at 118,000 completes 11/12 in 6.446 wall and
+12.277 CPU seconds. Full B4a completes 11/12 in 8.357 wall and
+25.440 CPU seconds. Both incomplete calls recover a factor
+from a 63-digit cofactor and exhaust ECM on its 47-digit
+descendant, outside this SIQS mode. On the one uniformly drawn
+68-digit admission, the first wide B4c curve completes the
+factorization in 0.122–0.123 seconds, versus 0.910 seconds for
+immediate SIQS and 0.151 seconds for full B4a. Three cheap-exit
+guards finish without engaging ECM or SIQS. All 64 calls
+reconstruct without resource stops.
+
+The width rule saves CPU on the affected embedded cohort with
+the same wall and completion as immediate SIQS. The uniform
+sample establishes one in-band observation at these widths.
+The existing opt-in mode continues to take a caller-supplied
+allowance. The rule remains a benchmark prototype.
 
 ## B4c F3 option and radix-four screens
 

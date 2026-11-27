@@ -42,6 +42,9 @@ identify three downstream gaps and validate a narrow prototype on the observed c
 The [49–69-digit handoff band](benchmarks/RESULTS.md#interpolated-native-siqs-band-for-smaller-descendants)
 completes five additional independently admitted parents in its frozen trial.
 It is exposed through the explicit ranged-child allocation mode.
+A [fresh allowance comparison](benchmarks/RESULTS.md#ecm-allowances-before-the-ranged-native-siqs-handoff)
+observes a size-dependent ECM-to-SIQS crossover and separates natural
+100-digit roots from the enriched handoff cohort.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
@@ -74,6 +77,8 @@ The [60 p25 and 100 p20 screen](benchmarks/RESULTS.md#broad-60-digit-p25-and-100
 includes immediate native SIQS and automatic B4a controls.
 The [matched JKL representation comparison](benchmarks/RESULTS.md#matched-jkl-edwards-representations-through-stage-one)
 checks equivalent stage-one output from the same author starts at all three widths.
+Complete-curve measurements also price the rational doubling prototype
+and attribute the 100-digit short-plan cost to polynomial continuation.
 The [F3 options and radix-four screen](benchmarks/RESULTS.md#b4c-f3-option-and-radix-four-screens)
 establishes exactness and identifies two improvement candidates for
 independent confirmation.
