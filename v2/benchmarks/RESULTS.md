@@ -678,6 +678,28 @@ wall seconds are 0.505/0.497 on balanced 60, 0.739/0.717 on the
 actual SIQS routes match. The balanced 80 ECM portion is 1.834/2.146 s,
 with an independently variable 7.899/8.999 s downstream SIQS stage.
 
+## B4c polynomial worker limits on `4a74fff7`
+
+With the same 16 fixed deep misses, four versus eight workers take
+2.879→2.226 s at 80 digits and 3.671→2.764 s at 100 digits. CPU rises
+from 11.072 to 13.587 s and 14.391 to 18.020 s. Observed peak RSS rises
+from 149.30 to 224.88 MiB and from 160.12 to 247.45 MiB.
+
+Four pairs of complete portfolios preserve settled prefixes and SIQS
+routes. Eight workers shorten the 100-digit split from 9.095 to 7.526 s
+and the 64-curve miss from 15.700 to 11.556 s. Complete CPU increases
+from 33.034 to 46.047 s and from 59.191 to 74.063 s. The early 80-digit
+split takes 1.108 versus 1.216 s and charges 44,100 versus 132,300
+discarded actions. Balanced 80 reaches native SIQS in both arms and
+uses 2.163 versus 1.748 s in ECM.
+
+An isolated first-wave limit of four retains eight workers in later
+waves when the quota exceeds eight. It restores the early 80-digit
+split to 1.107 s and recovers the 100-digit factor in 7.037 s with no
+discarded actions. Its matched eight-worker controls take 1.206 and
+7.587 s. The matched 64-curve miss takes 11.600 versus 12.047 s with
+the opening change. This is a scheduling experiment.
+
 ## B4c F2 Edwards and Hessian handoff feasibility
 
 Pinned F2 `26125eff` supplies independently checked stage-one exports
@@ -741,6 +763,21 @@ counts are eight and six. Suyama finds three of the eight 25-digit
 factors. Hessian finds none. The arms issue 274/281 curves with
 13.43/17.62 CPU seconds and no censors. This panel does not support
 selecting Hessian for these bounds.
+
+Four fresh complete-factorization pairs on `07da73cb` keep the same
+ordinary ECM prefix. A benchmark-only tier selects Edwards or Suyama
+at B1=80,000, B2=13 million and a quota of 24. The same B4c native
+PRAC and F3 cubic engine runs both families. Edwards uses the checked
+F2 Montgomery map. The family owner closes before native SIQS.
+
+All eight calls reconstruct completely. The 60-digit input with a
+20-digit factor finishes in the shared prefix. On the corresponding
+80-digit input, Suyama finds the factor on wide curve 1 and Edwards
+on curve 8, for 1.005 and 1.634 s elapsed. Both families exhaust the
+two 25-digit-factor targets and reach native SIQS. At 80 digits the
+Suyama/Edwards ECM portion is 2.130/2.246 s and the downstream SIQS
+portion is 7.339/6.579 s. The feasibility panel leaves family choice
+open.
 
 ## B4c initial single-thread GMP-ECM reference gap
 
