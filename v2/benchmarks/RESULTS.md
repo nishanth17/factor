@@ -1491,6 +1491,26 @@ controller uses 7.27 wall and 16.93 aggregate child CPU seconds.
 These are exposed 54-digit cases, and the outcome at 79 digits
 depends separately on ECM yield and native SIQS cost.
 
+Four fresh 100-digit parents with constructed 54-digit children repeat
+the full versus zero comparison on committed `87ea7d5d`. The table gives
+internal wall seconds.
+
+| Smaller child factor | B4c full / zero | B4a automatic full / zero |
+| --- | ---: | ---: |
+| 13 digits | 0.097 / 0.119 | 0.182 / 0.119 |
+| 20 digits | 0.634 / 0.119 | 0.994 / 0.120 |
+| 25 digits | 0.631 / 0.116 | 0.990 / 0.117 |
+| 27 digits | 0.617 / 0.104 | 0.980 / 0.103 |
+
+Both full policies find the p13 through ECM. B4c finds it on the second
+curve of the 2,000/81,000 tier. The other three children finish through
+native SIQS in every arm. Each pair agrees on all factors. Matched SIQS calls
+use the same selection, build and seed. Zero ECM is faster in seven of
+eight pairs, with a 22 ms regression on the B4c p13 case. The controller
+uses 8.189 wall and 16.345 aggregate child CPU seconds. The result
+prices the 54-digit admission after preprocessing and leaves the best
+nonzero allowance and the 79-digit allowance open.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
@@ -1531,6 +1551,56 @@ Two complete matched 80/100 calls reconstruct identically. The balanced
 of which ECM takes 9.138 versus 9.084 s. The kernel improvement supports
 the explicit `rns-radix4` experiment. The whole calls leave portfolio
 selection open.
+
+### Direct tree layouts and explicit RNS
+
+On committed `87ea7d5d`, the same six fresh stage-one points go
+through three direct tree layouts and compact RNS at B1=80,000.
+The 60/80/100-digit bounds use the 13/130/800-million ceilings,
+respectively. Every candidate matches the full rectangles, terminal
+states, canonical remainders, baby roots and evaluation values.
+The table gives the range of two per-input median CPU ratios against
+nested direct over four counterbalanced repeats.
+
+| Digits | Flat direct | Compact direct | Compact RNS |
+| --- | ---: | ---: | ---: |
+| 60 | 0.964–0.966 | 0.985–0.986 | 0.879–0.882 |
+| 80 | 0.982–0.984 | 0.987–0.991 | 0.747–0.752 |
+| 100 | 0.975–0.979 | 0.992 | 0.703 |
+
+Compact direct lowers retained owner capacity by 135 KiB on the
+80-digit geometry and 270 KiB on the 100-digit geometry. Compact RNS
+uses 2.67 and 5.74 MiB less retained capacity than nested direct in
+those cells. Flat direct adds capacity at all three tested widths.
+
+The same four configurations run three cold four-curve batches per
+arm on each of two fresh 80- and 100-digit inputs. They agree on every
+terminal outcome, assignment count and outer work charge. Median
+CPU falls from 0.429 to 0.347–0.350 s at 80 digits and from
+1.132–1.133 to 0.826–0.829 s at 100 digits with compact RNS.
+Flat direct saves roughly 1.5–2% and compact direct stays within 1%.
+The arithmetic paths use different F3 operation charges. The
+continuation and batch controllers use 17.754/41.658 wall seconds
+and 17.344/41.247 child CPU seconds.
+
+A fresh whole-Factor panel keeps the Suyama assignments, six
+ordinary prefix curves and up to twelve cubic continuations fixed.
+The table gives elapsed seconds for the complete call and its ECM
+stage. Matched calls agree on settled curves, factors, unresolved
+cofactors and downstream SIQS identity where it engages.
+
+| Input | Direct whole / ECM | RNS whole / ECM | Outcome |
+| --- | ---: | ---: | --- |
+| 60-digit p25 | 0.609 / 0.391 | 0.598 / 0.376 | Native SIQS completes |
+| 80-digit p20 | 0.222 / 0.145 | 0.201 / 0.124 | ECM completes on wide curve one |
+| 80-digit p25 | 7.813 / 1.166 | 7.781 / 0.936 | Native SIQS completes |
+| 100-digit p20 | 3.303 / 3.255 | 2.419 / 2.370 | Search exhausts with the same cofactor |
+
+The 80-digit p25 spends 6.571/6.766 s in SIQS, absorbing most of
+the ECM wall reduction in that pair. Each case has one pair. The
+controller uses 24.560 wall and 134.584 aggregate child CPU seconds.
+Thermal queries report no recorded warning for the three codec
+experiments.
 
 ### Asymmetric RNS products
 
