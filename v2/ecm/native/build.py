@@ -21,6 +21,7 @@ def main():
     parser.add_argument("--sysroot", type=Path)
     parser.add_argument("--openmp-prefix", type=Path)
     parser.add_argument("--pthread", action="store_true")
+    parser.add_argument("--f2", action="store_true")
     parser.add_argument("--vector-report", action="store_true")
     parser.add_argument("--limb-division", action="store_true")
     parser.add_argument("--coalesce-unit-yields", action="store_true")
@@ -51,6 +52,8 @@ def main():
 
     source = Path(__file__).resolve().parent
     output = source / "build"
+    if args.f2:
+        output /= "f2"
     if args.openmp_prefix is not None:
         output /= "openmp"
     elif args.pthread:
@@ -68,6 +71,8 @@ def main():
         flags.append("-mcpu=" + args.cpu_target)
     if args.limb_division:
         flags.append("-DB4_MPN_DIVISION")
+    if args.f2:
+        flags.append("-DB4_F2")
     if args.coalesce_unit_yields:
         flags.append("-DB4_COALESCE_UNIT_YIELDS")
     if args.extended_quantum:
@@ -116,11 +121,56 @@ def main():
         "unsigned b4_abi(void); unsigned b4_openmp(void); "
         "unsigned b4_pthread(void); unsigned b4_team_max_workers(void); "
         "const char *b4_gmp_version(void);"
+        + (
+            " unsigned b4_f2_abi(void); unsigned b4_f2_scheduled_abi(void);"
+            " unsigned b4_f2_auxiliary_abi(void);"
+            " unsigned b4_f2_construction_abi(void);"
+            " unsigned b4_f2_differential_abi(void);"
+            " unsigned b4_f2_kummer_abi(void);"
+            " unsigned b4_f2_models_abi(void);"
+            " unsigned b4_f2_recovery_abi(void);"
+            " unsigned b4_f2_continuation_abi(void);"
+            " unsigned b4_f2_checks_abi(void);"
+            " unsigned b4_f2_ladder_replay_abi(void);"
+            " unsigned b4_f2_prepared_abi(void);"
+            " unsigned b4_f2_pairs_abi(void);"
+            " unsigned b4_f2_sequence_abi(void);"
+            if args.f2
+            else ""
+        )
     )
     lib = ffi.dlopen(str(library))
     try:
         if lib.b4_abi() != 1:
             raise RuntimeError("built ECM packet has an incompatible ABI")
+        if args.f2 and lib.b4_f2_abi() != 1:
+            raise RuntimeError("built F2 feature has an incompatible ABI")
+        if args.f2 and lib.b4_f2_scheduled_abi() != 1:
+            raise RuntimeError("built F2 scheduled feature ABI mismatch")
+        if args.f2 and lib.b4_f2_auxiliary_abi() != 1:
+            raise RuntimeError("built F2 auxiliary feature ABI mismatch")
+        if args.f2 and lib.b4_f2_construction_abi() != 1:
+            raise RuntimeError("built F2 construction feature ABI mismatch")
+        if args.f2 and lib.b4_f2_differential_abi() != 1:
+            raise RuntimeError("built F2 differential feature ABI mismatch")
+        if args.f2 and lib.b4_f2_kummer_abi() != 1:
+            raise RuntimeError("built F2 Kummer feature ABI mismatch")
+        if args.f2 and lib.b4_f2_models_abi() != 1:
+            raise RuntimeError("built F2 models feature ABI mismatch")
+        if args.f2 and lib.b4_f2_recovery_abi() != 1:
+            raise RuntimeError("built F2 recovery feature ABI mismatch")
+        if args.f2 and lib.b4_f2_continuation_abi() != 1:
+            raise RuntimeError("built F2 continuation feature ABI mismatch")
+        if args.f2 and lib.b4_f2_checks_abi() != 2:
+            raise RuntimeError("built F2 checks feature ABI mismatch")
+        if args.f2 and lib.b4_f2_ladder_replay_abi() != 1:
+            raise RuntimeError("built F2 ladder replay feature ABI mismatch")
+        if args.f2 and lib.b4_f2_prepared_abi() != 1:
+            raise RuntimeError("built F2 prepared-stage feature ABI mismatch")
+        if args.f2 and lib.b4_f2_pairs_abi() != 1:
+            raise RuntimeError("built F2 paired feature ABI mismatch")
+        if args.f2 and lib.b4_f2_sequence_abi() != 1:
+            raise RuntimeError("built F2 sequence feature ABI mismatch")
         gmp_runtime = ffi.string(lib.b4_gmp_version()).decode("ascii")
         wide_gmp_remainder = bool(lib.b4_wide_remainder())
         native_team_max_workers = int(lib.b4_team_max_workers())
@@ -132,9 +182,13 @@ def main():
             raise RuntimeError("built pthread capability differs from request")
     finally:
         ffi.dlclose(lib)
+    headers = [source / "packet.h"]
+    if args.f2:
+        headers.append(source / "f2.h")
     declarations = "\n".join(
         line
-        for line in (source / "packet.h").read_text().splitlines()
+        for header in headers
+        for line in header.read_text().splitlines()
         if not line.startswith("#")
     )
     builder = cffi.FFI()
@@ -185,6 +239,25 @@ def main():
                 "curve.c",
                 "openmp.c",
             )
+            + (
+                (
+                    "f2.c",
+                    "f2.h",
+                    "f2_scheduled.c",
+                    "f2_auxiliary.c",
+                    "f2_construction.c",
+                    "f2_differential.c",
+                    "f2_kummer.c",
+                    "f2_models.c",
+                    "f2_recovery.c",
+                    "f2_continuation.c",
+                    "f2_checks.c",
+                    "f2_pairs.c",
+                    "f2_sequence.c",
+                )
+                if args.f2
+                else ()
+            )
         },
         library_sha256=sha(library),
         abi_binding=dict(file=binding.name, sha256=sha(binding)),
@@ -203,6 +276,21 @@ def main():
             runtime_sha256=sha(args.openmp_prefix / "lib/libomp.dylib"),
         ),
     )
+    if args.f2:
+        manifest["features"] = {"f2": 1}
+        manifest["f2_schedule_abi"] = 1
+        manifest["f2_auxiliary_abi"] = 1
+        manifest["f2_construction_abi"] = 1
+        manifest["f2_differential_abi"] = 1
+        manifest["f2_kummer_abi"] = 1
+        manifest["f2_models_abi"] = 1
+        manifest["f2_recovery_abi"] = 1
+        manifest["f2_continuation_abi"] = 1
+        manifest["f2_checks_abi"] = 2
+        manifest["f2_ladder_replay_abi"] = 1
+        manifest["f2_prepared_abi"] = 1
+        manifest["f2_pairs_abi"] = 1
+        manifest["f2_sequence_abi"] = 1
     (output / "manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n"
     )

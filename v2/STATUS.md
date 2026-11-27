@@ -5,7 +5,7 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `07da73cb` passes 2,013 tests with 41 optional
+`eca9b847`. Committed-only `652faf8d` passes 2,015 tests with 41 optional
 skips, C arithmetic under UBSan, lint and 326 benchmark imports. The opt-in
 polynomial image reuses the Factor F3 continuation with coalesced polling
 and a separate build identity. The
@@ -26,7 +26,11 @@ calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
 prototype admits the checked F2 Hessian states. An isolated native
 Hessian x-only stage one now also passes exact affine and F3 controls
-with source-catalogue curves. The [shared family portfolio screen](benchmarks/RESULTS.md#b4c-family-feasibility-against-gmp-ecm)
+with source-catalogue curves. The in-tree [explicit F2 feature](ecm/native/README.md#explicit-f2-curve-packages)
+includes the v4 Kummer and Edwards owners, v5 chain and differential
+owners, and checked stage-one exports. The ordinary export also reaches
+the [standalone native F3 owner](ecm/polynomial_native/README.md#standalone-continuation).
+The [shared family portfolio screen](benchmarks/RESULTS.md#b4c-family-feasibility-against-gmp-ecm)
 covers all current family representatives on 60/80-digit failed ECM
 searches followed by native SIQS. The [F3 options and radix-four screen](benchmarks/RESULTS.md#b4c-f3-option-and-radix-four-screens)
 establishes exactness and identifies two improvement candidates for

@@ -553,20 +553,39 @@ static int curve_table(b4_context *c, size_t count) {
     return 0;
 }
 
+#ifdef B4_F2
+static int curve_begin_source(b4_context *c, b4_value n, const b4_value *sigma,
+                                 unsigned long long b1, unsigned long long b2,
+                                 unsigned chunk, unsigned batch, unsigned segment) {
+#else
 int b4_curve_begin(b4_context *c, b4_value n, b4_value sigma,
                     unsigned long long b1, unsigned long long b2,
                     unsigned chunk, unsigned batch, unsigned segment) {
+#endif
     if (c) b4_abort(c);
+#ifdef B4_F2
+    if (!c || !canonical(n, 128) || (sigma && !canonical(*sigma, 8)) || b1 < 2 || b2 < b1 ||
+        b2 == UINT64_MAX || !chunk || chunk > 256 || !batch || batch > 256 ||
+        !segment || segment > 32768) return -1;
+#else
     if (!c || !canonical(n, 128) || !canonical(sigma, 8) || b1 < 2 || b2 < b1 ||
         b2 == UINT64_MAX || !chunk || chunk > 256 || !batch || batch > 256 ||
         !segment || segment > 32768) return -1;
+#endif
     uint64_t distance = sqrt64(b2), center = b1 & 1 ? b1 : b1 - 1;
     if (distance > (center - 1) / 2) distance = (center - 1) / 2;
     if (distance > CURVE_TABLE_LIMIT) return -2;
     curve_abort(c);
+#ifdef B4_F2
+    import_value(c->n, n);
+    if (sigma) import_value(c->scalar, *sigma); else mpz_set_ui(c->scalar, 0);
+    if (mpz_cmp_ui(c->n, 3) < 0 || mpz_even_p(c->n) || (sigma && mpz_cmp_ui(c->scalar, 6) < 0))
+        return -1;
+#else
     import_value(c->n, n); import_value(c->scalar, sigma);
     if (mpz_cmp_ui(c->n, 3) < 0 || mpz_even_p(c->n) || mpz_cmp_ui(c->scalar, 6) < 0)
         return -1;
+#endif
     unsigned bits = (unsigned)mpz_sizeinbase(c->n, 2);
     if (bits > c->capacity_bits) {
         for (unsigned i = 0; i < POINTS; ++i) {
@@ -595,6 +614,14 @@ int b4_curve_begin(b4_context *c, b4_value n, b4_value sigma,
     c->modulus_size = c->a24_size = 0;
     return 0;
 }
+
+#ifdef B4_F2
+int b4_curve_begin(b4_context *c, b4_value n, b4_value sigma,
+                    unsigned long long b1, unsigned long long b2,
+                    unsigned chunk, unsigned batch, unsigned segment) {
+    return curve_begin_source(c, n, &sigma, b1, b2, chunk, batch, segment);
+}
+#endif
 
 int b4_curve_options(b4_context *c, unsigned atomic_actions, unsigned clocks) {
     if (!curve_active(c) || atomic_actions > 1 || clocks > 1) return -1;
@@ -1119,6 +1146,9 @@ static int curve_slice(b4_context *c, uint64_t wall_end, uint64_t cpu_end,
             w->info.phase_ns[group] += now - meter; meter = now;
             group = phase_group(w->info.phase);
         }
+#ifdef B4_F2
+        if (c->f2_stop_after_one && w->info.phase == CS_TWO_SETUP) break;
+#endif
         if (w->info.boundary && (w->atomic_actions ||
             w->info.done || w->info.phase == CS_TERMS ||
             w->info.phase == CS_REPLAY ||

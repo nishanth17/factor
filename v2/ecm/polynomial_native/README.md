@@ -51,6 +51,17 @@ the baby product, and uses exact composite-ring checks to recover
 factors from nonunit normalization or a saturated evaluation. Its
 scratch and product trees belong to one modulus-specific context.
 
+## Standalone continuation
+
+The standalone Python owner in [native_polynomial.py](../native_polynomial.py)
+loads the existing B4c polynomial build and checks its source, binary,
+GMP dependency and native ABI. `NativePolynomialKernel` exposes the
+coarse polynomial operations. `NativeContinuation` accepts a checked
+degree-one stage-one point and retains paid block progress, state export
+and resume. The checked F2 adapter can construct it through
+`curve_state.make_continuation`. The original P and G reference
+implementations remain available through the same adapter.
+
 ## Algorithm source map
 
 | Source | Algorithm |

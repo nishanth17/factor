@@ -16,6 +16,9 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Offer an explicit RNS codec for exact cyclic middle products.
 - Expose F3 arithmetic settings by explicit portfolio tier, with settings
   included in the saved search identity.
+- Bring in the explicit F2 native curve owners and their checked stage-one
+  exports. Bind the standalone F3 native owner to the same polynomial
+  image used by B4c.
 - Offer an experimental fused radix-four RNS codec alongside the existing
   binary transform.
 - Add an explicit cubic Dickson stage-two continuation with batched affine

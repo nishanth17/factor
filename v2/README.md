@@ -54,6 +54,10 @@ cubic Dickson continuation are
 independent explicit options. The portfolio receipt records each active
 native build and the paid prefix at pretest handoff.
 
+The [F2 curve packages](ecm/native/README.md#explicit-f2-curve-packages)
+are available as a separate explicit native build. Checked stage-one exports
+can continue in the [standalone F3 owner](ecm/polynomial_native/README.md#standalone-continuation).
+
 An explicit `ECMAllocation(mode="native-siqs-short-child-pretest", ...)`
 uses the checked short native SIQS image for fresh 46–49-digit children of
 a larger input. It applies the caller's ECM ceiling to those children after
