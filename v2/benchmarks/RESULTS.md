@@ -1374,11 +1374,11 @@ CPU seconds, with 90,406,912 B peak child RSS. See
 The continuation computes the coprime offset table once per
 wheel and retains it across curves on the same owner. UBSan
 checks 284 cases against independently enumerated offsets,
-including alternating wheels and failed imports. In six-curve
-matched batches, diagnostic polynomial work falls by 39,836,
-172,661 and 300,288 units at 60, 80 and 100 digits. Outer ECM
-actions and outcomes agree. Median CPU after the first image
-load is 0.2%, 0.3% and 0.6% lower across those widths.
+including alternating wheels and failed imports. In the initial
+six-curve prototype, median CPU after the first image load is
+0.2%, 0.3% and 0.6% lower at 60, 80 and 100 digits. Outer ECM
+actions and outcomes agree. The integrated version retains
+the original logical polynomial work counter across lane counts.
 
 Two four-worker 100-digit p30 pairs recover the same factors
 with the same outer ECM work. Candidate/control complete wall

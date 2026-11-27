@@ -27,26 +27,30 @@ static size_t wheel_degree(unsigned wheel)
 static int prepare_baby_offsets(f3_context *c, unsigned wheel, size_t block)
 {
     size_t degree = c->baby_wheel == wheel ? c->baby_degree : wheel_degree(wheel);
+    size_t candidates = wheel / 2 - 1;
+    /* A continuation reports the same logical wheel work for each curve,
+     * independent of how curves are distributed across retained owners. */
+    c->counts[C_WORK] += candidates;
     if (degree > 8192 || block > degree) return c->error = F3_INVALID;
-    if (c->baby_wheel == wheel) return F3_OK;
+    if (c->baby_wheel != wheel) {
+        if (degree > c->baby_capacity) {
+            unsigned *babies = f3_allocate(c, degree, sizeof(*babies));
+            if (!babies) return c->error;
+            free(c->babies);
+            c->babies = babies;
+            c->baby_capacity = degree;
+        }
 
-    if (degree > c->baby_capacity) {
-        unsigned *babies = f3_allocate(c, degree, sizeof(*babies));
-        if (!babies) return c->error;
-        free(c->babies);
-        c->babies = babies;
-        c->baby_capacity = degree;
+        size_t index = 0;
+        for (unsigned offset = 1; offset < wheel / 2; offset += 2) {
+            if (gcd_small(offset, wheel) == 1) c->babies[index++] = offset;
+        }
+        /* The offsets depend only on the wheel, so they also survive a failed
+         * curve import. The active continuation keeps its own geometry. */
+        c->baby_wheel = wheel;
+        c->baby_degree = degree;
     }
-
-    size_t index = 0;
-    for (unsigned offset = 1; offset < wheel / 2; offset += 2) {
-        if (gcd_small(offset, wheel) == 1) c->babies[index++] = offset;
-    }
-    c->counts[C_WORK] += wheel / 4;
-    /* The offsets depend only on the wheel, so they also survive a failed
-     * curve import. The active continuation keeps its own geometry. */
-    c->baby_wheel = wheel;
-    c->baby_degree = degree;
+    c->counts[C_WORK] += candidates;
     return F3_OK;
 }
 
