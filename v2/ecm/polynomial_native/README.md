@@ -19,10 +19,13 @@ The transform length can be a power of two or three times a power of two.
 The mixed transform indexes coefficients by their two residue classes so
 that the radix-three and binary transforms run independently.
 The selector uses 24–42-byte moduli and operands up to 8,192 coefficients.
-One operand must have 512 or more coefficients. The shorter operand
-can have as few as 192 when the window admits a supported period.
+The general selector requires at least 512 and 192 coefficients in
+the longer and shorter operands. At widths of 33–42 bytes, it also
+admits the middle coefficients [128, 256) of a 256-by-129 product
+using a 256-term cyclic convolution. The same width range admits
+balanced monic full products with 129 or 257 coefficients per operand.
 Eligible periods reach 12,288 terms. Other windows use the direct packed
-path. One modulus owns the transform tables and scratch.
+path. One modulus owns the transform scratch.
 A single table per prime supplies both the forward and inverse powers.
 Work completed over each transform
 prime stays charged if the curve stops. The published polynomial work

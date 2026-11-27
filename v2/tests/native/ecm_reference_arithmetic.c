@@ -893,6 +893,12 @@ static void test_rns_polynomial_window(unsigned mode)
         {257, 512, 256, 512, true},
         {512, 191, 0, 702, false},
         {511, 209, 0, 719, false},
+        {256, 129, 128, 256, true},
+        {129, 256, 128, 256, true},
+        {256, 129, 127, 255, false},
+        {256, 129, 129, 257, false},
+        {129, 129, 0, 257, false},
+        {257, 257, 0, 513, false},
     };
     for (size_t i = 0; i < sizeof(shapes) / sizeof(*shapes); ++i) {
         size_t size = (shapes[i].stop - shapes[i].start) * WIDTH;
@@ -908,6 +914,38 @@ static void test_rns_polynomial_window(unsigned mode)
         assert(memcmp(full_actual, full_expected, size) == 0);
         assert(f3_counter(rns, C_RNS_PRODUCTS) == transforms + shapes[i].uses_rns);
     }
+
+    /* Removing the two leading ones permits a binary transform for each
+     * short full product. Retain exact coefficients including the top one. */
+    const size_t monic_lengths[] = {129, 257};
+    for (size_t i = 0; i < sizeof(monic_lengths) / sizeof(*monic_lengths); ++i) {
+        size_t length = monic_lengths[i], bytes = (2 * length - 1) * WIDTH;
+        memset(left + (length - 1) * WIDTH, 0, WIDTH);
+        memset(right + (length - 1) * WIDTH, 0, WIDTH);
+        left[length * WIDTH - 1] = right[length * WIDTH - 1] = 1;
+        transforms = f3_counter(rns, C_RNS_PRODUCTS);
+        assert(f3_polynomial(direct, F3_MUL, left, length, right, length, 0, 0) == F3_OK);
+        assert(f3_polynomial(rns, F3_MUL, left, length, right, length, 0, 0) == F3_OK);
+        assert(f3_output(direct, full_expected, bytes) == F3_OK);
+        assert(f3_output(rns, full_actual, bytes) == F3_OK);
+        assert(memcmp(full_expected, full_actual, bytes) == 0);
+        assert(f3_counter(rns, C_RNS_PRODUCTS) == transforms + 1);
+    }
+
+    f3_context *narrow = f3_create(n + 1, WIDTH - 1, &options, NULL, NULL);
+    assert(narrow && f3_execution(narrow, mode) == F3_OK);
+    assert(f3_begin(narrow, x + 1, z + 1, a24 + 1, 250000, 130000000, 30030, 2160) == F3_OK);
+    f3_poly short_a = {0}, short_b = {0};
+    assert(f3_resize(narrow, &short_a, 256) == F3_OK);
+    assert(f3_resize(narrow, &short_b, 129) == F3_OK);
+    assert(f3_rns_period(narrow, &short_a, &short_b, 128, 256, 384) == 0);
+    short_a.length = 129;
+    mpz_set_ui(short_a.v[128], 1);
+    mpz_set_ui(short_b.v[128], 1);
+    assert(f3_rns_monic_period(narrow, &short_a, &short_b, 257) == 0);
+    f3_clear(&short_a);
+    f3_clear(&short_b);
+    f3_destroy(narrow);
     f3_destroy(rns);
     f3_destroy(direct);
 }

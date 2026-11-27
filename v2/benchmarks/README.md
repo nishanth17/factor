@@ -1127,6 +1127,12 @@ Local handoff, raw data, exact charges, cache retention and B5a consumer actions
 are under `v2/audit/b4a/auto_native_activation_20261112/`. No native runtime
 build or persisted cache is silently created by a normal factoring call.
 
+## B4c native ECM polynomial continuation
+
+The [short RNS transform results](RESULTS.md#short-exact-rns-transforms-at-wide-moduli)
+report coefficient-level exactness, fixed-work scalar and pthread costs, and
+separate whole Factor outcomes with actual native SIQS handoffs.
+
 ## Explicit native SIQS shipping route
 
 Build and select [the frozen native recipes](../qs/native_siqs/README.md).

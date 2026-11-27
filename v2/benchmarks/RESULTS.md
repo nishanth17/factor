@@ -1185,6 +1185,34 @@ two calls, accounting for the entire difference in end-to-end work.
 These measurements support a memory saving with similar elapsed time
 on the tested configurations.
 
+### Short exact RNS transforms at wide moduli
+
+Three expensive packed shapes from the 80- and 100-digit continuation
+profiles admit 256- or 512-term binary transforms. The 129-by-129 and
+257-by-257 monic products peel off both leading coefficients. The
+256-by-129 middle product decodes [128, 256), above all wrapped terms.
+At 33 and 42 bytes these radix-two routes use 0.35–0.73 of packed CPU
+time with retained buffers. Each cell agrees coefficient by coefficient
+with an independent GMP schoolbook calculation on dense residues and
+on maximal canonical coefficients.
+
+At the same numerical bounds and settled actions, combining the
+two selector changes reduces median scalar ECM CPU by 1.4% at
+80 digits and 2.8% at 100 digits on the discovery batches. On
+separate fixed-work inputs the 80-digit pair reduces wall by 1.1–1.3%
+with one worker and 1.5–2.2% with four. The two 100-digit roots show
+0.7–2.7% lower wall with one worker and 1.6–3.4% with four. At 60
+digits the scalar difference is below 0.4%, so the short admissions
+are limited to 33–42-byte moduli.
+
+Ten full Factor calls on five disjoint roots reconstruct, preserve
+settled ECM work and take the same SIQS routes. The three smaller
+roots complete via native SIQS, whose elapsed time varies. The two
+100-digit roots exhaust their ECM quotas. Whole-call observations
+are mixed. The replay, whole-call and topology controllers used
+45.35, 32.48 and 27.19 wall seconds. Thermal queries in these
+experiments returned unavailable readings.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
