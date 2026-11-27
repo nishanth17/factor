@@ -3003,6 +3003,62 @@ is 69.322 wall and 240.496 child CPU seconds, with peak RSS
 153,354,240 B. See `hessian-p30-short-products-whole-r1`
 and `-r2`.
 
+### Matched shorter bounds at 100 digits with p30 factors
+
+The current native image replays 16 identical ordered
+starts for each curve pool in four lanes. One retained
+Hessian stage-two hit and one retained EECM stage-two hit
+are replayed alongside a full miss for each pool. Wheel
+60,060 and block 5,760 stay fixed while B1 and B2 are each
+halved. Both known factors retain their stage and rank at
+every bound. The two controls exhaust at every bound.
+
+| B1 / B2 | Hessian rank-16 hit, CPU s | EECM rank-14 hit, CPU s | Hessian miss, CPU s | EECM miss, CPU s |
+| --- | ---: | ---: | ---: | ---: |
+| 1M / 800M | 10.005 | 8.108 | 10.465 | 8.340 |
+| 500K / 800M | 6.367 | 5.290 | 6.714 | 5.663 |
+| 1M / 400M | 9.551 | 7.172 | 9.564 | 7.643 |
+| 500K / 400M | 5.522 | 4.652 | 5.843 | 4.851 |
+
+The combined reduction uses 41.8–44.8% less CPU on
+these fixed streams. The resulting 500K/400M policy
+still requires independent yield evidence. The 16
+replays validate without censoring, with controller
+33.142 wall and 118.013 child CPU seconds and peak RSS
+146,472,960 B. See `p30-native-bounds-matched-r1`.
+
+### Fresh p30 comparison of shorter bounds and more starts
+
+Eight disjoint 100-digit p30 roots cover both nonzero
+factor residues modulo three. Each family compares 24
+starts at 500K/400M with the first 16 of that same stream
+at 1M/800M. Geometry stays at wheel 60,060 and block
+5,760. The two native policies use four lanes. GMP-ECM
+7.0.7 uses 16 ordinary Suyama starts at 1M/800M, four
+reference processes and its automatic continuation.
+
+| Wide ECM policy | Splits | Total wall, s | Total CPU, s |
+| --- | ---: | ---: | ---: |
+| EECM 2-by-8, 24 at 500K/400M | 1/8 | 14.958 | 56.449 |
+| EECM 2-by-8, 16 at 1M/800M | 1/8 | 17.262 | 65.949 |
+| Independent Hessian, 24 at 500K/400M | 1/8 | 17.972 | 68.800 |
+| Independent Hessian, 16 at 1M/800M | 1/8 | 21.722 | 84.443 |
+| GMP-ECM, 16 at 1M/800M | 1/8 | 28.529 | 114.635 |
+
+The four native arms find the same input in stage two,
+at rank nine for Hessian and rank 11 for EECM. The extra
+eight starts yield no additional split in this panel.
+GMP-ECM splits a different input at rank three. With
+matched family streams, the shorter recipes lower
+aggregate CPU by 14.4% for EECM and 18.5% for Hessian.
+These are ECM batches. Eight roots and one split per
+arm leave yield uncertainty and whole portfolio
+selection open. All 40 batches validate without
+censoring and all 80 thermal queries are clear. The
+controller charges 106.229 wall and 395.679 child CPU
+seconds, peak RSS 147,931,136 B. See
+`p30-bounds-budget-fresh-r1`.
+
 ### CPU and allocation capture on a deep 100-digit Hessian miss
 
 A retained four-lane owner replays the first fresh miss from
@@ -3503,6 +3559,62 @@ At 100 with four workers, wall ratios span .984–1.022. Eight
 matched pairs settle identical curves, factors and actions.
 The whole-batch screen used 17.306 wall and 20.240 child CPU seconds.
 The observations support retaining the current stage-one schedule.
+
+### Register-resident six-limb square with row reduction
+
+A benchmark-only ARM64 square forms symmetric products in
+registers and applies Montgomery correction row by row to the
+full square. It reuses the committed kernels at other widths.
+A UBSan oracle exercises 69,120 raw and normalized cases,
+including 23,040 six-limb cases that use the new schedule.
+The six-limb results and aliased calls agree bit for bit with
+the independent reference. Dependent-chain CPU falls 3.3–3.8%
+on two moduli. A third varies widely across interleaved pairs.
+
+Matched four-worker ECM batches at 1M/800M preserve all
+complete and discarded work. Median CPU changes for two
+16-curve independent Hessian misses are −1.50% and −2.88%.
+A 12-curve Suyama miss uses 1.78% less CPU. A retained Hessian
+stage-two success at rank 16 uses 1.54% less CPU. Median
+elapsed changes respectively are +12.40%, −5.83%, −2.50%
+and −1.07%. All 14 calls settle and thermal readings are clear.
+Controller totals for the kernel and complete replay are
+48.147 wall and 154.861 child CPU seconds, with peak RSS
+142,114,816 B. See `prac-sqr6-row-kernel-r1` and
+`prac-sqr6-rows-replay-r1`.
+
+A separate attribution image clones the current six-limb
+multiply's instruction sequence under a distinct label for
+stage-one squaring. The tagged sample replays the same exact
+16-curve Hessian miss. Of 8,412 active lane samples, 1,237
+include the tagged stage-one square and 3,946 include the
+ordinary six-limb multiply, which also serves stage-two
+squares. The sample adds 3.5% CPU against its own clean
+tagged replay. These are sampled shares within the observed
+run.
+
+Four fresh 100-digit p30 portfolios compare the square with
+the committed independent Hessian engine on identical starts.
+Both use six short curves and 16 wide curves at 1M/800M.
+The pinned GMP-ECM control uses the same nominal allowances
+with its own Suyama stream and continuation. All four roots
+remain unresolved in all arms.
+
+| Policy | Total wall | Total CPU |
+| --- | ---: | ---: |
+| Committed Hessian | 11.111 s | 42.110 s |
+| Hessian with the dedicated square | 11.305 s | 41.747 s |
+| GMP-ECM | 15.563 s | 61.459 s |
+
+The candidate uses 0.86% less aggregate CPU and 1.75% more
+elapsed time, with CPU gains on two inputs and small losses
+on the other two. A five-limb 80-digit guard matches settled
+work in both pairs with CPU differences below 0.1%. This
+panel leaves the square isolated. The 12 portfolio calls
+and four guard calls reconstruct and settle. Controller
+cost is 43.876 wall and 154.549 child CPU seconds, peak
+RSS 158,957,568 B. All 32 thermal readings are clear.
+See `prac-sqr6-rows-whole-r1`.
 
 ### Six-limb zero-accumulator first row
 

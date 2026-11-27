@@ -118,9 +118,16 @@ tested balanced 100-digit batches. The 80-digit results are mixed.
 In [bounded 100-digit p30 portfolios](benchmarks/RESULTS.md#short-hessian-coefficients-in-bounded-100-digit-portfolios),
 the two short-product variants use about 5% less CPU on four
 fresh misses and preserve a retained rank-16 factor.
+At 100-digit p30, [matched shorter bounds](benchmarks/RESULTS.md#matched-shorter-bounds-at-100-digits-with-p30-factors)
+keep retained Hessian and EECM hits. The [fresh expanded-short screen](benchmarks/RESULTS.md#fresh-p30-comparison-of-shorter-bounds-and-more-starts)
+gets the same split per native family using less CPU at 500K/400M,
+while GMP-ECM splits a different input.
 A [fresh four-lane profile](benchmarks/RESULTS.md#cpu-and-allocation-capture-on-a-deep-100-digit-hessian-miss)
 puts deep stage-one PRAC ahead of polynomial continuation in
 active samples and verifies that retained native storage releases.
+A [dedicated six-limb square](benchmarks/RESULTS.md#register-resident-six-limb-square-with-row-reduction)
+lowers CPU on fixed native replays. Gains are smaller and mixed on
+four fresh bounded portfolios, so the kernel remains isolated.
 The [independent Hessian chart check](benchmarks/RESULTS.md#independently-generated-jkl-hessian-charts)
 verifies 27 rational starts through both native stages on all three anchor widths.
 Fresh 80-digit complete calls favor the independent catalogue for p20
