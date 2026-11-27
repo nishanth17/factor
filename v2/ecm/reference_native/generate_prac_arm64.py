@@ -1,4 +1,4 @@
-"""Generate the fixed-width ARM64 kernels for redundant PRAC products."""
+"""Generate the fixed-width ARM64 kernels for redundant PRAC arithmetic."""
 
 import argparse
 from pathlib import Path
@@ -43,6 +43,17 @@ def load_rows(pointer, registers):
         else:
             second = registers[index + 1]
             yield f"    ldp     x{first}, x{second}, [x{pointer}, #{offset}]"
+
+
+def store_rows(pointer, registers, *, first=0):
+    for index in range(0, len(registers), 2):
+        offset = 8 * (first + index)
+        left = registers[index]
+        if index + 1 == len(registers):
+            yield f"    str     x{left}, [x{pointer}, #{offset}]"
+        else:
+            right = registers[index + 1]
+            yield f"    stp     x{left}, x{right}, [x{pointer}, #{offset}]"
 
 
 def kernel(left, modulus, high):
@@ -106,11 +117,7 @@ def kernel(left, modulus, high):
         "    cmp     x2, x17",
         f"    b.ne    {row}",
     )
-    for index in range(0, width - 1, 2):
-        first, second = acc[index : index + 2]
-        yield f"    stp     x{first}, x{second}, [x0, #{8 * index}]"
-    if width % 2:
-        yield f"    str     x{acc[-1]}, [x0, #{8 * (width - 1)}]"
+    yield from store_rows(0, acc)
 
     for offset in range(0, frame, 16):
         reg = 19 + offset // 8
@@ -126,11 +133,55 @@ def kernel(left, modulus, high):
     )
 
 
+def addsub_kernel(width):
+    """Read both operands once for the sum and corrected difference."""
+    name = f"_ref_prac_addsub{width}_arm64"
+    ready = f"L_prac_difference{width}"
+    left = tuple(range(5, 5 + width))
+    right = tuple(range(11, 11 + width))
+    yield from (
+        ".p2align 2",
+        f".globl {name}",
+        f".private_extern {name}",
+        f"{name}:",
+        "    .cfi_startproc",
+        "    // Both operands fit in caller-saved registers "
+        "before either store.",
+    )
+    yield from load_rows(2, left)
+    yield from load_rows(3, right)
+
+    add_ops = ("adds",) + ("adcs",) * (width - 2) + ("adc",)
+    for index, (opcode, a, b) in enumerate(
+        zip(add_ops, left, right, strict=True)
+    ):
+        yield f"    {opcode:<8}x{2 + index % 2}, x{a}, x{b}"
+        if index % 2:
+            yield from store_rows(0, (2, 3), first=index - 1)
+        elif index == width - 1:
+            yield from store_rows(0, (2,), first=index)
+
+    for index, (a, b) in enumerate(zip(left, right, strict=True)):
+        opcode = "subs" if index == 0 else "sbcs"
+        yield f"    {opcode:<8}x{a}, x{a}, x{b}"
+    yield f"    b.hs    {ready}"
+    yield "    // On borrow the low words represent R+a-b. Dropping the carry"
+    yield "    // after adding 2*N gives a-b+2*N in the redundant range."
+    yield from load_rows(4, right)
+    for opcode, a, b in zip(add_ops, left, right, strict=True):
+        yield f"    {opcode:<8}x{a}, x{a}, x{b}"
+    yield f"{ready}:"
+    yield from store_rows(1, left)
+    yield from ("    ret", "    .cfi_endproc", "")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    source = "\n".join((PREAMBLE, *("\n".join(kernel(*row)) for row in ROWS)))
+    products = ("\n".join(kernel(*row)) for row in ROWS)
+    sums = ("\n".join(addsub_kernel(len(row[0]))) for row in ROWS)
+    source = "\n".join((PREAMBLE, *products, *sums))
     if args.check:
         if ASSEMBLY.read_text() != source:
             parser.exit(1, "PRAC assembly disagrees with its generator\n")

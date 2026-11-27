@@ -41,8 +41,7 @@ POINT_INLINE void double_point(ref_point *out, const ref_point *p,
                                bool relaxed)
 {
     ref_residue sum, difference;
-    prac_add(&sum, &p->x, &p->z, mod, relaxed);
-    prac_sub(&difference, &p->x, &p->z, mod, relaxed);
+    prac_addsub(&sum, &difference, &p->x, &p->z, mod, relaxed);
     double_components(out, &sum, &difference, a24, mod, relaxed);
 }
 
@@ -51,8 +50,7 @@ POINT_INLINE void add_components(ref_point *out, const ref_residue *a,
                                  ref_residue *delta, const ref_point *difference,
                                  const ref_modulus *mod, bool relaxed)
 {
-    prac_add(sum, a, b, mod, relaxed);
-    prac_sub(delta, a, b, mod, relaxed);
+    prac_addsub(sum, delta, a, b, mod, relaxed);
     prac_square(sum, sum, mod, relaxed);
     prac_square(delta, delta, mod, relaxed);
 
@@ -67,10 +65,8 @@ POINT_INLINE void difference_add(ref_point *out, const ref_point *p,
                                  const ref_modulus *mod, bool relaxed)
 {
     ref_residue a, b, c, d;
-    prac_add(&a, &p->x, &p->z, mod, relaxed);
-    prac_sub(&b, &p->x, &p->z, mod, relaxed);
-    prac_add(&c, &q->x, &q->z, mod, relaxed);
-    prac_sub(&d, &q->x, &q->z, mod, relaxed);
+    prac_addsub(&a, &b, &p->x, &p->z, mod, relaxed);
+    prac_addsub(&c, &d, &q->x, &q->z, mod, relaxed);
     prac_mul(&a, &a, &d, mod, relaxed);
     prac_mul(&b, &b, &c, mod, relaxed);
     add_components(out, &a, &b, &c, &d, difference, mod, relaxed);
@@ -81,10 +77,8 @@ POINT_INLINE void ladder_products(const ref_point *twice, const ref_point *total
                                    ref_residue *other_sum, ref_residue *other_delta,
                                    const ref_modulus *mod, bool relaxed)
 {
-    prac_add(sum, &twice->x, &twice->z, mod, relaxed);
-    prac_sub(delta, &twice->x, &twice->z, mod, relaxed);
-    prac_add(other_sum, &total->x, &total->z, mod, relaxed);
-    prac_sub(other_delta, &total->x, &total->z, mod, relaxed);
+    prac_addsub(sum, delta, &twice->x, &twice->z, mod, relaxed);
+    prac_addsub(other_sum, other_delta, &total->x, &total->z, mod, relaxed);
     prac_mul(other_delta, sum, other_delta, mod, relaxed);
     prac_mul(other_sum, delta, other_sum, mod, relaxed);
 }

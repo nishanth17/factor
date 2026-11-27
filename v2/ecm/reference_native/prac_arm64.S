@@ -258,3 +258,127 @@ L_prac_row6:
     .cfi_def_cfa_offset 0
     ret
     .cfi_endproc
+
+.p2align 2
+.globl _ref_prac_addsub4_arm64
+.private_extern _ref_prac_addsub4_arm64
+_ref_prac_addsub4_arm64:
+    .cfi_startproc
+    // Both operands fit in caller-saved registers before either store.
+    ldp     x5, x6, [x2, #0]
+    ldp     x7, x8, [x2, #16]
+    ldp     x11, x12, [x3, #0]
+    ldp     x13, x14, [x3, #16]
+    adds    x2, x5, x11
+    adcs    x3, x6, x12
+    stp     x2, x3, [x0, #0]
+    adcs    x2, x7, x13
+    adc     x3, x8, x14
+    stp     x2, x3, [x0, #16]
+    subs    x5, x5, x11
+    sbcs    x6, x6, x12
+    sbcs    x7, x7, x13
+    sbcs    x8, x8, x14
+    b.hs    L_prac_difference4
+    // On borrow the low words represent R+a-b. Dropping the carry
+    // after adding 2*N gives a-b+2*N in the redundant range.
+    ldp     x11, x12, [x4, #0]
+    ldp     x13, x14, [x4, #16]
+    adds    x5, x5, x11
+    adcs    x6, x6, x12
+    adcs    x7, x7, x13
+    adc     x8, x8, x14
+L_prac_difference4:
+    stp     x5, x6, [x1, #0]
+    stp     x7, x8, [x1, #16]
+    ret
+    .cfi_endproc
+
+.p2align 2
+.globl _ref_prac_addsub5_arm64
+.private_extern _ref_prac_addsub5_arm64
+_ref_prac_addsub5_arm64:
+    .cfi_startproc
+    // Both operands fit in caller-saved registers before either store.
+    ldp     x5, x6, [x2, #0]
+    ldp     x7, x8, [x2, #16]
+    ldr     x9, [x2, #32]
+    ldp     x11, x12, [x3, #0]
+    ldp     x13, x14, [x3, #16]
+    ldr     x15, [x3, #32]
+    adds    x2, x5, x11
+    adcs    x3, x6, x12
+    stp     x2, x3, [x0, #0]
+    adcs    x2, x7, x13
+    adcs    x3, x8, x14
+    stp     x2, x3, [x0, #16]
+    adc     x2, x9, x15
+    str     x2, [x0, #32]
+    subs    x5, x5, x11
+    sbcs    x6, x6, x12
+    sbcs    x7, x7, x13
+    sbcs    x8, x8, x14
+    sbcs    x9, x9, x15
+    b.hs    L_prac_difference5
+    // On borrow the low words represent R+a-b. Dropping the carry
+    // after adding 2*N gives a-b+2*N in the redundant range.
+    ldp     x11, x12, [x4, #0]
+    ldp     x13, x14, [x4, #16]
+    ldr     x15, [x4, #32]
+    adds    x5, x5, x11
+    adcs    x6, x6, x12
+    adcs    x7, x7, x13
+    adcs    x8, x8, x14
+    adc     x9, x9, x15
+L_prac_difference5:
+    stp     x5, x6, [x1, #0]
+    stp     x7, x8, [x1, #16]
+    str     x9, [x1, #32]
+    ret
+    .cfi_endproc
+
+.p2align 2
+.globl _ref_prac_addsub6_arm64
+.private_extern _ref_prac_addsub6_arm64
+_ref_prac_addsub6_arm64:
+    .cfi_startproc
+    // Both operands fit in caller-saved registers before either store.
+    ldp     x5, x6, [x2, #0]
+    ldp     x7, x8, [x2, #16]
+    ldp     x9, x10, [x2, #32]
+    ldp     x11, x12, [x3, #0]
+    ldp     x13, x14, [x3, #16]
+    ldp     x15, x16, [x3, #32]
+    adds    x2, x5, x11
+    adcs    x3, x6, x12
+    stp     x2, x3, [x0, #0]
+    adcs    x2, x7, x13
+    adcs    x3, x8, x14
+    stp     x2, x3, [x0, #16]
+    adcs    x2, x9, x15
+    adc     x3, x10, x16
+    stp     x2, x3, [x0, #32]
+    subs    x5, x5, x11
+    sbcs    x6, x6, x12
+    sbcs    x7, x7, x13
+    sbcs    x8, x8, x14
+    sbcs    x9, x9, x15
+    sbcs    x10, x10, x16
+    b.hs    L_prac_difference6
+    // On borrow the low words represent R+a-b. Dropping the carry
+    // after adding 2*N gives a-b+2*N in the redundant range.
+    ldp     x11, x12, [x4, #0]
+    ldp     x13, x14, [x4, #16]
+    ldp     x15, x16, [x4, #32]
+    adds    x5, x5, x11
+    adcs    x6, x6, x12
+    adcs    x7, x7, x13
+    adcs    x8, x8, x14
+    adcs    x9, x9, x15
+    adc     x10, x10, x16
+L_prac_difference6:
+    stp     x5, x6, [x1, #0]
+    stp     x7, x8, [x1, #16]
+    stp     x9, x10, [x1, #32]
+    ret
+    .cfi_endproc

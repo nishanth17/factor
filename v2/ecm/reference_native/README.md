@@ -74,8 +74,9 @@ For a four-, five-, or six-limb modulus with at least four bits of
 headroom, PRAC products and squares use coarsely integrated operand
 scanning with the accumulator resident in ARM64 registers. A square
 passes the same operand twice to avoid storing and separately reducing
-an intermediate double-width product. Other widths and moduli with
-less headroom use GMP. The search receipt binds
+an intermediate double-width product. Paired point sums and differences
+share operand loads, with a correction by twice the modulus on borrow.
+Other widths and moduli with less headroom use GMP. The search receipt binds
 the selected stage-one option and image. Verify the checked-in kernels with
 `pypy3 -B -m v2.ecm.reference_native.generate_prac_arm64 --check`.
 [Montgomery multiplication algorithms](https://www.microsoft.com/en-us/research/wp-content/uploads/1996/01/j37acmon.pdf)
@@ -184,7 +185,7 @@ exceptional coordinates can change the stage that first exposes a split.
 | [curve.c](curve.c), [auxiliary.c](auxiliary.c) | Suyama and fixed-base curve setup. Batch parameter 2 walks an auxiliary short Weierstrass curve in Jacobian coordinates. The paired continuation combines baby and giant points and checks product GCDs. |
 | [plan.c](plan.c), [chain.c](chain.c), [point.c](point.c) | Prime-power plans encode the stage-one LCM. Montgomery PRAC chooses differential chains and the x-only ladder supplies the fallback and recovery path. |
 | [residue.c](residue.c), [reduction.h](reduction.h), [prac_residue.h](prac_residue.h) | Montgomery limb reduction. The PRAC kernel uses redundant residues where the modulus leaves enough word headroom. |
-| [prac_arm64.S](prac_arm64.S) | Generated ARM64 multiplication cancels one low word per operand row and shifts during writeback. |
+| [prac_arm64.S](prac_arm64.S) | Generated ARM64 multiplication cancels one low word per operand row. Paired addition and subtraction share the two operand loads. |
 | [batch.c](batch.c), [team.c](team.c), [owner.py](owner.py) | Each native worker owns modulus-dependent scratch. The controller charges every lane and publishes complete curves in assignment order. |
 | [wide.c](wide.c) | Export the checked stage-one point to the F3 product-tree continuation. |
 

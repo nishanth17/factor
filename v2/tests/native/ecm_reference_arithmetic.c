@@ -232,7 +232,10 @@ static void check_prac_headroom(mpz_srcptr n, unsigned bits, gmp_randstate_t rng
 
 static void test_prac_uses_redundant_range_only_with_headroom(void)
 {
-    const unsigned widths[] = {3, 7, 13, 60, 61, 64, 124, 125, 200, 266, 333, 1020};
+    /* Cover the paired sum and borrow correction even with only
+     * four bits of headroom at each ARM64 width. */
+    const unsigned widths[] = {3, 7, 13, 60, 61, 64, 124, 125, 200, 266,
+                               333, 1020, 252, 316, 380};
     mpz_t n;
     mpz_init(n);
     gmp_randstate_t rng;

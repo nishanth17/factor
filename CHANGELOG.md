@@ -31,6 +31,7 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Add an opt-in macOS ARM64 PRAC image with integrated four-, five-,
   and six-limb Montgomery multiplication and squaring for moduli with
   radix headroom.
+- Pair sum and difference in the explicit ARM64 PRAC point formulas.
 - Keep the portable GMP reduction stack in separate fallback functions
   so the ARM64 PRAC dispatch can tail-call the integrated kernels.
 - Offer an experimental fused radix-four RNS codec alongside the existing

@@ -1252,6 +1252,35 @@ matched pairs settle identical curves, factors and actions.
 The whole-batch screen used 17.306 wall and 20.240 child CPU seconds.
 The observations support retaining the current stage-one schedule.
 
+### Paired ARM64 PRAC sums and differences
+
+The explicit ARM64 kernel loads both point coordinates once for the
+sum and difference. On borrow it adds twice the modulus to the
+difference. All 51,840 raw pairs agree with separate GMP operations,
+including maximal operands and aliased outputs. Isolated paired CPU
+ratios to GMP are .406, .445 and .337 at four, five and six limbs.
+
+Outlining the GMP fallback removes the 64-byte fast dispatch frame.
+Twenty matched native ECM pairs on five disjoint roots preserve
+outcomes, charged actions, F2 setup and F3 work. The two 80-digit
+roots use 0.2–0.3% less median scalar CPU and 0.9–1.0% less
+four-worker CPU. The two 100-digit roots use 0.8–1.3% less
+median scalar CPU and 1.2–1.4% less four-worker CPU. The 60-digit
+scalar guard is mixed and the four-worker median is 1.6% lower.
+
+| Whole Factor workload | Control wall (s) | Paired kernel wall (s) |
+| --- | ---: | ---: |
+| 60-digit p25, F2 split on wide curve 19 | 0.276 | 0.274 |
+| 80-digit p20, F2 split on wide curve 3 | 0.178 | 0.176 |
+| 80-digit p25, native SIQS fallback | 6.534 | 6.698 |
+| 100-digit p30, Suyama split on deep curve 36 | 5.839 | 5.736 |
+
+All eight calls fully factor and match settled ECM work. In the SIQS
+pair, ECM wall falls from 0.288 to 0.284 s and native SIQS wall rises
+from 6.170 to 6.335 s. These are individual whole-call observations.
+The confirmation and whole-call controllers use 33.166 and 27.185
+wall seconds. Thermal readings were unavailable.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
