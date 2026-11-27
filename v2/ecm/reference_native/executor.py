@@ -3,7 +3,7 @@
 import threading
 from collections.abc import Mapping
 
-from ...execution.allocation import HandoffRequiredError
+from ...execution.allocation import HandoffRequiredError, PretestBudget
 from ...execution.budget import BudgetExhaustedError
 from ...execution.worker_contract import Manifest, digest, integer
 from ..workers import WorkerRun, arithmetic_options
@@ -32,6 +32,7 @@ POLYNOMIAL_TEAM_VERSION = "reference-native-portfolio-polynomial-team-v1"
 STAGE_ONE_VERSION = "reference-native-portfolio-stage-one-v1"
 EXTENSION_VERSION = "reference-native-portfolio-polynomial-extension-v1"
 F2_VERSION = "reference-native-portfolio-f2-source-v1"
+PRETEST_PREFIX_VERSION = "reference-native-portfolio-pretest-prefix-v1"
 BACKEND = "reference-native"
 
 
@@ -50,9 +51,20 @@ class ReferenceECMExecutor:
         polynomial_options=None,
         stage_one="prime-powers",
         curve_tiers=None,
+        native_pretest_curve_limit=None,
     ):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
         self.workers = integer(workers, "workers", 1, MAX_WORKERS)
+        self.native_pretest_curve_limit = (
+            None
+            if native_pretest_curve_limit is None
+            else integer(
+                native_pretest_curve_limit,
+                "native pretest curve limit",
+                1,
+                4096,
+            )
+        )
         if stage_one not in ("prime-powers", *PRAC_PROGRAMS):
             raise ValueError(
                 "unsupported reference portfolio stage-one program"
@@ -140,6 +152,8 @@ class ReferenceECMExecutor:
 
     @property
     def _version(self):
+        if self.native_pretest_curve_limit is not None:
+            return PRETEST_PREFIX_VERSION
         if self.curve_tiers:
             return F2_VERSION
         if self.polynomial_extension != "linear":
@@ -168,6 +182,8 @@ class ReferenceECMExecutor:
             identity.append(self.polynomial_extension)
         if self.curve_tiers:
             identity.append(self.curve_tiers)
+        if self.native_pretest_curve_limit is not None:
+            identity.append(self.native_pretest_curve_limit)
         return digest(identity)
 
     def run(self, n, *, config, budget, lineage="root", checkpoint=None):
@@ -228,6 +244,17 @@ class ReferenceECMExecutor:
             raise ValueError("reference ECM portfolio checkpoint changed")
         tier = integer(payload.get("tier"), "tier", 0, len(manifest.tiers) - 1)
         search, build = payload.get("search"), payload.get("build")
+        if self.native_pretest_curve_limit is not None:
+            if "pretest_curve_limit" not in payload:
+                raise ValueError("missing reference ECM pretest curve limit")
+            limit = payload["pretest_curve_limit"]
+            if limit is not None and (
+                type(limit) is not int
+                or limit != self.native_pretest_curve_limit
+                or sum(quota for _, _, quota in manifest.tiers[:tier]) >= limit
+                or not manifest.tiers[tier][2]
+            ):
+                raise ValueError("invalid reference ECM pretest curve limit")
         if search is not None and (
             not isinstance(search, dict) or not manifest.tiers[tier][2]
         ):
@@ -252,6 +279,17 @@ class ReferenceECMExecutor:
 
     def _run(self, manifest, budget, checkpoint, polynomial):
         start_tier, search, builds = self._resume(manifest, checkpoint)
+        pretest_limit = None
+        if self.native_pretest_curve_limit is not None:
+            # The saved limit identifies the native batch on this cofactor.
+            # A fresh SIQS admission probe is not required to resume it.
+            if checkpoint is not None:
+                pretest_limit = checkpoint["payload"]["pretest_curve_limit"]
+            elif (
+                isinstance(budget, PretestBudget)
+                and budget.policy.mode == "native-siqs-pretest"
+            ):
+                pretest_limit = self.native_pretest_curve_limit
         paired = dict(self.paired_tiers)
         decisions = []
         native_entries, peak_workers, discarded_actions = 0, 0, 0
@@ -263,7 +301,15 @@ class ReferenceECMExecutor:
         curves = dict(self.curve_tiers)
         # Reuse the ordered portfolio assignments for every continuation
         # geometry. A tier owns its native buffers only until it settles.
-        for tier, (b1, b2, quota) in enumerate(manifest.tiers):
+        for tier, (b1, b2, scheduled) in enumerate(manifest.tiers):
+            first, offset = offset, offset + scheduled
+            # Clip the visited ordinals after the full search identity has
+            # been computed. Rebuilding shorter tiers would change every sigma.
+            quota = (
+                scheduled
+                if pretest_limit is None
+                else max(0, min(scheduled, pretest_limit - first))
+            )
             decision = dict(tier=tier, b1=b1, b2=b2, quota=quota)
             decisions.append(decision)
             geometry = polynomial.get((b1, b2))
@@ -293,7 +339,6 @@ class ReferenceECMExecutor:
                     b1, b2
                 ]
                 family = "f2-" + family
-            first, offset = offset, offset + quota
             if tier < start_tier:
                 decision.update(completed=quota, progress="saved")
                 continue
@@ -310,14 +355,20 @@ class ReferenceECMExecutor:
                         raise ValueError(
                             "reference ECM portfolio build changed"
                         )
+                    end = first + quota
+                    source = {}
+                    if quota < scheduled and family.startswith("f2-"):
+                        end = offset
+                        source["f2_curve_limit"] = quota
                     result = owner.run(
                         manifest.n,
                         (
                             manifest.assignment(i)["sigma"]
-                            for i in range(first, offset)
+                            for i in range(first, end)
                         ),
                         budget,
                         checkpoint=search,
+                        **source,
                     )
             except HandoffRequiredError as error:
                 reason, handoff = str(error), True
@@ -332,7 +383,9 @@ class ReferenceECMExecutor:
                 )
             except BudgetExhaustedError as error:
                 reason = str(error)
-                saved = self._save(manifest, tier, search, builds)
+                saved = self._save(
+                    manifest, tier, search, builds, pretest_limit
+                )
                 decision.update(completed=0, progress="stopped-before-search")
             else:
                 factor, reason = result.factor, result.reason
@@ -343,7 +396,11 @@ class ReferenceECMExecutor:
                 )
                 if result.checkpoint is not None:
                     saved = self._save(
-                        manifest, tier, result.checkpoint, builds
+                        manifest,
+                        tier,
+                        result.checkpoint,
+                        builds,
+                        pretest_limit,
                     )
             finally:
                 if owner is not None:
@@ -376,6 +433,8 @@ class ReferenceECMExecutor:
             reason="explicit_executor",
             tier_decisions=decisions,
         )
+        if pretest_limit is not None:
+            execution["pretest_curve_limit"] = pretest_limit
         if self.stage_one != "prime-powers":
             execution["stage_one"] = self.stage_one
         if polynomial:
@@ -415,7 +474,7 @@ class ReferenceECMExecutor:
             resource_stop=budget.stop,
         )
 
-    def _save(self, manifest, tier, search, builds):
+    def _save(self, manifest, tier, search, builds, pretest_limit):
         payload = dict(
             manifest=manifest.identity,
             tier=tier,
@@ -426,6 +485,8 @@ class ReferenceECMExecutor:
         )
         if self._version != VERSION:
             payload["executor"] = self.identity
+        if self.native_pretest_curve_limit is not None:
+            payload["pretest_curve_limit"] = pretest_limit
         return dict(
             version=self._version, payload=payload, digest=digest(payload)
         )

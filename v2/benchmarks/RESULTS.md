@@ -1356,6 +1356,47 @@ zero allowance is exploratory on these exposed inputs. Its
 controller uses 16.85 wall and 134.70 child CPU seconds, with a
 peak child RSS of 305,332,224 B and unavailable thermal readings.
 
+#### First-tier-only prefix on fresh affected inputs
+
+The scalar B4a and B4c executors compare ten curves at (200, 7,700)
+with the full 140-curve schedule. Prefix assignments use the full
+manifest. Six fresh 60-digit and four fresh 80-digit semiprimes span
+small-factor, p20 and p25 classes, with one balanced 60-digit
+guardrail. The timed scope includes the native SIQS fallback.
+
+| Input | B4c first tier (s) | B4c full (s) | Full ECM outcome |
+| --- | ---: | ---: | --- |
+| 60-digit p11 | 0.127 | 0.123 | First-tier curve 2 |
+| 60-digit p20, mod 3 = 1 | 0.255 | 0.467 | Final-tier curve 81 |
+| 60-digit p20, mod 3 = 2 | 0.240 | 0.357 | Final-tier curve 50 |
+| 60-digit p25, mod 3 = 1 | 0.273 | 0.684 | Native SIQS |
+| 60-digit p25, mod 3 = 2 | 0.239 | 0.650 | Native SIQS |
+| 60-digit balanced | 0.271 | 0.678 | Native SIQS |
+| 80-digit p11 | 0.129 | 0.126 | First-tier curve 2 |
+| 80-digit p20, mod 3 = 1 | 7.074 | 0.199 | Final-tier curve 5 |
+| 80-digit p20, mod 3 = 2 | 6.438 | 0.568 | Final-tier curve 84 |
+| 80-digit p25 | 7.229 | 7.982 | Native SIQS |
+
+Both native engines agree on the factor and curve rank on the
+late hits. The 60-digit immediate SIQS control takes 0.248–0.285 s
+across the six inputs, and the first two curves cut the p11 B4c
+call to 0.127 s. The B4a scalar full runs take 1.702–3.081 s on
+the other five 60-digit inputs versus 0.229–0.263 s with the
+prefix. On the 80-digit p20 cases B4a scalar full takes 0.614
+and 2.846 s, while the prefix takes 7.187 and 6.321 s. The
+automatic portfolio completes all ten inputs.
+
+All 58 calls reconstruct. The paired recordings verify matching
+curve prefixes and preserve the native SIQS seed and recipe when
+both arms miss. Two 60-digit prefix repeats differ by 1.2 and 4.8 ms.
+The evidence supports offering an explicit prefix limit. At 80 digits
+the cost of giving up two observed late hits is much larger than
+the missed-search saving on the p25 input. These are exploratory
+strata. Controllers charge 32.80 and 78.56 wall seconds and 67.08
+and 580.13 child CPU seconds at 60 and 80 digits respectively.
+Peak child RSS is 120,520,704 and 316,801,024 B. Thermal readings
+were unavailable.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and

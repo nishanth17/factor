@@ -13,7 +13,7 @@ from ...common.utils import require_integer, valid_divisor
 from ...execution.allocation import PretestBudget
 from ...execution.budget import BudgetExhaustedError
 from ...execution.resources import RESOURCE_VERSION
-from ...execution.worker_contract import digest
+from ...execution.worker_contract import digest, integer
 from .build import build_directory, library_name, sha, source_hashes
 
 MAX_B2 = 10_000_000
@@ -495,7 +495,7 @@ class NativeECM:
                 self.begin = self.step = self.factor_bytes = None
                 self.attach_poll = self.read_wide_work = None
 
-    def run(self, n, sigmas, budget, *, checkpoint=None):
+    def run(self, n, sigmas, budget, *, checkpoint=None, f2_curve_limit=None):
         require_integer(n, "modulus", 3)
         if not n & 1 or n.bit_length() > 1024:
             raise ValueError(
@@ -517,6 +517,13 @@ class NativeECM:
             if sigma >= 2**sigma_bits:
                 raise ValueError(f"native ECM sigma exceeds {sigma_bits} bits")
 
+        source_stream = stream
+        if f2_curve_limit is not None:
+            if self.f2_family is None:
+                raise ValueError("F2 curve limit requires an F2 curve source")
+            limit = integer(f2_curve_limit, "F2 curve limit", 1, len(stream))
+            stream = stream[:limit]
+
         with self.lock:
             if self.lib is None:
                 raise RuntimeError("reference ECM owner is closed")
@@ -529,6 +536,10 @@ class NativeECM:
                 workers=self.workers,
                 stream=digest(stream),
             )
+            if len(source_stream) != len(stream):
+                # F2 samples from the original tier. The native batch and
+                # checkpoint count only the curves permitted by the limit.
+                identity["f2_source_stream"] = digest(source_stream)
             if self.polynomial is not None:
                 identity["polynomial"] = list(self.polynomial)
                 if self.polynomial_codec != "gmp":
@@ -552,9 +563,19 @@ class NativeECM:
                 completed, saturated = _restore(
                     checkpoint, identity, budget, self.checkpoint_version
                 )
-            return self._run(n, stream, budget, identity, completed, saturated)
+            return self._run(
+                n,
+                stream,
+                budget,
+                identity,
+                completed,
+                saturated,
+                source_stream,
+            )
 
-    def _run(self, n, stream, budget, identity, completed, saturated):
+    def _run(
+        self, n, stream, budget, identity, completed, saturated, source_stream
+    ):
         ffi, library = self.ffi, self.lib
         batch = self.batch
         start, initial_saturated = completed, saturated
@@ -594,7 +615,9 @@ class NativeECM:
                         len(stream) - start,
                     )
             else:
-                offset, stride = f2_permutation(n, stream, self.f2_family)
+                offset, stride = f2_permutation(
+                    n, source_stream, self.f2_family
+                )
                 with ffi.new("ref_f2_source **") as pointer:
                     begin_source = (
                         library.ref_f2_source_begin

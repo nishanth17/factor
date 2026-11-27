@@ -293,3 +293,10 @@ fresh calls without an available native recipe retain their full ECM
 schedule. Resumed, explicitly Python, and custom worker QS calls follow
 their existing fallback path. This mode works with either explicit ECM
 executor.
+
+Set `ReferenceECMExecutor(native_pretest_curve_limit=10)` with that
+allocation mode to allow at most the first ten scheduled curves on each
+cofactor that admits native SIQS. The prefix can end within a tier. It keeps
+the original Suyama assignments and F2 chart order, along with the caller's
+work and time allowances. The checkpoint records whether the cap applied to the
+interrupted cofactor, and resume requires the same executor settings.

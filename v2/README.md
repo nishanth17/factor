@@ -93,6 +93,13 @@ ECM allowance. The uniform-input trial used `pretest_work=48_000`
 with six curves at (200, 7,700) and up to 24 at (80,000, 13 million).
 The useful allowance depends on the ECM schedule.
 
+The explicit reference ECM executor also accepts a
+`native_pretest_curve_limit` for `mode="native-siqs-pretest"`. On a
+cofactor admitted to native SIQS, the limit takes a prefix of the saved
+ECM schedule while preserving its curve assignments. The
+[reference backend guide](ecm/reference_native/README.md) describes its
+checkpoint behavior.
+
 ## Python usage
 
 Use the bounded portfolio when stages and recursive children must share one

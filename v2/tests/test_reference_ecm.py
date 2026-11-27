@@ -4,20 +4,27 @@ import copy
 import json
 import random
 import unittest
+from contextlib import contextmanager
 from math import gcd, lcm
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from v2.ecm.core import scalar_multiply, setup_curve
 from v2.ecm.reference_native.build import BUILD, WIDE_BUILD, build_directory
 from v2.ecm.reference_native.executor import ReferenceECMExecutor
-from v2.ecm.reference_native.owner import WIDE_CODECS, NativeECM
+from v2.ecm.reference_native.owner import (
+    WIDE_CODECS,
+    NativeECM,
+    f2_permutation,
+)
 from v2.execution.allocation import (
     ECMAllocation,
     HandoffRequiredError,
     PretestBudget,
 )
 from v2.execution.budget import Budget, BudgetExhaustedError
+from v2.portfolio import PortfolioConfig
 
 FIXTURES = (
     Path(__file__).resolve().parents[1]
@@ -26,11 +33,170 @@ FIXTURES = (
 MISSED_MODULUS = 440054034826859056921224347106145832973598799449799064289819
 
 
+class NativePretestCurveLimitTests(unittest.TestCase):
+    tiers = ((200, 7700, 2), (2000, 81000, 3), (10000, 554000, 4))
+    config = PortfolioConfig(ecm_kernel="python", ecm_tiers=tiers)
+    policy = ECMAllocation(mode="native-siqs-pretest", pretest_work=10**8)
+
+    def record(self, calls, stopped_at=None):
+        @contextmanager
+        def opening(b1, b2, budget, **settings):
+            def run(n, sigmas, ledger, *, checkpoint):
+                assignments = tuple(sigmas)
+                calls.append((b1, assignments))
+                if b1 == stopped_at:
+                    raise BudgetExhaustedError("wall_limit")
+                return SimpleNamespace(
+                    factor=None,
+                    reason="curves_exhausted",
+                    completed=len(assignments),
+                    saturated=0,
+                    checkpoint=None,
+                )
+
+            yield SimpleNamespace(
+                run=run,
+                build="paired-test-build",
+                entries=1,
+                peak_workers=1,
+                discarded_actions=0,
+                polynomial_work=0,
+                discarded_polynomial_work=0,
+            )
+
+        return patch("v2.ecm.reference_native.executor.NativeECM", opening)
+
+    def test_only_native_pretest_clips_the_full_curve_stream(self):
+        executor = ReferenceECMExecutor(seed=7, native_pretest_curve_limit=3)
+        full, clipped = [], []
+        with Budget(seconds=2, cpu_seconds=2) as budget, self.record(full):
+            executor.run(MISSED_MODULUS, config=self.config, budget=budget)
+
+        with Budget(seconds=2, cpu_seconds=2) as budget, self.record(clipped):
+            ledger = PretestBudget(budget, self.policy, fallback=True)
+            result = executor.run(
+                MISSED_MODULUS, config=self.config, budget=ledger
+            )
+        self.assertEqual(result.reason, "curves_exhausted")
+        self.assertEqual(clipped, [full[0], (full[1][0], full[1][1][:1])])
+        execution = result.stats["ecm_execution"]
+        self.assertEqual(execution["pretest_curve_limit"], 3)
+        self.assertEqual(
+            [tier["completed"] for tier in execution["tier_decisions"]],
+            [2, 1, 0],
+        )
+
+    def test_resume_keeps_the_admitted_limit(self):
+        executor = ReferenceECMExecutor(seed=7, native_pretest_curve_limit=3)
+        initial = []
+        with (
+            Budget(seconds=2, cpu_seconds=2) as budget,
+            self.record(initial, stopped_at=2000),
+        ):
+            ledger = PretestBudget(budget, self.policy, fallback=True)
+            stopped = executor.run(
+                MISSED_MODULUS, config=self.config, budget=ledger
+            )
+        self.assertEqual(stopped.reason, "wall_limit")
+        self.assertEqual(
+            stopped.checkpoint["payload"]["pretest_curve_limit"], 3
+        )
+
+        replay = []
+        with Budget(seconds=2, cpu_seconds=2) as budget, self.record(replay):
+            changed = ReferenceECMExecutor(
+                seed=7, native_pretest_curve_limit=4
+            )
+            with self.assertRaisesRegex(ValueError, "pretest curve limit"):
+                changed.run(
+                    MISSED_MODULUS,
+                    config=self.config,
+                    budget=budget,
+                    checkpoint=stopped.checkpoint,
+                )
+            resumed = executor.run(
+                MISSED_MODULUS,
+                config=self.config,
+                budget=budget,
+                checkpoint=stopped.checkpoint,
+            )
+        self.assertEqual(replay, initial[1:])
+        self.assertEqual(resumed.reason, "curves_exhausted")
+
+    def test_resume_from_outside_admission_keeps_the_uncapped_search(self):
+        executor = ReferenceECMExecutor(seed=7, native_pretest_curve_limit=3)
+        initial = []
+        with (
+            Budget(seconds=2, cpu_seconds=2) as budget,
+            self.record(initial, stopped_at=2000),
+        ):
+            stopped = executor.run(
+                MISSED_MODULUS, config=self.config, budget=budget
+            )
+        self.assertIsNone(stopped.checkpoint["payload"]["pretest_curve_limit"])
+
+        replay = []
+        with Budget(seconds=2, cpu_seconds=2) as budget, self.record(replay):
+            ledger = PretestBudget(budget, self.policy, fallback=True)
+            result = executor.run(
+                MISSED_MODULUS,
+                config=self.config,
+                budget=ledger,
+                checkpoint=stopped.checkpoint,
+            )
+        self.assertEqual(replay[0], initial[1])
+        self.assertEqual(result.reason, "curves_exhausted")
+        self.assertEqual(
+            [
+                tier["completed"]
+                for tier in result.stats["ecm_execution"]["tier_decisions"]
+            ],
+            [2, 3, 4],
+        )
+
+
 @unittest.skipUnless(
     (build_directory(f2_curves=True) / "manifest.json").is_file(),
     "native ECM with F2 curves",
 )
 class NativeF2SourceTests(unittest.TestCase):
+    def test_pretest_limit_keeps_the_full_tiers_f2_permutation(self):
+        config = PortfolioConfig(
+            ecm_kernel="python", ecm_tiers=((200, 7700, 6), (2000, 81000, 4))
+        )
+        executor = ReferenceECMExecutor(
+            seed=7,
+            curve_tiers={(200, 7700): "cd"},
+            native_pretest_curve_limit=4,
+        )
+        policy = ECMAllocation(mode="native-siqs-pretest", pretest_work=10**8)
+        with patch(
+            "v2.ecm.reference_native.owner.f2_permutation",
+            wraps=f2_permutation,
+        ) as permutations:
+            with Budget(seconds=5, cpu_seconds=5) as budget:
+                full = executor.run(
+                    MISSED_MODULUS, config=config, budget=budget
+                )
+            with Budget(seconds=5, cpu_seconds=5) as budget:
+                ledger = PretestBudget(budget, policy, fallback=True)
+                prefix = executor.run(
+                    MISSED_MODULUS, config=config, budget=ledger
+                )
+        self.assertEqual(permutations.call_count, 2)
+        self.assertEqual(
+            permutations.call_args_list[0], permutations.call_args_list[1]
+        )
+        self.assertEqual(full.reason, "curves_exhausted")
+        self.assertEqual(prefix.reason, "curves_exhausted")
+        self.assertEqual(
+            [
+                tier["completed"]
+                for tier in prefix.stats["ecm_execution"]["tier_decisions"]
+            ],
+            [4, 0],
+        )
+
     def test_replayed_prefix_retains_a_cross_prefix_duplicate(self):
         # The two distinct Cd parameters reduce to the same value modulo 101.
         # A suffix-only source would miss the earlier duplicate.
