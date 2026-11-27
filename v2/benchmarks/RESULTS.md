@@ -1462,6 +1462,17 @@ The expansion trials reconstruct all twelve outcomes and use
 20.04 wall and 108.69 aggregate child CPU seconds. The experiment
 sources and failures are retained in the local B4c audit.
 
+Four independently generated 100-digit parents supply 54- and
+79-digit children after powers of two are removed. Both expanded
+backends complete the balanced 54-digit child in native SIQS, in
+0.622 and 0.980 s, and the balanced 79-digit child in 5.991 and
+6.597 s. The original reference policy leaves both unresolved.
+The two children with 19- and 20-digit factors complete during
+ECM under both expanded backends. The opt-in keeps that ECM
+allowance. All twelve calls reconstruct. The independent panel
+uses 20.47 wall and 114.86 aggregate child CPU seconds, with
+306,266,112 B peak child RSS.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and

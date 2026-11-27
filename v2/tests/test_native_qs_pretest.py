@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 
 from v2.execution.allocation import (
     CHILD_61_PRETEST,
+    EXPANDED_CHILD_PRETEST,
     OFF_ANCHOR_CHILD_PRETEST,
     SHORT_CHILD_PRETEST,
     SIZED_CHILD_PRETEST,
@@ -211,6 +212,46 @@ class AllocationScopeTests(unittest.TestCase):
                     load.call_args.kwargs["build_directory"].name, group
                 )
                 check.assert_called_once_with(owner.manifest, group)
+
+    def test_expanded_child_pretest_uses_the_requested_recipe(self):
+        from v2.qs.auto import off_anchor_siqs_child
+
+        policy = ECMAllocation(mode=EXPANDED_CHILD_PRETEST, pretest_work=100)
+        config = PortfolioConfig(
+            allocation=policy, ecm_tiers=((200, 7700, 1),)
+        )
+        self.assertIsNone(config.siqs)
+        for digits, group, threads in ((54, "short", 4), (79, "larger", 10)):
+            child = 10 ** (digits - 1) + 3
+            self.assertFalse(off_anchor_siqs_child(child, 2 * child))
+            self.assertFalse(off_anchor_siqs_child(child, child, policy.mode))
+            self.assertFalse(
+                off_anchor_siqs_child(child - 1, 2 * child, policy.mode)
+            )
+            scope = NativeSIQSPretest(policy, original=2 * child)
+            with (
+                self.subTest(digits=digits),
+                Budget(seconds=5, cpu_seconds=5) as budget,
+                patch("v2.qs.native_siqs.NativeSIQS.load") as load,
+                patch("v2.qs.native_siqs.recipes.validate_manifest") as check,
+            ):
+                ledger, outcome = scope.for_stage(
+                    "ecm", {"n": child}, config, budget
+                )
+                self.assertEqual(outcome, "native-siqs-ready")
+                self.assertIs(ledger.budget, budget)
+                self.assertEqual(ledger.policy.mode, EXPANDED_CHILD_PRETEST)
+                self.assertEqual(ledger.policy.pretest_work, 100)
+                loaded_n, recipe = load.call_args.args
+                self.assertEqual(loaded_n, child)
+                self.assertEqual(recipe.threads, threads)
+                self.assertEqual(
+                    load.call_args.kwargs["build_directory"].name, group
+                )
+                check.assert_called_once_with(
+                    load.return_value.manifest, group
+                )
+                load.return_value.close.assert_called_once_with()
 
     def test_off_anchor_child_without_root_siqs_resumes_in_python(self):
         from v2.ecm.auto import AutomaticECMOwner

@@ -1,10 +1,19 @@
 """Lazy native SIQS admission, with an exact Python fallback before setup."""
 
-from ..execution.allocation import CHILD_61_PRETEST, SHORT_CHILD_PRETEST
+from ..execution.allocation import (
+    CHILD_61_PRETEST,
+    EXPANDED_CHILD_PRETEST,
+    OFF_ANCHOR_CHILD_PRETEST,
+    SHORT_CHILD_PRETEST,
+)
 
 # The experimental scope is based on the current cofactor's size. The
 # configured worker counts and finite limits match the direct feasibility run.
 _OFF_ANCHOR_RECIPES = {53: ("short", 4), 78: ("larger", 10)}
+_EXPANDED_CHILD_RECIPES = _OFF_ANCHOR_RECIPES | {
+    54: ("short", 4),
+    79: ("larger", 10),
+}
 
 
 def native_input(n):
@@ -33,19 +42,31 @@ def short_siqs_child(n, original, mode=SHORT_CHILD_PRETEST):
     )
 
 
-def _off_anchor_recipe(n):
+def _off_anchor_recipe(n, mode):
     if type(n) is int and n > 2 and n & 1:
-        return _OFF_ANCHOR_RECIPES.get(len(str(n)))
+        recipes = (
+            _EXPANDED_CHILD_RECIPES
+            if mode == EXPANDED_CHILD_PRETEST
+            else _OFF_ANCHOR_RECIPES
+        )
+        return recipes.get(len(str(n)))
     return None
 
 
-def off_anchor_siqs_child(n, original):
+def off_anchor_siqs_child(n, original, mode=OFF_ANCHOR_CHILD_PRETEST):
     """Recognize a supported odd cofactor below the original input."""
-    return n < abs(original) and _off_anchor_recipe(n) is not None
+    return n < abs(original) and _off_anchor_recipe(n, mode) is not None
 
 
 def admit(
-    n, config, budget, *, seed, short_child=False, off_anchor_child=False
+    n,
+    config,
+    budget,
+    *,
+    seed,
+    short_child=False,
+    off_anchor_child=False,
+    off_anchor_mode=OFF_ANCHOR_CHILD_PRETEST,
 ):
     """Return a loaded, unstarted owner or a bounded fallback explanation.
 
@@ -58,7 +79,7 @@ def admit(
 
     off_anchor = None
     if off_anchor_child:
-        off_anchor = _off_anchor_recipe(n)
+        off_anchor = _off_anchor_recipe(n, off_anchor_mode)
         if off_anchor is None:
             return None, "unsupported-off-anchor-child"
     elif short_child:

@@ -38,10 +38,12 @@ class NativeSIQSPretest:
         options = {}
         if self.policy.mode in OFF_ANCHOR_PRETEST_MODES:
             if self.original is None or not off_anchor_siqs_child(
-                n, self.original
+                n, self.original, self.policy.mode
             ):
                 return budget, None
-            options["off_anchor_child"] = True
+            options.update(
+                off_anchor_child=True, off_anchor_mode=self.policy.mode
+            )
         elif self.policy.mode in NATIVE_CHILD_PRETEST_MODES:
             if self.original is None or not short_siqs_child(
                 n, self.original, self.policy.mode

@@ -87,6 +87,11 @@ relation engine. Before native admission the child keeps its ECM schedule.
 An unavailable native image or a checkpoint resume uses the configured
 Python SIQS policy or, when none was configured, the child's Python recipe.
 
+Use `mode="native-siqs-expanded-child-pretest"` to include 54- and
+79-digit children in the same scope. The 53–54-digit children use the
+four-thread short recipe, and the 78–79-digit children use the ten-thread
+larger recipe. Each admitted child gets the caller's ECM allowance.
+
 With `mode="native-siqs-sized-child-pretest"`, a 53-digit child goes
 directly to SIQS after admission. A 78-digit child gets the caller's
 ECM allowance. The uniform-input trial used `pretest_work=48_000`

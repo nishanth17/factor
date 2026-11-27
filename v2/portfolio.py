@@ -257,7 +257,9 @@ def _off_anchor_siqs_child(state, config):
         return False
     from .qs.auto import off_anchor_siqs_child
 
-    return off_anchor_siqs_child(state["current"]["n"], state["original"])
+    return off_anchor_siqs_child(
+        state["current"]["n"], state["original"], config.allocation.mode
+    )
 
 
 def _handoff(state, config, budget, reason):
@@ -336,7 +338,9 @@ def _advance_native_qs(state, config, budget, generator, runtime, receipt):
     n = current["n"]
     options = {}
     if _off_anchor_siqs_child(state, config):
-        options["off_anchor_child"] = True
+        options.update(
+            off_anchor_child=True, off_anchor_mode=config.allocation.mode
+        )
     elif config.allocation is not None and short_siqs_child(
         n, state["original"], config.allocation.mode
     ):
