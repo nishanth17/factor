@@ -9,6 +9,10 @@ continuation, ordered native work and backend-bound resume. Isolated base
 under UBSan, lint, 328 benchmark imports, and the 2,159-test suite
 with 41 optional skips. Packaged checks verify capped ECM resume
 and native SIQS handoff through both ECM backends, including the ranged-child mode.
+The explicit root and smaller-child mode at `258d359d` passes
+its packaged native cases and allocation tests. Committed-only
+suite coverage includes a separate run of both DLP fixture tests
+with a checkout-local SIQS build.
 The opt-in polynomial image reuses the Factor F3 continuation with
 coalesced polling and a separate build identity. The
 [benchmark results](benchmarks/RESULTS.md) include the
@@ -68,6 +72,11 @@ searches followed by native SIQS. The [family bounds trials](benchmarks/RESULTS.
 compare all current families on fresh p20 inputs at 60/80 digits and
 on a smaller 80-digit p25 panel. The [deep family screen](benchmarks/RESULTS.md#deep-family-screen-at-100-digits)
 compares ten recipes at two stage-one depths on fresh 100-digit p30 inputs.
+The [CPU-priced 80-digit p25 screen](benchmarks/RESULTS.md#cpu-priced-80-digit-p25-family-screen)
+compares eleven recipes on six disjoint p25 inputs.
+The [priced 80-digit portfolios](benchmarks/RESULTS.md#complete-80-digit-p25-portfolios-at-priced-ecm-cost)
+carry selected families into end-to-end calls against GMP-ECM,
+automatic B4a and immediate native SIQS.
 The [gap portfolio screen](benchmarks/RESULTS.md#80-digit-p30-and-100-digit-p25-portfolio-screen)
 prices all ten recipes at 80-digit p30 and 100-digit p25.
 A [fresh p25 comparison](benchmarks/RESULTS.md#fresh-100-digit-p25-recipes-at-comparable-cpu-cost)

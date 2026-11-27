@@ -913,6 +913,81 @@ models. This file-level census covers the releases. The paper
 describes which models the full parameterized family generates.
 [JKL-ECM paper](https://doi.org/10.1112/S1461157016000231)
 
+### CPU-priced 80-digit p25 family screen
+
+On committed `258d359d`, two independent balanced inputs
+price each six-curve full miss. The median cost sets the
+quota for a target of 1.65 scalar CPU seconds. The resulting
+recipes run on six disjoint p25 roots, three in each
+nonzero residue class modulo three. The table reports
+the ECM batch alone, including actual setup and misses.
+
+| Recipe | B1 / B2 | Wide quota | Splits | Median miss CPU | Total CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GKL4 quotient | 80K / 130M | 19 | 2/6 | 1.449 s | 7.428 s |
+| Cd Kummer | 80K / 130M | 20 | 0/6 | 1.522 s | 9.173 s |
+| Suyama-11 quotient | 80K / 130M | 20 | 1/6 | 1.525 s | 7.965 s |
+| JKL Hessian translated | 80K / 130M | 15 | 3/6 | 1.592 s | 7.111 s |
+| JKL Edwards mapped | 80K / 130M | 21 | 1/6 | 1.567 s | 7.930 s |
+| EECM 2-by-8 mapped | 80K / 130M | 21 | 0/6 | 1.564 s | 9.489 s |
+| Batch-square | 80K / 130M | 17 | 0/6 | 1.584 s | 9.517 s |
+| Suyama | 250K / 130M | 14 | 2/6 | 1.610 s | 8.594 s |
+| Batch parameter 2 | 250K / 130M | 9 | 0/6 | 1.582 s | 9.528 s |
+| GMP-ECM 7.0.7 | 250K / 130M | 8 | 1/6 | 1.585 s | 9.530 s |
+| Suyama-11 quotient, deeper | 250K / 800M | 8 | 1/6 | 1.576 s | 8.752 s |
+
+Hessian leads the split count in this panel. Ordinary Suyama
+and GMP-ECM both split one input at curve eight. The longer
+Suyama quota finds a second split at curve ten. The GKL4 and
+Suyama-11 results support testing those recipes alongside
+Hessian on disjoint complete calls. All 88 batches settle,
+including the 22 balanced pricing misses. The controller uses
+131.135 wall and 129.675 child CPU seconds with no thermal
+warnings. The external reference selects its own continuation.
+
+### Complete 80-digit p25 portfolios at priced ECM cost
+
+Hessian, GKL4 and the shallower Suyama-11 advance from the
+split-count screen, with ordinary Suyama and GMP-ECM as
+reference schedules. All five use six cheap prefix attempts
+and their previously priced wide quotas. The same four fresh
+p25 inputs also run on automatic B4a and immediate native SIQS.
+
+| Recipe | ECM splits | Aggregate Factor wall | Aggregate Factor CPU |
+| --- | ---: | ---: | ---: |
+| JKL Hessian translated | 2/4 | 18.631 s | 125.555 s |
+| Suyama | 2/4 | 19.725 s | 128.140 s |
+| Automatic B4a | 1/4 | 23.333 s | 188.476 s |
+| Suyama-11 quotient | 1/4 | 25.965 s | 179.565 s |
+| Immediate native SIQS | 0/4 | 27.892 s | 242.740 s |
+| GKL4 quotient | 0/4 | 33.513 s | 247.597 s |
+| GMP-ECM 7.0.7 | 0/4 | 33.600 s | 246.223 s |
+
+Hessian splits on wide curves six and five. Ordinary Suyama
+splits on wide curves thirteen and six, with one common
+success. B4a's eight-worker ECM hits on one input in 0.737 s.
+The priced B4c/reference wide tiers use one ECM worker.
+Every arm misses the first input, where immediate SIQS leads
+at 6.492 s. For each input, every priced recipe reaching SIQS
+uses the immediate arm's fallback seed, image and worker count.
+All 28 calls finish with checked factors and no resource stops.
+The controller uses 190.120 wall and 1,365.448 child CPU seconds
+with no thermal warnings. These are complete recipe comparisons,
+including different curve streams and actual fallback costs.
+
+On a fixed-stream replay of one Suyama hit and one miss, one,
+two and four native polynomial workers preserve the ordered
+curve starts and stop at the same ranks. The complete wall
+times on the hit are 1.560, 0.911 and 0.589 s. CPU rises
+from 1.560 to 1.694 and 1.737 s. The two threaded arms
+charge 22,050 discarded outer actions apiece. On the
+miss, complete wall falls from 7.999 to 7.510 and 7.366 s,
+while ECM alone falls from 1.595 to 0.876 and 0.593 s.
+Both threaded misses use the same SIQS fallback as scalar.
+These are replays of two inputs and price topology only.
+All six calls reconstruct. Controller cost is 27.585 wall
+and 183.562 child CPU seconds.
+
 ### Deep family screen at 100 digits
 
 On committed `72d2bf50`, two fresh 100-digit composites with 30-digit
