@@ -104,7 +104,9 @@ int b4_f2_models_setup_begin(b4_f2_context *context, b4_value n,
                                const b4_value *row, unsigned negatives,
                                unsigned hessian) {
     if (!row || negatives & ~31u || hessian > 1) return -1;
-    for (unsigned i = 0; i < 5; ++i) if (!canonical(row[i], 8)) return -1;
+    /* Signed rational chart coordinates use the same bounded transport
+     * as the native point API. Published catalogue values can exceed a word. */
+    for (unsigned i = 0; i < 5; ++i) if (!canonical(row[i], 128)) return -1;
     int status = f2_models_prepare(context, n, 0);
     if (status) return status;
     f2_models_state *state = context->models;

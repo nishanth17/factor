@@ -99,6 +99,20 @@ class NativeModelTests(unittest.TestCase):
             self.assertIn("formula coordinate", reasons)
             self.assertTrue(factors)
 
+    def test_signed_multiword_catalogue_coordinates_preserve_the_curve(self):
+        n = 1009
+        u, v, a, d, x, y, z = reference.EDWARDS[0]
+        scale = 2**96
+        row = (u, v, a, d, scale * x, scale * y, scale * z)
+        with allowance() as budget, NativeModels() as owner:
+            base_point, ca, cd = owner.setup(n, 0, "edwards", budget)
+            base = owner.montgomery(base_point, ca, cd, n, budget)
+            with patch.object(reference, "EDWARDS", (row,)):
+                point, ca, cd = owner.setup(n, 0, "edwards", budget)
+            lifted = owner.montgomery(point, ca, cd, n, budget)
+        self.assertEqual(lifted.point, base.point)
+        self.assertEqual(lifted.a24, base.a24)
+
     def test_all_rows_and_checked_images_at_actual_decimal_widths(self):
         with allowance() as budget, NativeModels() as owner:
             count = 0

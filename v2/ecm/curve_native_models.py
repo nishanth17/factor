@@ -146,6 +146,12 @@ class NativeModels(NativeFullPoints):
             )
             if type(index) is not int or not 0 <= index < len(rows):
                 raise ValueError("JKL catalogue exhausted")
+            values = rows[index][2:]
+            if len(values) != 5 or any(
+                type(value) is not int or value.bit_length() > 1024
+                for value in values
+            ):
+                raise ValueError("invalid signed JKL catalogue coordinates")
             if not n % 2:
                 budget.consume(64)
                 _units(
@@ -158,7 +164,6 @@ class NativeModels(NativeFullPoints):
                 )
                 raise ArithmeticError("even characteristic guard failed")
             self._ensure_loaded(n, budget)
-            values = rows[index][2:]
             self._store((n, *(abs(v) for v in values)))
             negatives = sum(
                 (1 << i) for i, value in enumerate(values) if value < 0

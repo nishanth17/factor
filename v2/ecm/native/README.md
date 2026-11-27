@@ -26,6 +26,8 @@ accepts a `ChainConfig` for those supported prime-power strategies
 and the JKL Edwards and Hessian point families. It includes resident
 full-point sequences, PRAC/Lucas/continued-fraction batches, and
 native classical or paired continuation where admitted.
+The native catalogue setup admits signed multiword chart coordinates
+within the same transport limit as the native point interface.
 
 The [state producers](../curve_state_capture.py) export actual native
 stage-one work with exact coverage. The ordinary Montgomery export can

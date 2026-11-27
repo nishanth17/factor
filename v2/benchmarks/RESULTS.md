@@ -738,13 +738,70 @@ Batch-square needs a 32-bit parameter. The initial experiment passed the
 assignment order and maps parameters into the admitted domain. The fixed-base
 batch recipes use linear continuation. The other B4c recipes use degree
 three. Native F2 coverage uses the checked stage-one boundary followed by
-the B4c polynomial owner. At 80 digits, SIQS alone accounts for 6.723–8.744
+the B4c polynomial owner. The full-point JKL arm has two in-tree catalogue
+curves. Its attempt quota also includes explicit catalogue exhaustion.
+At 80 digits, SIQS alone accounts for 6.723–8.744
 seconds, so the first screen estimates miss costs and handoff feasibility.
 Fresh useful-factor comparisons are needed to rank family effectiveness.
 
 Evidence identities are `whole-families-gmp-r2` and `whole-batch-square-r1`
 in the local B4c receipts. They charged 104.927 wall/712.943 CPU seconds
 and 24.283 wall/187.708 CPU seconds respectively.
+
+### Fresh family splits at wider ECM bounds
+
+In `whole-tuned-yield-r1`, the in-tree F2/F3 transfer at `51d1277e`
+compares actual complete calls on two independently generated p20
+semiprimes. All arms receive six prefix attempts at 200/7,700 and 24
+tail attempts at 80,000/13 million. The B4c tail uses cubic continuation
+with wheel 6,930 and block 720. GMP-ECM uses its automatic continuation.
+The F2 flags were frozen from the earlier local search and extrapolated
+to these deeper bounds.
+
+Times are elapsed seconds. ECM split positions are one-based within the
+tail tier. Each other result completes through native SIQS.
+
+| Recipe | 60-digit wall | 60-digit split | 80-digit wall | 80-digit split |
+| --- | ---: | --- | ---: | --- |
+| GMP-ECM | 0.345 | curve 5 | 1.285 | curve 20 |
+| B4c Suyama | 0.330 | curve 5 | 1.215 | curve 20 |
+| Mapped JKL Edwards | 0.175 | curve 1, stage 2 | 9.486 | SIQS |
+| Translated JKL Hessian | 0.720 | curve 5, stage 2 | 0.344 | curve 3, stage 1 |
+| F2 native full-point JKL Edwards | 4.714 | SIQS | 12.090 | SIQS |
+| F2 Suyama-11 Edwards | 1.347 | curve 6, stage 2 | 3.546 | curve 19, stage 1 |
+| F2 GKL4 Edwards | 0.472 | curve 1, stage 2 | 1.691 | curve 8, stage 1 |
+| F2 GKL4 quotient | 0.421 | curve 1, stage 2 | 1.733 | curve 8, stage 1 |
+| F2 Cd Kummer | 2.194 | curve 10, stage 2 | 13.247 | SIQS |
+
+The full-point route attempts two actual JKL catalogue points and records
+22 exhausted assignments per input. Mapped Edwards and Hessian use the
+larger author catalogues. Comparing their coordinate formulas requires
+feeding both routes the same ordered curves. The 60-digit smaller factor
+is 1 modulo 3 and the 80-digit smaller factor is 2 modulo 3. Size and
+residue class vary together, so these two calls cannot establish a residue
+or family speedup. The controller charged 63.298 wall/232.750 CPU seconds
+with all 18 factorizations checked.
+
+
+### Same-curve Edwards coordinate comparison
+
+`same-edwards-r2` uses the same published JKL rows, exact prime powers
+and F3 continuation at 80,000/13 million. A first attempt exposed the
+F2 setup import’s one-word limit. The revised bounded signed transport
+admits the larger rational rows and passes the existing model tests
+plus a multiword scaling control.
+
+All paths return the same proper divisor on the 60-digit stage-two
+success and agree on the two fixed 80-digit misses. Their canonical
+Montgomery points agree projectively and the F3 remainders match. CPU
+seconds for the 60-digit success are 0.043 mapped PRAC, 0.684 F2 full
+window, 1.473 F2 full precomputed and 2.144 F2 Lucas. The retained
+80-digit miss costs 0.055 mapped, 0.513 full window, 1.004 full
+precomputed and 1.779 Lucas. This prices complete attempts on the
+selected curves, with owner setup effects included in the first
+execution. The comparison supports mapping these Edwards points
+before stage one at the tested bounds.
+
 
 ## B4c F3 option and radix-four screens
 
