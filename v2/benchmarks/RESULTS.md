@@ -963,6 +963,61 @@ zero validation failures or resource stops. The controller uses
 308,445,184 B peak child RSS. Thermal readings were unavailable.
 See `family-regime-gap-portfolio-r1` in the local B4c receipts.
 
+### Fresh 100-digit p25 recipes at comparable CPU cost
+
+Eight further independent 100-digit p25 inputs use six prefix
+curves at 200/7,700 and the same wide bounds, 250K/130M. Four
+smaller factors are 1 modulo three and four are 2. The earlier
+panel prices a frozen quota per recipe for an estimated 3.7
+CPU seconds on a full serial miss. Wide continuation uses the
+same settings as the preceding 100-digit screen.
+
+| Recipe | Wide quota | Complete | Median miss CPU | Total CPU |
+| --- | ---: | ---: | ---: | ---: |
+| B4c Suyama | 24 | 4/8 | 3.508 s | 20.451 s |
+| Suyama-11 quotient | 24 | 3/8 | 3.530 s | 21.948 s |
+| JKL Edwards mapped | 22 | 1/8 | 3.355 s | 25.941 s |
+| Batch parameter 2 | 18 | 3/8 | 3.718 s | 26.888 s |
+| GMP-ECM 7.0.7 | 16 | 5/8 | 3.705 s | 22.305 s |
+
+GMP-ECM completes two inputs that B4c Suyama leaves unresolved.
+B4c Suyama completes one that GMP-ECM leaves unresolved. One
+input is solved only by batch-2, on curve 17. Batch-2's two
+wins in the previous screen justify retaining it as a challenger.
+This panel favors ordinary Suyama as the B4c control for further
+p25 bounds tuning. The recipes use different assignments and
+continuation geometry. Forty bounded calls reconstruct and
+there are no resource stops. Thermal readings were unavailable.
+The controller uses 124.160 wall and 123.948 aggregate child
+CPU seconds, with 90,406,912 B peak child RSS. See
+`p25-family-budget-r1` in the local B4c receipts.
+
+### Short coefficients for translated Hessian curves
+
+A benchmark image rescales the translated Hessian chart by a unit
+over the input ring. On the admitted catalogue rows this expresses
+the coefficients as one- and two-word signed numerators over 2^64
+and 2^128. The native owner checks the binding against the original
+chart and sends the rescaled point and coefficients to the same
+cubic continuation.
+
+Twelve independent affine point and canonical polynomial checks
+pass at 60, 80 and 100 digits under UBSan. The checked image
+refuses a changed numerator and then reuses the owner for the
+valid chart. It recovers the known 80-digit stage-two split with
+the same factor and 7,843 charged actions.
+
+Six fixed four-curve batches on balanced moduli compare the
+scaled and unscaled charts with identical points up to scaling,
+terminal outcomes and work. Each input has three counterbalanced
+pairs. Median paired CPU falls 3.3–3.4% at 60 digits, 2.9–3.6%
+at 80 and 3.2–3.7% at 100. Seventeen of 18 pairs favor the
+scaled chart. The scope includes native plan and owner setup,
+curve conversion, both stages and cleanup. The controller uses
+35.467 wall and 34.126 child CPU seconds, with 173,391,872 B
+peak child RSS. Thermal readings were unavailable. See
+`hessian-dyadic-ecm-r1` in the local B4c receipts.
+
 ### Same-curve Edwards coordinate comparison
 
 `same-edwards-r2` uses the same published JKL rows, exact prime powers
@@ -1690,6 +1745,33 @@ eight pairs, with a 22 ms regression on the B4c p13 case. The controller
 uses 8.189 wall and 16.345 aggregate child CPU seconds. The result
 prices the 54-digit admission after preprocessing and leaves the best
 nonzero allowance and the 79-digit allowance open.
+
+### Positive ECM allowances on 54-digit children
+
+Six fresh 100-digit parents with 54-digit children compare zero,
+25,000, 100,000 and full relative ECM work allowances on
+`72d2bf50`. The two small B4c caps both retain the first-tier
+splits on the p12 and one p13 child. The 25,000 cap saves 38
+and 26 ms of wall time compared with immediate SIQS on those
+two inputs. On the other four it adds 36–45 ms before SIQS.
+The 100,000 cap finds the same two factors and adds 50–62 ms
+on the four misses. The two early splits occur on ordinary
+curves nine and eight at B1=200.
+
+Both small B4a caps hand off on all six inputs before native
+curve work and add 48–65 ms relative to immediate SIQS. A
+targeted trace on the p13 miss finds a 212,722-unit build
+admission reservation at the refusal. On that input a
+750,000 cap passes image admission and refuses the 37,376-unit
+program registration before a native curve. These caps price
+B4a admission overhead on this build.
+
+All 48 calls reconstruct exactly with no resource stop, and
+matched SIQS calls use the same recipe, seed, binary and thread
+count. The controller uses 16.289 wall and 25.187 aggregate
+child CPU seconds, with 110,313,472 B peak child RSS. Thermal
+readings were unavailable. See `fifty-four-child-work-r1` and
+`fifty-four-pretest-refusal-r2` in the local B4c receipts.
 
 ## B4c F3 option and radix-four screens
 

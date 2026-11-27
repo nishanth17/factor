@@ -56,6 +56,9 @@ on a smaller 80-digit p25 panel. The [deep family screen](benchmarks/RESULTS.md#
 compares ten recipes at two stage-one depths on fresh 100-digit p30 inputs.
 The [gap portfolio screen](benchmarks/RESULTS.md#80-digit-p30-and-100-digit-p25-portfolio-screen)
 prices all ten recipes at 80-digit p30 and 100-digit p25.
+A [fresh p25 comparison](benchmarks/RESULTS.md#fresh-100-digit-p25-recipes-at-comparable-cpu-cost)
+uses independently priced family quotas. A [scaled Hessian chart](benchmarks/RESULTS.md#short-coefficients-for-translated-hessian-curves)
+passes full native curve checks in a benchmark image.
 The [F3 options and radix-four screen](benchmarks/RESULTS.md#b4c-f3-option-and-radix-four-screens)
 establishes exactness and identifies two improvement candidates for
 independent confirmation.
