@@ -27,6 +27,7 @@ below record decisions in their dated scope; later entries may supersede routes.
   plan, with the same stage-one and stage-two work boundaries.
 - Accept caller-supplied translated cubic curves in polynomial ECM builds,
   with checked setup, native PRAC and Dickson continuation.
+- Use integrated ARM64 products for eligible translated PRAC chains.
 - Add explicit scalar Suyama-11 quotient, GKL4 quotient, and Cd tiers with
   native curve setup and duplicate-history reconstruction on resume.
 - Run explicit F2 tiers on pthread lanes with one ordered curve source

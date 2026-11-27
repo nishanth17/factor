@@ -1055,6 +1055,24 @@ The controller uses 38.285 wall and 228.275 child CPU seconds,
 with no thermal warnings. This is a two-input replay of an
 isolated image. See `hessian-relaxed-arm64-r1` in the local receipts.
 
+On six disjoint balanced semiprimes, freeze six curves per modulus
+and measure complete native calls, including chart preparation,
+plan creation and cleanup. Each paired miss preserves the affine
+stage-one result, paid curve actions and F3 work. Times are the CPU
+ranges over the two inputs at each width.
+
+| Width | Canonical products | ARM64 products |
+| ---: | ---: | ---: |
+| 60 digits | 0.292–0.295 s | 0.184–0.186 s |
+| 80 digits | 0.596–0.601 s | 0.464–0.466 s |
+| 100 digits | 1.438–1.443 s | 1.005–1.008 s |
+
+The confirmed arithmetic is available in the opt-in ARM64 polynomial
+image. UBSan checks compare packed PRAC with a canonical ladder on
+both sides of the exact radix cutoff for each supported limb width.
+Controller cost for the twelve fresh calls is 10.314 wall and 10.193
+child CPU seconds. See `hessian-arm64-fresh-r1` in the local receipts.
+
 ### Deep family screen at 100 digits
 
 On committed `72d2bf50`, two fresh 100-digit composites with 30-digit

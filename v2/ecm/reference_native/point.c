@@ -101,45 +101,45 @@ POINT_INLINE void ladder_step(ref_point *twice, ref_point *total,
 #ifdef REF_WITH_POLYNOMIAL
 POINT_INLINE void translated_double(ref_point *out, const ref_point *point,
                                      const ref_translated_curve *curve,
-                                     const ref_modulus *mod)
+                                     const ref_modulus *mod, bool relaxed)
 {
     ref_residue xx, xz, beta_zz, alpha_xz, delta;
-    ref_square(&xx, &point->x, mod);
-    ref_square(&beta_zz, &point->z, mod);
-    ref_mul(&xz, &point->x, &point->z, mod);
-    ref_mul(&beta_zz, &beta_zz, &curve->beta, mod);
-    ref_mul(&alpha_xz, &xz, &curve->alpha, mod);
-    ref_sub(&delta, &xx, &beta_zz, mod);
-    ref_add(&alpha_xz, &alpha_xz, &xx, mod);
-    ref_add(&alpha_xz, &alpha_xz, &beta_zz, mod);
-    ref_add(&xz, &xz, &xz, mod);
-    ref_add(&xz, &xz, &xz, mod);
+    prac_square(&xx, &point->x, mod, relaxed);
+    prac_square(&beta_zz, &point->z, mod, relaxed);
+    prac_mul(&xz, &point->x, &point->z, mod, relaxed);
+    prac_mul(&beta_zz, &beta_zz, &curve->beta, mod, relaxed);
+    prac_mul(&alpha_xz, &xz, &curve->alpha, mod, relaxed);
+    prac_sub(&delta, &xx, &beta_zz, mod, relaxed);
+    prac_add(&alpha_xz, &alpha_xz, &xx, mod, relaxed);
+    prac_add(&alpha_xz, &alpha_xz, &beta_zz, mod, relaxed);
+    prac_add(&xz, &xz, &xz, mod, relaxed);
+    prac_add(&xz, &xz, &xz, mod, relaxed);
 
     /* The tangent law gives x(2P) = (x²-beta)² / (4*x*(x²+alpha*x+beta)). */
-    ref_square(&out->x, &delta, mod);
-    ref_mul(&out->z, &xz, &alpha_xz, mod);
+    prac_square(&out->x, &delta, mod, relaxed);
+    prac_mul(&out->z, &xz, &alpha_xz, mod, relaxed);
 }
 
 POINT_INLINE void translated_add(ref_point *out, const ref_point *p,
                                   const ref_point *q, const ref_point *difference,
                                   const ref_translated_curve *curve,
-                                  const ref_modulus *mod)
+                                  const ref_modulus *mod, bool relaxed)
 {
     ref_residue xx, zz, xz, zx;
-    ref_mul(&xx, &p->x, &q->x, mod);
-    ref_mul(&zz, &p->z, &q->z, mod);
-    ref_mul(&xz, &p->x, &q->z, mod);
-    ref_mul(&zx, &p->z, &q->x, mod);
-    ref_mul(&zz, &zz, &curve->beta, mod);
-    ref_sub(&xx, &xx, &zz, mod);
-    ref_sub(&xz, &xz, &zx, mod);
-    ref_square(&xx, &xx, mod);
-    ref_square(&xz, &xz, mod);
+    prac_mul(&xx, &p->x, &q->x, mod, relaxed);
+    prac_mul(&zz, &p->z, &q->z, mod, relaxed);
+    prac_mul(&xz, &p->x, &q->z, mod, relaxed);
+    prac_mul(&zx, &p->z, &q->x, mod, relaxed);
+    prac_mul(&zz, &zz, &curve->beta, mod, relaxed);
+    prac_sub(&xx, &xx, &zz, mod, relaxed);
+    prac_sub(&xz, &xz, &zx, mod, relaxed);
+    prac_square(&xx, &xx, mod, relaxed);
+    prac_square(&xz, &xz, mod, relaxed);
 
     /* x(P+Q)x(P-Q) = (x(P)x(Q)-beta)²/(x(P)-x(Q))².
      * Consume the difference before publishing either coordinate. */
-    ref_mul(&xx, &xx, &difference->z, mod);
-    ref_mul(&out->z, &xz, &difference->x, mod);
+    prac_mul(&xx, &xx, &difference->z, mod, relaxed);
+    prac_mul(&out->z, &xz, &difference->x, mod, relaxed);
     memcpy(out->x.limb, xx.limb, (size_t)mod->size * sizeof(mp_limb_t));
 }
 #endif
@@ -152,7 +152,7 @@ POINT_INLINE void chain_double(ref_point *out, const ref_point *point,
 {
 #ifdef REF_WITH_POLYNOMIAL
     if (translated) {
-        translated_double(out, point, curve, mod);
+        translated_double(out, point, curve, mod, relaxed);
         return;
     }
 #else
@@ -167,7 +167,7 @@ POINT_INLINE void chain_add(ref_point *out, const ref_point *p, const ref_point 
 {
 #ifdef REF_WITH_POLYNOMIAL
     if (translated) {
-        translated_add(out, p, q, difference, curve, mod);
+        translated_add(out, p, q, difference, curve, mod, relaxed);
         return;
     }
 #else
@@ -183,8 +183,8 @@ POINT_INLINE void chain_step(ref_point *twice, ref_point *total,
 {
 #ifdef REF_WITH_POLYNOMIAL
     if (translated) {
-        translated_add(total, twice, total, difference, curve, mod);
-        translated_double(twice, twice, curve, mod);
+        translated_add(total, twice, total, difference, curve, mod, relaxed);
+        translated_double(twice, twice, curve, mod, relaxed);
         return;
     }
 #else
@@ -353,6 +353,15 @@ bool ref_translated_prac_packed(ref_point *out, const ref_point *point,
                                 const ref_modulus *mod)
 {
     if (!usable_difference(point, mod, false)) return false;
+#ifdef REF_ARM64_PRAC
+    /* Doubling forms 4*XZ below 8N and a sum of three products below 6N.
+     * With N < R/64 their product is below R*N, so REDC returns a value
+     * below 2N. Both differential subtractions use operands below 2N. */
+    if (mod->size >= 4 && mod->size <= 6 &&
+        mod->n.limb[mod->size - 1] < (UINT64_C(1) << 58)) {
+        return prac_multiply(out, point, programs, first, count, curve, mod, true, true, true);
+    }
+#endif
     return prac_multiply(out, point, programs, first, count, curve, mod, false, true, true);
 }
 #endif

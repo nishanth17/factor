@@ -119,6 +119,11 @@ projective coordinates and the two discriminant factors separately.
 stage-one boundary. F3 lifts the supplied x-coordinate and uses the
 same polynomial and recovery owner for the continuation.
 
+With `--prac-arm64`, translated PRAC uses the integrated products for
+four- to six-limb moduli satisfying `N < R/64`, where `R = 2^(64*limbs)`.
+Other translated curves use canonical products. Point coordinates leave
+each chain in canonical form.
+
 This interface is scalar and uses the same borrowing, cancellation,
 attempt accounting and suffix rules as the Montgomery source. The
 caller supplies the chart and its point provenance. Hessian catalogue

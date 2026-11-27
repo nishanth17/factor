@@ -1116,6 +1116,70 @@ static ref_source_status translated_curve(void *opaque, size_t index,
     return REF_SOURCE_CURVE;
 }
 
+static void test_translated_prac_headroom(void)
+{
+    mpz_t limit, n, value;
+    mpz_inits(limit, n, value, NULL);
+    gmp_randstate_t rng;
+    gmp_randinit_default(rng);
+    gmp_randseed_ui(rng, 74987);
+
+    for (unsigned limbs = 4; limbs <= 6; ++limbs) {
+        mpz_set_ui(limit, 0);
+        mpz_setbit(limit, limbs * GMP_NUMB_BITS - 6);
+        for (unsigned above_limit = 0; above_limit < 2; ++above_limit) {
+            if (above_limit) {
+                mpz_nextprime(n, limit);
+            } else {
+                mpz_sub_ui(n, limit, 1);
+                while (!mpz_probab_prime_p(n, 25)) mpz_sub_ui(n, n, 2);
+            }
+            ref_modulus mod;
+            assert(ref_modulus_init(&mod, n) && mod.size == limbs);
+            assert((mpz_cmp(n, limit) > 0) == above_limit);
+
+            unsigned checked = 0;
+            for (uint32_t j = 1; j <= 96; ++j) {
+                uint32_t scalar = (UINT32_C(2654435761) * j) | 1;
+                unsigned char program[REF_PRAC_MAX], packed[(REF_PRAC_MAX + 2) / 2] = {0};
+                unsigned length = ref_prac_compile(scalar, 0, program);
+                if (!length) continue;
+
+                /* Start on the high nibble to exercise an unaligned plan offset. */
+                for (unsigned k = 0; k < length; ++k) {
+                    unsigned offset = k + 1;
+                    unsigned opcode = (program[k] & ~REF_PRAC_REVERSE) |
+                                      ((program[k] & REF_PRAC_REVERSE) >> 4);
+                    packed[offset / 2] |= (unsigned char)(opcode << (4 * (offset & 1)));
+                }
+                ref_point point;
+                ref_translated_curve curve;
+                ref_residue *values[] = {&point.x, &point.z, &curve.alpha, &curve.beta};
+                for (size_t k = 0; k < sizeof(values) / sizeof(*values); ++k) {
+                    mpz_urandomm(value, rng, n);
+                    assert(ref_encode(values[k], value, &mod));
+                }
+
+                ref_point expected, actual = point;
+                ref_translated_multiply(&expected, &point, scalar, &curve, &mod);
+                assert(ref_translated_prac_packed(&actual, &actual, packed, 1, length,
+                                                   &curve, &mod));
+                assert(mpn_cmp(actual.x.limb, mod.n.limb, limbs) < 0);
+                assert(mpn_cmp(actual.z.limb, mod.n.limb, limbs) < 0);
+                assert(!mpn_zero_p(actual.z.limb, limbs));
+                assert(!mpn_zero_p(expected.z.limb, limbs));
+                ref_mul(&expected.x, &expected.x, &actual.z, &mod);
+                ref_mul(&actual.x, &actual.x, &expected.z, &mod);
+                assert(mpn_cmp(expected.x.limb, actual.x.limb, limbs) == 0);
+                ++checked;
+            }
+            assert(checked > 70);
+        }
+    }
+    gmp_randclear(rng);
+    mpz_clears(limit, n, value, NULL);
+}
+
 static void test_translated_source(void)
 {
     ref_batch *batch = ref_batch_create_capacity(2);
@@ -1296,6 +1360,7 @@ int main(void)
     test_shared_rns_tables();
     test_rebound_wheel_geometry();
     test_dickson_continuation();
+    test_translated_prac_headroom();
     test_translated_source();
     test_wide_batch();
     test_wide_team_drains_a_polled_stop(false);
