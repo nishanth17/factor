@@ -13,7 +13,7 @@ The explicit root and smaller-child mode at `258d359d` passes
 its packaged native cases and allocation tests. Committed-only
 suite coverage includes a separate run of both DLP fixture tests
 with a checkout-local SIQS build.
-Committed-only `1cca8925` passes 2,160 tests with 41 optional skips,
+Committed-only `2ef5d5c2` passes 2,160 tests with 41 optional skips,
 along with native builds, C arithmetic under UBSan, lint and 328
 benchmark imports.
 The opt-in polynomial image reuses the Factor F3 continuation with
@@ -35,7 +35,9 @@ The explicit RNS codec uses exact binary and mixed-radix transforms for
 eligible symmetric and asymmetric products and shares retained baby-tree storage. It also admits narrowly
 padded binary periods at the established RNS boundaries.
 An explicit Dickson cubic continuation uses native affine
-finite differences. Explicit short-image routing covers fresh 46–49-digit
+finite differences and
+[shares point doubles within each seed](benchmarks/RESULTS.md#shared-affine-doubles-in-dickson-seed-setup).
+Explicit short-image routing covers fresh 46–49-digit
 and 61-digit children. The explicit 53/78-digit route completed the
 original 80-digit input whose existing route left a 78-digit cofactor.
 The expanded child route completed natural 100-digit inputs that left
@@ -70,6 +72,8 @@ automatic B4a, and immediate SIQS. Polynomial pthread teams
 accept the same translated C source and preserve ordered setup.
 The [matched four-worker family panel](benchmarks/RESULTS.md#four-worker-hessian-and-suyama-on-fresh-80-digit-p25-inputs)
 measures complete p25 calls against GMP-ECM and immediate SIQS.
+The [matched Hessian allowance trial](benchmarks/RESULTS.md#three-and-five-hessian-waves-before-native-siqs-at-80-digits)
+finds three complete splits in the final two native waves on six fresh roots.
 Fresh CPU and heap captures locate most active lane work in
 the polynomial continuation and verify release after drain.
 The in-tree [explicit F2 feature](ecm/native/README.md#explicit-f2-curve-packages)
@@ -84,6 +88,9 @@ The ordinary stage-one export also reaches the
 [standalone native F3 owner](ecm/polynomial_native/README.md#standalone-continuation).
 The [family coverage matrix](benchmarks/RESULTS.md#family-and-representation-coverage)
 tracks work by both modulus and smaller-factor width.
+The [90-digit scalar screen](benchmarks/RESULTS.md#broad-scalar-family-screen-at-90-digits)
+prices all ten recipes on p20, p25 and p30. Its p20 splits
+select candidates for complete calls through native SIQS.
 The [shared family portfolio screen](benchmarks/RESULTS.md#b4c-family-feasibility-against-gmp-ecm)
 covers all current family representatives on 60/80-digit failed ECM
 searches followed by native SIQS. The [family bounds trials](benchmarks/RESULTS.md#per-family-stage-one-and-stage-two-bounds)

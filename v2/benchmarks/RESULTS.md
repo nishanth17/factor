@@ -794,21 +794,27 @@ three.
 | --- | --- | --- | --- |
 | 60 digits | Bounds screen and held-out complete Factor calls | Broad end-to-end screen against immediate native SIQS | Balanced fixed-work misses and SIQS controls |
 | 70 digits | Broad complete Factor screen and fresh comparable-CPU comparison | Broad screen and matched Suyama allowance checks | CPU-priced complete handoff screen against GMP-ECM, B4a and immediate native SIQS |
-| 80 digits | Bounds screen and held-out complete Factor calls | CPU-priced family screen, fresh selected complete calls and a fixed-stream worker replay | Broad complete Factor screen with native SIQS |
+| 80 digits | Bounds screen and held-out complete Factor calls | CPU-priced family screen, fresh selected complete calls, and matched four-worker Hessian allowances | Broad complete Factor screen with native SIQS |
+| 90 digits | Broad scalar ECM screen with verified hits | Broad scalar ECM miss costs | Broad scalar ECM miss costs |
 | 100 digits | Broad end-to-end screen with eligible incumbent controls | Broad complete Factor screen and fresh comparable-CPU comparison | Broad depth screen and selected complete Factor calls |
 
 The broad panels cover ordinary Suyama, Suyama-11 and GKL4
 quotients, Cd Kummer, batch parameter 2, batch-square, mapped
 JKL Edwards, translated JKL Hessian, and GMP-ECM 7.0.7. Mapped
 EECM 2-by-8 joins the deeper and gap panels. The coverage table
-counts family recipes using their named representations. The
-[matched stage-one comparison](#matched-jkl-edwards-representations-through-stage-one)
+counts family recipes using their named representations. At 100
+digits the bounded root calls can end with an unresolved cofactor.
+Selected smaller descendants have separate native SIQS evidence.
+The [matched stage-one comparison](#matched-jkl-edwards-representations-through-stage-one)
 holds the ordered JKL starts fixed for full-point twisted Edwards
 and mapped Montgomery PRAC at 60, 80 and 100 digits. The scaled
 Hessian chart has fixed-work evidence at those same widths.
-Representation and worker comparisons across the full matrix,
-independent recipe confirmation, and family screens at
-intermediate widths such as 90 digits remain open.
+An earlier matched JKL trial covers both ECM stages on three
+fixed starts at 60 and 80 digits. Broader comparisons through
+both stages, worker and allowance comparisons across the full
+matrix, and independent recipe confirmation remain open. Balanced
+misses, uniform preprocessing cases and off-size descendant
+handoffs have separate controls.
 
 ### Per-family stage-one and stage-two bounds
 
@@ -1190,6 +1196,37 @@ owned by the caller closure. The allocation capture costs about
 36% extra CPU on this fixed work. Controller cost is 9.544 wall
 and 22.611 child CPU seconds. See `hessian-team-profile-r1`.
 
+### Three and five Hessian waves before native SIQS at 80 digits
+
+The committed `2ef5d5c2` image runs three or five full waves
+of four Hessian curves at 80K/130M, wheel 30,030 and block
+2,160. The three-wave arm takes the first twelve starts from
+the same ordered twenty-curve stream. Six fresh inputs include
+four p25 cases, two per nonzero residue modulo three, and one
+p20 and one p30 guard. Native SIQS identity agrees wherever
+multiple policies reach it for the same input.
+
+| Policy | ECM splits, six inputs | Factor wall, six inputs | Factor CPU, six inputs | Factor wall, p25 inputs |
+| --- | ---: | ---: | ---: | ---: |
+| Immediate native SIQS | 0/6 | 42.721 s | 375.863 s | 28.619 s |
+| Twelve Hessian curves | 0/6 | 44.742 s | 385.330 s | 30.093 s |
+| Twenty Hessian curves | 3/6 | 25.470 s | 200.884 s | 16.442 s |
+
+Both p25 splits are in stage two at ranks 14 and 18, one in
+each residue class. The p20 guard splits in stage two at rank
+14. The five-wave miss costs 0.572–0.888 s in ECM versus
+0.331–0.365 s for the three-wave prefix on those same inputs.
+Each successful wave charges 15,686 discarded outer actions
+and 304,809,166–310,743,758 discarded polynomial units. This
+panel supports keeping the longer allowance in a disjoint
+comparison with GMP-ECM and the strongest alternative native
+recipes. The first receipt stops on a validator shape error
+after three valid calls. A revised validator reconstructs those
+outputs, carries their charges and measures the other fifteen
+cells once. Combined controller cost is 118.617 wall and
+967.613 child CPU seconds, with 335,806,464 B peak child RSS.
+See `hessian-p25-wave-budget-r1` and `hessian-p25-wave-budget-r2`.
+
 ### Shared affine doubles in Dickson seed setup
 
 Each Dickson seed needs ten scalar products of the same point.
@@ -1210,6 +1247,45 @@ oracles pass. A seed that doubles into two-torsion modulo 101
 still reports a factor of 101 at the same label. Controller cost
 is 25.712 wall and 24.659 child CPU seconds. See
 `f3-cubic-seed-powers-r1` in the local receipts.
+
+### Broad scalar family screen at 90 digits
+
+The `2ef5d5c2` image prices eight wide attempts per recipe at
+80K/13M for p20, 80K/130M for p25 and 250K/400M for p30.
+Two independent inputs per stratum cover both nonzero
+smaller-factor residues modulo three. Variable-base native
+recipes use cubic RNS, batch recipes use linear RNS and
+GMP-ECM uses automatic continuation at the requested bounds.
+The table reports verified splits and aggregate ECM CPU
+seconds per stratum, including cold owner setup and cleanup.
+
+| Recipe | p20 | p25 | p30 |
+| --- | ---: | ---: | ---: |
+| JKL Hessian translated | 2/2 at 0.387 s | 0/2 at 1.397 s | 0/2 at 2.997 s |
+| Batch-square | 2/2 at 0.459 s | 0/2 at 1.598 s | 0/2 at 3.574 s |
+| Ordinary Suyama | 2/2 at 0.498 s | 0/2 at 1.313 s | 0/2 at 2.668 s |
+| GMP-ECM 7.0.7 | 2/2 at 0.661 s | 0/2 at 1.797 s | 0/2 at 4.133 s |
+| Suyama-11 quotient | 1/2 at 0.474 s | 0/2 at 1.336 s | 0/2 at 2.690 s |
+| JKL Edwards mapped | 1/2 at 0.542 s | 0/2 at 1.250 s | 0/2 at 2.615 s |
+| Batch parameter 2 | 1/2 at 0.740 s | 0/2 at 1.644 s | 0/2 at 3.702 s |
+| Cd Kummer | 0/2 at 0.691 s | 0/2 at 1.335 s | 0/2 at 2.693 s |
+| GKL4 quotient | 0/2 at 0.694 s | 0/2 at 1.331 s | 0/2 at 2.705 s |
+| EECM 2-by-8 mapped | 0/2 at 0.620 s | 0/2 at 1.245 s | 0/2 at 2.623 s |
+
+All eleven splits are in stage two. Suyama and GMP-ECM split
+the same two inputs at identical ranks, four and seven.
+Hessian splits at ranks two and five, and batch-square at one
+and six. These results price p20 candidates for complete 90-digit
+calls, including native SIQS on misses. The p25 and p30 rows
+price misses at one depth each. The first revision encounters an
+obsolete catalogue bridge before timing. The second revision binds
+the current native entry points and passes the three affine and F3
+checks. Its catalogue workers resolve the results directory inside
+the archive checkout and fail before searching. The third revision
+revalidates the 42 settled results and measures the 18 remaining
+cells. The three receipts together charge 64.684 wall and 63.385
+child CPU seconds, with a peak child RSS of 101,400,576 B. See
+`family-regime-90-screen-r1` through `family-regime-90-screen-r3`.
 
 ### Deep family screen at 100 digits
 
@@ -1615,6 +1691,15 @@ these implementations. The comparison stops at the projective
 stage-one export. All 12 batches settle exactly. The controller
 charges 11.844 wall and 11.726 child CPU seconds with no thermal
 warning. Keep mapped PRAC as the current JKL stage-one route.
+
+The earlier `same-edwards-r2` prototype held three author starts
+fixed through both ECM stages at 80K/13M. One 60-digit stage-two
+hit and two 80-digit misses agree across mapped PRAC and full-point
+Lucas, precomputed-chain and window strategies. All stage-one
+points and F3 output hashes agree. Mapped per-curve CPU is
+0.043–0.057 s. The fastest full-point option in this trial,
+windowed stage one followed by F3, uses 0.514–0.741 s. The
+controller uses 15.876 wall and 15.070 child CPU seconds.
 
 A prototype supplies the same ordered Edwards starts through
 the native curve-source API. Affine and projective setup agree
