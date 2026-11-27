@@ -989,6 +989,72 @@ These are replays of two inputs and price topology only.
 All six calls reconstruct. Controller cost is 27.585 wall
 and 183.562 child CPU seconds.
 
+### Checked translated cubic source
+
+On committed `e14d5c99`, the polynomial image accepts canonical
+`(X, Z, alpha, beta)` curves for both ECM stages. Six assigned Hessian
+curves at 60, 80 and 100 digits match independent affine stage-one
+points and canonical F3 remainders. The C arithmetic suite also checks
+plan admission, pending setup, cancellation, malformed coefficients,
+nonunit recovery and reuse with an ordinary Montgomery curve.
+
+One 80-digit p25 hit and one miss each run twice per access mode.
+Both use the new checked source and the same ordered starts, bounds
+and native image. The batched call packs one tier up front.
+Every hit settles the same stage-two factor on curve six.
+Every miss pays fifteen curves and reaches the same native SIQS
+recipe, seed, image and worker count.
+
+| Case | Per-curve entries | Batched entries | Per-curve Factor wall | Batched Factor wall |
+| --- | ---: | ---: | ---: | ---: |
+| Stage-two hit | 6 | 1 | 0.757–0.767 s | 0.757–0.758 s |
+| Miss and SIQS | 15 | 1 | 7.880–8.022 s | 7.786–8.046 s |
+
+The miss spends 1.608–1.612 s in ECM across both modes.
+Outer ECM actions and polynomial work agree exactly. The batch
+prepares all fifteen charts up front, so the successful run charges
+nine additional preparations. The measured time ranges overlap.
+The controller uses 38.132 wall and 233.356 child CPU seconds.
+All eight timed calls reconstruct and report no thermal warnings.
+See `hessian-translated-source-complete-r1` in the local receipts.
+
+On the same fifteen-curve miss, a clean native call takes 1.514 s
+CPU. A one-second CPU sample and a separate allocation capture
+take 1.556 s and 1.644 s CPU on identical work. Of 768 sampled
+stacks, 333 are under translated PRAC and 426 under polynomial
+continuation. Within PRAC, GMP's limb multiply-add is the leaf
+in 171 samples. Within continuation, RNS products occur in 152
+stacks and cubic root generation in 75.
+
+Native allocator snapshots attribute about 6.87 MiB of retained
+memory to the continuation, including 3.83 MiB under polynomial
+tree construction. These are inclusive owner sizes. Both the
+polynomial storage and the native batch release on close. The
+PyPy heap grows by about 15 KiB between the ready and retained
+snapshots, with its CFFI result buffers owned by the caller frame.
+These observations prioritize the stage-one modular products.
+Controller cost is 8.968 wall and 8.336 child CPU seconds.
+See `hessian-translated-source-profile-r1` in the local receipts.
+
+An isolated ARM64 trial uses the existing integrated Montgomery
+products for translated PRAC at four to six limbs when the modulus
+is below one sixty-fourth of the Montgomery radix. The doubling formula's
+largest product uses residues below 8N and 6N, so reduction still
+produces a residue below 2N. Canonical coordinates cross the stage
+boundary. Six affine and polynomial oracles agree at 60, 80 and
+100 digits.
+
+In two counterbalanced repeats per arm on the same 80-digit
+hit and miss, the hit finishes in 0.615–0.616 s, versus
+0.747–0.754 s with canonical products. The miss spends
+1.264–1.283 s in ECM, versus 1.611–1.612 s. Its complete
+wall ranges overlap at 7.418–7.845 s and 7.771–7.866 s
+because native SIQS dominates. Both arms preserve factor rank,
+paid outer and polynomial work, and the actual fallback.
+The controller uses 38.285 wall and 228.275 child CPU seconds,
+with no thermal warnings. This is a two-input replay of an
+isolated image. See `hessian-relaxed-arm64-r1` in the local receipts.
+
 ### Deep family screen at 100 digits
 
 On committed `72d2bf50`, two fresh 100-digit composites with 30-digit

@@ -13,6 +13,9 @@ The explicit root and smaller-child mode at `258d359d` passes
 its packaged native cases and allocation tests. Committed-only
 suite coverage includes a separate run of both DLP fixture tests
 with a checkout-local SIQS build.
+Committed-only `e14d5c99` passes 2,160 tests with 41 optional skips
+in one run, along with native builds, C arithmetic under UBSan,
+lint and 328 benchmark imports.
 The opt-in polynomial image reuses the Factor F3 continuation with
 coalesced polling and a separate build identity. The
 [benchmark results](benchmarks/RESULTS.md) include the
@@ -54,7 +57,12 @@ calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
 prototype admits the checked F2 Hessian states. An isolated native
 Hessian x-only stage one now also passes exact affine and F3 controls
-with source-catalogue curves. The in-tree [explicit F2 feature](ecm/native/README.md#explicit-f2-curve-packages)
+with source-catalogue curves. The polynomial image now accepts
+[translated cubic C sources](ecm/reference_native/README.md#translated-cubic-source)
+with checked setup, PRAC and Dickson continuation. The
+[fixed-start Hessian replay](benchmarks/RESULTS.md#checked-translated-cubic-source)
+preserves factor rank and paid search work in complete 80-digit calls.
+The in-tree [explicit F2 feature](ecm/native/README.md#explicit-f2-curve-packages)
 includes the v4 Kummer and Edwards owners, v5 chain and differential
 owners, and checked stage-one exports. The [native C entry point](ecm/reference_native/ecm.h)
 accepts mapped Montgomery starting points for the regular ladder or PRAC plan.

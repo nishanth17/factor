@@ -90,6 +90,12 @@ and resume. The checked F2 adapter can construct it through
 `curve_state.make_continuation`. The original P and G reference
 implementations remain available through the same adapter.
 
+C callers can use `f3_begin_translated_cubic` for a supplied stage-one
+point on `y² = x(x² + alpha*x + beta)`. This starts the degree-three
+continuation from canonical `X, Z, alpha, beta` fields. The
+[reference ECM C source](../reference_native/README.md#translated-cubic-source)
+also executes stage one on this chart.
+
 ## Algorithm source map
 
 | Source | Algorithm |
