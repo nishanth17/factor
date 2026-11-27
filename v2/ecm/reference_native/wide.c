@@ -25,6 +25,9 @@ static void export_fixed(unsigned char *bytes, size_t width, mpz_srcptr value)
     mpz_export(bytes + width - count, NULL, 1, 1, 1, 0, value);
 }
 
+/* Cross the stage boundary with canonical X, Z and a24. The polynomial
+ * owner can reuse buffers for later curves on the same modulus without
+ * sharing mutable point or transform state across worker lanes. */
 ref_status ref_wide_begin(ref_batch *batch)
 {
     const ref_plan *plan = batch->plan;

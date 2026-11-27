@@ -125,3 +125,18 @@ module forwards to the recipe builder; historical experimental flags error.
 Resource observation uses 2 ms waits plus cooperative setup/native-operation
 overshoot; this is not a hard real-time deadline. No factoring work occurs in
 an external reference process.
+
+## Algorithm source map
+
+| Source | Algorithm |
+| --- | --- |
+| [setup.c](../native/siqs/setup.c) | Knuth–Schroeppel multiplier scoring, factor-base selection and Tonelli–Shanks roots. |
+| [polynomial.c](../native/siqs/polynomial.c) | Choose a smooth leading coefficient. Combine roots with CRT and traverse their signs in Gray order, updating roots by modular translations. |
+| [sieve.c](../native/siqs/sieve.c), [large_recovery.h](../native/siqs/large_recovery.h) | Logarithmic root marking, compressed buckets for sparse hits, and exact candidate recovery. |
+| [cofactor.c](../native/siqs/cofactor.c), [word_ecm_plan.py](../native/word_ecm_plan.py) | Word-size primality certificates, Brent rho, and generated small-cofactor ECM plans with verified prime-power and wheel coverage. |
+| [relations.c](../native/siqs/relations.c) | Build full relations from large-prime cycles, retaining original factor exponents and the square corrections. |
+| [matrix_cached.c](../native/siqs/matrix_cached.c), [lanczos/solver.c](../native/siqs/lanczos/solver.c) | Cached dense elimination and sparse homogeneous block Lanczos over GF(2). Both produce masks over the original relation order. |
+| [postprocess.c](../native/siqs/postprocess.c), [team.c](../native/siqs/team.c) | Native family collection, exact dependency verification, square reconstruction and factor extraction. |
+
+See the [quadratic sieve overview](../README.md#techniques) for the SIQS and
+double-large-prime references.

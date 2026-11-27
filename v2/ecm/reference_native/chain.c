@@ -85,6 +85,9 @@ static unsigned compile(uint32_t scalar, uint32_t split,
     return d == 1 && cost < limit ? (cost << 8) | count : 0;
 }
 
+/* Montgomery PRAC tries several two-scalar splits and bounds the
+ * winning reduction chain against a binary ladder estimate. The
+ * plan contains only exact integer instructions. */
 unsigned ref_prac_compile(uint32_t scalar, uint32_t prime,
                           unsigned char output[REF_PRAC_MAX])
 {

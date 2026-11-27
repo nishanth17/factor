@@ -26,6 +26,8 @@ CURVE_FAMILIES = ("suyama", "batch-square", "batch-2")
 STAGE_ONE_PROGRAMS = ("prime-powers", "batch-ladder", "prac")
 MAX_CURVES = 4096
 MAX_WORKERS = 16
+# A durable checkpoint advances only across completed curves. The native
+# owner can reconstruct plans and resume the unprocessed sigma suffix.
 CHECKPOINT_VERSION = "reference-ecm-scalar-v1"
 CDEF = """
 typedef struct ref_plan ref_plan;

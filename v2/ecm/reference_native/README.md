@@ -95,6 +95,16 @@ admitted primes individually.
 Denominator checks can expose additional proper divisors, and recoverable
 exceptional coordinates can change the stage that first exposes a split.
 
+## Algorithm source map
+
+| Source | Algorithm |
+| --- | --- |
+| [curve.c](curve.c), [auxiliary.c](auxiliary.c) | Suyama and fixed-base curve setup. Batch parameter 2 walks an auxiliary short Weierstrass curve in Jacobian coordinates. The paired continuation combines baby and giant points and checks product GCDs. |
+| [plan.c](plan.c), [chain.c](chain.c), [point.c](point.c) | Prime-power plans encode the stage-one LCM. Montgomery PRAC chooses differential chains and the x-only ladder supplies the fallback and recovery path. |
+| [residue.c](residue.c), [reduction.h](reduction.h), [prac_residue.h](prac_residue.h) | Montgomery limb reduction. The PRAC kernel uses redundant residues where the modulus leaves enough word headroom. |
+| [batch.c](batch.c), [team.c](team.c), [owner.py](owner.py) | Each native worker owns modulus-dependent scratch. The controller charges every lane and publishes complete curves in assignment order. |
+| [wide.c](wide.c) | Export the checked stage-one point to the F3 product-tree continuation. |
+
 ## Polynomial continuation
 
 Build the separate continuation image with `--polynomial` and select it with

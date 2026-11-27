@@ -16,6 +16,8 @@ typedef struct {
     uint32_t group, hit;
 } nqs_large_cursor;
 
+/* Intersect the sparse hit stream with the candidate bitmap. The
+ * bounded queue stages positive matches before GMP division. */
 static __attribute__((noinline)) int queue_large_hits(
     nqs_worker *w, nqs_large_cursor *restrict cursor,
     uint32_t *restrict pending, uint32_t *restrict length) {

@@ -12,6 +12,8 @@ const char *ref_gmp_version(void)
     return gmp_version;
 }
 
+/* Import the unsigned modulus once at the foreign-function boundary.
+ * The stepper keeps residues in its native Montgomery representation. */
 int ref_batch_begin_bytes(ref_batch *batch, const ref_plan *plan,
                           const unsigned char *n, size_t nbytes,
                           const uint64_t *sigmas, size_t count)

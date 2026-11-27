@@ -154,6 +154,9 @@ static uint32_t vertex(nqs_context *ctx, uint64_t prime) {
     return i;
 }
 
+/* Union-find answers whether two large primes are already connected.
+ * The separate tree edges preserve the original partial relations
+ * needed to recover a cycle. */
 static uint32_t component(nqs_context *ctx, uint32_t v) {
     uint32_t root = v;
     while (ctx->vertices[root].component != root) root = ctx->vertices[root].component;
@@ -210,6 +213,9 @@ static int verified(nqs_worker *w, const mpz_t u, uint32_t sign,
     return mpz_divisible_p(w->check, w->ctx->n);
 }
 
+/* In the Lenstra-Manasse double-large-prime method, a new edge that
+ * closes a cycle makes every large-prime exponent even. Recover the
+ * tree path and carry its square correction into the verified row. */
 static int row(nqs_worker *w, uint32_t a, uint32_t b, uint32_t edge) {
     nqs_context *ctx = w->ctx;
     uint64_t stamp = ++ctx->cycle_stamp;

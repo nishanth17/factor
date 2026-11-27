@@ -52,6 +52,9 @@ static void must(int error)
     }
 }
 
+/* Persistent pthreads run disjoint curves using one shared immutable
+ * plan. A generation publishes private lane outcomes to the owner,
+ * which settles the completed assignment prefix in order. */
 static void *lane_main(void *argument)
 {
     ref_lane *lane = argument;

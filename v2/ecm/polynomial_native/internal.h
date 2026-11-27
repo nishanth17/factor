@@ -42,6 +42,9 @@ enum {
     C_COUNT
 };
 
+/* Truncated products, transposed evaluation and normalization share
+ * owner-local scratch. The published H and giant cursor advance only
+ * at a completed block boundary. */
 struct f3_context {
     mpz_t n, factor, coefficient_square;
     size_t width;

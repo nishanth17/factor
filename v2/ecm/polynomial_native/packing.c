@@ -277,6 +277,9 @@ static int digits(f3_context *c, f3_poly *out, const mpz_t value,
     return digit_window(c, out, value, slot, count, 0, count);
 }
 
+/* Two-point Kronecker substitution evaluates the inputs at opposite
+ * integer bases. The sum and difference of the two products separate
+ * even and odd coefficients before any modular reduction. */
 static int parity(f3_context *c, mpz_t even, mpz_t odd,
                     const f3_poly *a, const f3_poly *b, size_t slot)
 {
@@ -306,6 +309,9 @@ done:
     return c->error;
 }
 
+/* Reciprocal Kronecker substitution packs coefficients tightly in both
+ * directions. Carries in the forward and reversed products reveal the
+ * two halves of each coefficient. */
 static int recover(f3_context *c, f3_poly *out, const mpz_t forward,
                      const mpz_t reverse, size_t slot, size_t count)
 {
@@ -342,6 +348,10 @@ done:
     return c->error;
 }
 
+/* Large products use exact NTT convolution where the requested window
+ * admits a shorter cyclic period. Other windows use Kronecker packing
+ * and GMP multiplication. The slot bound prevents an ordinary packed
+ * product from carrying into a neighboring coefficient. */
 static int f3_packed_body(f3_context *c, f3_poly *out, const f3_poly *a,
                const f3_poly *b, size_t start, size_t stop)
 {

@@ -91,6 +91,7 @@ static uint64_t power(uint64_t a, uint64_t b, const reducer *mod) {
     return r;
 }
 
+/* Deterministic Miller-Rabin on the full unsigned 64-bit domain. */
 int nqs_prime64(uint64_t n) {
     /* This seven-base Miller-Rabin set is deterministic throughout u64. */
     static const uint64_t bases[] = {2, 325, 9375, 28178, 450775, 9780504, 1795265022};
@@ -153,8 +154,9 @@ static uint64_t split(uint64_t n, uint64_t *random, const _Atomic unsigned *stop
     if (!(n & 1)) return 2;
     reducer mod = reduction(n, allow_montgomery);
     uint64_t total = 0;
-    /* Bounded Brent rho is a starting native splitter. SQUFOF/tiny ECM and
-     * batched cofactorization remain reference techniques to investigate. */
+    /* Brent rho doubles its search interval and uses one GCD per
+     * product of differences. Replay individual differences if a
+     * product saturates. This is also the word ECM fallback. */
     for (uint32_t attempt = 0; attempt < 4; ++attempt) {
         uint64_t y = nqs_random(random) % (n - 1) + 1;
         uint64_t c = nqs_random(random) % (n - 1) + 1;

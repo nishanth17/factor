@@ -23,6 +23,8 @@ typedef enum {
     REF_SUYAMA, REF_BATCH_SQUARE, REF_BATCH_2,
 } ref_curve_family;
 
+/* The prime-power schedule, PRAC program and continuation geometry
+ * are modulus-independent and can be shared by every worker lane. */
 struct ref_plan {
     ref_prime_power *one;
     unsigned char *chains;

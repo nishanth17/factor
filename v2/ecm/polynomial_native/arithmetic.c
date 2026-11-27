@@ -254,6 +254,9 @@ static int clipped_piece(f3_context *c, f3_poly *out,
     return clipped(c, out, a, b, (size_t)first, (size_t)last);
 }
 
+/* Karatsuba decomposes the result into low, high and cross terms. The
+ * clipped version recurses only on ranges whose shifted contributions
+ * can intersect the requested coefficient window. */
 static int clipped(f3_context *c, f3_poly *out,
                     const f3_poly *a, const f3_poly *b,
                     size_t start, size_t stop)
@@ -324,6 +327,9 @@ done:
     return c->error;
 }
 
+/* Newton iteration g <- g*(2-a*g) doubles the valid prefix of the
+ * reciprocal. Unit constant coefficient one permits the iteration
+ * over Z/nZ even when n is composite. */
 static int f3_inverse_body(f3_context *c, f3_poly *out, const f3_poly *a, size_t length)
 {
     size_t mark = c->scratch.used, precision = 1, previous, count, i, size;
@@ -379,6 +385,9 @@ done:
     return c->error;
 }
 
+/* Reverse the monic divisor and dividend to compute a quotient prefix
+ * using a truncated reciprocal. Multiplying back only the required
+ * low window yields the remainder without general inversions. */
 static int f3_remainder_body(f3_context *c, f3_poly *out, const f3_poly *a,
                   const f3_poly *monic, const f3_poly *inverse)
 {

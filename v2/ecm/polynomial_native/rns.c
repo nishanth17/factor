@@ -33,8 +33,9 @@ typedef struct {
     multiplier inverse_length[RNS_SIZE_COUNT];
 } transform;
 
-/* For a word x and p<2^62, the estimated quotient trails by at most one.
- * Its low-word remainder therefore denotes the whole result in [0,2p). */
+/* Shoup multiplication uses the high word of x times the scaled twiddle
+ * to estimate the quotient. For p < 2^62 this trails by at most one,
+ * leaving the remainder in [0,2p) between butterfly passes. */
 static inline uint64_t multiply_constant(uint64_t x, multiplier y, uint64_t prime)
 {
     uint64_t quotient = (double_word)x * y.scaled >> 64;
@@ -112,11 +113,12 @@ static int initialize(f3_context *c, transform *plan, uint64_t prime,
     return F3_OK;
 }
 
+/* The radix-2 Cooley-Tukey forward transform uses decimation in
+ * frequency. Its paired inverse consumes the same bit-reversed
+ * frequency order, so pointwise multiplication needs no permutation. */
 static void forward(uint64_t *values, size_t length, const transform *plan)
 {
     uint64_t prime = plan->prime, twice = 2 * prime;
-    /* Decimation in frequency leaves coefficients in bit-reversed order.
-     * The inverse uses the complementary ordering. */
     for (size_t size = length; size > 1; size /= 2) {
         size_t stride = plan->length / size, half = size / 2;
         for (size_t start = 0; start < length; start += size) {
@@ -201,6 +203,9 @@ static void radix_three(uint64_t *values, size_t row, const transform *plan,
     }
 }
 
+/* Good-Thomas uses CRT on the indices here. The coprime factors 3
+ * and row give a product-group layout and remove the twiddle factors
+ * between the radix-three and binary passes. */
 static size_t mixed_index(size_t coefficient, size_t row)
 {
     /* Input coordinates are the two residue classes. Output frequencies
@@ -465,6 +470,9 @@ int f3_rns_monic(f3_context *c, f3_poly *out, const f3_poly *a,
     return F3_OK;
 }
 
+/* Project coefficients into several word-prime fields, convolve within
+ * each field, then reconstruct only the requested coefficients via CRT.
+ * This coefficient CRT is separate from the Good-Thomas index mapping. */
 int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
                   const f3_poly *b, size_t start, size_t stop, size_t length)
 {

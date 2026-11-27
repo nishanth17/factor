@@ -1,5 +1,6 @@
 /* Word-sized realization of Factor's existing ECM setup and X:Z formulas.
- * Included by cofactor.c to share its original exact modular arithmetic. */
+ * Generated plans encode exact stage-one prime powers and paired
+ * wheel-60 tests. The checker can verify coverage at every bound. */
 #if NQS_GENERATED_WORD_ECM
 #include "generated_ecm_plans.h"
 

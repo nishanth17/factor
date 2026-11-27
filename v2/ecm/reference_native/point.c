@@ -14,6 +14,9 @@ static void point_copy(ref_point *out, const ref_point *p, const ref_modulus *mo
     memcpy(out->z.limb, p->z.limb, bytes);
 }
 
+/* Montgomery X:Z doubling uses the squares of X+Z and X-Z.
+ * Their difference gives 4*X*Z without multiplying X by Z. The
+ * fixed-base dyadic coefficient also has a specialized product. */
 POINT_INLINE void double_components(ref_point *out, ref_residue *sum,
                                     ref_residue *difference, const ref_a24 *a24,
                                     const ref_modulus *mod, bool relaxed)
@@ -115,6 +118,9 @@ static void swap_slots(ref_point **first, ref_point **second)
     *second = temporary;
 }
 
+/* Interpret the two-scalar PRAC reduction using differential additions.
+ * A and B may swap without changing the stored X:Z of their difference
+ * because the x-coordinate has the same value for P and -P. */
 POINT_INLINE bool prac_multiply(ref_point *out, const ref_point *point,
                                 const unsigned char *codes, size_t first, size_t count,
                                 const ref_a24 *a24, const ref_modulus *mod,

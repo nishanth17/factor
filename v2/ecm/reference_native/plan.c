@@ -23,6 +23,8 @@ static uint32_t continuation_record(uint32_t prime, uint32_t b1, uint32_t b2,
     return prime;
 }
 
+/* Sieve prime powers once for the stage-one LCM. Store only the
+ * stage-two prime tests after deduplicating valid wheel reflections. */
 ref_plan *ref_plan_create_paired(uint32_t b1, uint32_t b2, uint32_t wheel)
 {
     if (b1 < 2 || b2 < b1 || b2 > REF_MAX_B2 ||

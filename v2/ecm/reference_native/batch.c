@@ -81,6 +81,8 @@ uint64_t ref_batch_wide_work(const ref_batch *batch)
 }
 #endif
 
+/* A batch borrows an immutable plan and owns the modulus-specific
+ * scratch. Curve boundaries are the durable unit of progress. */
 int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
                     const uint64_t *sigmas, size_t count)
 {

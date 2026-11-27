@@ -11,6 +11,9 @@
  * columns. Identity lifting keeps every dependency in extraction coordinates.
  * The little-endian representation is an admission boundary, never a Python
  * transformation. The solver copies it before this scratch is released. */
+/* Represent each relation as a sparse column of exponent parities.
+ * The sign is one more constraint. Keep the original relation order
+ * so a dependency mask can directly select its exact records. */
 static int parity_columns(const nqs_context *ctx, unsigned char *out, size_t bytes) {
     size_t words = ((size_t)ctx->base.count + 64) / 64;
     if (!out || !ctx->row_count || ctx->row_count > 65536

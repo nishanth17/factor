@@ -146,6 +146,8 @@ def select_recipe(n, *, threads=10, seed=104729):
         raise ValueError(
             "packaged native SIQS supports 60, 70, 80 or 90 decimal digits"
         )
+    # The measured recipe chooses factor-base and sieve geometry by
+    # decimal width. A separate image binds the selected kernels.
     initial = NativeSIQSConfig.for_input(n)
     size = initial.factor_base_size
     if digits == 60:

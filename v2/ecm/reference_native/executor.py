@@ -203,6 +203,8 @@ class ReferenceECMExecutor:
         offset = 0
         factor, reason, saved = None, "curves_exhausted", {}
         handoff = False
+        # Reuse the ordered portfolio assignments for every continuation
+        # geometry. A tier owns its native buffers only until it settles.
         for tier, (b1, b2, quota) in enumerate(manifest.tiers):
             decision = dict(tier=tier, b1=b1, b2=b2, quota=quota)
             decisions.append(decision)

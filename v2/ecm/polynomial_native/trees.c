@@ -158,6 +158,8 @@ static void clear_level(level *value)
     *value = (level){0};
 }
 
+/* Giant products need only the root. A rolling pair of levels discards
+ * intermediate nodes once their parents have been formed. */
 static int root_only(f3_context *c, f3_tree *tree, const f3_poly *roots,
                        const f3_poly *negated, f3_poly *product)
 {
@@ -207,6 +209,9 @@ static int root_only(f3_context *c, f3_tree *tree, const f3_poly *roots,
     return F3_OK;
 }
 
+/* A balanced subproduct tree starts with X-root at each leaf. Pairing
+ * similarly sized polynomials lets fast multiplication build the full
+ * product. Keeping baby levels also makes them available for evaluation. */
 static int f3_build_tree_body(f3_context *c, f3_tree **owner,
                     const f3_poly *roots, int retain)
 {
@@ -305,6 +310,9 @@ void f3_clear_tree(f3_tree *tree)
     free(tree);
 }
 
+/* Transposed descent projects a parent's scaled coefficient vector
+ * onto one child by a middle product with the reversed sibling.
+ * The monic leading coefficient contributes a known shift. */
 static int scaled_child(f3_context *c, f3_poly *out,
                           const f3_poly *parent, const f3_poly *child,
                           const f3_poly *sibling)
@@ -338,6 +346,10 @@ done:
     return c->error;
 }
 
+/* Ordinary descent takes remainders by child products, sharing work
+ * among all roots below a node. Scaled descent starts with the reversed
+ * root reciprocal, then propagates the same leaf values by transposed
+ * products. Both return values in the original root order. */
 static int f3_tree_evaluate_body(f3_context *c, f3_poly *out,
                        const f3_poly *polynomial, f3_tree *tree,
                        const f3_poly *inverse)

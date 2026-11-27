@@ -13,6 +13,8 @@ BUILD = SOURCE / "build"
 WIDE_BUILD = BUILD / "polynomial"
 LIBRARY = "libfactor_ecm_reference.dylib"
 WIDE_LIBRARY = "libfactor_ecm_reference_polynomial.dylib"
+# The paired ECM image has its own C source set. A polynomial build
+# explicitly adds the F3 arithmetic and its stage-two bridge.
 C_SOURCES = (
     "auxiliary.c",
     "batch.c",

@@ -77,6 +77,9 @@ done:
     return c->error;
 }
 
+/* Build the baby divisor B(X) from all coprime wheel offsets. Its
+ * reversed polynomial has constant term one, so the monic reduction
+ * can use a reciprocal over the composite ring. */
 static int prepare_tree(f3_context *c, f3_poly *reverse)
 {
     if (f3_build_tree(c, &c->tree, &c->roots, !c->options.evaluation_block_size))
@@ -197,6 +200,9 @@ done:
     return c->error;
 }
 
+/* Multiply the next giant product into H modulo B. This retains a
+ * polynomial of degree less than B while preserving its values at all
+ * baby roots. A root collision modulo a factor makes such a value zero. */
 static int block(f3_context *c)
 {
     size_t mark = c->scratch.used, i;
@@ -231,6 +237,9 @@ done:
     return c->error;
 }
 
+/* Multipoint evaluation followed by a product GCD tests the whole
+ * rectangle. A saturated product needs finer GCDs and may require
+ * replaying individual baby and giant pairs. */
 static int finish_body(f3_context *c)
 {
     size_t mark = c->scratch.used, i, j;

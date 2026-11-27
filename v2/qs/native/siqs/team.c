@@ -47,6 +47,8 @@ static void diagnostic_hold(nqs_context *ctx) {
     pthread_mutex_unlock(&ctx->mutex);
 }
 
+/* Pthreads claim polynomial families from a shared sequence and
+ * retain private root, sieve and candidate buffers across Gray steps. */
 static void *worker(void *arg) {
     nqs_context *ctx = arg;
     uint64_t start = cpu_clock();
@@ -99,6 +101,8 @@ done:
     return NULL;
 }
 
+/* Gather into one verified relation store. Join the collection team
+ * before solving so matrix rows and their dependency indices stay fixed. */
 static void *coordinate(void *arg) {
     nqs_context *ctx = arg;
     pthread_t threads[64];

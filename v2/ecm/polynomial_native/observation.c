@@ -11,6 +11,8 @@ uint64_t f3_now(f3_context *c, int cpu)
     return (uint64_t)value.tv_sec * UINT64_C(1000000000) + value.tv_nsec;
 }
 
+/* Record exclusive phase costs by subtracting nested child intervals.
+ * Only an explicit diagnostic run enables the phase clocks. */
 unsigned f3_trace_enter(f3_context *c, unsigned phase)
 {
     f3_frame *frame;

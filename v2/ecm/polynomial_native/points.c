@@ -11,6 +11,9 @@ int f3_found(f3_context *c, const mpz_t divisor,
     return c->error = F3_FACTOR;
 }
 
+/* Montgomery differential addition needs x(P-Q) together with x(P)
+ * and x(Q). Projective X:Z coordinates avoid inversions during the
+ * wheel walk. */
 static int f3_point_add_body(f3_context *c, f3_poly *out,
                     const f3_poly *p, const f3_poly *q,
                     const f3_poly *difference)
@@ -92,6 +95,9 @@ done:
     return c->error;
 }
 
+/* Montgomery's batch inversion uses a prefix product and one inverse
+ * to normalize many points. The initial GCD covers every denominator,
+ * including those omitted from selective normalization. */
 static int f3_normalize_body(f3_context *c, f3_poly *out, const f3_poly *points,
                     const unsigned char *selected, const uint64_t *labels,
                     unsigned event)

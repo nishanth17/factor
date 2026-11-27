@@ -5,6 +5,9 @@
 _Static_assert(GMP_NUMB_BITS == 64 && GMP_NAIL_BITS == 0,
                "reference ECM requires 64-bit unpadded GMP limbs");
 
+/* Montgomery arithmetic keeps residues scaled by the limb radix R.
+ * A multiply cancels the low words with a multiple of N and needs at
+ * most one final subtraction when its inputs are canonical. */
 static void canonical(ref_residue *out, const mp_limb_t *low,
                       mp_limb_t high, const ref_modulus *mod)
 {

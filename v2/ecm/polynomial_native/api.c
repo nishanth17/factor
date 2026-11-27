@@ -1,5 +1,7 @@
 #include "internal.h"
 
+/* Standalone polynomial callers use a fixed-width coefficient transport.
+ * A continuation publishes its durable remainder through f3_state. */
 int f3_polynomial(f3_context *c, unsigned operation,
                    const unsigned char *a, size_t acount,
                    const unsigned char *b, size_t bcount,

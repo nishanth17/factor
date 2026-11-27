@@ -179,6 +179,9 @@ static unsigned roots_neon(uint64_t out[8][2], const uint64_t in[8][2],
 #endif
 }
 
+/* The leaves of the product tree are X-root. Transpose two roots into
+ * limb-major lanes so both modular subtractions can run in parallel.
+ * Borrow still propagates from lower to higher limbs within each lane. */
 int f3_negate_roots(f3_context *c, f3_poly *out, const f3_poly *roots)
 {
     size_t i, j, lane, size, words = mpz_size(c->n);

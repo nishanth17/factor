@@ -46,3 +46,17 @@ affine baby and giant roots, reduces one giant block at a time against
 the baby product, and uses exact composite-ring checks to recover
 factors from nonunit normalization or a saturated evaluation. Its
 scratch and product trees belong to one modulus-specific context.
+
+## Algorithm source map
+
+| Source | Algorithm |
+| --- | --- |
+| [continuation.c](continuation.c), [points.c](points.c), [cubic.c](cubic.c) | The linear path walks Montgomery X:Z multiples and normalizes them by batch inversion. Dickson degree three applies a cubic to the scalar indices and uses finite-difference progressions to generate the roots. |
+| [trees.c](trees.c), [arithmetic.c](arithmetic.c) | A rolling product tree builds each giant polynomial. The retained baby tree supports remainder descent or scaled evaluation by transposed middle products. Monic remainders use a Newton reciprocal over the composite ring. |
+| [packing.c](packing.c), [simd.c](simd.c) | Kronecker substitution sends packed products to GMP. The alternative packings separate even and odd coefficients or combine forward and reversed products. Available NEON paths handle byte conversion and pairs of root negations. |
+| [rns.c](rns.c), [generate_rns_basis.py](generate_rns_basis.py) | Radix-2 Cooley–Tukey transforms use Shoup twiddle products modulo certified word-size primes. The Good–Thomas index mapping combines coprime binary and radix-three dimensions. A separate CRT reconstructs requested coefficients before reduction modulo the input composite. |
+
+The packed multiplication path inherits GMP’s size-dependent integer
+multiplication, including its [Fermat-style FFT](https://gmplib.org/manual/FFT-Multiplication.html).
+The transform in [rns.c](rns.c) instead works directly on polynomial coefficients
+in word-prime fields.

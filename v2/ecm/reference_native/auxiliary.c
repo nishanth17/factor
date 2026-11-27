@@ -14,6 +14,9 @@ static int aux_divisor(ref_batch *batch, const ref_residue *value)
     return mpz_cmp(batch->factor, batch->n) == 0 ? -1 : 1;
 }
 
+/* The batch-2 constructor walks an auxiliary short Weierstrass curve
+ * in Jacobian coordinates. Tangent and chord denominators are checked
+ * over the composite ring before using those formulas. */
 static int auxiliary_double(auxiliary_point *point, ref_batch *batch)
 {
     if (point->infinity) {

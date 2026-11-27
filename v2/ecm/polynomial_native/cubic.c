@@ -288,6 +288,9 @@ static unsigned gcd_word(unsigned a, unsigned b)
     return a;
 }
 
+/* Dickson D3(x, 1) is x^3 - 3*x. Its third finite difference is constant
+ * at a fixed stride. Group additions can advance the resulting points
+ * after seeding each difference with a scalar multiplication. */
 static void differences(__int128 values[CUBIC_DEGREE + 1], unsigned degree)
 {
     for (unsigned i = 0; i < degree; ++i) {

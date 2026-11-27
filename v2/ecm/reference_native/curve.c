@@ -76,6 +76,9 @@ static void fixed_base_point(ref_batch *c)
     ref_add(&c->point.x, &c->mod.one, &c->mod.one, &c->mod);
 }
 
+/* Fixed-base families share the affine x-coordinate 2. An optional
+ * batch exponent applies the full stage-one LCM with a ladder whose
+ * differential point is that common base. */
 static void start_fixed_base(ref_batch *c)
 {
     fixed_base_point(c);
@@ -445,6 +448,9 @@ static void next_giant(ref_batch *c)
     c->center += wheel;
 }
 
+/* Brent-Suyama style baby-step/giant-step shares multiples of the
+ * wheel between nearby primes. The X-coordinate is sign-invariant,
+ * so reflected prime offsets can share a single test. */
 static void prepare_giants(ref_batch *c, uint32_t first)
 {
     uint32_t wheel = c->plan->paired_wheel;

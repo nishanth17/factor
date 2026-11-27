@@ -28,6 +28,9 @@ void *f3_allocate(f3_context *c, size_t count, size_t size)
     return value;
 }
 
+/* Arithmetic cooperatively polls at safe boundaries. Coalescing bounds
+ * callback traffic during recursive products. The context keeps
+ * its own scratch across successive work slices. */
 int f3_check(f3_context *c)
 {
     struct timespec clock;

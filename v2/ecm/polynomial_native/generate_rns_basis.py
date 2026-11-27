@@ -5,6 +5,9 @@ from pathlib import Path
 
 from ...common.utils import Primality, classify_prime
 
+# A single primitive root per prime supplies the binary subtransforms
+# and the radix-three factor. Keeping primes below 2**62 leaves headroom
+# for the native butterfly's redundant residues.
 ROOT_ORDER = 3 * (1 << 17)
 PRIME_COUNT = 12
 HEADER = Path(__file__).with_name("rns_basis.h")
