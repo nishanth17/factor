@@ -10,6 +10,7 @@ from v2.execution.allocation import (
     CHILD_61_PRETEST,
     EXPANDED_CHILD_PRETEST,
     OFF_ANCHOR_CHILD_PRETEST,
+    RANGED_CHILD_PRETEST,
     SHORT_CHILD_PRETEST,
     SIZED_CHILD_PRETEST,
     ECMAllocation,
@@ -252,6 +253,71 @@ class AllocationScopeTests(unittest.TestCase):
                     load.return_value.manifest, group
                 )
                 load.return_value.close.assert_called_once_with()
+
+    def test_ranged_child_admission_keeps_existing_anchors_and_boundaries(
+        self,
+    ):
+        from v2.qs.auto import admit, off_anchor_siqs_child
+
+        cases = (
+            (48, None),
+            (49, ("numeric", 4)),
+            (53, ("short", 4)),
+            (54, ("short", 4)),
+            (60, ("numeric", 4)),
+            (69, ("numeric", 4)),
+            (70, None),
+            (77, None),
+            (78, ("larger", 10)),
+            (79, ("larger", 10)),
+            (80, None),
+        )
+        for digits, expected in cases:
+            child = 10 ** (digits - 1) + 3
+            with (
+                self.subTest(digits=digits),
+                Budget(seconds=5, cpu_seconds=5) as budget,
+                patch("v2.qs.native_siqs.NativeSIQS.load") as load,
+                patch("v2.qs.native_siqs.recipes.validate_manifest") as check,
+            ):
+                self.assertFalse(
+                    off_anchor_siqs_child(child, child, RANGED_CHILD_PRETEST)
+                )
+                self.assertEqual(
+                    off_anchor_siqs_child(
+                        child, 2 * child, EXPANDED_CHILD_PRETEST
+                    ),
+                    digits in (53, 54, 78, 79),
+                )
+                self.assertEqual(
+                    off_anchor_siqs_child(
+                        child, 2 * child, RANGED_CHILD_PRETEST
+                    ),
+                    expected is not None,
+                )
+                admitted, reason = admit(
+                    child,
+                    None,
+                    budget,
+                    seed=7,
+                    off_anchor_child=True,
+                    off_anchor_mode=RANGED_CHILD_PRETEST,
+                )
+                if expected is None:
+                    self.assertIsNone(admitted)
+                    self.assertEqual(reason, "unsupported-off-anchor-child")
+                    load.assert_not_called()
+                    continue
+
+                self.assertIsNone(reason)
+                owner, selected = admitted
+                self.assertEqual(
+                    (selected.group, selected.config.threads), expected
+                )
+                self.assertEqual(
+                    (selected.digits, selected.config.seed), (digits, 7)
+                )
+                check.assert_called_once_with(owner.manifest, selected.group)
 
     def test_off_anchor_child_without_root_siqs_resumes_in_python(self):
         from v2.ecm.auto import AutomaticECMOwner

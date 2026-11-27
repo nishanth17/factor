@@ -39,6 +39,9 @@ applies the caller's allowance at 78 digits.
 price the original curve prefix at 54 and the short and full search at 79.
 The [uniform 79-digit trial and descendant replay](benchmarks/RESULTS.md#ecm-allowance-and-descendant-siqs-on-admitted-79-digit-children)
 identify three downstream gaps and validate a narrow prototype on the observed cases.
+The [49–69-digit handoff band](benchmarks/RESULTS.md#interpolated-native-siqs-band-for-smaller-descendants)
+completes five additional independently admitted parents in its frozen trial.
+It is exposed through the explicit ranged-child allocation mode.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
@@ -67,6 +70,10 @@ prices all ten recipes at 80-digit p30 and 100-digit p25.
 A [fresh p25 comparison](benchmarks/RESULTS.md#fresh-100-digit-p25-recipes-at-comparable-cpu-cost)
 uses independently priced family quotas. A [scaled Hessian chart](benchmarks/RESULTS.md#short-coefficients-for-translated-hessian-curves)
 passes full native curve checks in a benchmark image.
+The [60 p25 and 100 p20 screen](benchmarks/RESULTS.md#broad-60-digit-p25-and-100-digit-p20-portfolio-screen)
+includes immediate native SIQS and automatic B4a controls.
+The [matched JKL representation comparison](benchmarks/RESULTS.md#matched-jkl-edwards-representations-through-stage-one)
+checks equivalent stage-one output from the same author starts at all three widths.
 The [F3 options and radix-four screen](benchmarks/RESULTS.md#b4c-f3-option-and-radix-four-screens)
 establishes exactness and identifies two improvement candidates for
 independent confirmation.

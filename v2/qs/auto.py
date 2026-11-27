@@ -4,6 +4,7 @@ from ..execution.allocation import (
     CHILD_61_PRETEST,
     EXPANDED_CHILD_PRETEST,
     OFF_ANCHOR_CHILD_PRETEST,
+    RANGED_CHILD_PRETEST,
     SHORT_CHILD_PRETEST,
 )
 
@@ -43,14 +44,19 @@ def short_siqs_child(n, original, mode=SHORT_CHILD_PRETEST):
 
 
 def _off_anchor_recipe(n, mode):
-    if type(n) is int and n > 2 and n & 1:
-        recipes = (
-            _EXPANDED_CHILD_RECIPES
-            if mode == EXPANDED_CHILD_PRETEST
-            else _OFF_ANCHOR_RECIPES
-        )
-        return recipes.get(len(str(n)))
-    return None
+    if type(n) is not int or n <= 2 or not n & 1:
+        return None
+    digits = len(str(n))
+    if mode == RANGED_CHILD_PRETEST:
+        # Keep the measured anchor recipes. The numeric image interpolates
+        # its parameters for the other sizes in the explicit range.
+        recipe = _EXPANDED_CHILD_RECIPES.get(digits)
+        if recipe is None and 49 <= digits <= 69:
+            return "numeric", 4
+        return recipe
+    if mode == EXPANDED_CHILD_PRETEST:
+        return _EXPANDED_CHILD_RECIPES.get(digits)
+    return _OFF_ANCHOR_RECIPES.get(digits)
 
 
 def off_anchor_siqs_child(n, original, mode=OFF_ANCHOR_CHILD_PRETEST):

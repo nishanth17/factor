@@ -792,9 +792,9 @@ three.
 
 | Modulus | p20 | p25 | p30 |
 | --- | --- | --- | --- |
-| 60 digits | Bounds screen and held-out complete Factor calls | Individual complete calls and representation checks | Balanced fixed-work misses and SIQS controls |
+| 60 digits | Bounds screen and held-out complete Factor calls | Broad end-to-end screen against immediate native SIQS | Balanced fixed-work misses and SIQS controls |
 | 80 digits | Bounds screen and held-out complete Factor calls | Bounds screen and individual complete calls | Broad complete Factor screen with native SIQS |
-| 100 digits | Individual route controls | Broad complete Factor screen and fresh comparable-CPU comparison | Broad depth screen and selected complete Factor calls |
+| 100 digits | Broad end-to-end screen with eligible incumbent controls | Broad complete Factor screen and fresh comparable-CPU comparison | Broad depth screen and selected complete Factor calls |
 
 The broad panels cover ordinary Suyama, Suyama-11 and GKL4
 quotients, Cd Kummer, batch parameter 2, batch-square, mapped
@@ -987,6 +987,67 @@ zero validation failures or resource stops. The controller uses
 241.909 wall and 1,209.678 aggregate child CPU seconds, with
 308,445,184 B peak child RSS. Thermal readings were unavailable.
 See `family-regime-gap-portfolio-r1` in the local B4c receipts.
+
+### Broad 60-digit p25 and 100-digit p20 portfolio screen
+
+On committed `6b4de20a`, four independent inputs per stratum
+cover both nonzero smaller-factor residues modulo three. All ten
+recipes get six prefix curves at 200/7,700 and at most 12 wide
+curves. The 60-digit wide tier uses 80K/13M. The 100-digit
+tier uses 80K/130M. Automatic B4a runs its own tier policy.
+GMP-ECM 7.0.7 uses its automatic continuation geometry. The
+catalogue adapters were rebuilt and checked on the same source. The tabulated elapsed times are aggregate API call wall
+times, including bounded misses.
+
+| Recipe | 60 p25 ECM splits | 60 p25 wall | 100 p20 complete | 100 p20 wall |
+| --- | ---: | ---: | ---: | ---: |
+| Immediate native SIQS | 0/4 | 0.927 s | — | — |
+| Automatic B4a | 0/4 | 3.707 s | 1/4 | 3.221 s |
+| Ordinary Suyama | 0/4 | 2.416 s | 3/4 | 1.966 s |
+| Suyama-11 quotient | 1/4 | 2.468 s | 3/4 | 2.109 s |
+| GKL4 quotient | 0/4 | 2.471 s | 3/4 | 2.284 s |
+| Cd Kummer | 0/4 | 2.461 s | 2/4 | 3.749 s |
+| Batch parameter 2 | 0/4 | 3.113 s | 2/4 | 5.274 s |
+| Batch-square | 0/4 | 3.018 s | 2/4 | 3.826 s |
+| JKL Edwards mapped | 0/4 | 2.425 s | 4/4 | 3.324 s |
+| JKL Hessian translated | 1/4 | 3.117 s | 3/4 | 3.764 s |
+| EECM 2-by-8 mapped | 0/4 | 2.420 s | 2/4 | 2.953 s |
+| GMP-ECM 7.0.7 | 0/4 | 3.285 s | 3/4 | 2.505 s |
+
+All 48 calls at 60 digits complete. Native SIQS misses from ECM
+use the same seed, worker count, recipe and binary as immediate
+SIQS on each input. Suyama-11 and Hessian split in rounds eight
+and five of the wide tier. Neither split repays the measured
+portfolio cost. JKL Edwards is the only 100-digit recipe to
+finish all four, at settled wide ranks 8, 12, 2 and 10.
+Ordinary Suyama and GMP-ECM agree on successes and ranks on
+these four cases. Exact reconstruction and known-factor checks
+pass across all 92 cells without resource stops. The controller
+uses 87.296 wall and 151.591 child CPU seconds. All 184 thermal
+queries report no warning. This is a fixed-recipe screen.
+
+### Matched JKL Edwards representations through stage one
+
+On the same committed image, two balanced moduli each at 60,
+80 and 100 digits take four identical ordered starts from the
+JKL author catalogue. Compare the F2 full-point twisted
+Edwards owner using precomputed chains with the B4c x-only mapped
+Montgomery PRAC owner. Both cover the maximal prime powers through
+25,000. Stage one reaches the same a24 and projective x-coordinate
+on every curve. Both routes report all 24 misses.
+
+| Width | Mapped four-curve batch | Full-point four-curve batch |
+| --- | ---: | ---: |
+| 60 digits | 0.054–0.055 s | 1.61–1.63 s |
+| 80 digits | 0.061–0.063 s | 1.66–1.68 s |
+| 100 digits | 0.068–0.069 s | 1.72–1.73 s |
+
+Times include each owner's setup and cleanup. The difference
+covers the chain strategy, arithmetic, and orchestration of
+these implementations. The comparison stops at the projective
+stage-one export. All 12 batches settle exactly. The controller
+charges 11.844 wall and 11.726 child CPU seconds with no thermal
+warning. Keep mapped PRAC as the current JKL stage-one route.
 
 ### Fresh 100-digit p25 recipes at comparable CPU cost
 
@@ -1969,6 +2030,49 @@ include three cheap-exit guard pairs and have no resource
 stops. Controller cost is 34.873 wall and 193.365 child CPU seconds,
 with no recorded thermal warning. The prototype was selected
 from these residuals and needs independent confirmation.
+
+### Interpolated native SIQS band for smaller descendants
+
+A second census draws 320 independent uniform odd 79-digit
+values, embedded in 100-digit parents with powers of two.
+Preprocessing completes 77 parents. Native SIQS admission at
+the first ECM boundary identifies 16 cofactors at 79 digits
+and 19 at 78. The census takes 11.244 wall and 11.090 CPU seconds.
+
+Compare the three-width prototype with the existing route on
+all sixteen 79-digit admissions, the first eight 78-digit
+admissions, and three cheap exits. Both policies complete
+20/24 admitted parents. No result uses the newly eligible
+widths. Two ancestor SIQS runs produce different downstream
+splits with the same native identity and seed. One completion
+changes in each direction. The trial preserves all receipts
+and exact reconstruction. It cannot estimate a narrow-route
+effect. Controller 140.538 wall and 950.851 CPU seconds.
+
+The fresh misses leave five distinct residuals at widths 49,
+58, 65 and 68. Direct four-thread SIQS runs split all five
+and the three balanced interpolation guards at 55, 62 and 69
+with both the short and numeric images. Numeric elapsed time
+ranges from 0.030 to 1.259 seconds. A prototype uses that
+image for previously uncovered 49–69-digit widths, while
+retaining the measured 53–54 and 78–79 recipes. On the seven
+parents selected to exercise the new handoff, matched bounded
+calls complete 7/7 with the band versus 4/7 with the control.
+New handoffs run at 49, 58, 65 and 68 digits. These are
+exploratory replays.
+
+For a disjoint prospective test, take the first two previously
+untimed admissions at each of 55, 58, 61, 64, 67 and 69 digits
+from the uniform census. Hold the 118,000 ECM allowance and
+recipe fixed. The band completes 12/12 against 7/12, including
+five new native SIQS splits. Aggregate wall is 6.789 versus
+6.053 seconds and CPU is 12.882 versus 6.051 seconds. Two
+70-digit boundary controls and three cheap exits retain their
+completion outcomes. All 34 calls reconstruct without resource
+stops. Controller 20.736 wall and 26.521 child CPU seconds.
+Thermal queries report no warnings. These observations price
+an explicit handoff on the sampled widths. Unsampled interior
+widths use bit-length interpolation.
 
 ## B4c F3 option and radix-four screens
 

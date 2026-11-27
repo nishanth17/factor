@@ -92,6 +92,11 @@ Use `mode="native-siqs-expanded-child-pretest"` to include 54- and
 four-thread short recipe, and the 78–79-digit children use the ten-thread
 larger recipe. Each admitted child gets the caller's ECM allowance.
 
+Use `mode="native-siqs-ranged-child-pretest"` to extend that scope to
+49–69-digit children. The other sizes in this band use the four-thread
+numeric image and its bit-length interpolation. Each admitted child gets
+the caller's ECM allowance and shares the original input's budget.
+
 With `mode="native-siqs-sized-child-pretest"`, a 53-digit child goes
 directly to SIQS after admission. A 78-digit child gets the caller's
 ECM allowance. The uniform-input trial used `pretest_work=48_000`
