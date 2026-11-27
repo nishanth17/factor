@@ -300,3 +300,7 @@ cofactor that admits native SIQS. The prefix can end within a tier. It keeps
 the original Suyama assignments and F2 chart order, along with the caller's
 work and time allowances. The checkpoint records whether the cap applied to the
 interrupted cofactor, and resume requires the same executor settings.
+
+The same prefix is available on the ordinary native route under
+`mode="native-siqs-root-and-small-child-pretest"`. Supported 49–63-digit
+descendants skip ECM after the checked native SIQS admission.

@@ -5,6 +5,7 @@ from ..execution.allocation import (
     EXPANDED_CHILD_PRETEST,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
+    ROOT_WITH_SMALL_CHILD_PRETEST,
     SHORT_CHILD_PRETEST,
 )
 
@@ -47,6 +48,10 @@ def _off_anchor_recipe(n, mode):
     if type(n) is not int or n <= 2 or not n & 1:
         return None
     digits = len(str(n))
+    if mode == ROOT_WITH_SMALL_CHILD_PRETEST:
+        if not 49 <= digits <= 63:
+            return None
+        mode = RANGED_CHILD_PRETEST
     if mode == RANGED_CHILD_PRETEST:
         # Keep the measured anchor recipes. The numeric image interpolates
         # its parameters for the other sizes in the explicit range.

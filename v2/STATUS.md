@@ -5,7 +5,7 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `f59edbe6` passes native builds, C arithmetic
+`eca9b847`. Committed-only `657a7601` passes native builds, C arithmetic
 under UBSan, lint, 328 benchmark imports, and the 2,159-test suite
 with 41 optional skips. Packaged checks verify capped ECM resume
 and native SIQS handoff through both ECM backends, including the ranged-child mode.
@@ -82,7 +82,9 @@ p20 cases and immediate native SIQS leading both p25 cases. The
 on disjoint p20 inputs selects ordinary Suyama for further tuning.
 The [matched 70-digit prefix trial](benchmarks/RESULTS.md#matched-suyama-prefixes-before-native-siqs-at-70-digits)
 finds useful late splits after the eighth wide curve and an off-size
-native-SIQS handoff opportunity on an observed natural descendant.
+native-SIQS handoff opportunity, confirmed on independent inputs.
+The [stage-two depth comparison](benchmarks/RESULTS.md#shorter-stage-two-at-70-digits)
+prices reduced continuation bounds on fixed starts and fresh portfolios.
 The [matched JKL representation comparison](benchmarks/RESULTS.md#matched-jkl-edwards-representations-through-stage-one)
 checks equivalent stage-one output from the same author starts at all three widths.
 Complete-curve measurements also price the rational doubling prototype

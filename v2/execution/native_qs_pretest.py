@@ -11,6 +11,7 @@ from ..qs.auto import (
 from .allocation import (
     NATIVE_CHILD_PRETEST_MODES,
     OFF_ANCHOR_PRETEST_MODES,
+    ROOT_WITH_SMALL_CHILD_PRETEST,
     SIZED_CHILD_PRETEST,
     PretestBudget,
 )
@@ -35,18 +36,20 @@ class NativeSIQSPretest:
         if not any(quota for _, _, quota in config.ecm_tiers):
             return budget, None
         n = int(current["n"])
+        mode = self.policy.mode
         options = {}
-        if self.policy.mode in OFF_ANCHOR_PRETEST_MODES:
-            if self.original is None or not off_anchor_siqs_child(
-                n, self.original, self.policy.mode
+        if mode in OFF_ANCHOR_PRETEST_MODES:
+            if self.original is not None and off_anchor_siqs_child(
+                n, self.original, mode
             ):
+                options.update(off_anchor_child=True, off_anchor_mode=mode)
+            elif mode != ROOT_WITH_SMALL_CHILD_PRETEST:
                 return budget, None
-            options.update(
-                off_anchor_child=True, off_anchor_mode=self.policy.mode
-            )
-        elif self.policy.mode in NATIVE_CHILD_PRETEST_MODES:
+            elif not native_input(n):
+                return budget, "unsupported-input"
+        elif mode in NATIVE_CHILD_PRETEST_MODES:
             if self.original is None or not short_siqs_child(
-                n, self.original, self.policy.mode
+                n, self.original, mode
             ):
                 return budget, None
             options["short_child"] = True
@@ -63,7 +66,10 @@ class NativeSIQSPretest:
         owner.close()
 
         policy = self.policy
-        if policy.mode == SIZED_CHILD_PRETEST and selection.digits == 53:
+        if (mode == SIZED_CHILD_PRETEST and selection.digits == 53) or (
+            mode == ROOT_WITH_SMALL_CHILD_PRETEST
+            and options.get("off_anchor_child")
+        ):
             # A zero wall ceiling hands off before preparing an ECM plan.
             policy = replace(policy, pretest_work=0, pretest_seconds=0)
         remaining = replace(

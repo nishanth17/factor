@@ -12,13 +12,19 @@ OFF_ANCHOR_CHILD_PRETEST = "native-siqs-off-anchor-child-pretest"
 SIZED_CHILD_PRETEST = "native-siqs-sized-child-pretest"
 EXPANDED_CHILD_PRETEST = "native-siqs-expanded-child-pretest"
 RANGED_CHILD_PRETEST = "native-siqs-ranged-child-pretest"
+ROOT_WITH_SMALL_CHILD_PRETEST = "native-siqs-root-and-small-child-pretest"
 OFF_ANCHOR_PRETEST_MODES = (
     OFF_ANCHOR_CHILD_PRETEST,
     SIZED_CHILD_PRETEST,
     EXPANDED_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
+    ROOT_WITH_SMALL_CHILD_PRETEST,
 )
 NATIVE_CHILD_PRETEST_MODES = (SHORT_CHILD_PRETEST, CHILD_61_PRETEST)
+NATIVE_ROOT_PRETEST_MODES = (
+    "native-siqs-pretest",
+    ROOT_WITH_SMALL_CHILD_PRETEST,
+)
 
 
 @dataclass(frozen=True)

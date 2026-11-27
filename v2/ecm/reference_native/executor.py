@@ -3,7 +3,11 @@
 import threading
 from collections.abc import Mapping
 
-from ...execution.allocation import HandoffRequiredError, PretestBudget
+from ...execution.allocation import (
+    NATIVE_ROOT_PRETEST_MODES,
+    HandoffRequiredError,
+    PretestBudget,
+)
 from ...execution.budget import BudgetExhaustedError
 from ...execution.worker_contract import Manifest, digest, integer
 from ..workers import WorkerRun, arithmetic_options
@@ -287,7 +291,7 @@ class ReferenceECMExecutor:
                 pretest_limit = checkpoint["payload"]["pretest_curve_limit"]
             elif (
                 isinstance(budget, PretestBudget)
-                and budget.policy.mode == "native-siqs-pretest"
+                and budget.policy.mode in NATIVE_ROOT_PRETEST_MODES
             ):
                 pretest_limit = self.native_pretest_curve_limit
         paired = dict(self.paired_tiers)

@@ -1210,6 +1210,50 @@ parent takes 1.265 s. The child alone takes 0.116 s. A second
 root preserves its unaffected ECM route. The replay establishes
 feasibility on this observed descendant.
 
+On a disjoint panel, a boundary census finds six native
+admissions among 320 uniform 70-digit draws and 17 among
+18 generated three-prime inputs. All six uniform admissions
+and the first eight enriched admissions enter the paired
+comparison. Separate prime and preprocessing guards finish
+through their original paths.
+
+| Panel and policy | Complete | Aggregate Factor wall | Aggregate Factor CPU |
+| --- | ---: | ---: | ---: |
+| Uniform, root plus smaller child | 6/6 | 2.471 s | 7.641 s |
+| Uniform, stock root pretest | 5/6 | 3.528 s | 8.674 s |
+| Uniform, immediate root SIQS | 5/6 | 6.487 s | 43.771 s |
+| Enriched, root plus smaller child | 8/8 | 2.522 s | 4.591 s |
+| Enriched, stock root pretest | 5/8 | 5.455 s | 6.515 s |
+| Enriched, immediate root SIQS | 6/8 | 11.409 s | 68.504 s |
+
+The provisional policy changes the route of ten 51–59-digit
+descendants and keeps each initial ECM assignment and outcome.
+An enriched case takes 0.353 s with the child handoff versus
+0.243 s with the stock route, which finds a child factor in ECM.
+The uniform rows report the admitted subset of the full census.
+All 48 runs reconstruct. The controller uses 57.988 wall and
+165.203 child CPU seconds with no thermal warnings.
+
+### Shorter stage two at 70 digits
+
+On the fourteen fixed-start prefix cases, retain B1=80K,
+the same twelve wide assignments and the cubic polynomial
+geometry. B2=3.25M and 6.5M retain five of six splits found
+at 13M, including two of the three late splits. Both miss the
+same p20 split on curve ten. Twelve-curve miss median CPU
+is 0.315, 0.345 and 0.395 s at 3.25M, 6.5M and 13M.
+All 42 paid batches settle on exact factors or checked misses.
+
+On eight fresh p20 inputs, 3.25M and 13M retain the same
+three ECM splits. Their complete wall totals are 7.522 and
+8.071 s, compared with 7.910 s for immediate native SIQS.
+Both bounds miss all four fresh p25 inputs. Complete totals
+are 4.913 and 5.224 s, compared with 3.632 s for immediate
+SIQS. The trials use identical curve starts under both bounds
+and the same native SIQS owner and seed where reached. All
+36 complete calls reconstruct. The fixed-start and portfolio
+controllers use 19.638 and 46.627 wall seconds, respectively.
+
 ### Matched JKL Edwards representations through stage one
 
 On the same committed image, two balanced moduli each at 60,

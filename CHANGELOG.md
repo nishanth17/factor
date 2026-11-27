@@ -44,6 +44,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   ARM64 Montgomery kernel.
 - Add an explicit native SIQS handoff mode for 49–69-digit children
   with the existing 78–79-digit recipes and the caller's ECM allowance.
+- Offer an explicit root pretest with immediate native SIQS for
+  admitted 49–63-digit descendants.
 - Offer an experimental fused radix-four RNS codec alongside the existing
   binary transform.
 - Add an explicit cubic Dickson stage-two continuation with batched affine

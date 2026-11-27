@@ -97,6 +97,11 @@ Use `mode="native-siqs-ranged-child-pretest"` to extend that scope to
 numeric image and its bit-length interpolation. Each admitted child gets
 the caller's ECM allowance and shares the original input's budget.
 
+Use `mode="native-siqs-root-and-small-child-pretest"` to keep the ordinary
+native SIQS pretest on eligible roots and hand off supported 49–63-digit
+descendants immediately after child admission. The root keeps the caller's
+allowance, including the reference executor's optional curve prefix.
+
 With `mode="native-siqs-sized-child-pretest"`, a 53-digit child goes
 directly to SIQS after admission. A 78-digit child gets the caller's
 ECM allowance. The uniform-input trial used `pretest_work=48_000`
