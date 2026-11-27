@@ -1773,6 +1773,55 @@ child CPU seconds, with 110,313,472 B peak child RSS. Thermal
 readings were unavailable. See `fifty-four-child-work-r1` and
 `fifty-four-pretest-refusal-r2` in the local B4c receipts.
 
+### Ten B4c curves before the 54-digit handoff
+
+A benchmark-only clip reuses the scheduled curve manifest on
+admitted 54-digit children. It compares immediate SIQS, the
+first ten curves, and the 25,000-unit allowance on eight fresh
+constructed parents, two known early splits and one previously
+observed uniform parent.
+
+The prefix preserves both known early split ranks, nine and
+eight, saving 24 and 33 ms against immediate SIQS in these
+replays. All eight fresh children exhaust the prefix and
+complete through SIQS. The prefix adds 37–46 ms against
+immediate SIQS and saves 3–15 ms against the 25,000-unit arm.
+On the uniform replay it takes 0.351 s versus 0.342 s with
+immediate SIQS. The tested prefix remains experimental.
+All 33 complete calls reconstruct, and matched SIQS identities
+agree. Controller cost is 11.008 wall and 15.205 child CPU
+seconds, with 100,106,240 B peak child RSS. Thermal readings
+were unavailable.
+
+### ECM allowance on 79-digit children
+
+Four fresh 100-digit parents reduce to 79-digit children.
+Three B4c arms keep the same six prefix curves at 200/7,700
+and 24 wide curves at 80K/13M. Immediate SIQS skips the search.
+The short arm allows 48,000 relative work units. Full B4c
+allows the complete schedule. The incumbent B4a arm uses its
+ordinary automatic schedule. Cells give complete-call wall
+seconds, with ECM marking completion before SIQS.
+
+| Input | Immediate SIQS | B4c short | B4c full | B4a full |
+| --- | ---: | ---: | ---: | ---: |
+| Fresh p17 | 5.363 | 5.530 | 0.528 ECM | 0.454 ECM |
+| Fresh p20 | 4.921 | 5.244 | 5.850 | 5.990 |
+| Fresh p23 | 3.543 | 3.773 | 4.584 | 4.548 |
+| Fresh p39 | 6.198 | 6.570 | 7.178 | 7.332 |
+| Prior p20 replay | 5.790 | 0.145 ECM | 0.146 ECM | 0.996 ECM |
+
+The short B4c arm settles five wide misses on each fresh
+input. Full B4c finds the p17 on wide curve 12 and adds
+0.93–1.04 wall seconds on the other three. The short and
+full B4c arms both find the replayed p20 on wide curve one.
+One fresh success accounts for the lower aggregate cost of
+full pretesting. All 20 calls reconstruct and complete with
+no resource stops, with unchanged SIQS identities across
+the B4c arms. Controller cost is 88.013 wall and 680.148
+child CPU seconds, with 294,109,184 B peak child RSS. Thermal
+readings were unavailable.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
@@ -1939,6 +1988,44 @@ whole controllers charge 15.879/52.244/44.394 wall seconds and
 13.586/51.668/207.324 aggregate child CPU seconds. The tested
 selector is committed as `72d2bf50` with exact binary-boundary
 and window checks.
+
+### Reusing paired transforms and folding inverse scaling
+
+In a benchmark image, balanced sibling descents share the
+projection and forward transform of their common parent.
+Two 80-digit and two 100-digit moduli run the same six-curve
+native ECM batches with cold and retained owners. Across four
+counterbalanced pairs per input, median cold CPU falls by
+0.65–0.70% at 80 digits and 0.90–0.99% at 100. Retained
+CPU falls by 0.65–0.92% and 0.83–1.29%, respectively.
+All outcomes and outer actions agree.
+
+A separate candidate folds inverse normalization and
+Montgomery conversion into each prime's CRT weight. A GMP
+schoolbook oracle checks 22,656 binary and mixed-radix
+coefficients under UBSan. Six independent continuations agree
+with direct polynomial arithmetic. The deepest matched
+continuations use 0.3–0.8% less median CPU. Four new complete
+scalar batches use 0.2–1.0% less median cold CPU and 0.5–1.2%
+less with a retained owner.
+
+In one four-worker 100-digit p30 pair, folded weights take
+5.609 wall and 18.816 CPU seconds versus 5.243 and 18.383
+for the control. Both complete on curve 36 with identical
+factors and recorded work and no discarded actions. The pair
+leaves the cause of the timing difference open. Both changes
+remain benchmark candidates. Thermal readings were unavailable
+in the complete folded comparison.
+
+A separate fixed-work four-lane diagnostic prices the same 12
+curves at 1M/800M. In two alternating pairs, folded weights
+use 0.5–0.7% less CPU. Sampled lane stacks are dominated by stage
+one, particularly six-limb Montgomery multiplication. The two
+images retain about 60.5 MB on native stage-two allocation paths.
+The folded image accounts for an additional 8,192 B under the RNS
+owner. Both native owners release those allocations when closed.
+This diagnostic supports a small repeatable gain on the fixed
+batch and leaves the whole-factor timing difference unresolved.
 
 ### Asymmetric RNS products
 

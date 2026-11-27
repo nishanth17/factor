@@ -33,6 +33,8 @@ The expanded child route completed natural 100-digit inputs that left
 54- and 79-digit cofactors under the previous reference policy.
 The sized-child mode skips ECM on an admitted 53-digit child and
 applies the caller's allowance at 78 digits.
+[Allowance comparisons](benchmarks/RESULTS.md#ten-b4c-curves-before-the-54-digit-handoff)
+price the original curve prefix at 54 and the short and full search at 79.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
