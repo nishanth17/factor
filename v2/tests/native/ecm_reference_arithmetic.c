@@ -157,7 +157,7 @@ static void test_prac_programs(void)
         for (uint32_t j = 1; j <= 512; ++j) {
             uint32_t scalar = ((j & 1) ? 2 * j : UINT32_C(2654435761) * j) | 1;
             unsigned char program[REF_PRAC_MAX];
-            unsigned length = ref_prac_compile(scalar, program);
+            unsigned length = ref_prac_compile(scalar, 0, program);
             if (!length) {
                 continue;
             }
@@ -178,7 +178,10 @@ static void test_prac_programs(void)
         /* A globally exceptional difference leaves the aliased base live. */
         ref_point exceptional = {.z = mod.one};
         unsigned char program[REF_PRAC_MAX];
-        unsigned length = ref_prac_compile(1009, program);
+        unsigned char generic[REF_PRAC_MAX];
+        unsigned length = ref_prac_compile(1009, 1009, program);
+        assert(ref_prac_compile(1009, 0, generic) == length);
+        assert(memcmp(program, generic, length) == 0);
         assert(length);
         assert(!ref_prac_multiply(&exceptional, &exceptional, program, length,
                                   &a24, &mod));
@@ -204,7 +207,7 @@ static void check_prac_headroom(mpz_srcptr n, unsigned bits, gmp_randstate_t rng
     for (uint32_t j = 3; j <= 600; ++j) {
         uint32_t scalar = ((j & 1) ? j : 2654435761U * j) | 1;
         unsigned char program[REF_PRAC_MAX];
-        unsigned length = ref_prac_compile(scalar, program);
+        unsigned length = ref_prac_compile(scalar, 0, program);
         if (!length) continue;
 
         ref_point canonical, redundant;

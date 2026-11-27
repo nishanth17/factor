@@ -554,6 +554,16 @@ two follow-up pairs, which all finish within 1.11–1.14 s. The adopted
 scope is the explicitly polled PRAC polynomial team, with timed
 admission of continuation and coordinator cancellation throughout.
 
+## B4c prime-aware PRAC plan construction
+
+Each stage-one entry stores a prime and its maximal power. The plan uses
+that prime to test candidate split coprimality. The retained three split
+choices yield identical program fingerprints, offsets and byte counts.
+Across 24 actual owner constructions per cell, median plan CPU falls
+from 6.680 to 3.966 ms at B1=250,000 and from 26.637 to 15.667 ms at
+B1=1 million. This measures plan creation. Broader split searches
+reduce the modeled point counts, with complete-call evidence still open.
+
 ## B4c exact mixed-radix polynomial transforms
 
 The RNS codec admits exact transforms of length three times a power of
@@ -601,6 +611,24 @@ has a long first-tier wall interval with little CPU. These are individual
 matched calls. They show the measured complete outcomes and retain the
 earlier opposite 100-digit ordering as a historical comparison.
 
+## B4c ordinary ECM worker counts in complete portfolios
+
+With numerical schedules and polynomial workers fixed, selecting four
+ordinary ECM workers preserves all ordered outcomes and SIQS admissions
+in four matched calls at 60 and 80 digits. Elapsed time moves from 0.814
+to 0.411 s on the balanced 60-digit input and from 1.133 to 0.645 s on
+the 80-digit input with the 61-digit native SIQS child. At 80 digits the
+early wide factor takes 1.073 versus 0.618 s. The balanced wide miss and
+native SIQS call takes 10.009 versus 8.982 s. ECM explains 0.551 s of that
+last difference, and the downstream SIQS stage also varies.
+
+With four workers in every reached tier on both sides, B4c/GMP-ECM
+wall seconds are 0.505/0.497 on balanced 60, 0.739/0.717 on the
+61-digit child, 0.586/0.650 on the early 80-digit factor, and
+9.815/11.228 on balanced 80 after the wide tier. Ordered decisions and
+actual SIQS routes match. The balanced 80 ECM portion is 1.834/2.146 s,
+with an independently variable 7.899/8.999 s downstream SIQS stage.
+
 ## B4c F2 Edwards and Hessian handoff feasibility
 
 Pinned F2 `26125eff` supplies independently checked stage-one exports
@@ -618,6 +646,33 @@ seconds for the two curves before checked capture. The mixed owner
 uses 4.31–4.68 CPU seconds. Initial preparation takes about 80 ms.
 The observed cost calls describe the two retained catalogue points
 on one modulus. Representative family yield remains open.
+
+The retained JKL profile shows most residual scalar graphs being built
+again on the second curve. Replacing the residual double-base builder
+with existing window chains in an isolated F2 image lowers two-curve
+CPU from 5.57 to 2.18 s and 4.88 to 2.29 s on two 80-digit inputs.
+Both inputs preserve ordered outcomes and exact stage-one points.
+
+A same-process prototype constructs the two checked native F2 JKL
+curves and runs both ECM stages in B4c. Four complete two-curve miss
+calls at 80,000/13 million take 0.123–0.150 s internally. Three fresh
+process exits take 0.238–0.239 s and one takes 0.564 s. All eight curves
+match the F2 stage-one endpoint. The setup recovery control returns 3
+before entering the ECM search.
+
+In a 24-curve exploratory comparison on eight fresh 60/80-digit targets,
+JKL finds four factors and Suyama finds three through a common native
+engine. Both find three of the four 20-digit factors. JKL finds one
+25-digit factor, on curve 21. Both arms exhaust the balanced
+80-digit guard in about 1.34 s. The result is scoped to this small
+sample and the checked reference catalogue.
+
+On 12 fresh 25-digit-factor inputs at the same bounds, JKL finds three
+and Suyama two within 36 assignments. At 24 assignments the counts are
+two and one. One success is shared. Both arms use different curve
+families in the common native engine, with 387/400 issued curves and
+19.72/20.31 CPU seconds. The measured difference leaves broad family
+selection open.
 
 An isolated translated two-torsion cubic input accepts F2's actual
 Hessian coefficients. Six continuations on three moduli match 72

@@ -85,7 +85,8 @@ static unsigned compile(uint32_t scalar, uint32_t split,
     return d == 1 && cost < limit ? (cost << 8) | count : 0;
 }
 
-unsigned ref_prac_compile(uint32_t scalar, unsigned char output[REF_PRAC_MAX])
+unsigned ref_prac_compile(uint32_t scalar, uint32_t prime,
+                          unsigned char output[REF_PRAC_MAX])
 {
     if (scalar < 5 || !(scalar & 1)) {
         return 0;
@@ -98,7 +99,13 @@ unsigned ref_prac_compile(uint32_t scalar, unsigned char output[REF_PRAC_MAX])
     for (unsigned i = 0; i < sizeof(ratios) / sizeof(*ratios); ++i) {
         uint32_t split = (uint32_t)((scalar * (uint64_t)ratios[i] +
                                      UINT64_C(500000000)) / UINT64_C(1000000000));
-        if (split <= scalar / 2 || split >= scalar || gcd32(scalar, split) != 1) {
+        if (split <= scalar / 2 || split >= scalar) {
+            continue;
+        }
+        /* The plan stores a power of its known prime. Excluding one
+         * residue class is sufficient to check coprimality. */
+        bool coprime = prime ? split % prime != 0 : gcd32(scalar, split) == 1;
+        if (!coprime) {
             continue;
         }
         unsigned char trial[REF_PRAC_MAX];

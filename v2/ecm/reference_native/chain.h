@@ -17,8 +17,10 @@ typedef enum {
 #define REF_PRAC_REVERSE 128u
 #define REF_PRAC_MAX 48u
 
-/* Return zero when the existing ladder is cheaper or the chain is invalid. */
-unsigned ref_prac_compile(uint32_t prime_power, unsigned char output[REF_PRAC_MAX]);
+/* Pass the known prime base of a prime power, or zero for a general scalar.
+ * Return zero when the existing ladder is cheaper or the chain is invalid. */
+unsigned ref_prac_compile(uint32_t scalar, uint32_t prime,
+                          unsigned char output[REF_PRAC_MAX]);
 
 /* The input and output may alias. An exceptional difference requests the
  * original ladder and leaves the output untouched for that retry. */

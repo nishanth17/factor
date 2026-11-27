@@ -295,7 +295,8 @@ ref_plan *ref_plan_create_prac(uint32_t b1, uint32_t b2, uint32_t paired_wheel,
     }
     for (size_t i = 0; i < plan->one_count; ++i) {
         unsigned char program[REF_PRAC_MAX];
-        unsigned count = ref_prac_compile(plan->one[i].power, program);
+        ref_prime_power entry = plan->one[i];
+        unsigned count = ref_prac_compile(entry.power, entry.prime, program);
         if (used + count > capacity) {
             capacity = capacity * 2 < maximum ? capacity * 2 : maximum;
             if (capacity < used + count) {
