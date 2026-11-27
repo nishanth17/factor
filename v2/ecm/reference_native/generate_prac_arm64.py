@@ -56,6 +56,32 @@ def store_rows(pointer, registers, *, first=0):
             yield f"    stp     x{left}, x{right}, [x{pointer}, #{offset}]"
 
 
+def first_product_row(left, acc, high):
+    """Multiply by the first digit while the running words are zero."""
+    yield "    // The first row has no previous accumulator words."
+    yield "    ldr     x11, [x2], #8"
+    yield f"    mul     x{acc[0]}, x{left[0]}, x11"
+    yield f"    umulh   x13, x{left[0]}, x11"
+    for word, reg in zip(left[1:], acc[1:], strict=True):
+        yield f"    mul     x14, x{word}, x11"
+        yield f"    umulh   x15, x{word}, x11"
+        yield f"    adds    x{reg}, x14, x13"
+        yield "    adc     x13, x15, xzr"
+    yield f"    mov     x{high}, x13"
+
+
+def reduction_row(modulus, acc, high):
+    """Cancel the low column and shift the remaining accumulator."""
+    yield "    mul     x12, x5, x4"
+    yield f"    umulh   x13, x{modulus[0]}, x12"
+    yield "    // The low product plus x5 is either zero or exactly 2^64."
+    yield "    cmp     x5, #1"
+    yield "    adc     x13, x13, xzr"
+    for word, reg, result in zip(modulus[1:], acc[1:], acc[:-1], strict=True):
+        yield f"    accumulate x{word}, x12, x{reg}, x{result}"
+    yield f"    add     x{acc[-1]}, x{high}, x13"
+
+
 def kernel(left, modulus, high):
     """Emit one width with the measured register and carry schedule."""
     width = len(left)
@@ -84,8 +110,13 @@ def kernel(left, modulus, high):
     yield from load_rows(1, left)
     yield from load_rows(3, modulus)
     yield f"    add     x17, x2, #{8 * width}"
-    for reg in acc:
-        yield f"    mov     x{reg}, xzr"
+    if width == 6:
+        yield from first_product_row(left, acc, high)
+        yield ""
+        yield from reduction_row(modulus, acc, high)
+    else:
+        for reg in acc:
+            yield f"    mov     x{reg}, xzr"
 
     yield from (
         "",
@@ -99,20 +130,11 @@ def kernel(left, modulus, high):
     for word, reg in zip(left[1:], acc[1:], strict=True):
         yield f"    accumulate x{word}, x11, x{reg}, x{reg}"
 
-    yield from (
-        f"    mov     x{high}, x13",
-        "",
-        "    mul     x12, x5, x4",
-        f"    umulh   x13, x{modulus[0]}, x12",
-        "    // The low product plus x5 is either zero or exactly 2^64.",
-        "    cmp     x5, #1",
-        "    adc     x13, x13, xzr",
-    )
-    for word, reg, result in zip(modulus[1:], acc[1:], acc[:-1], strict=True):
-        yield f"    accumulate x{word}, x12, x{reg}, x{result}"
+    yield f"    mov     x{high}, x13"
+    yield ""
+    yield from reduction_row(modulus, acc, high)
 
     yield from (
-        f"    add     x{acc[-1]}, x{high}, x13",
         "",
         "    cmp     x2, x17",
         f"    b.ne    {row}",

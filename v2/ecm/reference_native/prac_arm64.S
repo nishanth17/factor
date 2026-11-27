@@ -202,12 +202,43 @@ _ref_prac_mul6_arm64:
     ldr     x28, [x3, #32]
     ldr     x3, [x3, #40]
     add     x17, x2, #48
-    mov     x5, xzr
-    mov     x6, xzr
-    mov     x7, xzr
-    mov     x8, xzr
-    mov     x9, xzr
-    mov     x10, xzr
+    // The first row has no previous accumulator words.
+    ldr     x11, [x2], #8
+    mul     x5, x19, x11
+    umulh   x13, x19, x11
+    mul     x14, x20, x11
+    umulh   x15, x20, x11
+    adds    x6, x14, x13
+    adc     x13, x15, xzr
+    mul     x14, x21, x11
+    umulh   x15, x21, x11
+    adds    x7, x14, x13
+    adc     x13, x15, xzr
+    mul     x14, x22, x11
+    umulh   x15, x22, x11
+    adds    x8, x14, x13
+    adc     x13, x15, xzr
+    mul     x14, x23, x11
+    umulh   x15, x23, x11
+    adds    x9, x14, x13
+    adc     x13, x15, xzr
+    mul     x14, x1, x11
+    umulh   x15, x1, x11
+    adds    x10, x14, x13
+    adc     x13, x15, xzr
+    mov     x16, x13
+
+    mul     x12, x5, x4
+    umulh   x13, x24, x12
+    // The low product plus x5 is either zero or exactly 2^64.
+    cmp     x5, #1
+    adc     x13, x13, xzr
+    accumulate x25, x12, x6, x5
+    accumulate x26, x12, x7, x6
+    accumulate x27, x12, x8, x7
+    accumulate x28, x12, x9, x8
+    accumulate x3, x12, x10, x9
+    add     x10, x16, x13
 
 L_prac_row6:
     ldr     x11, [x2], #8

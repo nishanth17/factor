@@ -38,6 +38,8 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Pair sum and difference in the explicit ARM64 PRAC point formulas.
 - Keep the portable GMP reduction stack in separate fallback functions
   so the ARM64 PRAC dispatch can tail-call the integrated kernels.
+- Specialize the zero-accumulator first row of the explicit six-limb
+  ARM64 Montgomery kernel.
 - Offer an experimental fused radix-four RNS codec alongside the existing
   binary transform.
 - Add an explicit cubic Dickson stage-two continuation with batched affine

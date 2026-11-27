@@ -11,6 +11,51 @@
 #include "../../ecm/reference_native/team.h"
 #include "../../ecm/reference_native/transport.h"
 
+#ifdef REF_ARM64_PRAC
+#include "../../ecm/reference_native/reduction.h"
+
+void ref_prac_mul6_arm64(mp_limb_t *, const mp_limb_t *, const mp_limb_t *,
+                         const mp_limb_t *, mp_limb_t);
+
+static void test_prac_first_row(void)
+{
+    enum { limbs = 6 };
+    mpz_t n, limit;
+    mpz_inits(n, limit, NULL);
+    mpz_setbit(n, 64 * limbs - 4);
+    mpz_sub_ui(n, n, 1);
+    mpz_mul_ui(limit, n, 4);
+    mpz_sub_ui(limit, limit, 1);
+
+    ref_modulus mod;
+    assert(ref_modulus_init(&mod, n) && mod.size == limbs && mod.prac_headroom);
+    ref_residue dense = {0}, zero_digit, result;
+    mpz_export(dense.limb, NULL, -1, sizeof(mp_limb_t), 0, 0, limit);
+    zero_digit = dense;
+    /* The first digit can vanish with nonzero upper words, or carry
+     * into the reduction when it comes from a dense operand. */
+    zero_digit.limb[0] = 0;
+    const ref_residue *right[] = {&zero_digit, &dense};
+    for (size_t i = 0; i < sizeof(right) / sizeof(*right); ++i) {
+        const ref_residue *b = right[i];
+        mp_limb_t expected[2 * limbs + 1] = {0};
+        mpn_mul_n(expected, dense.limb, b->limb, limbs);
+        ref_reduce_product(expected, &mod);
+
+        result = *b;
+        ref_prac_mul6_arm64(result.limb, dense.limb, result.limb,
+                            mod.n.limb, mod.negative_inverse);
+        assert(mpn_cmp(result.limb, expected + limbs, limbs) == 0);
+        result = dense;
+        if (b == &dense) b = &result;
+        ref_prac_mul6_arm64(result.limb, result.limb, b->limb,
+                            mod.n.limb, mod.negative_inverse);
+        assert(mpn_cmp(result.limb, expected + limbs, limbs) == 0);
+    }
+    mpz_clears(n, limit, NULL);
+}
+#endif
+
 static void check_residue(mpz_ptr expected, mpz_ptr result, mpz_srcptr n,
                           const ref_residue *x, const ref_modulus *mod)
 {
@@ -1092,6 +1137,9 @@ int main(void)
     test_last_ladder_bit();
     test_prac_programs();
     test_prac_uses_redundant_range_only_with_headroom();
+#ifdef REF_ARM64_PRAC
+    test_prac_first_row();
+#endif
     test_prac_retry_is_a_separate_action();
     test_paired_plan(210);
     test_paired_plan(630);
