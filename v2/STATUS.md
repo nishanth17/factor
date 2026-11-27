@@ -5,7 +5,7 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `87ea7d5d` passes native builds, C arithmetic
+`eca9b847`. Committed-only `72d2bf50` passes native builds, C arithmetic
 under UBSan, lint, 328 benchmark imports, and the 2,158-test suite
 with 41 optional skips. The packaged checks verify capped ECM resume
 and both ECM backends' native SIQS handoff on 54- and 79-digit children.
@@ -23,7 +23,8 @@ grants. The four-worker polynomial portfolio has completed a fresh
 100-digit input with a 30-digit factor. Explicit child-routing trials
 complete two fresh 100-digit inputs that exhaust under their root policies.
 The explicit RNS codec uses exact binary and mixed-radix transforms for
-eligible symmetric and asymmetric products and shares retained baby-tree storage.
+eligible symmetric and asymmetric products and shares retained baby-tree storage. It also admits narrowly
+padded binary periods at the established RNS boundaries.
 An explicit Dickson cubic continuation uses native affine
 finite differences. Explicit short-image routing covers fresh 46–49-digit
 and 61-digit children. The explicit 53/78-digit route completed the
@@ -49,7 +50,9 @@ The ordinary stage-one export also reaches the
 [standalone native F3 owner](ecm/polynomial_native/README.md#standalone-continuation).
 The [shared family portfolio screen](benchmarks/RESULTS.md#b4c-family-feasibility-against-gmp-ecm)
 covers all current family representatives on 60/80-digit failed ECM
-searches followed by native SIQS. The [F3 options and radix-four screen](benchmarks/RESULTS.md#b4c-f3-option-and-radix-four-screens)
+searches followed by native SIQS. The [family bounds trials](benchmarks/RESULTS.md#per-family-stage-one-and-stage-two-bounds)
+compare all current families on fresh p20 inputs at 60/80 digits and
+on a smaller 80-digit p25 panel. The [F3 options and radix-four screen](benchmarks/RESULTS.md#b4c-f3-option-and-radix-four-screens)
 establishes exactness and identifies two improvement candidates for
 independent confirmation.
 Local evidence is in

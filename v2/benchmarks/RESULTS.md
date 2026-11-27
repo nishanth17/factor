@@ -851,6 +851,42 @@ higher factor strata and per-family quota calibration open. The
 controller charges 123.165 wall and 771.621 aggregate child CPU seconds.
 The panel has zero failed or censored cells and no recorded thermal warning.
 
+On two independent 80-digit p25 inputs, with one smaller factor in
+each nonzero residue class modulo three, the next screen keeps the
+same 12 assignments per family across recipes. Each cell gives splits
+and the aggregate ECM CPU seconds.
+
+| Family | 80K / 130M | 250K / 130M | 250K / 800M |
+| --- | ---: | ---: | ---: |
+| B4c Suyama | 0/2 at 1.92 | 0/2 at 2.80 | 0/2 at 4.85 |
+| Suyama-11 quotient | 0/2 at 1.91 | 0/2 at 2.81 | 1/2 at 3.45 |
+| GKL4 quotient | 0/2 at 1.91 | 0/2 at 2.83 | 0/2 at 4.87 |
+| Cd | 0/2 at 1.90 | 0/2 at 2.82 | 0/2 at 4.89 |
+| Batch parameter 2 | 0/2 at 2.36 | 1/2 at 3.71 | 1/2 at 4.30 |
+| Batch-square | 0/2 at 2.28 | 0/2 at 4.01 | 0/2 at 6.18 |
+| JKL Edwards mapped | 1/2 at 1.10 | 1/2 at 1.62 | 1/2 at 2.84 |
+| JKL Hessian translated | 1/2 at 2.17 | 1/2 at 4.17 | 1/2 at 5.93 |
+| GMP-ECM 7.0.7 | 0/2 at 2.65 | 0/2 at 4.71 | 0/2 at 7.42 |
+
+The extra stage-one work finds one additional split for batch-2.
+Longer stage two adds a split for Suyama-11 quotient and advances
+the batch-2 split from curve nine to curve four. Both changes affect
+the residue-one case. The JKL families split the residue-two case
+at the cheapest tested recipe and keep the same split and rank at
+all three depths. These two cases support recipe refinement.
+All 54 calls settle with exact divisors or checked misses.
+The controller uses 100.450 wall and 99.874 aggregate child CPU
+seconds.
+
+The released JKL Edwards catalogue has 700 distinct normalized
+curves and (j)-invariants. The EECM-MPFQ release's 25 published
+2-by-8 entries overlap 22 of those normalized curves and two
+exact mapped starts. Three EECM models extend the released
+catalogue and 20 EECM points provide different starts on shared
+models. This file-level census covers the releases. The paper
+describes which models the full parameterized family generates.
+[JKL-ECM paper](https://doi.org/10.1112/S1461157016000231)
+
 ### Same-curve Edwards coordinate comparison
 
 `same-edwards-r2` uses the same published JKL rows, exact prime powers
@@ -1690,8 +1726,8 @@ of each requested result agree across all arms and repeats.
 | 2,881 × 721, coefficients [800, 3,072) | 92.42 / 45.41 / 40.34 | 130.63 / 56.54 / 49.11 |
 
 The RNS column records 64 products using transforms per eligible batch. The
-[1,024, 3,584) window stays on packed multiplication under the
-current period selector. NTL is faster for the full products
+[1,024, 3,584) window uses packed multiplication under the
+`87ea7d5d` selector. NTL is faster for the full products
 and F3 is faster for the short cyclic middle window in this panel.
 NTL uses a small-prime FFT for these inputs. Its full products use
 truncated transforms. The public window comparison computes a low
@@ -1702,6 +1738,49 @@ actual continuation and verifies the transform count explicitly.
 The build and corrected comparison charge 22.155/7.835 wall
 seconds and 44.222/6.326 aggregate child CPU seconds. These results
 price products and imports, and leave complete stage-two costs open.
+
+### Narrowly padded binary transforms in the explicit RNS codecs
+
+The RNS selector can use a binary period up to one quarter larger
+than the required coefficient span when the full product fits.
+On two fresh moduli, the previously packed 2,881-by-721 window
+takes 97.0/130.6 ms for 64 products and 57.3/70.4 ms with the
+binary transform at 80/100 digits. All coefficients agree. The
+adjacent window that already uses a cyclic transform stays within 1%.
+
+Six independent stage-one states cover complete 60/80/100-digit
+continuations. They preserve the full rectangle, terminal state,
+baby roots, remainder and evaluation values. At the 800-million
+bound, 100-digit continuations move from 232 to 243 RNS products
+and use a median 7.2–7.6% less CPU. At 130 million, the 80-digit
+cells gain 2.7–4.1% by matched medians with wider individual
+variation. The 60-digit controls use 14 transforms per continuation
+in both arms.
+
+On four fresh balanced moduli, complete six-curve native batches
+include preparation, first use, a second call retaining the same
+owner and cleanup. Both 100-digit cases win in all repeats.
+Median cold CPU including setup and close is 1.530/1.544 s
+before the change and 1.475/1.470 s after. The 80-digit changes
+stay within 2% by per-input medians. Outcomes, paid curve counts,
+and outer actions agree. F3 operation charges reflect the selected
+arithmetic paths.
+
+| Whole Factor input | Control wall / ECM | Padded wall / ECM | Terminal route |
+| --- | ---: | ---: | --- |
+| Fresh 80-digit p20 | 0.632 / 0.547 s | 0.557 / 0.462 s | ECM wide curve five |
+| Fresh 80-digit p25 | 7.205 / 0.950 s | 6.919 / 0.943 s | Native SIQS |
+| Fresh 100-digit p30 | 8.065 / 8.006 s | 7.896 / 7.843 s | ECM deep curve 50 |
+| Historical 100-digit p30 | 5.811 / 5.757 s | 5.685 / 5.631 s | ECM deep curve 36 |
+
+The 100-digit calls use four polynomial workers. All eight results
+complete and agree on factors, ECM prefix and downstream identity.
+On the 80-digit p25 case the whole-call variation is mostly in SIQS.
+Each row represents one pair. The continuation, native batch and
+whole controllers charge 15.879/52.244/44.394 wall seconds and
+13.586/51.668/207.324 aggregate child CPU seconds. The tested
+selector is committed as `72d2bf50` with exact binary-boundary
+and window checks.
 
 ### Asymmetric RNS products
 
