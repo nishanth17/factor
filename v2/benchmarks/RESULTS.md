@@ -884,6 +884,53 @@ The latter calls use real native SIQS. The exact same curve outcomes and
 factors occur in both pairs. Whole-call timings include SIQS variability
 on the miss. This experiment supports the separate `prac-arm64` image.
 
+The four- and six-limb prototypes passed 57,600 additional exact
+product and alias checks. On fresh 60-digit inputs, matched complete
+ECM CPU ratios are 0.801–0.807. On two 100-digit inputs, ratios are
+0.833–0.835 at 80,000/13 million and 0.811–0.829 at
+250,000/130 million. All successful pairs agree on work, stage-one
+points, F3 remainders and outcomes. Two whole 60-digit calls give
+0.405 to 0.355 s on an early hit, and 1.295 to 1.085 s on a fresh
+native-SIQS miss. Four initial deep cells refused the F2 B2 limit
+before numerical work. The repaired comparison retains the full
+B4c plan and uses F2 only to construct the input point.
+
+## B4c allocation with the five-limb ARM64 image
+
+The short experimental policy holds the same six-curve prefix and
+limits the mapped quotient tail to zero curves at 60 digits and four
+at 80. The full arm admits up to 24 tail curves. On the known 80-digit
+early hit, the original mapped kernel finds the factor on curve three
+in 0.320–0.321 s. The two-curve cap hands off after both curves miss,
+taking 6.057–6.153 s through native SIQS. Skipped ECM takes 5.653–6.081 s. These pairs
+price the actual payoff on one exposed successful stream.
+
+The fresh comparisons use the five-limb ARM64 image for both mapped
+arms. All four arms finish on the four semiprimes. Wall seconds follow.
+
+| Input | Incumbent | ECM skipped | Short | Full mapped |
+| --- | ---: | ---: | ---: | ---: |
+| 60, 20-digit factor | 2.533 | 0.210 | 0.250 | 1.103 |
+| 60, 25-digit factor | 2.475 | 0.218 | 0.254 | 0.407 |
+| 80, 20-digit factor | 1.249 | 7.569 | 8.128 | 9.103 |
+| 80, 25-digit factor | 9.913 | 7.405 | 7.695 | 8.395 |
+
+The incumbent finds the 80-digit, 20-digit-factor case in ECM.
+The short and full mapped arms miss on that case and run native
+SIQS. On the two fresh uniform draws, the three ECM-enabled arms
+complete the 60-digit input. The skip arm instead leaves a
+53-digit child at a Python SIQS RSS limit. Every arm exhausts the
+80-digit uniform draw with the same 78-digit child. The initial
+even 80-digit input does not configure a relation fallback under the
+current admission rule. All 24 results reconstruct, including the
+five incomplete results.
+
+Direct explicit trials on the observed 53- and 78-digit children
+use the existing short and larger images with interpolated parameters.
+They each produce a verified factor pair in 0.055 and 4.160 s,
+respectively. These direct calls establish feasibility. Complete
+portfolio comparisons for these off-anchor routes are a separate scope.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
