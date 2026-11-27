@@ -564,6 +564,20 @@ from 6.680 to 3.966 ms at B1=250,000 and from 26.637 to 15.667 ms at
 B1=1 million. This measures plan creation. Broader split searches
 reduce the modeled point counts, with complete-call evidence still open.
 
+## B4c packed PRAC program storage
+
+Every immutable program decodes to the same instructions and offsets.
+Allocated instruction bytes fall from 540,672 to 278,528 at B1=250,000
+and from 1,884,160 to 950,272 at B1=1 million. Median complete plan
+creation CPU rises from 4.80 to 5.13 ms and from 16.91 to 17.78 ms.
+
+Fresh retained 60/80/100-digit comparisons preserve every settled
+outcome, action and polynomial work count. Median runtime differences
+are under 1% in this panel. The retained 60-digit ordinary 100-curve
+batches take 503.88 versus 504.72 CPU ms. The memory change concerns
+one shared plan per native owner. The benchmark polynomial image grows
+from 122,216 to 163,276 bytes of executable code.
+
 ## B4c exact mixed-radix polynomial transforms
 
 The RNS codec admits exact transforms of length three times a power of

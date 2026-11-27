@@ -28,6 +28,7 @@ below record decisions in their dated scope; later entries may supersede routes.
   retaining timed admission for polynomial preparation.
 - Use the known prime base when checking coprimality during PRAC plan
   construction.
+- Store two PRAC instructions per byte in each immutable native plan.
 - Add exact mixed-radix RNS periods for eligible wider polynomial products.
 - Project GMP coefficient limbs directly into the RNS transform domain.
 - Allow explicit ECM time/work ceilings for cofactors with a configured

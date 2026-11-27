@@ -261,9 +261,9 @@ static void stage_one(ref_batch *c)
     if (c->plan->chain_offsets) {
         uint32_t first = c->plan->chain_offsets[c->position];
         count = c->plan->chain_offsets[c->position + 1] - first;
-        if (count && !ref_prac_multiply(&c->point, &c->point,
-                                        c->plan->chains + first, count,
-                                        &c->a24, &c->mod)) {
+        if (count && !ref_prac_multiply_packed(&c->point, &c->point,
+                                               c->plan->chains, first, count,
+                                               &c->a24, &c->mod)) {
             /* The failed program leaves the original point live. Charge
              * the ladder replay as a separate cancellable action. */
             c->phase = REF_ONE_LADDER_RETRY;

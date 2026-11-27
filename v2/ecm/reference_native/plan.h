@@ -26,7 +26,7 @@ typedef enum {
 struct ref_plan {
     ref_prime_power *one;
     unsigned char *chains;
-    uint32_t *chain_offsets;
+    uint32_t *chain_offsets;  /* Logical opcode offsets. */
     mpz_ptr exponent;
     uint32_t *two;  /* Prime plus REF_PAIR_BIT if its reflection is covered. */
     size_t one_count, two_count;

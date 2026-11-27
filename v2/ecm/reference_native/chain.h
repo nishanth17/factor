@@ -28,4 +28,10 @@ bool ref_prac_multiply(ref_point *out, const ref_point *point,
                        const unsigned char *codes, size_t count,
                        const ref_a24 *a24, const ref_modulus *mod);
 
+/* Run one program from the plan's packed opcode stream. */
+bool ref_prac_multiply_packed(ref_point *out, const ref_point *point,
+                              const unsigned char *programs, size_t first,
+                              size_t count, const ref_a24 *a24,
+                              const ref_modulus *mod);
+
 #endif

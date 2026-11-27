@@ -62,7 +62,8 @@ and stage-one program both bind the saved search.
 
 For Suyama, `stage_one="prac"` retains a differential addition
 program for prime powers whose program costs less than the binary
-ladder in modular products. It keeps the same prime powers and bounds.
+ladder in modular products. The plan stores two instructions per byte
+and keeps the same prime powers and bounds.
 An exceptional difference falls back to the original ladder in a
 separately charged action.
 

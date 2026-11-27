@@ -283,11 +283,13 @@ ref_plan *ref_plan_create_prac(uint32_t b1, uint32_t b2, uint32_t paired_wheel,
         return NULL;
     }
 
-    /* Bound program storage from the sieve's admitted prime count. Each
-     * prime-power entry fixes one immutable offset into the chosen program. */
+    _Static_assert(REF_PRAC_DIFF_DOUBLE_B < 8 && REF_PRAC_REVERSE == 128u,
+                   "packed PRAC requires three-bit rules and the original reversal bit");
+    /* Offsets refer to opcodes. Store the rule in three bits and the
+     * reversal in the fourth, with two opcodes per allocated byte. */
     size_t capacity = plan->one_count * 12, used = 0;
     size_t maximum = plan->one_count * REF_PRAC_MAX;
-    plan->chains = malloc(capacity);
+    plan->chains = malloc((capacity + 1) / 2);
     plan->chain_offsets = malloc((plan->one_count + 1) * sizeof(uint32_t));
     if (!plan->chains || !plan->chain_offsets) {
         ref_plan_destroy(plan);
@@ -302,7 +304,7 @@ ref_plan *ref_plan_create_prac(uint32_t b1, uint32_t b2, uint32_t paired_wheel,
             if (capacity < used + count) {
                 capacity = used + count;
             }
-            unsigned char *chains = realloc(plan->chains, capacity);
+            unsigned char *chains = realloc(plan->chains, (capacity + 1) / 2);
             if (!chains) {
                 ref_plan_destroy(plan);
                 return NULL;
@@ -310,8 +312,15 @@ ref_plan *ref_plan_create_prac(uint32_t b1, uint32_t b2, uint32_t paired_wheel,
             plan->chains = chains;
         }
         plan->chain_offsets[i] = (uint32_t)used;
-        memcpy(plan->chains + used, program, count);
-        used += count;
+        for (unsigned j = 0; j < count; ++j, ++used) {
+            unsigned opcode = (program[j] & ~REF_PRAC_REVERSE) |
+                              ((program[j] & REF_PRAC_REVERSE) >> 4);
+            if (used & 1) {
+                plan->chains[used / 2] |= (unsigned char)(opcode << 4);
+            } else {
+                plan->chains[used / 2] = (unsigned char)opcode;
+            }
+        }
     }
     plan->chain_offsets[plan->one_count] = (uint32_t)used;
     return plan;

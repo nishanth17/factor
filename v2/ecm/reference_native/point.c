@@ -116,9 +116,9 @@ static void swap_slots(ref_point **first, ref_point **second)
 }
 
 POINT_INLINE bool prac_multiply(ref_point *out, const ref_point *point,
-                                const unsigned char *codes, size_t count,
+                                const unsigned char *codes, size_t first, size_t count,
                                 const ref_a24 *a24, const ref_modulus *mod,
-                                bool relaxed)
+                                bool relaxed, bool packed)
 {
     ref_point slots[5];
     ref_point *a = &slots[0], *b = &slots[1], *difference = &slots[2];
@@ -130,7 +130,14 @@ POINT_INLINE bool prac_multiply(ref_point *out, const ref_point *point,
     /* The target scalar is d*A+e*B. The other live register is A-B up
      * to sign, which suffices for the Montgomery x-only formula. */
     for (size_t i = 0; i < count; ++i) {
-        unsigned code = codes[i];
+        unsigned code;
+        if (packed) {
+            size_t index = first + i;
+            unsigned opcode = (codes[index / 2] >> (4 * (index & 1))) & 15u;
+            code = (opcode & 7u) | ((opcode & 8u) << 4);
+        } else {
+            code = codes[i];
+        }
         if (code & REF_PRAC_REVERSE) {
             swap_slots(&a, &b);
         }
@@ -228,9 +235,20 @@ bool ref_prac_multiply(ref_point *out, const ref_point *point,
                        const ref_a24 *a24, const ref_modulus *mod)
 {
     if (mod->prac_headroom && !a24->dyadic_numerator) {
-        return prac_multiply(out, point, codes, count, a24, mod, true);
+        return prac_multiply(out, point, codes, 0, count, a24, mod, true, false);
     }
-    return prac_multiply(out, point, codes, count, a24, mod, false);
+    return prac_multiply(out, point, codes, 0, count, a24, mod, false, false);
+}
+
+bool ref_prac_multiply_packed(ref_point *out, const ref_point *point,
+                              const unsigned char *programs, size_t first,
+                              size_t count, const ref_a24 *a24,
+                              const ref_modulus *mod)
+{
+    if (mod->prac_headroom && !a24->dyadic_numerator) {
+        return prac_multiply(out, point, programs, first, count, a24, mod, true, true);
+    }
+    return prac_multiply(out, point, programs, first, count, a24, mod, false, true);
 }
 
 #undef POINT_INLINE
