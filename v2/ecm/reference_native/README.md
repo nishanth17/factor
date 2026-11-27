@@ -111,8 +111,8 @@ imports it once while the curve residues stay in C.
 Build a separate image with `--f2-curves`. Combine it with `--polynomial`
 for polynomial tiers and `--prac-arm64` to use the ARM64 PRAC kernels.
 Choose `curve_family="suyama11-quotient"`, `"gkl4-quotient"`, or `"cd"` on
-`NativeECM`. The scalar F2 image accepts odd moduli up to 384 bits and quotas
-of up to 1,024 curve attempts per tier. C consumers use
+`NativeECM`. The F2 image accepts odd moduli up to 384 bits and quotas of up
+to 1,024 curve attempts per tier. C consumers use
 [f2_source.h](f2_source.h).
 
 The portfolio selects the family by explicit `(B1, B2)` bounds. For example,
@@ -137,7 +137,12 @@ assignment stream and completed prefix. Resume replays the prefix's F2
 setup to restore auxiliary and duplicate state, then searches the suffix.
 The replay and fresh setup both consume bounded actions on the same ledger.
 Tier receipts report F2 setup work, replay actions and duplicates separately
-from B4c's action ledger. A factor ends the tier before the next curve starts.
+from B4c's action ledger. The scalar owner starts one curve at a time.
+With explicit `workers` or `polynomial_workers`, one native source prepares
+the next wave in assignment order before running independent ECM lanes.
+Setup observes the wave's action and wall allowance. A setup factor prevents
+later charts from being prepared, and the earliest successful curve wins.
+Any work already done on later lanes stays charged.
 
 For Suyama with paired continuation, the direct owner accepts
 `paired_wheel=630` or `paired_wheel=2310`. The default wheel is 210.

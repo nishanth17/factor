@@ -133,10 +133,6 @@ class ReferenceECMExecutor:
                 integer(b2, "curve tier B2", b1, maximum)
                 if family not in F2_CURVES:
                     raise ValueError("unsupported F2 curve tier family")
-                if (self.polynomial_workers if wide else self.workers) != 1:
-                    raise ValueError(
-                        "F2 curve tiers require a scalar ECM owner"
-                    )
                 curves[b1, b2] = family
         self.curve_tiers = tuple(sorted(curves.items()))
         self.identity = self._identity()

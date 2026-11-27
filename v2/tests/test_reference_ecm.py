@@ -128,6 +128,63 @@ class NativeF2SourceTests(unittest.TestCase):
                 self.assertEqual(owner._settled_prefix, (0, 0))
                 self.assertGreater(owner.source_progress["work"], 0)
 
+    def test_source_team_preserves_ordered_exhaustion_and_work(self):
+        n = MISSED_MODULUS
+        stream = tuple(range(6, 14))
+        signatures = []
+        for workers in (1, 3):
+            with (
+                Budget(seconds=5, cpu_seconds=5) as budget,
+                NativeECM(
+                    1000,
+                    10000,
+                    budget,
+                    workers=workers,
+                    curve_family="cd",
+                    stage_one="prac",
+                ) as owner,
+            ):
+                result = owner.run(n, stream, budget)
+                self.assertEqual(result.reason, "curves_exhausted")
+                self.assertEqual(result.completed, len(stream))
+                self.assertEqual(owner.peak_workers, workers)
+                self.assertEqual(owner.discarded_actions, 0)
+                signatures.append((result, budget.used, owner.source_progress))
+        self.assertEqual(signatures[0], signatures[1])
+
+    def test_source_team_resumes_after_settling_a_wave(self):
+        n = MISSED_MODULUS
+        stream = tuple(range(6, 15))
+        settings = dict(workers=3, curve_family="cd", stage_one="prac")
+        with (
+            Budget(seconds=5, cpu_seconds=5) as budget,
+            NativeECM(1000, 10000, budget, **settings) as owner,
+        ):
+            clean = owner.run(n, stream, budget)
+            self.assertEqual(clean.reason, "curves_exhausted")
+            step = owner.step
+
+            def stop_after_waves(batch, actions, millis, progress):
+                status = step(batch, min(actions, 32), millis, progress)
+                if progress.completed >= 6:
+                    budget.cancelled = lambda: True
+                return status
+
+            with patch.object(owner, "step", stop_after_waves):
+                stopped = owner.run(n, stream, budget)
+            self.assertEqual(stopped.reason, "cancelled")
+            self.assertLess(stopped.completed, len(stream))
+            self.assertGreaterEqual(stopped.completed, 3)
+        with (
+            Budget(seconds=5, cpu_seconds=5) as budget,
+            NativeECM(1000, 10000, budget, **settings) as owner,
+        ):
+            restored = owner.run(
+                n, stream, budget, checkpoint=stopped.checkpoint
+            )
+            self.assertEqual(restored, clean)
+            self.assertGreater(owner.source_progress["replay_actions"], 0)
+
 
 @unittest.skipUnless((BUILD / "manifest.json").is_file(), "native ECM build")
 class NativeReferenceTests(unittest.TestCase):

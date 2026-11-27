@@ -57,8 +57,9 @@ squares for eligible four-, five-, and six-limb moduli. The portfolio
 receipt records each active native build and the paid prefix at pretest
 handoff.
 
-The scalar `--f2-curves` image accepts explicit `curve_tiers` for Suyama-11
-quotient, GKL4 quotient and Cd. The provider constructs charts in C and
+The `--f2-curves` image accepts explicit `curve_tiers` for Suyama-11
+quotient, GKL4 quotient and Cd with scalar or pthread ECM. The provider
+constructs charts in C and
 rebuilds its duplicate history when a saved tier resumes. The native ECM
 guide includes the build flags and portfolio example.
 

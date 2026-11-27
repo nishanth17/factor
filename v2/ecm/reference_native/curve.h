@@ -38,6 +38,7 @@ struct ref_batch {
     void *poll_data;
     ref_curve_source source;
     void *source_data;
+    size_t source_offset;
     ref_modulus mod;
     mpz_t n, factor, scratch[6];
     size_t sigma_capacity, curve_count, baby_capacity;

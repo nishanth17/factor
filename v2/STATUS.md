@@ -5,7 +5,7 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `c86c306f` passes 2,145 tests with 41 optional
+`eca9b847`. Committed-only `fb63498a` passes 2,150 tests with 41 optional
 skips, C arithmetic under UBSan, lint and 328 benchmark imports. The opt-in
 polynomial image reuses the Factor F3 continuation with coalesced polling
 and a separate build identity. The
@@ -36,9 +36,10 @@ with source-catalogue curves. The in-tree [explicit F2 feature](ecm/native/READM
 includes the v4 Kummer and Edwards owners, v5 chain and differential
 owners, and checked stage-one exports. The [native C entry point](ecm/reference_native/ecm.h)
 accepts mapped Montgomery starting points for the regular ladder or PRAC plan.
-The explicit scalar `--f2-curves` image supplies Suyama-11 quotient,
+The explicit `--f2-curves` image supplies Suyama-11 quotient,
 GKL4 quotient and Cd charts within a B4c tier and replays only setup
 for the saved prefix to reconstruct duplicate history on resume.
+The pthread option shares one ordered source across all lanes.
 The ordinary stage-one export also reaches the
 [standalone native F3 owner](ecm/polynomial_native/README.md#standalone-continuation).
 The [shared family portfolio screen](benchmarks/RESULTS.md#b4c-family-feasibility-against-gmp-ecm)

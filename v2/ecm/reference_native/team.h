@@ -18,6 +18,12 @@ uint64_t ref_team_discarded_wide_work(const ref_team *team);
 int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
                          const unsigned char *n, size_t nbytes,
                          const uint64_t *sigmas, size_t count);
+/* The stepping thread calls the borrowed source in assignment order. Each
+ * wave begins stage one only after its setup actions finish. The caller must
+ * preserve source lifetime through drain or abandonment. */
+int ref_team_begin_source_bytes(ref_team *team, const ref_plan *plan,
+    const unsigned char *n, size_t nbytes, ref_curve_source source, void *opaque,
+    size_t count);
 ref_status ref_team_step(ref_team *team, unsigned actions, unsigned millis,
                          ref_progress *progress);
 void ref_team_cancel(ref_team *team);

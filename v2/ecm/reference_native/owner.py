@@ -75,6 +75,9 @@ unsigned ref_f2_source_abi(void);
 int ref_f2_source_begin(ref_f2_source **, ref_batch *, const ref_plan *,
                         const unsigned char *, size_t, int, uint32_t, uint32_t,
                         size_t, size_t);
+int ref_f2_team_begin(ref_f2_source **, ref_team *, const ref_plan *,
+                      const unsigned char *, size_t, int, uint32_t, uint32_t,
+                      size_t, size_t);
 void ref_f2_source_read(const ref_f2_source *, ref_f2_source_progress *);
 void ref_f2_source_destroy(ref_f2_source *);
 typedef int (*ref_poll)(void *);
@@ -313,8 +316,6 @@ class NativeECM:
             if curve_family in F2_CURVES
             else None
         )
-        if f2_family is not None and workers != 1:
-            raise ValueError("F2 curve sources require a scalar ECM owner")
         variable_base = curve_family == "suyama" or f2_family is not None
         if stage_one not in STAGE_ONE_PROGRAMS:
             raise ValueError("unknown native ECM stage-one program")
@@ -594,7 +595,12 @@ class NativeECM:
             else:
                 offset, stride = f2_permutation(n, stream, self.f2_family)
                 with ffi.new("ref_f2_source **") as pointer:
-                    status = library.ref_f2_source_begin(
+                    begin_source = (
+                        library.ref_f2_source_begin
+                        if self.workers == 1
+                        else library.ref_f2_team_begin
+                    )
+                    status = begin_source(
                         pointer,
                         batch,
                         self.plan,

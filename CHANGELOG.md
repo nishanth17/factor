@@ -23,6 +23,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   plan, with the same stage-one and stage-two work boundaries.
 - Add explicit scalar Suyama-11 quotient, GKL4 quotient, and Cd tiers with
   native curve setup and duplicate-history reconstruction on resume.
+- Run explicit F2 tiers on pthread lanes with one ordered curve source
+  and charge all work done before factor publication.
 - Add an opt-in macOS ARM64 PRAC image with integrated four-, five-,
   and six-limb Montgomery multiplication and squaring for moduli with
   radix headroom.

@@ -99,7 +99,8 @@ static void setup_source(ref_batch *c)
     mpz_set_ui(a24, 0);
     mpz_set_ui(c->factor, 0);
 
-    switch (c->source(c->source_data, c->progress.completed, x, z, a24, c->factor)) {
+    size_t index = c->source_offset + c->progress.completed;
+    switch (c->source(c->source_data, index, x, z, a24, c->factor)) {
         case REF_SOURCE_PENDING:
             break;
         case REF_SOURCE_CURVE:

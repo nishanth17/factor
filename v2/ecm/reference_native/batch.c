@@ -108,6 +108,7 @@ static int bind_batch(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
     batch->two_ready = false;
     batch->source = NULL;
     batch->source_data = NULL;
+    batch->source_offset = 0;
     atomic_store(&batch->cancelled, false);
     return 0;
 }

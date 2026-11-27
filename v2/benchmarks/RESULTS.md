@@ -1111,6 +1111,61 @@ two exposed inputs. They leave family effectiveness on independent
 populations open. The runner used 28.540 s summed child wall time,
 166.323 s aggregate child CPU, and 293,994,496 B peak child RSS.
 
+### Independent 60-, 80-, and 100-digit family screen
+
+On committed `fb63498a`, each arm runs a fresh Factor process on the
+same nine independently generated semiprimes. These are affected-root
+strata. The 60- and 80-digit roots each have two 20-digit-factor inputs
+and one 25-digit-factor input. The 100-digit roots have two 30-digit
+factors and one 25-digit factor. All arms get six prefix attempts.
+The wide quota is 24 attempts at (80,000, 13 million) for 60 and 80
+digits, and eight at (250,000, 130 million) for 100 digits. GMP-ECM
+uses automatic continuation geometry.
+
+| Wide-tier recipe | 60-digit root ECM splits | 80-digit root ECM splits | 100-digit root ECM splits |
+| --- | ---: | ---: | ---: |
+| GMP-ECM | 3/3 | 2/3 | 1/3 |
+| B4c Suyama | 3/3 | 2/3 | 1/3 |
+| B4c Suyama-11 quotient | 2/3 | 2/3 | 0/3 |
+| B4c GKL4 quotient | 1/3 | 0/3 | 0/3 |
+| B4c Cd | 2/3 | 2/3 | 0/3 |
+
+All 60- and 80-digit calls complete. The 80-digit p25 input reaches
+native SIQS in every arm and takes 8.16–8.48 s end to end. At 100
+digits only ordinary Suyama and GMP-ECM split the p25 root, both on
+wide curve two, in 0.404 and 0.521 s. The p30 roots exhaust the full
+quota in all arms. Their full bounded calls take 1.29–1.31 s for
+B4c and 1.876–1.877 s for GMP-ECM at the same nominal bounds. The
+continuation rectangles and F2 sequences differ. The configured
+100-digit portfolio has no SIQS route for the exhausted roots.
+These misses remain unresolved. Each A/A repeats Suyama on the
+first root in its band. The three launch values span 0.205–0.210,
+0.348–0.350, and 1.290–1.291 s respectively. This exploratory panel
+does not establish a general family or residue-class ordering.
+
+### Pthread lanes with one ordered F2 source
+
+On the same three 100-digit inputs, each of the three F2 families
+exhausts the same eight wide curves at (250,000, 130 million) with
+one, two and four workers. Every matched configuration has identical
+root outcomes, action charges, F2 work and polynomial work.
+
+| Polynomial workers | Median complete bounded wall, s | Median aggregate CPU, s |
+| ---: | ---: | ---: |
+| 1 | 1.305 | 1.305 |
+| 2 | 0.721 | 1.326 |
+| 4 | 0.425 | 1.353 |
+
+The single-worker walls range from 1.302 to 1.601 s. The largest
+wall observation takes 1.333 CPU seconds and is retained in the panel.
+On the same 80-digit p20 early-hit input, Suyama-11 quotient takes
+0.361, 0.253 and 0.216 s with the same split on wide curve six.
+The four-worker run charges 15,780 actions on later lanes and uses
+0.444 CPU s versus 0.361 s serially. Cd splits on wide curve twelve
+in 0.560, 0.365 and 0.254 s with no charged later lanes in this
+case. Both families reconstruct identically. These comparisons
+reuse the earlier exposed roots and price the worker-count change.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and

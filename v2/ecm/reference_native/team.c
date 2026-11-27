@@ -36,11 +36,13 @@ struct ref_team {
     ref_status status;
     ref_poll poll;
     void *poll_data;
+    ref_curve_source source;
+    void *source_data;
     const ref_plan *plan;
     mpz_t modulus, factor;
     uint64_t sigmas[REF_MAX_CURVES];
     size_t curve_count, wave_first;
-    unsigned wave_count;
+    unsigned wave_count, prepared;
 };
 
 static void must(int error)
@@ -154,22 +156,17 @@ void ref_team_destroy(ref_team *team)
     free(team);
 }
 
-int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
-                         const unsigned char *n, size_t nbytes,
-                         const uint64_t *sigmas, size_t count)
+static bool begin_valid(const ref_team *team, const ref_plan *plan,
+                        const unsigned char *n, size_t nbytes, size_t count)
 {
-    if (!team || team->status == REF_ECM_MORE || !plan ||
-        !n || nbytes == 0 || nbytes > REF_INTEGER_BYTES || !n[0] ||
-        !sigmas || count == 0 || count > REF_MAX_CURVES ||
-        (plan->wheel && nbytes > REF_WIDE_INTEGER_BYTES)) {
-        return -1;
-    }
-    for (size_t i = 0; i < count; ++i) {
-        if (!ref_sigma_valid(plan, sigmas[i])) {
-            return -1;
-        }
-    }
+    return team && team->status != REF_ECM_MORE && plan && n && nbytes &&
+        nbytes <= REF_INTEGER_BYTES && n[0] && count && count <= REF_MAX_CURVES &&
+        (!plan->wheel || nbytes <= REF_WIDE_INTEGER_BYTES);
+}
 
+static int bind_team(ref_team *team, const ref_plan *plan,
+                     const unsigned char *n, size_t nbytes, size_t count)
+{
     mpz_import(team->modulus, nbytes, 1, 1, 1, 0, n);
     ref_modulus mod = {0};
     if (!ref_modulus_init(&mod, team->modulus)) {
@@ -192,15 +189,40 @@ int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
         mpz_set(batch->n, team->modulus);
     }
 
-    memcpy(team->sigmas, sigmas, count * sizeof(*sigmas));
     team->curve_count = count;
     team->plan = plan;
+    team->source = NULL;
+    team->source_data = NULL;
     team->progress = (ref_progress){0};
     team->status = REF_ECM_MORE;
     team->peak_workers = team->wave_count = 0;
     team->discarded_actions = team->polynomial_work = 0;
     team->discarded_polynomial = 0;
     atomic_store(&team->cancelled, false);
+    return 0;
+}
+
+int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
+                         const unsigned char *n, size_t nbytes,
+                         const uint64_t *sigmas, size_t count)
+{
+    if (!begin_valid(team, plan, n, nbytes, count) || !sigmas) return -1;
+    for (size_t i = 0; i < count; ++i) {
+        if (!ref_sigma_valid(plan, sigmas[i])) return -1;
+    }
+    if (bind_team(team, plan, n, nbytes, count)) return -1;
+    memcpy(team->sigmas, sigmas, count * sizeof(*sigmas));
+    return 0;
+}
+
+int ref_team_begin_source_bytes(ref_team *team, const ref_plan *plan,
+    const unsigned char *n, size_t nbytes, ref_curve_source source, void *opaque,
+    size_t count)
+{
+    if (!begin_valid(team, plan, n, nbytes, count) || plan->family != REF_SUYAMA ||
+        !source || bind_team(team, plan, n, nbytes, count)) return -1;
+    team->source = source;
+    team->source_data = opaque;
     return 0;
 }
 
@@ -239,6 +261,8 @@ void ref_team_abandon(ref_team *team)
     if (team) {
         team->status = REF_ECM_ERROR;
         team->plan = NULL;
+        team->source = NULL;
+        team->source_data = NULL;
         for (unsigned i = 0; i < team->workers; ++i) {
             ref_batch_abandon(team->lanes[i].batch);
         }
@@ -250,15 +274,19 @@ static void start_wave(ref_team *team)
     team->wave_first = (size_t)team->progress.completed;
     size_t left = team->curve_count - team->wave_first;
     team->wave_count = left > team->workers ? team->workers : (unsigned)left;
+    team->prepared = 0;
 
     for (unsigned i = 0; i < team->wave_count; ++i) {
         ref_lane *lane = &team->lanes[i];
         ref_batch *batch = lane->batch;
-        batch->sigmas[0] = team->sigmas[team->wave_first + i];
+        if (!team->source) batch->sigmas[0] = team->sigmas[team->wave_first + i];
         batch->curve_count = 1;
         batch->plan = team->plan;
         batch->progress = (ref_progress){0};
-        batch->phase = REF_SETUP;
+        batch->source = team->source;
+        batch->source_data = team->source_data;
+        batch->source_offset = team->wave_first + i;
+        batch->phase = team->source ? REF_SETUP_SOURCE : REF_SETUP;
         batch->two_ready = false;
         atomic_store(&batch->cancelled, false);
         batch->status = lane->status = REF_ECM_MORE;
@@ -266,6 +294,57 @@ static void start_wave(ref_team *team)
         lane->charged = 0;
         lane->first_polynomial = lane->charged_polynomial;
     }
+}
+
+static uint64_t clock_ns(void)
+{
+    struct timespec now;
+    if (clock_gettime(CLOCK_MONOTONIC, &now)) return 0;
+    return 1000000000ull * (uint64_t)now.tv_sec + (uint64_t)now.tv_nsec;
+}
+
+static unsigned prepare_source(ref_team *team, unsigned actions, unsigned *millis)
+{
+    uint64_t now = clock_ns();
+    const uint64_t deadline = now + 1000000ull * *millis;
+    /* Native setup shares the very same action allowance as worker slices.
+     * Advance only the next assignment until its result is ready. */
+    while (actions && team->prepared < team->wave_count) {
+        if (!now) {
+            team->status = REF_ECM_ERROR;
+            return 0;
+        }
+        if (atomic_load(&team->cancelled)) {
+            team->status = REF_ECM_CANCELLED;
+            return 0;
+        }
+        if (now >= deadline) return 0;
+        ref_lane *lane = &team->lanes[team->prepared];
+        ref_batch *batch = lane->batch;
+        ++batch->progress.actions;
+        ref_curve_action(batch);
+        lane->status = batch->status;
+        lane->progress = batch->progress;
+        ++lane->charged;
+        ++team->progress.actions;
+        --actions;
+        if (lane->status < 0) {
+            team->status = lane->status;
+            return 0;
+        }
+        if (lane->status || batch->phase != REF_SETUP_SOURCE) {
+            ++team->prepared;
+            if (lane->status == REF_ECM_FACTOR) team->wave_count = team->prepared;
+        }
+        now = clock_ns();
+    }
+    if (!now) {
+        team->status = REF_ECM_ERROR;
+        return 0;
+    }
+    if (now >= deadline) return 0;
+    *millis = (unsigned)((deadline - now) / 1000000ull);
+    return *millis ? actions : 0;
 }
 
 static int wait_to_poll(ref_team *team)
@@ -298,6 +377,7 @@ static void dispatch(ref_team *team, unsigned actions, unsigned millis)
             ++waiting;
         }
     }
+    if (team->source && !waiting) return;
     unsigned remaining = actions;
     for (unsigned i = 0; i < team->workers; ++i) {
         ref_lane *lane = &team->lanes[i];
@@ -414,11 +494,16 @@ ref_status ref_team_step(ref_team *team, unsigned actions, unsigned millis,
         if (!team->wave_count) {
             start_wave(team);
         }
-        dispatch(team, actions, millis);
+        if (team->source && team->prepared < team->wave_count) {
+            actions = prepare_source(team, actions, &millis);
+        }
+        if (team->status == REF_ECM_MORE && actions) {
+            dispatch(team, actions, millis);
+        }
         if (team->status == REF_ECM_MORE) {
             if (atomic_load(&team->cancelled)) {
                 team->status = REF_ECM_CANCELLED;
-            } else {
+            } else if (!team->source || team->prepared == team->wave_count) {
                 publish_prefix(team);
             }
         }

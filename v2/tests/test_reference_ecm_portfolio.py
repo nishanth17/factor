@@ -44,12 +44,12 @@ class ReferencePortfolioAdmissionTests(unittest.TestCase):
         self.assertEqual(run.result.reconstruct(), 97)
         self.assertTrue(run.result.complete)
 
-    def test_explicit_f2_tier_rejects_workers_and_binds_family(self):
+    def test_explicit_f2_tier_binds_family_and_worker_count(self):
         settings = dict(curve_tiers={(11, 47): "suyama11-quotient"})
-        with self.assertRaisesRegex(ValueError, "scalar"):
-            ReferenceECMExecutor(workers=2, **settings)
         chosen = ReferenceECMExecutor(**settings)
+        team = ReferenceECMExecutor(workers=2, **settings)
         other = ReferenceECMExecutor(curve_tiers={(11, 47): "cd"})
+        self.assertNotEqual(chosen.identity, team.identity)
         self.assertNotEqual(chosen.identity, other.identity)
         self.assertNotEqual(chosen.identity, ReferenceECMExecutor().identity)
 
@@ -79,6 +79,23 @@ class NativeF2SourcePortfolioTests(unittest.TestCase):
         self.assertEqual(first["curve_source"]["replay_actions"], 0)
         self.assertEqual(other["progress"], "not-reached")
         self.assertIn("f2-paired", job["f2_builds"])
+
+    def test_team_handoff_reports_paid_setup_and_unused_workers(self):
+        n = 7 * 1_000_003
+        executor = ReferenceECMExecutor(
+            seed=9, workers=3, curve_tiers={(11, 47): "suyama11-quotient"}
+        )
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            run = factorize_bounded(
+                n, config=CONFIG, budget=budget, ecm_executor=executor
+            )
+        self.assertTrue(run.result.complete)
+        self.assertEqual(run.result.reconstruct(), n)
+        (receipt,) = run.ecm_execution["jobs"]
+        self.assertEqual(receipt["actual_workers"], 0)
+        self.assertEqual(receipt["discarded_actions"], 0)
+        self.assertGreater(receipt["native_entries"], 0)
+        self.assertEqual(receipt["tier_decisions"][0]["completed"], 1)
 
 
 @unittest.skipUnless((BUILD / "manifest.json").is_file(), "native ECM build")

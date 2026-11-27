@@ -1,7 +1,7 @@
 #ifndef FACTOR_REFERENCE_ECM_F2_SOURCE_H
 #define FACTOR_REFERENCE_ECM_F2_SOURCE_H
 
-#include "ecm.h"
+#include "team.h"
 
 typedef struct ref_f2_source ref_f2_source;
 
@@ -23,6 +23,9 @@ unsigned ref_f2_source_abi(void);
 int ref_f2_source_begin(ref_f2_source **out, ref_batch *batch, const ref_plan *plan,
                         const unsigned char *n, size_t width, ref_f2_family family,
                         uint32_t offset, uint32_t stride, size_t count, size_t prefix);
+int ref_f2_team_begin(ref_f2_source **out, ref_team *team, const ref_plan *plan,
+                     const unsigned char *n, size_t width, ref_f2_family family,
+                     uint32_t offset, uint32_t stride, size_t count, size_t prefix);
 void ref_f2_source_destroy(ref_f2_source *source);
 void ref_f2_source_read(const ref_f2_source *source, ref_f2_source_progress *progress);
 

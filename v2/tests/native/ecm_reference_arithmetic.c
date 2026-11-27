@@ -402,6 +402,7 @@ static void test_mapped_batch(void)
 typedef struct {
     size_t calls;
     unsigned supplied_factor;
+    unsigned long supplied_a24;
 } source_fixture;
 
 static ref_source_status source_curve(void *opaque, size_t index,
@@ -412,6 +413,13 @@ static ref_source_status source_curve(void *opaque, size_t index,
     if (fixture->supplied_factor) {
         mpz_set_ui(factor, fixture->supplied_factor);
         return REF_SOURCE_FACTOR;
+    }
+    if (fixture->supplied_a24) {
+        assert(index == fixture->calls - 1);
+        mpz_set_ui(x, 44 * 44 * 44);
+        mpz_set_ui(z, 28 * 28 * 28);
+        mpz_set_ui(a24, fixture->supplied_a24);
+        return REF_SOURCE_CURVE;
     }
     if (index == 0) {
         return fixture->calls == 1 ? REF_SOURCE_PENDING : REF_SOURCE_SKIP;
@@ -507,6 +515,66 @@ static void test_team(void)
     assert(ref_team_step(team, 4, 4, &progress) == REF_ECM_CANCELLED);
     assert(progress.actions == 0 && progress.completed == 0);
     ref_team_abandon(team);
+    ref_team_destroy(team);
+    ref_plan_destroy(plan);
+}
+
+static void test_team_curve_source(void)
+{
+    const unsigned char n_bytes[] = {2, 27, 249};
+    const uint64_t sigma = 7;
+    ref_plan *plan = ref_plan_create(11, 47);
+    ref_team *team = ref_team_create(2);
+    assert(plan && team);
+    source_fixture fixture = {0};
+    ref_progress progress;
+    unsigned char factor[REF_INTEGER_BYTES];
+
+    assert(ref_team_begin_source_bytes(team, plan, n_bytes, sizeof(n_bytes),
+                                       source_curve, &fixture, 4) == 0);
+    assert(ref_team_step(team, 1, 5, &progress) == REF_ECM_MORE);
+    assert(progress.completed == 0 && progress.actions == 1 && fixture.calls == 1);
+    assert(ref_team_step(team, 2, 5, &progress) == REF_ECM_MORE);
+    assert(progress.completed == 2 && progress.actions == 3 && fixture.calls == 3);
+    assert(ref_team_step(team, 10, 5, &progress) == REF_ECM_FACTOR);
+    assert(progress.outcome_curve == 2 && progress.completed == 3);
+    assert(progress.saturated == 1 && progress.actions == 4 && fixture.calls == 4);
+    assert(ref_team_peak_workers(team) == 0);
+    assert(ref_team_factor_bytes(team, factor) == 1 && factor[0] == 137);
+
+    fixture.calls = 0;
+    assert(ref_team_begin_source_bytes(team, plan, n_bytes, sizeof(n_bytes),
+                                       source_curve, &fixture, 4) == 0);
+    assert(ref_team_step(team, 1, 5, &progress) == REF_ECM_MORE);
+    ref_team_cancel(team);
+    assert(ref_team_step(team, 8, 5, &progress) == REF_ECM_CANCELLED);
+    assert(progress.actions == 1 && progress.completed == 0 && fixture.calls == 1);
+    assert(ref_team_begin_bytes(team, plan, n_bytes, sizeof(n_bytes), &sigma, 1) == 0);
+    ref_status status;
+    do { status = ref_team_step(team, 64, 5, &progress); } while (status == REF_ECM_MORE);
+    assert(status == REF_ECM_FACTOR && fixture.calls == 1);
+
+    /* Two live lanes start from the known mapped stage-two curve. Their
+     * factors tie, so the earlier one wins and the second stays charged. */
+    mpz_t n, inverse, denominator;
+    mpz_init_set_ui(n, 137 * 1009);
+    mpz_init(inverse);
+    mpz_init_set_ui(denominator, 16 * 44 * 44 * 44 * 28);
+    assert(mpz_invert(inverse, denominator, n));
+    mpz_mul_ui(inverse, inverse, 16 * 16 * 16 * (28 + 3 * 44));
+    mpz_neg(inverse, inverse);
+    mpz_mod(inverse, inverse, n);
+    fixture = (source_fixture){.supplied_a24 = mpz_get_ui(inverse)};
+    mpz_clears(n, inverse, denominator, NULL);
+
+    assert(ref_team_begin_source_bytes(team, plan, n_bytes, sizeof(n_bytes),
+                                       source_curve, &fixture, 3) == 0);
+    do { status = ref_team_step(team, 512, 5, &progress); } while (status == REF_ECM_MORE);
+    assert(status == REF_ECM_FACTOR && progress.factor_stage == 2);
+    assert(progress.completed == 1 && progress.outcome_curve == 0 && fixture.calls == 2);
+    assert(ref_team_peak_workers(team) == 2 && ref_team_discarded_actions(team) > 1);
+    assert(ref_team_factor_bytes(team, factor) == 1 && factor[0] == 137);
+
     ref_team_destroy(team);
     ref_plan_destroy(plan);
 }
@@ -928,6 +996,7 @@ int main(void)
     test_mapped_batch();
     test_curve_source();
     test_team();
+    test_team_curve_source();
 #ifdef REF_WITH_POLYNOMIAL
     test_direct_polynomial_inverse();
     test_direct_polynomial_evaluation();

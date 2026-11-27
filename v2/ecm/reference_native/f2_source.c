@@ -174,9 +174,9 @@ static ref_source_status supply(void *opaque, size_t index,
     return replay && status == REF_SOURCE_FACTOR ? REF_SOURCE_ERROR : status;
 }
 
-int ref_f2_source_begin(ref_f2_source **out, ref_batch *batch, const ref_plan *plan,
-                        const unsigned char *n, size_t width, ref_f2_family family,
-                        uint32_t offset, uint32_t stride, size_t count, size_t prefix)
+static int create_source(ref_f2_source **out, const unsigned char *n, size_t width,
+                         ref_f2_family family, uint32_t offset, uint32_t stride,
+                         size_t count, size_t prefix)
 {
     if (!out) return REF_ECM_ERROR;
     *out = NULL;
@@ -200,10 +200,38 @@ int ref_f2_source_begin(ref_f2_source **out, ref_batch *batch, const ref_plan *p
     source->stride = stride;
     int status = family == REF_F2_CD ? 0 :
         b4_f2_aux_configure(source->engine, source->n, family, offset, stride, REF_F2_AUX_FLAGS);
-    if (!status && !ref_batch_begin_source_bytes(batch, plan, n, width, supply, source, count - prefix)) {
+    if (!status) {
         *out = source;
         return 0;
     }
     ref_f2_source_destroy(source);
     return status == -2 ? REF_ECM_ALLOCATION : REF_ECM_ERROR;
+}
+
+int ref_f2_source_begin(ref_f2_source **out, ref_batch *batch, const ref_plan *plan,
+                        const unsigned char *n, size_t width, ref_f2_family family,
+                        uint32_t offset, uint32_t stride, size_t count, size_t prefix)
+{
+    int status = create_source(out, n, width, family, offset, stride, count, prefix);
+    if (status) return status;
+    if (ref_batch_begin_source_bytes(batch, plan, n, width, supply, *out, count - prefix)) {
+        ref_f2_source_destroy(*out);
+        *out = NULL;
+        return REF_ECM_ERROR;
+    }
+    return 0;
+}
+
+int ref_f2_team_begin(ref_f2_source **out, ref_team *team, const ref_plan *plan,
+                     const unsigned char *n, size_t width, ref_f2_family family,
+                     uint32_t offset, uint32_t stride, size_t count, size_t prefix)
+{
+    int status = create_source(out, n, width, family, offset, stride, count, prefix);
+    if (status) return status;
+    if (ref_team_begin_source_bytes(team, plan, n, width, supply, *out, count - prefix)) {
+        ref_f2_source_destroy(*out);
+        *out = NULL;
+        return REF_ECM_ERROR;
+    }
+    return 0;
 }
