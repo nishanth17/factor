@@ -100,9 +100,13 @@ The pthread option shares one ordered source across all lanes.
 The ordinary stage-one export also reaches the
 [standalone native F3 owner](ecm/polynomial_native/README.md#standalone-continuation).
 The [family coverage matrix](benchmarks/RESULTS.md#family-and-representation-coverage)
-tracks 15 size strata by modulus and smaller-factor width. Broad screens
+tracks 18 size strata by modulus and smaller-factor width. Broad screens
 cover all cells. Several still need matched representations or fresh
 complete-call confirmation.
+The [p15 extension](benchmarks/RESULTS.md#short-family-recipes-on-60-to-80-digit-p15-inputs)
+prices eleven shallow recipes at 60, 70 and 80 digits. Fresh 70- and
+80-digit calls each avoid one GMP-ECM fallback with a mapped Edwards
+recipe. GMP-ECM leads aggregate wall on the 60-digit panel.
 The [rational Montgomery 2-by-8 census](benchmarks/RESULTS.md#rational-montgomery-2-by-8-catalogue)
 identifies 16 curves outside the released Edwards catalogues and
 checks their native admission along with overlapping models at all three

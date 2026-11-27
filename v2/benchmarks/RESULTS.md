@@ -836,16 +836,16 @@ with all 18 factorizations checked.
 
 ### Family and representation coverage
 
-Here p20, p25 and p30 describe the decimal width of the smaller
+Here p15, p20, p25 and p30 describe the decimal width of the smaller
 factor. The modulus width governs arithmetic cost. Each broad
 enriched panel includes both nonzero smaller-factor residues modulo
-three. All 15 size strata have measured candidates. Evidence depth varies by
+three. Eighteen size strata have measured candidates. Evidence depth varies by
 cell. A complete portfolio measures through native SIQS where eligible,
 including ECM misses and charged unresolved cofactors where applicable.
 Family-specific bounds races and fresh complete-call confirmation
-remain open for many recipes. Factors below p20 or above p30, balanced inputs
-other than the 60-digit p30 panel, and off-size descendants have only
-separate evidence. The family matrix does not extend its ranking to them.
+remain open for many recipes. Balanced inputs beyond the 60-digit p30
+panel and off-size descendants have separate evidence. Factors above
+p30 and below p15 lack broad family comparisons.
 
 | Modulus | p20 | p25 | p30 |
 | --- | --- | --- | --- |
@@ -854,6 +854,11 @@ separate evidence. The family matrix does not extend its ranking to them.
 | 80 digits | Bounds screen and held-out complete Factor calls, plus independent Hessian catalogue and allowance comparisons | CPU-priced family screen, fresh complete calls, and mixed Hessian/EECM versus pure Hessian and GMP-ECM | Broad complete Factor screen and fresh longer comparisons against GMP-ECM and immediate SIQS |
 | 90 digits | Broad scalar ECM screen and fresh complete Factor calls through native SIQS | Broad depth screen and fresh GKL4/GMP-ECM/initial SIQS portfolios | Broad depth screen and fresh mapped Edwards/GMP-ECM/initial SIQS portfolios |
 | 100 digits | Broad bounded Factor screen with the incumbent control | Broad bounded Factor screen and fresh comparable-CPU comparison | Broad depth screen and fresh bounded Hessian, EECM and GMP-ECM allowance comparisons |
+
+The [p15 extension](#short-family-recipes-on-60-to-80-digit-p15-inputs)
+covers 60, 70 and 80 digits at two short bounds, followed by fresh
+complete calls with selected families. At 90 and 100 digits p15
+remains outside the family matrix.
 
 The broad panels cover ordinary Suyama, Suyama-11 and GKL4
 quotients, Cd Kummer, batch parameter 2, batch-square, mapped
@@ -894,6 +899,90 @@ charges or unresolved outcomes. Factor width and residue class
 stratify the benchmark. The production choice uses observable
 input and runtime state. Cheap exits, balanced guardrails and
 off-size descendant handoffs retain their own comparisons.
+
+### Short family recipes on 60- to 80-digit p15 inputs
+
+On executable checkpoint `9d0fc474`, eleven recipes use up to
+twelve starts and four native lanes or four GMP-ECM 7.0.7
+processes. At each of 60, 70 and 80 digits, four p15 semiprimes
+cover both nonzero smaller-factor residues modulo three. Each
+family keeps the same starts across B1/B2 pairs 2K/81K and
+10K/554K. The variable-base native arms use PRAC and cubic RNS,
+the two fixed-base arms use the batch ladder and linear RNS,
+and GMP-ECM selects its continuation automatically. The rational
+Montgomery pool excludes the released models, and the mapped
+JKL Edwards pool excludes models shared with EECM 2-by-8.
+
+| Recipe | 60 digits, short / longer | 70 digits, short / longer | 80 digits, short / longer |
+| --- | ---: | ---: | ---: |
+| Ordinary Suyama | 1 / 2 | 0 / 1 | 2 / 3 |
+| Suyama-11 quotient | 1 / 2 | 1 / 3 | 2 / 4 |
+| GKL4 quotient | 3 / 4 | 1 / 1 | 2 / 4 |
+| Cd Kummer | 1 / 1 | 0 / 1 | 1 / 2 |
+| Batch parameter 2 | 0 / 3 | 0 / 2 | 0 / 3 |
+| Batch-square | 0 / 1 | 0 / 2 | 1 / 2 |
+| Independent JKL Hessian | 0 / 3 | 1 / 3 | 2 / 3 |
+| EECM 2-by-8 mapped | 1 / 2 | 3 / 3 | 2 / 4 |
+| JKL Edwards mapped | 1 / 4 | 0 / 3 | 1 / 4 |
+| Generated Montgomery 2-by-8 | 2 / 3 | 0 / 1 | 2 / 2 |
+| GMP-ECM | 1 / 2 | 0 / 1 | 2 / 3 |
+
+Cells count ECM splits out of four. The longer bounds retain all
+34 short splits and add 48. Median internal miss wall/CPU is
+0.064/0.109 s at the shorter pair and 0.074/0.147 s at the longer
+pair, pooled across arms and widths. A 22-cell feasibility run
+costs 5.105 wall and 5.681 child CPU seconds. The 264-cell screen
+includes those two feasibility inputs, uses 57.647 wall and
+67.064 child CPU seconds, and peaks at 87,146,496 B. All cells
+settle without a failure, censor or thermal warning. See
+`family-regime-p15-r1` and its feasibility receipt.
+
+#### Fresh p15 calls through native SIQS
+
+Twelve disjoint p15 semiprimes use the same residue balance.
+The screen ranks candidate recipes by their measured wall plus
+a representative same-width SIQS cost for each miss. It advances
+mapped JKL Edwards at 60 and 70 digits and mapped EECM at 80.
+All three explicit ECM policies use six 200/7,700 prefix starts
+and up to twelve wide starts at 10K/554K. The native wide arms
+use four lanes, cubic RNS, wheel 630 and block 72. GMP-ECM uses
+four processes and automatic continuation for the wide tier.
+The incumbent B4a policy uses its automatic schedule. All
+policies agree on one 70-digit preprocessing exit before ECM.
+
+| Width | Policy | ECM splits | Complete wall | Complete CPU |
+| --- | --- | ---: | ---: | ---: |
+| 60 | JKL Edwards mapped | 3/4 | 0.685 s | 1.826 s |
+| 60 | Suyama | 3/4 | 0.624 s | 1.556 s |
+| 60 | GMP-ECM | 3/4 | 0.534 s | 1.477 s |
+| 60 | Automatic B4a | 4/4 | 1.392 s | 1.387 s |
+| 60 | Immediate SIQS | 0/4 | 0.827 s | 4.297 s |
+| 70 | JKL Edwards mapped | 3/3 | 0.497 s | 0.676 s |
+| 70 | Suyama | 2/3 | 1.432 s | 9.048 s |
+| 70 | GMP-ECM | 2/3 | 1.366 s | 8.987 s |
+| 70 | Automatic B4a | 3/3 | 0.673 s | 0.672 s |
+| 70 | Immediate SIQS | 0/3 | 3.024 s | 23.527 s |
+| 80 | EECM 2-by-8 mapped | 4/4 | 0.559 s | 0.670 s |
+| 80 | Suyama | 3/4 | 7.629 s | 64.462 s |
+| 80 | GMP-ECM | 3/4 | 7.427 s | 62.883 s |
+| 80 | Automatic B4a | 4/4 | 1.400 s | 1.399 s |
+| 80 | Immediate SIQS | 0/4 | 29.868 s | 263.665 s |
+
+Wall and CPU include all four inputs at each width. Split counts
+exclude the shared preprocessing exit. Native Suyama and GMP-ECM
+agree on factors and ranks in all three widths. Each selected
+Edwards policy avoids one fallback that both matched controls
+incur at 70 and 80 digits. GMP-ECM is faster on the other two
+70-digit ECM successes and all three shared 80-digit successes.
+The 60-digit result favors GMP-ECM on aggregate wall. These
+samples price the value of a shallow search on p15 inputs and
+leave family and allowance selection open.
+
+All 60 calls reconstruct and complete. For matched policies,
+misses preserve the per-input native SIQS binary, recipe, seed
+and worker count. The controller uses 72.003 wall and 460.005
+child CPU seconds, peak RSS 323,862,528 B. All 120 thermal
+queries clear. See `family-regime-p15-whole-r1`.
 
 ### Per-family stage-one and stage-two bounds
 
