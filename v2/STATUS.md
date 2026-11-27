@@ -112,6 +112,10 @@ has three p25 splits, while Hessian and EECM split different p30 inputs.
 A [fresh 80-digit p25 portfolio trial](benchmarks/RESULTS.md#eight-and-sixteen-independent-hessian-curves-before-native-siqs)
 finds two shared Hessian hits and one additional split in the longer
 prefix. The 16-curve policy leads aggregate wall and CPU on those six roots.
+A [fresh 8+8 mixed portfolio](benchmarks/RESULTS.md#mixed-hessian-and-edwards-waves-before-native-siqs)
+adds one late Edwards split to the shared Hessian prefix, completing
+the six roots in 24.244 s versus 26.097 s for the GMP-ECM policy and
+31.977 s for pure Hessian. The split sets differ.
 An [isolated coefficient representation](benchmarks/RESULTS.md#one-limb-products-for-both-hessian-coefficients)
 preserves the rank-13 factor and lowers complete ECM CPU in both
 tested balanced 100-digit batches. The 80-digit results are mixed.
@@ -122,6 +126,13 @@ At 100-digit p30, [matched shorter bounds](benchmarks/RESULTS.md#matched-shorter
 keep retained Hessian and EECM hits. The [fresh expanded-short screen](benchmarks/RESULTS.md#fresh-p30-comparison-of-shorter-bounds-and-more-starts)
 gets the same split per native family using less CPU at 500K/400M,
 while GMP-ECM splits a different input.
+The [fresh bounded 16/24-start comparison](benchmarks/RESULTS.md#short-p30-allowances-through-bounded-factor-calls)
+preserves the same Hessian rank-14 split at 16 starts, with all
+extra waves exhausting in the three tested families.
+The [mixed native chart prototype](benchmarks/RESULTS.md#mixed-native-chart-sources)
+preserves factor ranks, charged work and resume across both chart
+types. Placing both charts in each wave raises elapsed time in the
+80- and 100-digit fixed-start replays.
 A [fresh four-lane profile](benchmarks/RESULTS.md#cpu-and-allocation-capture-on-a-deep-100-digit-hessian-miss)
 puts deep stage-one PRAC ahead of polynomial continuation in
 active samples and verifies that retained native storage releases.

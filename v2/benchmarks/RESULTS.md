@@ -851,14 +851,16 @@ separate evidence. The family matrix does not extend its ranking to them.
 | --- | --- | --- | --- |
 | 60 digits | Bounds screen and held-out complete Factor calls | Broad end-to-end screen against immediate native SIQS | Balanced full portfolio screen against immediate native SIQS |
 | 70 digits | Broad complete Factor screen and fresh comparable-CPU comparison | Broad screen and matched Suyama allowance checks | CPU-priced complete handoff screen against GMP-ECM, B4a and immediate native SIQS |
-| 80 digits | Bounds screen and held-out complete Factor calls, plus independent Hessian catalogue and allowance comparisons | CPU-priced family screen, fresh selected complete calls, and matched four-worker Hessian allowances | Broad complete Factor screen and fresh longer comparisons against GMP-ECM and immediate SIQS |
+| 80 digits | Bounds screen and held-out complete Factor calls, plus independent Hessian catalogue and allowance comparisons | CPU-priced family screen, fresh complete calls, and mixed Hessian/EECM versus pure Hessian and GMP-ECM | Broad complete Factor screen and fresh longer comparisons against GMP-ECM and immediate SIQS |
 | 90 digits | Broad scalar ECM screen and fresh complete Factor calls through native SIQS | Broad depth screen and fresh GKL4/GMP-ECM/initial SIQS portfolios | Broad depth screen and fresh mapped Edwards/GMP-ECM/initial SIQS portfolios |
-| 100 digits | Broad end-to-end screen with eligible incumbent controls | Broad complete Factor screen and fresh comparable-CPU comparison | Broad depth screen and selected complete Factor calls |
+| 100 digits | Broad bounded Factor screen with the incumbent control | Broad bounded Factor screen and fresh comparable-CPU comparison | Broad depth screen and fresh bounded Hessian, EECM and GMP-ECM allowance comparisons |
 
 The broad panels cover ordinary Suyama, Suyama-11 and GKL4
 quotients, Cd Kummer, batch parameter 2, batch-square, mapped
 JKL Edwards, translated JKL Hessian, and GMP-ECM 7.0.7. Mapped
-EECM 2-by-8 joins the deeper and gap panels. Each cell records
+EECM 2-by-8 joins the deeper and gap panels. Independent Hessian
+and the generated Montgomery 2-by-8 pool have separate screens.
+Each cell records
 the strongest evidence available for a family recipe in its
 named representation. At 100 digits the bounded root calls
 can end with an unresolved cofactor. Selected smaller
@@ -1164,6 +1166,44 @@ with no censoring or thermal warnings in 60 readings.
 Controller cost is 199.727 wall and 1,602.298 child CPU
 seconds, peak RSS 338,870,272 B. See
 `independent-hessian-p25-portfolio-r1`.
+
+### Mixed Hessian and Edwards waves before native SIQS
+
+On six disjoint 80-digit p25 roots, a pure Hessian recipe
+and a mixed recipe share their first eight independent
+Hessian starts. The mixed recipe substitutes eight released
+EECM 2-by-8 curves mapped into Montgomery coordinates for
+the last eight Hessian starts. Both use the isolated native
+chart-source image from `9d0fc474`, with four same-chart
+waves of four curves and cubic RNS. GMP-ECM 7.0.7 uses four
+processes and its automatic continuation. All ECM arms use
+a shared six-start 200/7,700 prefix and up to 16 wide starts
+at 250K/130M. Native wide continuation uses wheel 30,030 and
+block 2,160. The smaller factors cover both nonzero residues
+modulo three, three inputs per residue.
+
+| Policy | ECM splits | Complete wall | Complete CPU |
+| --- | ---: | ---: | ---: |
+| Hessian 8 then EECM 8 | 3/6 | 24.244 s | 191.179 s |
+| GMP-ECM 16 | 3/6 | 26.097 s | 197.634 s |
+| Hessian 16 | 2/6 | 31.977 s | 255.492 s |
+| Immediate native SIQS | 0/6 | 41.768 s | 360.947 s |
+
+The native arms share stage-two hits at wide ranks seven and
+two. EECM catalogue row 13 adds a stage-two split at wide rank
+11, finishing in 0.611 s versus 8.034 s for pure Hessian plus
+SIQS. GMP-ECM finds that factor and two other factors that both
+native arms miss. The equal split counts for the mixed arm and
+GMP-ECM represent only one shared hit. On the universal miss,
+ECM alone costs 0.609 s mixed, 0.651 s pure Hessian and
+1.003 s GMP-ECM. The six-input wall ranking needs confirmation
+with new starts and inputs. The mixed C source remains isolated.
+
+All 24 calls complete and reconstruct. Per-input SIQS identity
+and complete drain match across misses. The controller uses
+130.477 wall and 1,011.399 child CPU seconds with 331,759,616 B
+peak child RSS. All 48 thermal readings clear. See
+`mixed-p25-before-siqs-r1`.
 
 ### Checked translated cubic source
 
@@ -3058,6 +3098,73 @@ censoring and all 80 thermal queries are clear. The
 controller charges 106.229 wall and 395.679 child CPU
 seconds, peak RSS 147,931,136 B. See
 `p30-bounds-budget-fresh-r1`.
+
+### Short p30 allowances through bounded Factor calls
+
+Eight fresh 100-digit p30 semiprimes compare 16 and 24
+wide starts at 500K/400M. The two allowances replay the
+same first 16 starts within each family. Six scalar
+200/7,700 prefix starts are shared across all policies.
+Each native wide call uses four lanes. GMP-ECM 7.0.7
+uses four processes, the same nominal bounds and its
+automatic continuation. A 100-digit root that exhausts
+ECM returns an unresolved cofactor.
+
+| Portfolio | Complete | Total wall, s | Total CPU, s |
+| --- | ---: | ---: | ---: |
+| Independent Hessian, 16 wide starts | 1/8 | 12.995 | 48.405 |
+| Independent Hessian, 24 wide starts | 1/8 | 18.414 | 69.639 |
+| EECM 2-by-8, 16 wide starts | 0/8 | 10.664 | 39.398 |
+| EECM 2-by-8, 24 wide starts | 0/8 | 15.566 | 58.884 |
+| GMP-ECM, 16 wide starts | 0/8 | 17.806 | 69.994 |
+| GMP-ECM, 24 wide starts | 0/8 | 26.259 | 104.088 |
+
+Both Hessian allocations recover the same factor in stage
+two at wide rank 14. Every additional wave exhausts on the
+other seven roots. For Hessian, 16 saves 30.5% aggregate
+CPU versus 24 while preserving the result on this panel.
+The other two families also buy no additional split at 24.
+The 100-digit prime and small-trial-factor guards complete
+without ECM in all six policies. The 48 measured portfolios
+and 12 guards reconstruct. All 120 thermal queries clear,
+with no censoring or failures. Controller cost is 112.942
+wall and 401.076 child CPU seconds, peak RSS 147,668,992 B.
+See `p30-short-allowance-whole-r1`.
+
+### Mixed native chart sources
+
+An isolated image of the committed `9d0fc474` engine supplies
+mapped Montgomery and translated Hessian starts to one pthread
+team. The owner copies the chart tags at admission. It uses the
+existing curve kernels and keeps one assignment order and work
+ledger across both chart types. The bridge rejects invalid tags.
+
+On one balanced miss each at 60, 80 and 100 digits, two repeats
+compare separate owners, a shared owner with four-curve waves
+of the same chart, and a shared owner with both charts in each
+wave. Eight Hessian and eight EECM starts are used on each input.
+All three modes preserve exact outcomes and work counters. An
+ordered stage-two fixture recovers the same factor at rank 16.
+The cancellation fixture settles four starts, resumes the 12
+remaining starts with its charged work, and rejects a checkpoint
+with a changed curve order.
+
+| Width | Same-chart waves wall / CPU | Mixed-chart waves wall / CPU |
+| --- | ---: | ---: |
+| 60 digits | 0.928 / 0.982 | 0.974 / 0.980 |
+| 80 digits | 0.979 / 0.992 | 1.048 / 0.987 |
+| 100 digits | 1.002 / 1.008 | 1.062 / 0.981 |
+
+Ratios are paired medians relative to separate owners. Mixing
+chart types within a wave raises elapsed time in the 80- and
+100-digit replays. The subsequent portfolio trial uses four
+same-chart waves with both chart types represented in the batch.
+The verified controller settles 21 cells, uses 22.764 wall and
+71.202 child CPU seconds, and peaks at 168,050,688 B. All 48
+thermal queries clear. Two earlier controllers fail in the
+benchmark binding before a complete comparison. Their costs
+are 3.263 wall and 2.776 child CPU seconds. See
+`ecm-mixed-team-admission-r1` through `-r3`.
 
 ### CPU and allocation capture on a deep 100-digit Hessian miss
 
