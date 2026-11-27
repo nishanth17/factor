@@ -58,9 +58,27 @@ static inline void prac_sub(ref_residue *out, const ref_residue *a,
     }
 }
 
-static inline void prac_mul(ref_residue *out, const ref_residue *a,
-                            const ref_residue *b, const ref_modulus *mod,
-                            bool relaxed)
+/* Separate the portable scratch frame from the ARM64 dispatch. The small
+ * dispatch can tail-call either the integrated kernel or the GMP path. */
+#ifdef REF_ARM64_PRAC
+#define REF_PRAC_DISPATCH static __attribute__((noinline))
+#else
+#define REF_PRAC_DISPATCH static inline
+#endif
+
+REF_PRAC_DISPATCH void prac_mul_relaxed_gmp(
+    ref_residue *out, const ref_residue *a, const ref_residue *b,
+    const ref_modulus *mod)
+{
+    mp_limb_t words[2 * ECM_REF_MAX_LIMBS + 1];
+    mpn_mul_n(words, a->limb, b->limb, mod->size);
+    ref_reduce_product(words, mod);
+    memcpy(out->limb, words + mod->size, (size_t)mod->size * sizeof(*words));
+}
+
+REF_PRAC_DISPATCH void prac_mul(ref_residue *out, const ref_residue *a,
+                              const ref_residue *b, const ref_modulus *mod,
+                              bool relaxed)
 {
     if (!relaxed) {
         ref_mul(out, a, b, mod);
@@ -71,14 +89,20 @@ static inline void prac_mul(ref_residue *out, const ref_residue *a,
     if (prac_mul_arm64(out, a, b, mod)) return;
 #endif
 
+    prac_mul_relaxed_gmp(out, a, b, mod);
+}
+
+REF_PRAC_DISPATCH void prac_square_relaxed_gmp(
+    ref_residue *out, const ref_residue *a, const ref_modulus *mod)
+{
     mp_limb_t words[2 * ECM_REF_MAX_LIMBS + 1];
-    mpn_mul_n(words, a->limb, b->limb, mod->size);
+    mpn_sqr(words, a->limb, mod->size);
     ref_reduce_product(words, mod);
     memcpy(out->limb, words + mod->size, (size_t)mod->size * sizeof(*words));
 }
 
-static inline void prac_square(ref_residue *out, const ref_residue *a,
-                               const ref_modulus *mod, bool relaxed)
+REF_PRAC_DISPATCH void prac_square(ref_residue *out, const ref_residue *a,
+                                 const ref_modulus *mod, bool relaxed)
 {
     if (!relaxed) {
         ref_square(out, a, mod);
@@ -91,11 +115,10 @@ static inline void prac_square(ref_residue *out, const ref_residue *a,
     if (prac_mul_arm64(out, a, a, mod)) return;
 #endif
 
-    mp_limb_t words[2 * ECM_REF_MAX_LIMBS + 1];
-    mpn_sqr(words, a->limb, mod->size);
-    ref_reduce_product(words, mod);
-    memcpy(out->limb, words + mod->size, (size_t)mod->size * sizeof(*words));
+    prac_square_relaxed_gmp(out, a, mod);
 }
+
+#undef REF_PRAC_DISPATCH
 
 static inline bool prac_zero(const ref_residue *value, const ref_modulus *mod,
                              bool relaxed)

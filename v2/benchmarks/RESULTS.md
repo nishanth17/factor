@@ -906,6 +906,15 @@ and 13.085 CPU seconds. Confirmation used 12.860 wall and 12.708 CPU
 seconds. These are mapped ECM results. Whole-factorization effects
 still need measurement.
 
+Outlining the portable reduction leaves the ARM64 dispatch
+without its former 368-byte stack frame. The compact variant
+keeps the same Mach-O text segment size. On independent
+60-, 80-, and 100-digit inputs, matched complete-ECM CPU ratios
+are 0.990–0.992, 0.983–0.990, and 0.993–0.996. The deeper
+100-digit pair gives 0.989–0.993. Canonical points, F3
+remainders, factors and charged work agree. The screen and
+confirmation used 17.056 and 12.070 controller wall seconds.
+
 ## B4c allocation with the five-limb ARM64 image
 
 The short experimental policy holds the same six-curve prefix and
