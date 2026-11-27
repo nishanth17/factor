@@ -6,7 +6,13 @@
 #include <string.h>
 
 #ifdef REF_ARM64_PRAC
+void ref_prac_mul4_arm64(mp_limb_t *out, const mp_limb_t *a,
+                         const mp_limb_t *b, const mp_limb_t *modulus,
+                         mp_limb_t negative_inverse);
 void ref_prac_mul5_arm64(mp_limb_t *out, const mp_limb_t *a,
+                         const mp_limb_t *b, const mp_limb_t *modulus,
+                         mp_limb_t negative_inverse);
+void ref_prac_mul6_arm64(mp_limb_t *out, const mp_limb_t *a,
                          const mp_limb_t *b, const mp_limb_t *modulus,
                          mp_limb_t negative_inverse);
 #endif
@@ -46,6 +52,16 @@ static inline void prac_mul(ref_residue *out, const ref_residue *a,
 #ifdef REF_ARM64_PRAC
     if (mod->size == 5) {
         ref_prac_mul5_arm64(out->limb, a->limb, b->limb, mod->n.limb,
+                            mod->negative_inverse);
+        return;
+    }
+    if (mod->size == 4) {
+        ref_prac_mul4_arm64(out->limb, a->limb, b->limb, mod->n.limb,
+                            mod->negative_inverse);
+        return;
+    }
+    if (mod->size == 6) {
+        ref_prac_mul6_arm64(out->limb, a->limb, b->limb, mod->n.limb,
                             mod->negative_inverse);
         return;
     }

@@ -52,8 +52,8 @@ paired wheels, polynomial continuation geometry, and per-tier F3
 options for selected numerical tiers. Exact RNS middle products and a
 cubic Dickson continuation are
 independent explicit options. Select `stage_one="prac-arm64"` with the
-separate macOS ARM64 image to use register-resident five-limb PRAC
-multiplication. The portfolio receipt records each active
+separate macOS ARM64 image to use register-resident PRAC multiplication
+for eligible four-, five-, and six-limb moduli. The portfolio receipt records each active
 native build and the paid prefix at pretest handoff.
 
 The [F2 curve packages](ecm/native/README.md#explicit-f2-curve-packages)
