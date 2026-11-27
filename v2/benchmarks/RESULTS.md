@@ -793,21 +793,22 @@ three.
 | Modulus | p20 | p25 | p30 |
 | --- | --- | --- | --- |
 | 60 digits | Bounds screen and held-out complete Factor calls | Broad end-to-end screen against immediate native SIQS | Balanced fixed-work misses and SIQS controls |
-| 70 digits | Broad complete Factor screen against GMP-ECM, B4a and immediate native SIQS | Same broad screen, at deeper bounds | Family-wide screen pending |
-| 80 digits | Bounds screen and held-out complete Factor calls | Bounds screen and individual complete calls | Broad complete Factor screen with native SIQS |
+| 70 digits | Broad complete Factor screen and fresh comparable-CPU comparison | Broad screen and matched Suyama allowance checks | CPU-priced complete handoff screen against GMP-ECM, B4a and immediate native SIQS |
+| 80 digits | Bounds screen and held-out complete Factor calls | CPU-priced family screen, fresh selected complete calls and a fixed-stream worker replay | Broad complete Factor screen with native SIQS |
 | 100 digits | Broad end-to-end screen with eligible incumbent controls | Broad complete Factor screen and fresh comparable-CPU comparison | Broad depth screen and selected complete Factor calls |
 
 The broad panels cover ordinary Suyama, Suyama-11 and GKL4
 quotients, Cd Kummer, batch parameter 2, batch-square, mapped
 JKL Edwards, translated JKL Hessian, and GMP-ECM 7.0.7. Mapped
-EECM 2-by-8 joins the deeper and gap panels. Mapped Edwards and
-full-point twisted Edwards use different arithmetic for the
-same family. The full-point F2 and mapped catalogue trials used
-different curve prefixes. A coordinate comparison needs the same
-ordered starts. The candidate sequence also includes the isolated
-scaled translated Hessian chart, which has fixed-work evidence
-across all three widths. Family-specific quotas, workers and
-intermediate widths need independent confirmation.
+EECM 2-by-8 joins the deeper and gap panels. The coverage table
+counts family recipes using their named representations. The
+[matched stage-one comparison](#matched-jkl-edwards-representations-through-stage-one)
+holds the ordered JKL starts fixed for full-point twisted Edwards
+and mapped Montgomery PRAC at 60, 80 and 100 digits. The scaled
+Hessian chart has fixed-work evidence at those same widths.
+Representation and worker comparisons across the full matrix,
+independent recipe confirmation, and family screens at
+intermediate widths such as 90 digits remain open.
 
 ### Per-family stage-one and stage-two bounds
 
@@ -1328,6 +1329,47 @@ SIQS. The trials use identical curve starts under both bounds
 and the same native SIQS owner and seed where reached. All
 36 complete calls reconstruct. The fixed-start and portfolio
 controllers use 19.638 and 46.627 wall seconds, respectively.
+
+### CPU-priced 70-digit p30 handoff screen
+
+Four fresh 70-digit semiprimes with 30-digit smaller factors,
+two in each nonzero residue class modulo three, run at the
+committed `258d359d` executable checkpoint. Each recipe uses
+six 200/7,700 prefix attempts and a quota priced near 0.45
+serial ECM CPU seconds at 250K/130M. Two four-curve balanced
+misses set each quota. Expected full-miss CPU is 0.40–0.53 s
+across the recipes. GMP-ECM selects its own continuation.
+Hessian and GKL4 both split the first balanced modulus in
+stage two, at ranks one and four. A supplemental run retains
+those factors and supplies a new balanced modulus for the
+second full-miss price of both recipes.
+
+| Recipe | Wide quota | Aggregate Factor wall | Aggregate Factor CPU |
+| --- | ---: | ---: | ---: |
+| Immediate native SIQS | — | 4.009 s | 31.076 s |
+| Automatic B4a | incumbent | 4.732 s | 31.298 s |
+| JKL Edwards mapped | 4 | 5.614 s | 32.641 s |
+| Ordinary Suyama | 4 | 5.621 s | 32.708 s |
+| Suyama-11 quotient | 4 | 5.653 s | 32.442 s |
+| Cd Kummer | 4 | 5.665 s | 32.264 s |
+| Batch-square | 3 | 5.721 s | 32.530 s |
+| GKL4 quotient | 4 | 5.747 s | 32.221 s |
+| Batch parameter 2 | 3 | 5.841 s | 32.950 s |
+| EECM 2-by-8 mapped | 5 | 5.979 s | 32.873 s |
+| GMP-ECM 7.0.7 | 3 | 5.979 s | 32.942 s |
+| JKL Hessian translated | 3 | 6.345 s | 32.604 s |
+
+All 52 Factor calls complete through native SIQS, with zero
+ECM splits, exact reconstruction and no resource stops. The
+repeat immediate control for GKL4 and Hessian takes 4.113 s
+wall and 30.885 s CPU. Each input keeps the same SIQS recipe,
+image and ten-thread count. Automatic B4a uses its incumbent
+fallback seed and all other arms share the immediate seed.
+Immediate SIQS leads on each input at the tested allowance.
+The controllers use 78.847/20.894 wall and 347.155/100.261
+child CPU seconds. All 148 thermal samples report no warning.
+See `family-regime-70p30-priced-r1` and
+`family-regime-70p30-miss-extension-r1` in the local receipts.
 
 ### Matched JKL Edwards representations through stage one
 

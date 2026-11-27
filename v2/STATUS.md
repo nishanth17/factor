@@ -94,6 +94,9 @@ finds useful late splits after the eighth wide curve and an off-size
 native-SIQS handoff opportunity, confirmed on independent inputs.
 The [stage-two depth comparison](benchmarks/RESULTS.md#shorter-stage-two-at-70-digits)
 prices reduced continuation bounds on fixed starts and fresh portfolios.
+The [70-digit p30 handoff screen](benchmarks/RESULTS.md#cpu-priced-70-digit-p30-handoff-screen)
+finds immediate native SIQS ahead of all ten priced ECM recipes
+and automatic B4a on four fresh semiprimes.
 The [matched JKL representation comparison](benchmarks/RESULTS.md#matched-jkl-edwards-representations-through-stage-one)
 checks equivalent stage-one output from the same author starts at all three widths.
 Complete-curve measurements also price the rational doubling prototype
