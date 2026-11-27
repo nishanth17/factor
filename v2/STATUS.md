@@ -95,8 +95,14 @@ The [family coverage matrix](benchmarks/RESULTS.md#family-and-representation-cov
 tracks work by both modulus and smaller-factor width.
 The [independent Hessian chart check](benchmarks/RESULTS.md#independently-generated-jkl-hessian-charts)
 verifies 27 rational starts through both native stages on all three anchor widths.
+Fresh 80-digit complete calls favor the independent catalogue for p20
+and GMP-ECM at its tested p25 allowance. The paired forward transform
+prototype improves scalar CPU slightly and has mixed whole-call results.
 The [90-digit scalar screen](benchmarks/RESULTS.md#broad-scalar-family-screen-at-90-digits)
-prices all ten recipes on p20, p25 and p30. A
+prices ten recipes on p20, p25 and p30. The
+[deeper p25 and p30 screen](benchmarks/RESULTS.md#deeper-ecm-only-family-screen-at-90-digits)
+finds complementary splits from GKL4 and independent Hessian at p25
+and mapped JKL Edwards and Cd at p30. A
 [fresh complete 90-digit p20 panel](benchmarks/RESULTS.md#fresh-90-digit-p20-portfolios-through-native-siqs)
 finds one batch-square factor and validates the native SIQS fallback.
 The [shared family portfolio screen](benchmarks/RESULTS.md#b4c-family-feasibility-against-gmp-ecm)
@@ -117,6 +123,8 @@ uses independently priced family quotas. A [scaled Hessian chart](benchmarks/RES
 passes full native curve checks in a benchmark image.
 The [60 p25 and 100 p20 screen](benchmarks/RESULTS.md#broad-60-digit-p25-and-100-digit-p20-portfolio-screen)
 includes immediate native SIQS and automatic B4a controls.
+The [balanced 60-digit panel](benchmarks/RESULTS.md#shallow-family-portfolios-on-balanced-60-digit-p30-inputs)
+prices 11 shallow ECM policies and favors immediate native SIQS.
 The [70-digit family screen](benchmarks/RESULTS.md#broad-70-digit-p20-and-p25-portfolio-screen)
 extends those controls to both p20 and p25, with Cd splitting both
 p20 cases and immediate native SIQS leading both p25 cases. The
