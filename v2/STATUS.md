@@ -5,12 +5,12 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `af089a67` passes native builds, C arithmetic
-under UBSan, lint, 328 benchmark imports, and the 2,157-test suite
-with 41 optional skips. The packaged prefix check verifies native SIQS
-handoff and capped ECM resume. The opt-in
-polynomial image reuses the Factor F3 continuation with coalesced polling
-and a separate build identity. The
+`eca9b847`. Committed-only `87ea7d5d` passes native builds, C arithmetic
+under UBSan, lint, 328 benchmark imports, and the 2,158-test suite
+with 41 optional skips. The packaged checks verify capped ECM resume
+and both ECM backends' native SIQS handoff on 54- and 79-digit children.
+The opt-in polynomial image reuses the Factor F3 continuation with
+coalesced polling and a separate build identity. The
 [benchmark results](benchmarks/RESULTS.md) include the
 matched stage-one reference gap, exploratory stage-two costs, concurrency
 and native-SIQS handoff feasibility. The explicit native-SIQS pretest
@@ -28,6 +28,8 @@ An explicit Dickson cubic continuation uses native affine
 finite differences. Explicit short-image routing covers fresh 46–49-digit
 and 61-digit children. The explicit 53/78-digit route completed the
 original 80-digit input whose existing route left a 78-digit cofactor.
+The expanded child route completed natural 100-digit inputs that left
+54- and 79-digit cofactors under the previous reference policy.
 The sized-child mode skips ECM on an admitted 53-digit child and
 applies the caller's allowance at 78 digits.
 Source review, native profiling and allocation

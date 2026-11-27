@@ -1473,6 +1473,24 @@ allowance. All twelve calls reconstruct. The independent panel
 uses 20.47 wall and 114.86 aggregate child CPU seconds, with
 306,266,112 B peak child RSS.
 
+On the committed expanded route, a follow-up applies a zero ECM
+allowance at the actual admitted child. Internal wall seconds are
+shown for the full and zero allowances.
+
+| 100-digit parent with a 54-digit child | B4c full / zero | B4a automatic full / zero |
+| --- | ---: | ---: |
+| Constructed balanced child | 0.625 / 0.108 | 0.999 / 0.110 |
+| Constructed p19 child | 0.201 / 0.111 | 0.356 / 0.112 |
+| Observed uniform original | 0.804 / 0.333 | 0.940 / 0.941, 73 digits unresolved |
+
+Matched complete calls agree on all terminal factors. Both full
+scopes find the p19 in ECM. The zero ceilings use native SIQS,
+which completes sooner on that input. Where both arms use SIQS,
+the native recipe, seed, binary and thread count agree. The
+controller uses 7.27 wall and 16.93 aggregate child CPU seconds.
+These are exposed 54-digit cases, and the outcome at 79 digits
+depends separately on ECM yield and native SIQS cost.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
