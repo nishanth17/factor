@@ -1020,9 +1020,41 @@ checked x-coordinate on one balanced composite per 60-, 80-, and
 prime factor agrees with all 81 stage-one projections and
 shallow continuation misses. A separate synthetic modulus gives
 the predicted stage-two split of 1,000,003 with the 59-bit-ratio
-model. These tests establish admission. Useful yield and full-call
-cost at practical allowances remain open. See
-`montgomery16-census-r3`.
+model. See `montgomery16-census-r3`.
+
+### Practical four-worker curve pool screen
+
+On the same committed engine, 12 fresh roots cross 80-digit p20,
+80-digit p25 and 100-digit p30 with two smaller factors in each
+nonzero residue class modulo three per stratum. Each arm can
+settle 16 wide curves, with four native lanes or four pinned
+GMP-ECM 7.0.7 processes. The bounds are 80K/13M, 250K/130M and
+1M/800M, respectively. Native arms use PRAC and cubic RNS.
+GMP-ECM selects its continuation automatically. Ordinary
+Suyama and GMP-ECM share ordered sigmas. The novel pool excludes
+all released JKL Edwards and EECM j-invariants, and the EECM
+control excludes all models in the rational census.
+
+Cells give ECM splits and aggregate ECM wall and CPU seconds.
+
+| Pool | 80-digit p20 | 80-digit p25 | 100-digit p30 |
+| --- | ---: | ---: | ---: |
+| New Montgomery 2-by-8 | 3/4, 0.541 / 1.489 | 0/4, 2.126 / 7.670 | 0/4, 8.505 / 32.499 |
+| Released EECM 2-by-8 | 2/4, 0.756 / 2.340 | 0/4, 2.198 / 7.929 | 1/4, 8.593 / 32.544 |
+| Independent JKL Hessian | 3/4, 1.118 / 2.268 | 3/4, 1.318 / 4.527 | 1/4, 10.795 / 41.567 |
+| Ordinary native Suyama | 4/4, 0.529 / 1.491 | 1/4, 1.818 / 6.550 | 0/4, 8.556 / 32.486 |
+| GMP-ECM | 4/4, 0.628 / 2.364 | 1/4, 3.066 / 12.143 | 0/4, 15.073 / 60.491 |
+
+All splits are in stage two. Suyama and GMP-ECM agree on split
+identities and ranks. The new pool finds its three splits at
+ranks five, six and three where Suyama splits at eight, four
+and six. It adds no exclusive split in this screen. The p25
+Hessian hits at ranks three, two and seven justify pricing a
+shorter prefix through SIQS. At 100 digits the Hessian and EECM
+hits occur on different inputs. All 60 outcomes validate with
+no censoring. Controller cost is 75.030 wall and 257.150 child
+CPU seconds, peak RSS 147,947,520 B. All 120 thermal queries
+report no warning. See `montgomery16-practical-screen-r1`.
 
 ### CPU-priced 80-digit p25 family screen
 
@@ -1098,6 +1130,40 @@ Both threaded misses use the same SIQS fallback as scalar.
 These are replays of two inputs and price topology only.
 All six calls reconstruct. Controller cost is 27.585 wall
 and 183.562 child CPU seconds.
+
+### Eight and sixteen independent Hessian curves before native SIQS
+
+Six fresh 80-digit p25 inputs test whether the pilot's early
+independent-Hessian splits repay the allowance. The two
+Hessian recipes replay the same six short starts at 200/7,700
+and share the first eight wide starts. The 16-curve recipe
+adds the next eight starts from the same catalogue order.
+The wide bounds are 250K/130M. Suyama and GMP-ECM share their
+own ordered wide sigmas and the same 16-curve allowance.
+Native wide arms use four workers and cubic RNS, and
+GMP-ECM uses four processes with its automatic continuation.
+All misses reach the same native SIQS image, recipe, seed
+and ten-worker setting per input.
+
+| Policy | ECM splits | Complete wall | Complete CPU |
+| --- | ---: | ---: | ---: |
+| Independent Hessian, 16 wide curves | 3/6 | 25.704 s | 203.503 s |
+| Independent Hessian, 8 wide curves | 2/6 | 30.835 s | 253.922 s |
+| Immediate native SIQS | 0/6 | 42.046 s | 367.362 s |
+| Ordinary Suyama, 16 wide curves | 0/6 | 45.558 s | 377.859 s |
+| GMP-ECM, 16 wide curves | 0/6 | 48.353 s | 392.750 s |
+
+The shared Hessian hits settle on wide rank six. The extended
+allowance adds a stage-two factor at rank 13 and finishes
+that input in 0.744 s, against 6.847 s for eight curves and
+6.294 s for immediate SIQS. On the three universal ECM misses,
+the extended allowance adds 0.540–0.999 s to complete wall
+against immediate SIQS. The ranking follows the splits on
+this six-input panel. All 30 calls reconstruct and complete,
+with no censoring or thermal warnings in 60 readings.
+Controller cost is 199.727 wall and 1,602.298 child CPU
+seconds, peak RSS 338,870,272 B. See
+`independent-hessian-p25-portfolio-r1`.
 
 ### Checked translated cubic source
 

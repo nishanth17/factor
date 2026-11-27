@@ -106,7 +106,12 @@ complete-call confirmation.
 The [rational Montgomery 2-by-8 census](benchmarks/RESULTS.md#rational-montgomery-2-by-8-catalogue)
 identifies 16 curves outside the released Edwards catalogues and
 checks their native admission along with overlapping models at all three
-anchor widths.
+anchor widths. A [practical curve-pool screen](benchmarks/RESULTS.md#practical-four-worker-curve-pool-screen)
+finds three shared p20 splits from the new pool. Independent Hessian
+has three p25 splits, while Hessian and EECM split different p30 inputs.
+A [fresh 80-digit p25 portfolio trial](benchmarks/RESULTS.md#eight-and-sixteen-independent-hessian-curves-before-native-siqs)
+finds two shared Hessian hits and one additional split in the longer
+prefix. The 16-curve policy leads aggregate wall and CPU on those six roots.
 The [independent Hessian chart check](benchmarks/RESULTS.md#independently-generated-jkl-hessian-charts)
 verifies 27 rational starts through both native stages on all three anchor widths.
 Fresh 80-digit complete calls favor the independent catalogue for p20
