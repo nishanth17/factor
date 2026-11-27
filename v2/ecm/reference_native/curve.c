@@ -24,7 +24,7 @@ static void complete(ref_batch *c, bool factor, unsigned stage)
         c->status = REF_ECM_MISS;
     }
     if (c->status == REF_ECM_MORE) {
-        c->phase = REF_SETUP;
+        c->phase = c->source ? REF_SETUP_SOURCE : REF_SETUP;
     }
 }
 
@@ -87,6 +87,48 @@ static void setup_mapped(ref_batch *c)
         complete(c, false, 0);
     } else {
         start_one(c);
+    }
+}
+
+static void setup_source(ref_batch *c)
+{
+    mpz_ptr x = c->scratch[0], z = c->scratch[1], a24 = c->scratch[2];
+    c->two_ready = c->saturated = false;
+    mpz_set_ui(x, 0);
+    mpz_set_ui(z, 0);
+    mpz_set_ui(a24, 0);
+    mpz_set_ui(c->factor, 0);
+
+    switch (c->source(c->source_data, c->progress.completed, x, z, a24, c->factor)) {
+        case REF_SOURCE_PENDING:
+            break;
+        case REF_SOURCE_CURVE:
+            if (ref_mapped_valid(c->n, x, z, a24) &&
+                ref_mapped_encode(c, x, z, a24)) {
+                setup_mapped(c);
+            } else {
+                c->status = REF_ECM_ERROR;
+            }
+            break;
+        case REF_SOURCE_FACTOR:
+            complete(c, true, 0);
+            break;
+        case REF_SOURCE_SATURATED:
+            c->saturated = true;
+            complete(c, false, 0);
+            break;
+        case REF_SOURCE_SKIP:
+            complete(c, false, 0);
+            break;
+        case REF_SOURCE_CANCELLED:
+            c->status = REF_ECM_CANCELLED;
+            break;
+        case REF_SOURCE_ALLOCATION:
+            c->status = REF_ECM_ALLOCATION;
+            break;
+        default:
+            c->status = REF_ECM_ERROR;
+            break;
     }
 }
 
@@ -621,6 +663,7 @@ void ref_curve_action(ref_batch *c)
     switch (c->phase) {
         case REF_SETUP: setup(c); break;
         case REF_SETUP_MAPPED: setup_mapped(c); break;
+        case REF_SETUP_SOURCE: setup_source(c); break;
         case REF_ONE: stage_one(c); break;
         case REF_ONE_LADDER_RETRY: retry_one(c); break;
         case REF_ONE_RECOVERY: recover_one(c); break;

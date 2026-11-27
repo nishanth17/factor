@@ -14,6 +14,7 @@
 typedef enum {
     REF_SETUP,
     REF_SETUP_MAPPED,
+    REF_SETUP_SOURCE,
     REF_ONE,
     REF_ONE_LADDER_RETRY,
     REF_ONE_RECOVERY,
@@ -35,6 +36,8 @@ struct ref_batch {
     bool wide_custom;
     ref_poll poll;
     void *poll_data;
+    ref_curve_source source;
+    void *source_data;
     ref_modulus mod;
     mpz_t n, factor, scratch[6];
     size_t sigma_capacity, curve_count, baby_capacity;
@@ -52,6 +55,8 @@ struct ref_batch {
 
 ref_batch *ref_batch_create_capacity(size_t capacity);
 int ref_batch_reserve_babies(ref_batch *batch, const ref_plan *plan);
+bool ref_mapped_valid(mpz_srcptr n, mpz_srcptr x, mpz_srcptr z, mpz_srcptr a24);
+bool ref_mapped_encode(ref_batch *batch, mpz_srcptr x, mpz_srcptr z, mpz_srcptr a24);
 /* Returns 0 for a coefficient, 1 for a proper factor, -1 for saturation,
  * or -2 for a checked conversion failure. */
 int ref_batch_2_coefficient(ref_batch *batch, uint64_t sigma, ref_residue *d);

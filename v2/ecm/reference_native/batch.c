@@ -106,6 +106,8 @@ static int bind_batch(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
     batch->status = REF_ECM_MORE;
     batch->phase = REF_SETUP;
     batch->two_ready = false;
+    batch->source = NULL;
+    batch->source_data = NULL;
     atomic_store(&batch->cancelled, false);
     return 0;
 }
@@ -129,26 +131,51 @@ int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
     return 0;
 }
 
+bool ref_mapped_valid(mpz_srcptr n, mpz_srcptr x, mpz_srcptr z, mpz_srcptr a24)
+{
+    return mpz_sgn(x) >= 0 && mpz_sgn(z) >= 0 && mpz_sgn(a24) >= 0 &&
+           mpz_cmp(x, n) < 0 && mpz_cmp(z, n) < 0 && mpz_cmp(a24, n) < 0 &&
+           (mpz_sgn(x) || mpz_sgn(z));
+}
+
+bool ref_mapped_encode(ref_batch *batch, mpz_srcptr x, mpz_srcptr z, mpz_srcptr a24)
+{
+    return ref_encode(&batch->point.x, x, &batch->mod) &&
+           ref_encode(&batch->point.z, z, &batch->mod) &&
+           ref_encode(&batch->a24.encoded, a24, &batch->mod);
+}
+
 int ref_batch_begin_mapped(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
                            mpz_srcptr x, mpz_srcptr z, mpz_srcptr a24)
 {
     if (!batch || batch->status == REF_ECM_MORE || !plan ||
         plan->family != REF_SUYAMA || !n || !x || !z || !a24 ||
-        mpz_sgn(x) < 0 || mpz_sgn(z) < 0 || mpz_sgn(a24) < 0 ||
-        mpz_cmp(x, n) >= 0 || mpz_cmp(z, n) >= 0 || mpz_cmp(a24, n) >= 0 ||
-        (!mpz_sgn(x) && !mpz_sgn(z))) {
+        !ref_mapped_valid(n, x, z, a24)) {
         return -1;
     }
     if (bind_batch(batch, plan, n, 1)) {
         return -1;
     }
-    if (!ref_encode(&batch->point.x, x, &batch->mod) ||
-        !ref_encode(&batch->point.z, z, &batch->mod) ||
-        !ref_encode(&batch->a24.encoded, a24, &batch->mod)) {
+    if (!ref_mapped_encode(batch, x, z, a24)) {
         ref_batch_abandon(batch);
         return -1;
     }
     batch->phase = REF_SETUP_MAPPED;
+    return 0;
+}
+
+int ref_batch_begin_source(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
+                           ref_curve_source source, void *opaque, size_t count)
+{
+    if (!batch || batch->status == REF_ECM_MORE || !plan ||
+        plan->family != REF_SUYAMA || !n || !source ||
+        !count || count > batch->sigma_capacity ||
+        bind_batch(batch, plan, n, count)) {
+        return -1;
+    }
+    batch->source = source;
+    batch->source_data = opaque;
+    batch->phase = REF_SETUP_SOURCE;
     return 0;
 }
 
@@ -165,6 +192,8 @@ void ref_batch_abandon(ref_batch *batch)
         batch->status = REF_ECM_ERROR;
         batch->two_ready = false;
         batch->plan = NULL;
+        batch->source = NULL;
+        batch->source_data = NULL;
     }
 }
 
@@ -195,7 +224,8 @@ ref_status step_batch(ref_batch *batch, unsigned actions, unsigned millis,
             batch->status = REF_ECM_CANCELLED;
             break;
         }
-        bool deadline_check = i % 16 == 0 || batch->phase == REF_TWO_POLYNOMIAL;
+        bool deadline_check = i % 16 == 0 || batch->phase == REF_TWO_POLYNOMIAL ||
+                              batch->phase == REF_SETUP_SOURCE;
         if (prac_grant) {
             /* Finish the reserved PRAC actions while the coordinator polls.
              * Check the clock before starting polynomial preparation. */

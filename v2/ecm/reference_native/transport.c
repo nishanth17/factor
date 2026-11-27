@@ -46,6 +46,21 @@ int ref_batch_begin_mapped_bytes(ref_batch *batch, const ref_plan *plan,
     return result;
 }
 
+int ref_batch_begin_source_bytes(ref_batch *batch, const ref_plan *plan,
+    const unsigned char *n, size_t width, ref_curve_source source, void *opaque,
+    size_t count)
+{
+    if (!n || !width || width > REF_INTEGER_BYTES || !n[0]) {
+        return -1;
+    }
+    mpz_t modulus;
+    mpz_init(modulus);
+    mpz_import(modulus, width, 1, 1, 0, 0, n);
+    int result = ref_batch_begin_source(batch, plan, modulus, source, opaque, count);
+    mpz_clear(modulus);
+    return result;
+}
+
 size_t ref_batch_factor_bytes(const ref_batch *batch,
                               unsigned char out[REF_INTEGER_BYTES])
 {

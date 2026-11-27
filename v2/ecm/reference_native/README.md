@@ -89,6 +89,23 @@ caller owns the curve construction and any state needed to resume.
 `ref_batch_begin_mapped_bytes` accepts four equal-width unsigned
 big-endian fields in order `N, X, Z, a24`.
 
+Use `ref_batch_begin_source` to supply a sequence of mapped curves from a
+native owner. The scalar batch binds the modulus and plan once and requests
+setup for its current attempt during `ref_batch_step`. Each call to the
+source consumes an action. A pending result repeats the same index on a
+later action. A supplied curve goes through the same mapped guards, and a
+source-provided factor must pass exact divisor validation. Skipped and
+saturated attempts advance the completed prefix. The source is never asked
+to prepare the next attempt while the current one is still running.
+
+The source owns its setup state and remains alive until the batch reaches a
+terminal status or is abandoned. Long setup uses bounded actions so the
+batch can observe cancellation between them. Resume uses a source initialized
+for the unsearched suffix and starts its local index at zero. The caller
+charges work already incurred by incomplete attempts. For consumers that
+transport the modulus as canonical bytes, `ref_batch_begin_source_bytes`
+imports it once while the curve residues stay in C.
+
 For Suyama with paired continuation, the direct owner accepts
 `paired_wheel=630` or `paired_wheel=2310`. The default wheel is 210.
 The wheel changes how primes are reflected around giant steps while

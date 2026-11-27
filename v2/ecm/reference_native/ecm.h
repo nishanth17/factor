@@ -19,6 +19,24 @@ typedef enum {
     REF_ECM_FACTOR = 2,
 } ref_status;
 
+typedef enum {
+    REF_SOURCE_ERROR = -1,
+    REF_SOURCE_CANCELLED = -2,
+    REF_SOURCE_ALLOCATION = -3,
+    REF_SOURCE_PENDING = 0,
+    REF_SOURCE_CURVE,
+    REF_SOURCE_FACTOR,
+    REF_SOURCE_SKIP,
+    REF_SOURCE_SATURATED,
+} ref_source_status;
+
+/* Supply one bounded action of curve setup. PENDING repeats the same index.
+ * CURVE publishes canonical X, Z and a24. FACTOR publishes a proper divisor
+ * of N. SKIP and SATURATED settle the attempt without a curve. The output
+ * integers are batch scratch and may only be accessed during the call. */
+typedef ref_source_status (*ref_curve_source)(void *opaque, size_t index,
+    mpz_ptr x, mpz_ptr z, mpz_ptr a24, mpz_ptr factor);
+
 typedef struct {
     uint64_t actions;
     uint64_t completed;
@@ -84,6 +102,11 @@ int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
  * and the discriminant and publishes any discovered proper divisor. */
 int ref_batch_begin_mapped(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
                            mpz_srcptr x, mpz_srcptr z, mpz_srcptr a24);
+/* The source remains borrowed until the batch drains or is abandoned.
+ * Calls execute synchronously on the batch owner. For resume, supply a
+ * source bound to the first unsearched assignment. Its first index is zero. */
+int ref_batch_begin_source(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
+                           ref_curve_source source, void *opaque, size_t count);
 ref_status ref_batch_step(ref_batch *batch, unsigned actions, unsigned millis,
                           ref_progress *progress);
 void ref_batch_cancel(ref_batch *batch);

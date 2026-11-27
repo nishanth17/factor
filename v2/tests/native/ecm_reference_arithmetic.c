@@ -399,6 +399,91 @@ static void test_mapped_batch(void)
     ref_plan_destroy(plan);
 }
 
+typedef struct {
+    size_t calls;
+    unsigned supplied_factor;
+} source_fixture;
+
+static ref_source_status source_curve(void *opaque, size_t index,
+    mpz_ptr x, mpz_ptr z, mpz_ptr a24, mpz_ptr factor)
+{
+    source_fixture *fixture = opaque;
+    ++fixture->calls;
+    if (fixture->supplied_factor) {
+        mpz_set_ui(factor, fixture->supplied_factor);
+        return REF_SOURCE_FACTOR;
+    }
+    if (index == 0) {
+        return fixture->calls == 1 ? REF_SOURCE_PENDING : REF_SOURCE_SKIP;
+    }
+    if (index == 1) {
+        return REF_SOURCE_SATURATED;
+    }
+    if (index == 2) {
+        mpz_set_ui(x, 1);
+        mpz_set_ui(z, 0);
+        mpz_set_ui(a24, 138);
+        return REF_SOURCE_CURVE;
+    }
+    return REF_SOURCE_ERROR;
+}
+
+static void test_curve_source(void)
+{
+    const unsigned char n_bytes[] = {2, 27, 249};
+    const uint64_t sigma = 7;
+    mpz_t n, factor;
+    mpz_init_set_ui(n, 137 * 1009);
+    mpz_init(factor);
+    ref_plan *plan = ref_plan_create_prac(11, 47, 210, 0, 0, 0);
+    ref_batch *batch = ref_batch_create();
+    assert(plan && batch);
+    source_fixture fixture = {0};
+    ref_progress progress;
+
+    assert(ref_batch_begin_source(batch, plan, n, source_curve, &fixture, 0) != 0);
+    assert(ref_batch_begin_source_bytes(batch, plan, n_bytes, sizeof(n_bytes),
+                                        source_curve, &fixture, 4) == 0);
+    assert(ref_batch_step(batch, 1, 5, &progress) == REF_ECM_MORE);
+    assert(progress.completed == 0 && progress.actions == 1 && fixture.calls == 1);
+    assert(ref_batch_begin(batch, plan, n, &sigma, 1) != 0);
+    assert(ref_batch_step(batch, 3, 5, &progress) == REF_ECM_FACTOR);
+    assert(progress.completed == 3 && progress.outcome_curve == 2);
+    assert(progress.saturated == 1 && progress.actions == 4 && fixture.calls == 4);
+    assert(progress.factor_stage == 0 && ref_batch_factor(batch, factor) == 0);
+    assert(mpz_cmp_ui(factor, 137) == 0);
+
+    /* Rebinding a stopped owner to sigmas clears the borrowed C source. */
+    fixture.calls = 0;
+    assert(ref_batch_begin_source(batch, plan, n, source_curve, &fixture, 3) == 0);
+    assert(ref_batch_step(batch, 1, 5, &progress) == REF_ECM_MORE);
+    ref_batch_cancel(batch);
+    assert(ref_batch_step(batch, 1, 5, &progress) == REF_ECM_CANCELLED);
+    assert(progress.completed == 0 && progress.actions == 1 && fixture.calls == 1);
+    assert(ref_batch_begin(batch, plan, n, &sigma, 1) == 0);
+    ref_status status;
+    do { status = ref_batch_step(batch, 32, 5, &progress); } while (status == REF_ECM_MORE);
+    assert(status == REF_ECM_FACTOR && fixture.calls == 1);
+
+    fixture.supplied_factor = 42;
+    assert(ref_batch_begin_source(batch, plan, n, source_curve, &fixture, 1) == 0);
+    assert(ref_batch_step(batch, 1, 5, &progress) == REF_ECM_ERROR);
+    assert(progress.actions == 1 && progress.completed == 0);
+    assert(ref_batch_factor(batch, factor) != 0);
+
+    fixture.supplied_factor = 1009;
+    fixture.calls = 0;
+    assert(ref_batch_begin_source(batch, plan, n, source_curve, &fixture, 2) == 0);
+    assert(ref_batch_step(batch, 2, 5, &progress) == REF_ECM_FACTOR);
+    assert(progress.actions == 1 && progress.completed == 1 && fixture.calls == 1);
+    assert(progress.factor_stage == 0 && ref_batch_factor(batch, factor) == 0);
+    assert(mpz_cmp_ui(factor, 1009) == 0);
+
+    ref_batch_destroy(batch);
+    ref_plan_destroy(plan);
+    mpz_clears(n, factor, NULL);
+}
+
 static void test_team(void)
 {
     ref_plan *plan = ref_plan_create(11, 47);
@@ -841,6 +926,7 @@ int main(void)
     test_paired_plan(2310);
     test_batch();
     test_mapped_batch();
+    test_curve_source();
     test_team();
 #ifdef REF_WITH_POLYNOMIAL
     test_direct_polynomial_inverse();
