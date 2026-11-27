@@ -1034,6 +1034,66 @@ arenas, with no isolated native-byte saving established. Seven
 diagnostics use 8.078 wall and 6.271 child CPU seconds. See
 `p15-abi-profile-r1`.
 
+The explicit `--prepared-abi` option at `3ad3be70` packages
+the base binding with the native library. Committed-only QA
+checks exact paid work on all six image variants, independent
+handles and refusal of a changed binding after caching. The
+2,161-test suite has 41 optional skips. Native UBSan, lint,
+328 benchmark imports and portfolio checks also pass.
+
+A disjoint panel uses six 60-digit and six 80-digit p15
+semiprimes, three per nonzero factor residue at each width.
+Both native arms use the same compiled images. The comparison
+removes only the binding metadata from the runtime arm's
+local manifests. Each policy uses six 200/7,700 prefix starts
+and up to twelve starts at 10K/554K. All three policies split
+five of six inputs at each width at the same wide ranks. Misses
+finish through the same per-input native SIQS configuration.
+
+| Input width | Prepared | Runtime declarations | GMP-ECM |
+| --- | ---: | ---: | ---: |
+| 60 digits, median hit wall | 79.6 ms | 122.1 ms | 90.6 ms |
+| 80 digits, median hit wall | 90.2 ms | 126.8 ms | 97.5 ms |
+| 60 digits, total wall | 0.652 s | 0.876 s | 0.719 s |
+| 80 digits, total wall | 6.432 s | 6.488 s | 6.442 s |
+
+The prepared binding saves median paired ECM wall of 35.5 ms
+at 60 digits and 36.2 ms at 80 digits across hits and misses.
+The lone miss at 80 digits drives most of the complete wall
+and CPU. Its SIQS variation exceeds the ECM setup savings.
+All 36 whole calls complete and reconstruct. Settled native
+work matches, with discarded in-flight work charged separately.
+An earlier 12-call controller had incorrectly required identical
+discarded work and stopped after a successful wave reached
+different cancellation boundaries. The revised panel uses
+disjoint inputs and preserves that earlier charge. The revised
+controller uses 30.212 wall and 172.245 child CPU seconds, peak
+293,273,600 B, with 72 clear thermal readings. See
+`prepared-abi-fresh-r1` and `prepared-abi-fresh-r2`.
+
+### Near-balanced native SIQS and deep ECM feasibility
+
+Six roots cover balanced 70-digit p35, 80-digit p35, and
+balanced 80-digit p40, with both nonzero smaller-factor
+residues modulo three per stratum. On committed `3ad3be70`,
+immediate ten-thread native SIQS completes in 0.876–1.006 s,
+5.902–7.827 s and 6.345–7.614 s respectively. Each Factor
+call reconstructs with the expected native recipe.
+
+On one 70-digit and one balanced 80-digit root from this
+panel, eight ECM starts at 1M/400M all miss. Ordinary Suyama
+and independent Hessian use four lanes in the `9d0fc474`
+image. GMP-ECM 7.0.7 uses four processes. The respective
+70-digit searches cost 0.589, 0.751 and 1.072 wall seconds
+against 1.006 s for immediate SIQS. At 80 digits the ECM
+costs are 0.734, 0.920 and 1.311 s against 6.345 s for
+immediate SIQS. This prices one deep miss per recipe and
+width. The next test can concentrate on 80-digit p35, where
+there is more time available for a short pretest to repay
+its cost. Six ECM and six SIQS calls settle, using 6.302 and
+30.939 controller wall seconds. See `family-regime-p35-feasibility-r1-pilot`
+and `p35-native-siqs-price-r1`.
+
 ### Per-family stage-one and stage-two bounds
 
 On committed `87ea7d5d`, the first bounds screen searches four fresh

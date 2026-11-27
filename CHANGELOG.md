@@ -7,6 +7,8 @@ below record decisions in their dated scope; later entries may supersede routes.
 
 - Add a separate C/GMP ECM owner with exact scalar and pthread batches,
   paired and polynomial continuation, cooperative stops and checked resume.
+- Offer an explicit prepared CFFI binding to reduce cold ECM setup. The
+  owner verifies the binding against the build manifest before loading it.
 - Expose paired geometry, direct polynomial coefficient transport and
   fixed-point curve families for explicit comparison. Keep the existing
   automatic ECM and SIQS policies.

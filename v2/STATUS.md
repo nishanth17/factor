@@ -111,6 +111,11 @@ The [cold declaration replay](benchmarks/RESULTS.md#cold-declarations-on-shallow
 finds a median 42.5 ms saving for Suyama on three retained 80-digit
 p15 inputs. The explicit `--prepared-abi` build option packages
 the generated declarations and checks them before native admission.
+Committed-only `3ad3be70` builds all six packaged variants with prepared
+bindings and passes exact parity, independent handle and modified-binding
+checks, native UBSan, lint, 328 imports and 2,161 tests with 41 optional skips.
+Fresh p15 calls at 60 and 80 digits preserve settled work and save
+35.5 and 36.2 ms median paired ECM wall, respectively.
 The [rational Montgomery 2-by-8 census](benchmarks/RESULTS.md#rational-montgomery-2-by-8-catalogue)
 identifies 16 curves outside the released Edwards catalogues and
 checks their native admission along with overlapping models at all three
