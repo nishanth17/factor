@@ -1,6 +1,7 @@
 #include <assert.h>
 #include <pthread.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "../../ecm/reference_native/chain.h"
 #include "../../ecm/reference_native/curve.h"
