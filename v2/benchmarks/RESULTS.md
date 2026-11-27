@@ -1467,6 +1467,81 @@ The product gain supports pricing a deeper continuation.
 Controller cost is 30.246 wall and 27.317 child CPU seconds
 with peak child RSS 153,698,304 B. See `f3-rns-tft-screen-r1`.
 
+The exact prototype is also replayed through two deeper scalar
+batches and three four-worker Factor fixtures with two pairs per
+case. The scalar 80- and 100-digit schedules use B2=400M and
+B2=800M. Accepted curves, factors, affine exports where available
+and outer work agree. Whole-call pairs preserve both stage-two hits,
+the miss and the actual native SIQS fallback. The 100-digit stage-two
+split at rank 36 uses candidate/control CPU ratios 0.997 and 0.984,
+with wall ratios 1.000 and 0.983. The 80-digit stage-two hit's wall
+ratios are 1.715 and 0.998, with CPU ratios 1.033 and 1.004. Its first
+candidate launch has extra elapsed time during the ECM phase. The
+scalar 80-digit CPU ratios are 1.039 and 0.988. The scalar 100-digit
+ratios are 1.000 and 0.993. Overall complete evidence supports keeping
+the current transform selection. Controller charges are 66.835 wall
+and 263.806 child CPU seconds. See `f3-rns-tft-complete-r1`.
+
+### Fixed-limb CRT accumulation
+
+Both prototypes accumulate the per-prime CRT terms in fixed-size
+limb buffers. They reduce once per output and add the quotient
+correction as a nonnegative residue. One variant uses GMP's limb
+division. The other stores the CRT coefficients in Montgomery form.
+The sum for each output is below N times the Montgomery radix,
+allowing one reduction and at most one final subtraction.
+
+Each native UBSan variant passes 8,192 GMP checks covering limb
+boundaries and carry cases. Twelve independent affine and remainder
+replays pass. The complete coefficient digests match pinned NTL
+across all 14 product shapes and modulus pairs. The Montgomery
+variant cuts CPU on the 1,025-by-1,025 product from 62.37 to 57.05 ms
+at 80 digits and from 75.48 to 70.96 ms at 100 digits per 96 products.
+It cuts CPU on the 80-digit 2,881-by-721 cyclic window from 68.10 to
+62.62 ms. The GMP division variant takes 59.41, 72.52 and 65.68 ms
+on those three batches.
+
+All 24 six-curve scalar Hessian batches agree on terminal values
+and paid work. Median CPU improvements with the Montgomery
+variant are 3.48–5.20% on the two 80-digit inputs and 1.26–1.57% on
+the two 100-digit inputs. The GMP division variant gains 1.59–4.24%
+and 0.91–0.99% on those inputs. Controller cost is 42.108 wall and
+38.412 child CPU seconds, with peak child RSS 153,321,472 B. See
+`f3-rns-limb-crt-screen-r1`.
+
+The Montgomery variant goes through the same cold boundaries
+as the TFT and two fresh deep scalar fixtures. All 20 results
+agree in accepted polynomial and outer work, published
+prefixes, and native SIQS fallback where used. On the 100-digit
+four-worker stage-two hit, wall ratios are 0.950 and 0.976,
+with CPU ratios 0.975 and 0.988. On the 80-digit four-worker
+miss, whole wall ratios are 0.965 and 0.984, and the ECM phase
+uses 0.874 and 0.979 of the control's time. The 80-digit hit
+again has one slow first candidate launch, followed by a
+faster repeat. Both replays on that hit charge the same
+speculative polynomial work across arms. Controller cost
+is 66.284 wall and 259.465 child CPU seconds. See
+`f3-rns-limb-crt-complete-r1`.
+
+The matching 80-digit four-worker miss profile charges
+the same 60 completed curves, 470,580 outer actions and
+9,144,263,658 F3 units in each arm. Clean CPU is 4.845 s
+with the original CRT and 4.568 s with the candidate.
+Among the captured active stacks, 89 control samples
+place GMP integer modulus under RNS. None of the candidate
+RNS samples shows that path. The capture contains different
+amounts of post-run waiting, so raw stacks are not a CPU
+ratio. Native stage-two retaining paths show 27.44 MB for
+the control and 28.48 MB for the candidate. The new limb
+buffer appears as four allocations of about 1.38 MiB in
+total. Smaller GMP limb allocations offset some of the
+new scratch. Both images release their native stage-two
+state on close, with nearly identical PyPy retained deltas
+of about 45 KB. Allocation logging adds 45–50% CPU and is
+kept separate from clean measurements. Controller cost
+is 16.935 wall and 39.728 child CPU seconds. See
+`f3-rns-limb-crt-profile-r1`.
+
 ### Independently generated JKL Hessian charts
 
 A bounded rational search generates 27 curves with distinct
@@ -1530,6 +1605,28 @@ the author pool six of 12. The fresh p25 panel favors GMP-ECM
 at its tested allowance. The p20 controller uses 129.263 wall
 and 995.380 child CPU seconds with peak child RSS 333,971,456 B.
 See `jkl-hessian-independent-p20-portfolio-r1`.
+
+### Native source for the independent Hessian catalogue
+
+A benchmark C source embeds the 27 exact rational charts
+with stable row identities. It resolves all denominator
+guards inside the existing translated-source callback.
+A shared inverse normalizes three chart coordinates and the
+team borrows the immutable ordered source until drain.
+
+The native representation agrees with the Python converter
+on 459 chart/modulus pairs, including 218 canonical charts,
+182 proper factors and 59 saturations. The bridge also rejects
+duplicate and out-of-range assignments. Sixteen four-worker
+80-digit replays of the independent catalogue agree on
+accepted actions, polynomial work and factor rank. On the
+eight paired launches, median pre-dispatch CPU falls from
+3.04 ms to 0.15 ms. That step moves denominator conversion
+into the native lanes. Total batch CPU is 4.115 s for the
+Python packet and 4.104 s for the C source, with nearly
+identical aggregate wall time. Controller cost is 8.998
+wall and 14.001 child CPU seconds. See
+`hessian-native-catalogue-screen-r1`.
 
 ### Short and diverse independent Hessian allowances at 80 digits
 

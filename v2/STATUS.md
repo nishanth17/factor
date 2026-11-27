@@ -98,8 +98,10 @@ verifies 27 rational starts through both native stages on all three anchor width
 Fresh 80-digit complete calls favor the independent catalogue for p20
 and GMP-ECM at its tested p25 allowance. A
 [matched 80-digit p20 allowance comparison](benchmarks/RESULTS.md#short-and-diverse-independent-hessian-allowances-at-80-digits)
-finds an additional factor in the fourth Hessian wave. The paired forward transform
-prototype improves scalar CPU slightly and has mixed whole-call results.
+finds an additional factor in the fourth Hessian wave. A
+[native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
+preserves its curve order, denominator cases and accepted work.
+The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.
 The [90-digit scalar screen](benchmarks/RESULTS.md#broad-scalar-family-screen-at-90-digits)
 prices ten recipes on p20, p25 and p30. The
 [deeper p25 and p30 screen](benchmarks/RESULTS.md#deeper-ecm-only-family-screen-at-90-digits)
@@ -151,8 +153,12 @@ The [F3 options and radix-four screen](benchmarks/RESULTS.md#b4c-f3-option-and-r
 establishes exactness and identifies two improvement candidates for
 independent confirmation. The
 [truncated RNS transform screen](benchmarks/RESULTS.md#exact-truncated-transforms-for-zero-tail-products)
-verifies the new inverse against the full transform and NTL, with
-small complete-curve gains at B2=130M.
+verifies the new inverse against the full transform and NTL. Deep
+full-call replays leave transform selection open. The
+[fixed-limb CRT screen](benchmarks/RESULTS.md#fixed-limb-crt-accumulation)
+finds repeatable CPU gains on scalar curves and a 100-digit full-call
+gain, with an unresolved cold 80-digit hit. CPU and allocation
+captures isolate the CRT reduction change and verify cleanup.
 Local evidence is in
 `v2/audit/b4c/CURRENT.md`.
 
