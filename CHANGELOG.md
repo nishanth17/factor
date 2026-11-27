@@ -21,6 +21,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   image used by B4c.
 - Let C callers submit checked mapped Montgomery points to the native ECM
   plan, with the same stage-one and stage-two work boundaries.
+- Add an opt-in macOS ARM64 PRAC image with an integrated five-limb
+  Montgomery multiplication for moduli with sufficient radix headroom.
 - Offer an experimental fused radix-four RNS codec alongside the existing
   binary transform.
 - Add an explicit cubic Dickson stage-two continuation with batched affine

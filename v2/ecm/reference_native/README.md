@@ -67,6 +67,16 @@ and keeps the same prime powers and bounds.
 An exceptional difference falls back to the original ladder in a
 separately charged action.
 
+On macOS ARM64, pass `--prac-arm64` to the build command and select
+`stage_one="prac-arm64"` on `NativeECM` or `ReferenceECMExecutor`.
+The separate image can be built with or without `--polynomial`.
+For a five-limb modulus with at least four bits of headroom, the PRAC
+multiply uses [coarsely integrated operand scanning](https://www.microsoft.com/en-us/research/wp-content/uploads/1996/01/j37acmon.pdf)
+with the accumulator resident in ARM64 registers. The implementation
+retains the existing squaring, chain programs and GMP paths for
+other modulus widths and tight five-limb moduli. The search receipt
+binds the selected stage-one option and image.
+
 C callers can submit one existing Montgomery curve with
 `ref_batch_begin_mapped`, supplying the canonical `(X, Z, a24)` residues.
 The call uses the ordinary ladder or PRAC plan and its selected
@@ -111,6 +121,7 @@ exceptional coordinates can change the stage that first exposes a split.
 | [curve.c](curve.c), [auxiliary.c](auxiliary.c) | Suyama and fixed-base curve setup. Batch parameter 2 walks an auxiliary short Weierstrass curve in Jacobian coordinates. The paired continuation combines baby and giant points and checks product GCDs. |
 | [plan.c](plan.c), [chain.c](chain.c), [point.c](point.c) | Prime-power plans encode the stage-one LCM. Montgomery PRAC chooses differential chains and the x-only ladder supplies the fallback and recovery path. |
 | [residue.c](residue.c), [reduction.h](reduction.h), [prac_residue.h](prac_residue.h) | Montgomery limb reduction. The PRAC kernel uses redundant residues where the modulus leaves enough word headroom. |
+| [prac_arm64.S](prac_arm64.S) | The optional five-limb multiplication cancels one low word per operand row and shifts during writeback. |
 | [batch.c](batch.c), [team.c](team.c), [owner.py](owner.py) | Each native worker owns modulus-dependent scratch. The controller charges every lane and publishes complete curves in assignment order. |
 | [wide.c](wide.c) | Export the checked stage-one point to the F3 product-tree continuation. |
 

@@ -12,6 +12,7 @@ from .owner import (
     MAX_CURVES,
     MAX_WORKERS,
     PAIRED_WHEELS,
+    PRAC_PROGRAMS,
     WIDE_CODECS,
     WIDE_EXTENSIONS,
     WIDE_MAX_B1,
@@ -47,7 +48,7 @@ class ReferenceECMExecutor:
     ):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
         self.workers = integer(workers, "workers", 1, MAX_WORKERS)
-        if stage_one not in ("prime-powers", "prac"):
+        if stage_one not in ("prime-powers", *PRAC_PROGRAMS):
             raise ValueError(
                 "unsupported reference portfolio stage-one program"
             )

@@ -859,6 +859,31 @@ from avoiding SIQS. These small samples leave family choice open. The
 controller charged 51.312 wall and 241.563 CPU seconds.
 
 
+## B4c five-limb ARM64 PRAC multiplication
+
+The opt-in kernel uses integrated operand scanning to keep a six-word
+accumulator in ARM64 registers. The path is limited to redundant PRAC
+multiplication with five limbs and at least four spare bits in the radix.
+The independent check verifies 28,800 products against GMP arithmetic,
+including the unreduced representative, the canonical residue and
+either output alias. It spans 257–316-bit odd moduli.
+
+At the same 80,000/13 million bounds on a fixed 80-digit mapped quotient
+stream, two matched 16-curve trials reduce complete ECM CPU from
+0.942/0.913 to 0.753/0.725 seconds. Two independent 80-digit inputs give
+matched candidate/control CPU ratios of 0.769–0.800 across four paired
+12-curve calls. The separate 60-digit fallback guard gives 1.001 and 1.005.
+All comparisons agree on the stage-one points, polynomial coefficients,
+outcomes and incurred work.
+
+Two whole Factor pairs change only the mapped quotient kernel. On an
+exposed 80-digit early hit, elapsed time is 0.336 to 0.284 s and ECM is
+0.256 to 0.208 s. On a fresh 80-digit miss, elapsed time is 8.819 to
+8.299 s, aggregate CPU 68.476 to 65.861 s, and ECM 1.423 to 1.140 s.
+The latter calls use real native SIQS. The exact same curve outcomes and
+factors occur in both pairs. Whole-call timings include SIQS variability
+on the miss. This experiment supports the separate `prac-arm64` image.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and

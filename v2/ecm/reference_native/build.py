@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -11,6 +12,7 @@ from tempfile import TemporaryDirectory
 SOURCE = Path(__file__).resolve().parent
 BUILD = SOURCE / "build"
 WIDE_BUILD = BUILD / "polynomial"
+ARM64_PRAC_SOURCE = "prac_arm64.S"
 LIBRARY = "libfactor_ecm_reference.dylib"
 WIDE_LIBRARY = "libfactor_ecm_reference_polynomial.dylib"
 # The paired ECM image has its own C source set. A polynomial build
@@ -61,7 +63,14 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def source_hashes(*, polynomial=False):
+def build_directory(*, polynomial=False, arm64_prac=False):
+    if not arm64_prac:
+        return WIDE_BUILD if polynomial else BUILD
+    directory = BUILD / "prac-arm64"
+    return directory / "polynomial" if polynomial else directory
+
+
+def source_hashes(*, polynomial=False, arm64_prac=False):
     hashes = {name: sha(SOURCE / name) for name in (*C_SOURCES, *HEADERS)}
     if polynomial:
         hashes["wide.c"] = sha(SOURCE / "wide.c")
@@ -69,6 +78,8 @@ def source_hashes(*, polynomial=False):
             (f"polynomial_native/{name}", sha(F3_SOURCE / name))
             for name in F3_NAMES
         )
+    if arm64_prac:
+        hashes[ARM64_PRAC_SOURCE] = sha(SOURCE / ARM64_PRAC_SOURCE)
     return hashes
 
 
@@ -77,7 +88,12 @@ def main():
     parser.add_argument("--cc", default="/usr/bin/clang")
     parser.add_argument("--gmp-prefix", required=True, type=Path)
     parser.add_argument("--polynomial", action="store_true")
+    parser.add_argument("--prac-arm64", dest="arm64_prac", action="store_true")
     args = parser.parse_args()
+    if args.arm64_prac and (
+        sys.platform != "darwin" or os.uname().machine != "arm64"
+    ):
+        parser.error("the ARM64 PRAC image requires native macOS arm64")
     if sys.implementation.name != "pypy" or sys.version_info[:2] != (3, 11):
         parser.error("the native ECM build requires PyPy 3.11")
     header = (args.gmp_prefix / "include/gmp.h").resolve()
@@ -85,12 +101,16 @@ def main():
     if not header.is_file() or not gmp.is_file():
         parser.error("the specified GMP headers and dylib are required")
 
-    build = WIDE_BUILD if args.polynomial else BUILD
+    options = dict(polynomial=args.polynomial, arm64_prac=args.arm64_prac)
+    build = build_directory(**options)
     library_name = WIDE_LIBRARY if args.polynomial else LIBRARY
     build.mkdir(parents=True, exist_ok=True)
-    sources = source_hashes(polynomial=args.polynomial)
+    sources = source_hashes(**options)
     compiled = [SOURCE / name for name in C_SOURCES]
     flags = []
+    if args.arm64_prac:
+        flags.append("-DREF_ARM64_PRAC")
+        compiled.append(SOURCE / ARM64_PRAC_SOURCE)
     if args.polynomial:
         identifier = hashlib.sha256(
             json.dumps(sources, sort_keys=True).encode()
@@ -127,6 +147,7 @@ def main():
         manifest = {
             "abi": 1,
             "polynomial": args.polynomial,
+            "arm64_prac": args.arm64_prac,
             "command": command,
             "compiler": subprocess.check_output(
                 [args.cc, "--version"], text=True
@@ -140,7 +161,7 @@ def main():
                 ["/usr/bin/otool", "-L", library], text=True
             ),
         }
-        if source_hashes(polynomial=args.polynomial) != sources:
+        if source_hashes(**options) != sources:
             raise RuntimeError("native source changed during the build")
         receipt = temporary / "manifest.json"
         receipt.write_text(json.dumps(manifest, indent=2) + "\n")

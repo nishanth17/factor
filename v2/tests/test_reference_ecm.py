@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from v2.ecm.core import scalar_multiply, setup_curve
-from v2.ecm.reference_native.build import BUILD, WIDE_BUILD
+from v2.ecm.reference_native.build import BUILD, WIDE_BUILD, build_directory
 from v2.ecm.reference_native.executor import ReferenceECMExecutor
 from v2.ecm.reference_native.owner import WIDE_CODECS, NativeECM
 from v2.execution.budget import Budget, BudgetExhaustedError
@@ -239,6 +239,89 @@ class NativeReferenceTests(unittest.TestCase):
             self.assertEqual(result.reason, "curves_exhausted")
             self.assertEqual(result.completed, 2)
             self.assertGreater(resumed.used, budget.used)
+
+
+@unittest.skipUnless(
+    all(
+        (
+            build_directory(polynomial=polynomial, arm64_prac=arm64)
+            / "manifest.json"
+        ).is_file()
+        for polynomial in (False, True)
+        for arm64 in (False, True)
+    ),
+    "the ordinary and ARM64 native ECM images",
+)
+class NativeARM64PracTests(unittest.TestCase):
+    def test_arm64_prac_keeps_outcomes_and_work_and_binds_resumes(self):
+        n = int(
+            "1660085685130451025110528285210703658892"
+            "7681602203753652004381169965308820744319"
+        )
+        sigmas = [5157293332585384241, 808, 7]
+        for wide in (False, True):
+            with self.subTest(polynomial=wide):
+                options = (
+                    dict(
+                        polynomial=(210, 24), polynomial_extension="dickson-3"
+                    )
+                    if wide
+                    else {}
+                )
+                with (
+                    Budget(seconds=5, cpu_seconds=5) as base_budget,
+                    NativeECM(
+                        1000, 12100, base_budget, stage_one="prac", **options
+                    ) as base,
+                    Budget(seconds=5, cpu_seconds=5) as fast_budget,
+                    NativeECM(
+                        1000,
+                        12100,
+                        fast_budget,
+                        stage_one="prac-arm64",
+                        **options,
+                    ) as fast,
+                ):
+                    self.assertNotEqual(base.build, fast.build)
+                    expected = base.run(n, sigmas, base_budget)
+                    self.assertIsNone(expected.checkpoint)
+                    self.assertEqual(
+                        fast.run(n, sigmas, fast_budget), expected
+                    )
+                    self.assertEqual(fast_budget.used, base_budget.used)
+                    self.assertEqual(
+                        fast.polynomial_work, base.polynomial_work
+                    )
+
+                    before_stop = fast_budget.used
+                    fast_budget.cancelled = (
+                        lambda: fast_budget.used > before_stop
+                    )
+                    stopped = fast.run(n, sigmas, fast_budget)
+                    self.assertEqual(stopped.reason, "cancelled")
+                    self.assertEqual(
+                        stopped.checkpoint["payload"]["identity"]["stage_one"],
+                        "prac-arm64",
+                    )
+                    with self.assertRaisesRegex(
+                        ValueError, "identity changed"
+                    ):
+                        base.run(
+                            n,
+                            sigmas,
+                            base_budget,
+                            checkpoint=stopped.checkpoint,
+                        )
+                    with Budget(seconds=5, cpu_seconds=5) as resumed:
+                        self.assertEqual(
+                            fast.run(
+                                n,
+                                sigmas,
+                                resumed,
+                                checkpoint=stopped.checkpoint,
+                            ),
+                            expected,
+                        )
 
 
 @unittest.skipUnless(

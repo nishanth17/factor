@@ -5,6 +5,12 @@
 
 #include <string.h>
 
+#ifdef REF_ARM64_PRAC
+void ref_prac_mul5_arm64(mp_limb_t *out, const mp_limb_t *a,
+                         const mp_limb_t *b, const mp_limb_t *modulus,
+                         mp_limb_t negative_inverse);
+#endif
+
 /* Only the internal PRAC formulas use this redundant representation.
  * Under N < R/16, addition of two reduced coordinates is below 4*N,
  * and a product of two such operands is below 16*N^2. Cancelling the
@@ -36,6 +42,14 @@ static inline void prac_mul(ref_residue *out, const ref_residue *a,
         ref_mul(out, a, b, mod);
         return;
     }
+
+#ifdef REF_ARM64_PRAC
+    if (mod->size == 5) {
+        ref_prac_mul5_arm64(out->limb, a->limb, b->limb, mod->n.limb,
+                            mod->negative_inverse);
+        return;
+    }
+#endif
 
     mp_limb_t words[2 * ECM_REF_MAX_LIMBS + 1];
     mpn_mul_n(words, a->limb, b->limb, mod->size);

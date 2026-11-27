@@ -14,7 +14,7 @@ from ...execution.allocation import PretestBudget
 from ...execution.budget import BudgetExhaustedError
 from ...execution.resources import RESOURCE_VERSION
 from ...execution.worker_contract import digest
-from .build import BUILD, LIBRARY, WIDE_BUILD, WIDE_LIBRARY, sha, source_hashes
+from .build import LIBRARY, WIDE_LIBRARY, build_directory, sha, source_hashes
 
 MAX_B2 = 10_000_000
 PAIRED_WHEELS = (210, 630, 2310)
@@ -53,7 +53,8 @@ WIDE_OPTION_MAXIMUM = {
 }
 WIDE_EXTENSIONS = ("linear", "dickson-3")
 CURVE_FAMILIES = ("suyama", "batch-square", "batch-2")
-STAGE_ONE_PROGRAMS = ("prime-powers", "batch-ladder", "prac")
+PRAC_PROGRAMS = ("prac", "prac-arm64")
+STAGE_ONE_PROGRAMS = ("prime-powers", "batch-ladder", *PRAC_PROGRAMS)
 MAX_CURVES = 4096
 MAX_WORKERS = 16
 # A durable checkpoint advances only across completed curves. The native
@@ -148,9 +149,10 @@ def _ffi():
     return ffi
 
 
-def _build(*, polynomial=False):
+def _build(*, polynomial=False, arm64_prac=False):
     """Fail explicitly before work if the checked build cannot be used."""
-    directory = WIDE_BUILD if polynomial else BUILD
+    options = dict(polynomial=polynomial, arm64_prac=arm64_prac)
+    directory = build_directory(**options)
     library_path = directory / (WIDE_LIBRARY if polynomial else LIBRARY)
     try:
         raw_manifest = (directory / "manifest.json").read_text()
@@ -159,7 +161,8 @@ def _build(*, polynomial=False):
         checked = (
             manifest["abi"] == 1
             and manifest.get("polynomial", False) is polynomial
-            and manifest["sources"] == source_hashes(polynomial=polynomial)
+            and manifest.get("arm64_prac", False) is arm64_prac
+            and manifest["sources"] == source_hashes(**options)
             and sha(gmp) == manifest["gmp_sha256"]
             and sha(library_path) == manifest["library_sha256"]
         )
@@ -273,7 +276,8 @@ class NativeECM:
             raise ValueError("unknown native ECM stage-one program")
         if stage_one == "batch-ladder" and curve_family == "suyama":
             raise ValueError("batch ladder requires a fixed-base curve family")
-        if stage_one == "prac" and curve_family != "suyama":
+        prac = stage_one in PRAC_PROGRAMS
+        if prac and curve_family != "suyama":
             raise ValueError("PRAC requires Suyama curves")
         require_integer(paired_wheel, "paired ECM wheel", 1)
         if paired_wheel not in PAIRED_WHEELS:
@@ -338,7 +342,8 @@ class NativeECM:
         self.lock = threading.Lock()
         budget.consume(0)
         self.ffi, self.lib, self.build = _build(
-            polynomial=polynomial is not None
+            polynomial=polynomial is not None,
+            arm64_prac=stage_one == "prac-arm64",
         )
         self.plan = self.batch = self.ffi.NULL
         self.attach_poll = self.read_wide_work = None
@@ -363,7 +368,7 @@ class NativeECM:
                     )
             if polynomial_extension == "dickson-3":
                 self.plan = self.lib.ref_plan_create_dickson3(
-                    b1, b2, wheel, block, codec, stage_one == "prac"
+                    b1, b2, wheel, block, codec, prac
                 )
             elif curve_family == "batch-2":
                 self.plan = self.lib.ref_plan_create_batch_2(
@@ -373,7 +378,7 @@ class NativeECM:
                 self.plan = self.lib.ref_plan_create_batch_ladder(
                     b1, b2, wheel, block, codec
                 )
-            elif stage_one == "prac":
+            elif prac:
                 self.plan = self.lib.ref_plan_create_prac(
                     b1, b2, paired_wheel, wheel, block, codec
                 )
