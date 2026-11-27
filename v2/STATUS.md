@@ -116,6 +116,8 @@ bindings and passes exact parity, independent handle and modified-binding
 checks, native UBSan, lint, 328 imports and 2,161 tests with 41 optional skips.
 Fresh p15 calls at 60 and 80 digits preserve settled work and save
 35.5 and 36.2 ms median paired ECM wall, respectively.
+[Fresh 80-digit p35 calls](benchmarks/RESULTS.md#fresh-80-digit-p35-portfolios)
+favor immediate native SIQS on four roots after all four ECM policies miss.
 The [rational Montgomery 2-by-8 census](benchmarks/RESULTS.md#rational-montgomery-2-by-8-catalogue)
 identifies 16 curves outside the released Edwards catalogues and
 checks their native admission along with overlapping models at all three

@@ -68,6 +68,8 @@ guide includes the build flags and portfolio example.
 
 Polynomial images also accept a [translated cubic C source](ecm/reference_native/README.md#translated-cubic-source)
 for caller-supplied two-torsion charts and Dickson continuation.
+The direct owner accepts [ordered chart records](ecm/reference_native/README.md#ordered-chart-records)
+to mix Montgomery and translated starts in a single pthread batch.
 
 The [F2 curve packages](ecm/native/README.md#explicit-f2-curve-packages)
 are available as a separate explicit native build. Checked stage-one exports

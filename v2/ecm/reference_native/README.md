@@ -45,6 +45,32 @@ A split returns a proper divisor and its quotient. An exhausted or interrupted
 search returns the unresolved cofactor. The ECM
 search makes no primality classification.
 
+### Ordered chart records
+
+`NativeECM.run_charts(n, records, budget, checkpoint=...)` accepts ordered
+Montgomery and translated cubic charts through one variable-base pthread
+team. Select at least two workers. A translated record requires a
+polynomial plan with `polynomial_extension="dickson-3"`. Montgomery
+records also work with paired continuation.
+
+Pass a single immutable `bytes` buffer containing between one and 4,096
+fixed-width records. Each record starts with a model byte, either zero
+for Montgomery or one for translated cubic, and a setup status byte.
+Four unsigned big-endian fields follow, each as wide as `n` in bytes.
+
+| Setup status | Fields |
+| --- | --- |
+| 1, curve | `X`, `Z`, `a24`, unused for Montgomery. `X`, `Z`, `alpha`, `beta` for translated cubic. |
+| 2, setup factor | Proper divisor in the first field. Remaining fields unused. |
+| 3, skip | All fields unused. |
+| 4, saturated | All fields unused. |
+
+A saved checkpoint binds the complete original buffer and the settled
+prefix. Supply the same buffer on resume. The owner binds only the
+unsettled suffix and preserves already charged work. C callers can use
+[`ref_team_begin_charts_bytes`](team.h) and keep the records immutable
+until the team drains or is abandoned.
+
 Select `curve_family="batch-square"` on the direct owner to use
 `a24 = sigma**2 / 2**64` and starting point `(2 : 1)`. That family uses
 `6 <= sigma < 2**32`. It checks the curve and twist factors during

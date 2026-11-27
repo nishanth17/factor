@@ -37,6 +37,14 @@ FIXTURES = (
 MISSED_MODULUS = 440054034826859056921224347106145832973598799449799064289819
 
 
+def chart_record(n, model, status, *coordinates):
+    width = (n.bit_length() + 7) // 8
+    fields = coordinates + (0,) * (4 - len(coordinates))
+    return bytes((model, status)) + b"".join(
+        field.to_bytes(width, "big") for field in fields
+    )
+
+
 class NativePreparedBindingTests(unittest.TestCase):
     def test_binding_bytes_checked_again_after_replacement(self):
         with TemporaryDirectory() as temporary:
@@ -420,6 +428,41 @@ class NativeReferenceTests(unittest.TestCase):
             result = owner.run(137 * 1009, [7], budget)
             self.assertEqual((result.factor, result.factor_stage), (137, 2))
 
+    def test_mapped_chart_reaches_the_same_stage_two_factor(self):
+        n = 137 * 1009
+        curve = setup_curve(n, 7)
+        packet = chart_record(n, 0, 1, *curve.point, curve.a24)
+        budget = self.budget()
+        with NativeECM(11, 47, budget, workers=4) as owner:
+            expected = owner.run(n, [7], budget)
+            direct = owner.run_charts(n, packet, budget)
+        self.assertEqual(direct, expected)
+        self.assertEqual((direct.factor, direct.factor_stage), (137, 2))
+
+    def test_chart_admission_rejects_invalid_input_and_can_rebind(self):
+        n = 137 * 1009
+        budget = self.budget()
+        with NativeECM(11, 47, budget, workers=4) as owner:
+            factor = chart_record(n, 0, 2, 137)
+            with self.assertRaisesRegex(TypeError, "immutable"):
+                owner.run_charts(n, bytearray(factor), budget)
+            with self.assertRaisesRegex(ValueError, "complete chart records"):
+                owner.run_charts(n, factor[:-1], budget)
+            for packet in (
+                chart_record(n, 2, 2, 137),
+                chart_record(n, 0, 0),
+                chart_record(n, 1, 2, 137),
+            ):
+                with self.assertRaisesRegex(ArithmeticError, "rejected batch"):
+                    owner.run_charts(n, packet, budget)
+            with self.assertRaisesRegex(ArithmeticError, "native step failed"):
+                owner.run_charts(n, chart_record(n, 0, 2, 8), budget)
+
+            records = chart_record(n, 0, 3) + chart_record(n, 0, 4) + factor
+            result = owner.run_charts(n, records, budget)
+        self.assertEqual((result.factor, result.factor_stage), (137, 0))
+        self.assertEqual((result.completed, result.saturated), (3, 1))
+
     def test_batch_square_rejects_large_sigma_and_exposes_setup_divisor(self):
         budget = self.budget()
         n = 101 * 1009
@@ -686,6 +729,50 @@ class NativeARM64PracTests(unittest.TestCase):
     (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
 )
 class NativePolynomialECMTests(unittest.TestCase):
+    def test_mixed_charts_resume_only_the_unsettled_records(self):
+        n = 137 * 1009
+        skip = chart_record(n, 0, 3) + chart_record(n, 1, 3)
+        records = skip * 2 + chart_record(n, 1, 4) + chart_record(n, 0, 2, 137)
+        geometry = dict(
+            polynomial=(210, 24), polynomial_extension="dickson-3", workers=4
+        )
+        with Budget(seconds=5, cpu_seconds=5) as first_budget:
+            publish = first_budget.publication
+
+            def stop_after_publication():
+                publish()
+                first_budget.cancelled = lambda: True
+
+            with (
+                NativeECM(2000, 81000, first_budget, **geometry) as owner,
+                patch.object(
+                    first_budget,
+                    "publication",
+                    side_effect=stop_after_publication,
+                ),
+            ):
+                stopped = owner.run_charts(n, records, first_budget)
+            self.assertEqual(
+                (stopped.completed, stopped.reason), (4, "cancelled")
+            )
+            self.assertEqual(first_budget.used, 4)
+
+        with Budget(seconds=5, cpu_seconds=5) as second_budget:
+            with NativeECM(2000, 81000, second_budget, **geometry) as owner:
+                with self.assertRaisesRegex(ValueError, "checkpoint identity"):
+                    owner.run_charts(
+                        n,
+                        skip * 3,
+                        second_budget,
+                        checkpoint=stopped.checkpoint,
+                    )
+                result = owner.run_charts(
+                    n, records, second_budget, checkpoint=stopped.checkpoint
+                )
+            self.assertEqual(second_budget.used, 6)
+        self.assertEqual((result.factor, result.factor_stage), (137, 0))
+        self.assertEqual((result.completed, result.saturated), (6, 1))
+
     def test_polynomial_codecs_preserve_search_outcome(self):
         with Budget(seconds=5, cpu_seconds=5) as budget:
             with NativeECM(11, 47, budget, polynomial=(6, 1)) as owner:

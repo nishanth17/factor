@@ -41,6 +41,8 @@ struct ref_team {
     void *poll_data;
     ref_curve_source source;
     void *source_data;
+    const unsigned char *chart_records;
+    size_t chart_width;
     const ref_plan *plan;
 #ifdef REF_WITH_POLYNOMIAL
     f3_rns_tables *rns_tables;
@@ -225,6 +227,7 @@ static int bind_team(ref_team *team, const ref_plan *plan,
     team->plan = plan;
     team->source = NULL;
     team->source_data = NULL;
+    team->chart_records = NULL;
 #ifdef REF_WITH_POLYNOMIAL
     team->translated_source = NULL;
 #endif
@@ -274,6 +277,81 @@ int ref_team_begin_translated_source_bytes(ref_team *team, const ref_plan *plan,
 }
 #endif
 
+/* Import only when the owner reaches the assignment. The model has
+ * already been bound to the lane, and the remaining byte selects the
+ * field layout or early setup outcome. */
+static ref_source_status read_chart(ref_team *team, size_t index, mpz_ptr x,
+    mpz_ptr z, mpz_ptr coefficient, mpz_ptr beta, mpz_ptr factor)
+{
+    const size_t width = team->chart_width;
+    const unsigned char *record = team->chart_records + index * (2 + 4 * width);
+    const unsigned char *values = record + 2;
+    const ref_source_status status = record[1];
+    if (status == REF_SOURCE_CURVE) {
+        mpz_import(x, width, 1, 1, 0, 0, values);
+        mpz_import(z, width, 1, 1, 0, 0, values + width);
+        mpz_import(coefficient, width, 1, 1, 0, 0, values + 2 * width);
+        if (beta) mpz_import(beta, width, 1, 1, 0, 0, values + 3 * width);
+    } else if (status == REF_SOURCE_FACTOR) {
+        mpz_import(factor, width, 1, 1, 0, 0, values);
+        if (mpz_cmp_ui(factor, 1) <= 0 || mpz_cmp(factor, team->modulus) >= 0 ||
+            !mpz_divisible_p(team->modulus, factor)) return REF_SOURCE_ERROR;
+    }
+    return status;
+}
+
+static ref_source_status mapped_chart(void *opaque, size_t index, mpz_ptr x,
+    mpz_ptr z, mpz_ptr a24, mpz_ptr factor)
+{
+    return read_chart(opaque, index, x, z, a24, NULL, factor);
+}
+
+#ifdef REF_WITH_POLYNOMIAL
+static ref_source_status translated_chart(void *opaque, size_t index,
+    mpz_ptr x, mpz_ptr z, mpz_ptr alpha, mpz_ptr beta, mpz_ptr factor)
+{
+    return read_chart(opaque, index, x, z, alpha, beta, factor);
+}
+#endif
+
+int ref_team_begin_charts_bytes(ref_team *team, const ref_plan *plan,
+    const unsigned char *n, size_t nbytes, const unsigned char *records,
+    size_t records_bytes, size_t count)
+{
+    if (!begin_valid(team, plan, n, nbytes, count) || plan->family != REF_SUYAMA ||
+        !records || records_bytes != count * (2 + 4 * nbytes)) return -1;
+    const size_t stride = 2 + 4 * nbytes;
+    bool mapped = false, translated = false;
+    for (size_t i = 0; i < count; ++i) {
+        const unsigned char *header = records + stride * i;
+        if (header[0] > REF_CHART_TRANSLATED || header[1] < REF_SOURCE_CURVE ||
+            header[1] > REF_SOURCE_SATURATED) return -1;
+        mapped |= header[0] == REF_CHART_MONTGOMERY;
+        translated |= header[0] == REF_CHART_TRANSLATED;
+    }
+    if (translated) {
+#ifdef REF_WITH_POLYNOMIAL
+        if (!plan->dickson3) return -1;
+#else
+        return -1;
+#endif
+    }
+    if (bind_team(team, plan, n, nbytes, count)) return -1;
+    team->chart_records = records;
+    team->chart_width = nbytes;
+    team->source_data = team;
+    if (mapped) team->source = mapped_chart;
+#ifdef REF_WITH_POLYNOMIAL
+    if (translated) team->translated_source = translated_chart;
+    if (mapped && translated) {
+        /* Source-backed waves already reserve these slots. Copy mixed
+         * dispatch tags there without allocating a parallel array. */
+        for (size_t i = 0; i < count; ++i) team->sigmas[i] = records[stride * i];
+    }
+#endif
+    return 0;
+}
+
 int ref_team_set_poll(ref_team *team, ref_poll poll, void *opaque)
 {
     if (!team || team->status == REF_ECM_MORE) {
@@ -321,6 +399,7 @@ void ref_team_abandon(ref_team *team)
         team->plan = NULL;
         team->source = NULL;
         team->source_data = NULL;
+        team->chart_records = NULL;
 #ifdef REF_WITH_POLYNOMIAL
         team->translated_source = NULL;
 #endif
@@ -348,6 +427,13 @@ static void start_wave(ref_team *team)
         batch->source = team->source;
 #ifdef REF_WITH_POLYNOMIAL
         batch->translated_source = team->translated_source;
+        if (team->chart_records && batch->source && batch->translated_source) {
+            if (team->sigmas[team->wave_first + i] == REF_CHART_TRANSLATED) {
+                batch->source = NULL;
+            } else {
+                batch->translated_source = NULL;
+            }
+        }
 #endif
         batch->source_data = team->source_data;
         batch->source_offset = team->wave_first + i;

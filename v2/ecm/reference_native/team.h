@@ -31,6 +31,20 @@ int ref_team_begin_source_bytes(ref_team *team, const ref_plan *plan,
 int ref_team_begin_translated_source_bytes(ref_team *team, const ref_plan *plan,
     const unsigned char *n, size_t nbytes, ref_translated_source source,
     void *opaque, size_t count);
+typedef enum {
+    REF_CHART_MONTGOMERY = 0,
+    REF_CHART_TRANSLATED = 1,
+} ref_chart_model;
+
+/* Each record has a model byte (0 Montgomery, 1 translated cubic), a
+ * terminal ref_source_status byte and four nbytes-wide big-endian fields.
+ * A curve supplies X, Z, a24 for Montgomery or X, Z, alpha, beta for cubic.
+ * A factor supplies its divisor in the first field. The other fields are
+ * ignored on that record. Keep the record buffer immutable through drain
+ * or abandonment. The team validates the length before reading records. */
+int ref_team_begin_charts_bytes(ref_team *team, const ref_plan *plan,
+    const unsigned char *n, size_t nbytes, const unsigned char *records,
+    size_t records_bytes, size_t count);
 ref_status ref_team_step(ref_team *team, unsigned actions, unsigned millis,
                          ref_progress *progress);
 void ref_team_cancel(ref_team *team);

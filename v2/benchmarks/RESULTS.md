@@ -1094,6 +1094,35 @@ its cost. Six ECM and six SIQS calls settle, using 6.302 and
 30.939 controller wall seconds. See `family-regime-p35-feasibility-r1-pilot`
 and `p35-native-siqs-price-r1`.
 
+#### Fresh 80-digit p35 portfolios
+
+Four disjoint p35 roots at 80 digits cover both nonzero
+smaller-factor residues modulo three. On committed `3ad3be70`,
+Suyama, independent Hessian, and GMP-ECM share a six-start
+200/7,700 prefix and up to twelve wide starts at 500K/130M.
+Suyama and GMP-ECM also share their wide sigmas. The native
+wide arms use four lanes, cubic RNS, wheel 30,030 and block
+2,160. The prepared Hessian binding adds the isolated chart
+adapter. GMP-ECM uses four processes and automatic continuation.
+
+| Policy | Complete wall | Complete CPU | ECM phase wall |
+| --- | ---: | ---: | ---: |
+| Immediate native SIQS | 24.994 s | 223.789 s | 0.036 s |
+| Prepared B4c Suyama | 27.407 s | 233.003 s | 2.397 s |
+| Prepared independent Hessian | 28.398 s | 234.923 s | 3.346 s |
+| GMP-ECM 7.0.7 | 29.620 s | 241.924 s | 4.661 s |
+| Automatic B4a | 35.131 s | 232.089 s | 10.428 s |
+
+Every ECM policy misses, and all 20 calls finish through native
+SIQS. The matched misses share the per-input recipe, library,
+ten threads and seed. B4a uses its incumbent portfolio and seed.
+Immediate SIQS leads wall on every root. These results price the
+modest allowance at the measured fallback cost. They leave the
+factor-finding rate of deeper or different policies open.
+Controller charge is 150.335 wall and 1,170.310 child CPU seconds,
+peak 341,950,464 B, with 40 clear thermal readings. See
+`p35-before-siqs-r1`.
+
 ### Per-family stage-one and stage-two bounds
 
 On committed `87ea7d5d`, the first bounds screen searches four fresh

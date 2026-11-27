@@ -466,7 +466,7 @@ class NativeECM:
                 self.begin = self.step = self.factor_bytes = None
                 self.attach_poll = self.read_wide_work = None
 
-    def run(self, n, sigmas, budget, *, checkpoint=None, f2_curve_limit=None):
+    def _check_modulus(self, n):
         require_integer(n, "modulus", 3)
         if not n & 1 or n.bit_length() > 1024:
             raise ValueError(
@@ -474,6 +474,9 @@ class NativeECM:
             )
         if self.polynomial is not None and n.bit_length() > WIDE_MAX_BITS:
             raise ValueError("polynomial ECM supports moduli up to 512 bits")
+
+    def run(self, n, sigmas, budget, *, checkpoint=None, f2_curve_limit=None):
+        self._check_modulus(n)
         maximum = MAX_CURVES
         if self.f2_family is not None:
             if n.bit_length() > F2_MAX_BITS:
@@ -498,37 +501,11 @@ class NativeECM:
         with self.lock:
             if self.lib is None:
                 raise RuntimeError("reference ECM owner is closed")
-            identity = dict(
-                build=self.build,
-                n=str(n),
-                b1=self.b1,
-                b2=self.b2,
-                curves=len(stream),
-                workers=self.workers,
-                stream=digest(stream),
-            )
+            identity = self._identity(n, len(stream), digest(stream))
             if len(source_stream) != len(stream):
                 # F2 samples from the original tier. The native batch and
                 # checkpoint count only the curves permitted by the limit.
                 identity["f2_source_stream"] = digest(source_stream)
-            if self.polynomial is not None:
-                identity["polynomial"] = list(self.polynomial)
-                if self.polynomial_codec != "gmp":
-                    identity["polynomial_codec"] = self.polynomial_codec
-                if self.polynomial_options:
-                    identity["polynomial_options"] = dict(
-                        self.polynomial_options
-                    )
-                if self.polynomial_extension != "linear":
-                    identity["polynomial_extension"] = (
-                        self.polynomial_extension
-                    )
-            if self.curve_family != "suyama":
-                identity["curve_family"] = self.curve_family
-            if self.stage_one != "prime-powers":
-                identity["stage_one"] = self.stage_one
-            if self.paired_wheel != 210:
-                identity["paired_wheel"] = self.paired_wheel
             completed, saturated = (0, 0)
             if checkpoint is not None:
                 completed, saturated = _restore(
@@ -544,17 +521,89 @@ class NativeECM:
                 source_stream,
             )
 
+    def run_charts(self, n, records, budget, *, checkpoint=None):
+        """Run ordered Montgomery or translated cubic records on a team."""
+        self._check_modulus(n)
+        if self.workers < 2 or self.curve_family != "suyama":
+            raise ValueError("chart records require a variable-base team")
+        if type(records) is not bytes:
+            raise TypeError("expected immutable chart record bytes")
+        record_size = 2 + 4 * ((n.bit_length() + 7) // 8)
+        count, remainder = divmod(len(records), record_size)
+        if remainder or not 1 <= count <= MAX_CURVES:
+            raise ValueError(
+                f"expected 1..{MAX_CURVES} complete chart records"
+            )
+
+        with self.lock:
+            if self.lib is None:
+                raise RuntimeError("reference ECM owner is closed")
+            identity = self._identity(n, count, sha256(records).hexdigest())
+            identity["chart_record_version"] = 1
+            completed, saturated = (0, 0)
+            if checkpoint is not None:
+                completed, saturated = _restore(
+                    checkpoint, identity, budget, self.checkpoint_version
+                )
+            return self._run(
+                n,
+                records,
+                budget,
+                identity,
+                completed,
+                saturated,
+                None,
+                record_size=record_size,
+            )
+
+    def _identity(self, n, count, stream_identity):
+        identity = dict(
+            build=self.build,
+            n=str(n),
+            b1=self.b1,
+            b2=self.b2,
+            curves=count,
+            workers=self.workers,
+            stream=stream_identity,
+        )
+        if self.polynomial is not None:
+            identity["polynomial"] = list(self.polynomial)
+            if self.polynomial_codec != "gmp":
+                identity["polynomial_codec"] = self.polynomial_codec
+            if self.polynomial_options:
+                identity["polynomial_options"] = dict(self.polynomial_options)
+            if self.polynomial_extension != "linear":
+                identity["polynomial_extension"] = self.polynomial_extension
+        if self.curve_family != "suyama":
+            identity["curve_family"] = self.curve_family
+        if self.stage_one != "prime-powers":
+            identity["stage_one"] = self.stage_one
+        if self.paired_wheel != 210:
+            identity["paired_wheel"] = self.paired_wheel
+        return identity
+
     def _run(
-        self, n, stream, budget, identity, completed, saturated, source_stream
+        self,
+        n,
+        stream,
+        budget,
+        identity,
+        completed,
+        saturated,
+        source_stream,
+        *,
+        record_size=None,
     ):
         ffi, library = self.ffi, self.lib
         batch = self.batch
         start, initial_saturated = completed, saturated
+        count = identity["curves"]
         work = 0
         self.peak_workers = self.discarded_actions = 0
         self.polynomial_work = self.discarded_polynomial_work = 0
         self.source_progress = None
         source = ffi.NULL
+        chart_buffer = None
         pretest = isinstance(budget, PretestBudget)
         work_ceiling = budget.policy.pretest_work if pretest else None
         poll, callback_error, wide_start = None, None, None
@@ -575,7 +624,21 @@ class NativeECM:
                 if self.attach_poll(batch, poll, ffi.NULL):
                     raise RuntimeError("could not attach polynomial ECM poll")
             encoded = n.to_bytes((n.bit_length() + 7) // 8, "big")
-            if self.f2_family is None:
+            if record_size is not None:
+                # Hold the immutable buffer until the team abandons its
+                # borrowed suffix, including on stops and failed admission.
+                chart_buffer = ffi.from_buffer("const unsigned char[]", stream)
+                offset = start * record_size
+                status = library.ref_team_begin_charts_bytes(
+                    batch,
+                    self.plan,
+                    encoded,
+                    len(encoded),
+                    chart_buffer + offset,
+                    len(stream) - offset,
+                    count - start,
+                )
+            elif self.f2_family is None:
                 with ffi.new("uint64_t[]", stream[start:]) as sigmas:
                     status = self.begin(
                         batch,
@@ -583,7 +646,7 @@ class NativeECM:
                         encoded,
                         len(encoded),
                         sigmas,
-                        len(stream) - start,
+                        count - start,
                     )
             else:
                 offset, stride = f2_permutation(
@@ -604,7 +667,7 @@ class NativeECM:
                         self.f2_family,
                         offset,
                         stride,
-                        len(stream),
+                        count,
                         start,
                     )
                     source = pointer[0]
@@ -660,7 +723,7 @@ class NativeECM:
                     else:
                         budget.consume(0)
 
-                    if not completed <= current <= len(stream) or not (
+                    if not completed <= current <= count or not (
                         saturated <= saturated_count <= current
                     ):
                         raise ArithmeticError("invalid reference ECM progress")
@@ -669,7 +732,7 @@ class NativeECM:
                         return self._factor_result(
                             batch, n, current, saturated_count, progress, start
                         )
-                    if status == 1 and current == len(stream):
+                    if status == 1 and current == count:
                         return SearchResult(
                             None,
                             n,
@@ -678,7 +741,7 @@ class NativeECM:
                             None,
                             "curves_exhausted",
                         )
-                    if status != 0 or current == len(stream):
+                    if status != 0 or current == count:
                         raise ArithmeticError(
                             "invalid reference ECM completion"
                         )
@@ -698,6 +761,8 @@ class NativeECM:
             else:
                 self.peak_workers = int(work > 0)
             self.abandon(batch)
+            if chart_buffer is not None:
+                ffi.release(chart_buffer)
             if source != ffi.NULL:
                 try:
                     with ffi.new("ref_f2_source_progress *") as info:

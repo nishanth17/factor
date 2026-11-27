@@ -76,6 +76,8 @@ uint64_t ref_team_rns_table_bytes(const ref_team *);
 uint64_t ref_team_discarded_wide_work(const ref_team *);
 int ref_team_begin_bytes(ref_team *, const ref_plan *, const unsigned char *,
                          size_t, const uint64_t *, size_t);
+int ref_team_begin_charts_bytes(ref_team *, const ref_plan *,
+    const unsigned char *, size_t, const unsigned char *, size_t, size_t);
 int ref_team_step(ref_team *, unsigned, unsigned, ref_progress *);
 size_t ref_team_factor_bytes(const ref_team *, unsigned char *);
 unsigned ref_team_peak_workers(const ref_team *);
