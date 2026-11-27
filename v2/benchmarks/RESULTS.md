@@ -1607,6 +1607,28 @@ isolated build. Controller cost is 25.741 wall and 24.542 CPU
 seconds, peak RSS 152,518,656 B, with no warnings in 32 thermal
 queries. See `rns-near-prime-projection-r1`.
 
+### Read-only packed-slot decode
+
+An isolated decoder reduces aligned packed slots using a
+read-only GMP view of the input limbs. Partial or unaligned
+slots use bounded stack storage, and larger slots keep the
+current decoder. The view expires at the end of the reduction.
+[GMP integer special functions](https://gmplib.org/manual/Integer-Special-Functions)
+
+The native C arithmetic suite passes under UBSan. All
+16 eight-curve batches agree in settled outcomes, accepted
+actions and polynomial work. At 80 and 100 digits, the four
+RNS CPU ratios are 0.9981, 1.0024, 0.9973 and 0.9989. The
+100-digit direct ratios are 0.9990 and 1.0021. At 60 digits,
+the first fresh candidate call takes about twice the control
+wall. The reversed pair agrees within 0.4% CPU. The result
+keeps this variant isolated. The first controller compared
+wall-limited dispatch entries as exact work and stopped on
+336 versus 337 entries. The repair validates both saved runs
+and finishes only the four unstarted direct cells. Combined
+charge is 33.212 wall and 31.899 child CPU seconds, peak RSS
+152,895,488 B. See `f3-borrowed-slot-decode-r1` and `-r2`.
+
 ### Independently generated JKL Hessian charts
 
 A bounded rational search generates 27 curves with distinct
@@ -2056,6 +2078,60 @@ portfolio ranking open. All 12 calls validate. Controller
 cost is 93.786 wall and 604.946 child CPU seconds, peak RSS
 369,246,208 B, with no warnings in 24 thermal queries. See
 `hessian-p30-topology-r1`.
+
+### Fresh four-worker portfolios at 80-digit p30
+
+Six disjoint inputs contain 30-digit smaller factors, three
+in each nonzero residue class modulo three. Every ECM policy
+keeps six short scalar starts and up to 20 wide starts at
+500K/400M. Factor runs four native polynomial lanes on both
+families. The GMP-ECM 7.0.7 wide tier uses four independent
+reference processes with automatic continuation. The controls
+reuse the same native SIQS configuration, image and seed per
+input whenever they hand off. Times sum all six Factor calls.
+
+| Policy | ECM splits | Factor wall | Factor CPU |
+| --- | ---: | ---: | ---: |
+| Immediate native SIQS | 0/6 | 42.152 s | 371.468 s |
+| Four-worker author Hessian | 1/6 | 44.550 s | 342.984 s |
+| Four-worker ordinary Suyama | 0/6 | 50.484 s | 403.869 s |
+| Four-process GMP-ECM | 0/6 | 56.652 s | 431.379 s |
+
+Hessian splits one input in stage two at rank 20, using
+author row 1995 and no discarded actions. That call takes
+1.807 s versus 7.193 s for immediate SIQS. The other five
+Hessian calls spend 1.413–1.757 s in ECM and then finish in
+SIQS. Immediate SIQS leads those five and aggregate wall.
+Hessian uses the least aggregate CPU. This confirmation
+supports immediate handoff for latency at the tested depth
+and leaves other numerical allowances open. The 24 complete
+calls reconstruct. Controller cost is 201.552 wall and
+1,557.109 child CPU seconds, peak RSS 368,787,456 B. All 48
+thermal queries report no warning. See `hessian-p30-fresh-r1`.
+
+### Shorter bounds on the observed 80-digit Hessian hits
+
+Replay three earlier stage-two hits from author rows 4390,
+3296 and 1995, plus one verified miss. Lowering B2 also uses
+the existing 30,030/2,160 geometry for the shorter interval.
+The 400M controls use 60,060/5,760. Each replay runs the same
+curve and starting point on the original composite.
+
+| B1 | B2 | Historical hits preserved | CPU on fixed miss |
+| ---: | ---: | ---: | ---: |
+| 500K | 400M | 3/3 | 0.267 s |
+| 500K | 130M | 3/3 | 0.218 s |
+| 250K | 400M | 2/3 | 0.182 s |
+| 250K | 130M | 2/3 | 0.137 s |
+
+The 500K/130M recipe recovers all three exact factors and
+cuts nearly one fifth of the fixed miss cost. Both 250K
+recipes miss row 3296. The shorter B2 advances as a candidate
+for a new independently seeded allowance comparison. The
+selected single-curve replays leave population yield and
+complete portfolio cost open. All 16 results reconstruct.
+Controller cost is 4.752 wall and 4.589 child CPU seconds,
+peak RSS 72,581,120 B. See `hessian-p30-bounds-replay-r1`.
 
 ### Same-curve Hessian representations
 

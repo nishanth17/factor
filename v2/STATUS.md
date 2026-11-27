@@ -136,6 +136,11 @@ favor immediate SIQS for wall time at that allowance. The author Hessian
 recipe finds one of four splits and leads aggregate CPU.
 The [fixed-stream worker replay](benchmarks/RESULTS.md#fixed-stream-hessian-worker-replay-at-80-digit-p30)
 brings four-worker Hessian wall close to immediate SIQS on those inputs.
+The [fresh four-worker comparison](benchmarks/RESULTS.md#fresh-four-worker-portfolios-at-80-digit-p30)
+favors immediate SIQS for wall time and author Hessian for total CPU
+at the tested allowance on six disjoint inputs.
+The [fixed-start bounds replay](benchmarks/RESULTS.md#shorter-bounds-on-the-observed-80-digit-hessian-hits)
+preserves all three observed Hessian hits at 500K/130M and finds a cheaper miss.
 A [fresh p25 comparison](benchmarks/RESULTS.md#fresh-100-digit-p25-recipes-at-comparable-cpu-cost)
 uses independently priced family quotas. A [scaled Hessian chart](benchmarks/RESULTS.md#short-coefficients-for-translated-hessian-curves)
 passes full native curve checks in a benchmark image.
