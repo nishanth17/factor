@@ -6,8 +6,12 @@ import json
 import os
 import subprocess
 import sys
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+from .abi import BINDING_FILE, CDEF, CDEF_SHA256
 
 SOURCE = Path(__file__).resolve().parent
 BUILD = SOURCE / "build"
@@ -123,6 +127,7 @@ def main():
     parser.add_argument("--gmp-prefix", required=True, type=Path)
     parser.add_argument("--polynomial", action="store_true")
     parser.add_argument("--f2-curves", action="store_true")
+    parser.add_argument("--prepared-abi", action="store_true")
     parser.add_argument("--prac-arm64", dest="arm64_prac", action="store_true")
     args = parser.parse_args()
     if args.arm64_prac and (
@@ -208,11 +213,28 @@ def main():
         }
         if args.f2_curves:
             manifest["f2_curves"] = True
+        if args.prepared_abi:
+            from cffi import FFI
+
+            binding = temporary / BINDING_FILE
+            builder = FFI()
+            builder.cdef(CDEF)
+            builder.set_source("_factor_reference_ecm_abi", None)
+            # Keep the library path as the build command's only stdout line.
+            with redirect_stdout(StringIO()):
+                builder.emit_python_code(str(binding))
+            manifest["abi_binding"] = {
+                "file": BINDING_FILE,
+                "sha256": sha(binding),
+                "declarations_sha256": CDEF_SHA256,
+            }
         if source_hashes(**options) != sources:
             raise RuntimeError("native source changed during the build")
         receipt = temporary / "manifest.json"
         receipt.write_text(json.dumps(manifest, indent=2) + "\n")
         library.replace(build / filename)
+        if args.prepared_abi:
+            binding.replace(build / BINDING_FILE)
         receipt.replace(build / receipt.name)
     print(build / filename)
 

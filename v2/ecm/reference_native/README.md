@@ -13,6 +13,11 @@ Build explicitly under the shared performance lock from the repository root.
 pypy3 -B -m v2.ecm.reference_native.build --gmp-prefix /opt/homebrew/opt/gmp
 ```
 
+Add `--prepared-abi` to generate the CFFI binding during the build.
+This skips declaration parsing on the first search. The owner checks
+the declaration version and file checksum before loading the binding.
+Builds created without the flag parse the declarations on first use.
+
 Run one explicitly selected search.
 
 ```python

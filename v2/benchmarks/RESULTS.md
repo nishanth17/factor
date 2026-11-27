@@ -984,6 +984,56 @@ and worker count. The controller uses 72.003 wall and 460.005
 child CPU seconds, peak RSS 323,862,528 B. All 120 thermal
 queries clear. See `family-regime-p15-whole-r1`.
 
+#### Cold declarations on shallow p15 searches
+
+Three retained 80-digit roots split at the same wide ranks in
+ordinary Suyama and GMP-ECM. In a 45-call replay, cold native
+Suyama takes 136.5 ms median whole-call wall, including 57.2 ms
+in ECM. GMP-ECM takes 109.6 ms total and 30.9 ms in ECM. Bounded
+phase timing measures 31.5 ms in the first native CFFI construction
+and 13.2 ms in the wide native run. The first CFFI construction
+includes the parser import and declaration parsing. Replays with
+phase timing preserve factors and ranks, and timing variation
+prevents resolving small observation effects.
+
+An isolated binding uses build-time declarations and keeps the
+same checked native libraries. The EECM benchmark also prepares
+the chart-source bridge declarations. Nine fresh processes per
+arm and configuration replay the same three roots. The table
+gives median whole-call wall and CPU milliseconds.
+
+| Recipe | Runtime declarations wall / CPU | Generated declarations wall / CPU |
+| --- | ---: | ---: |
+| Ordinary native Suyama | 146.9 / 166.5 | 103.5 / 133.6 |
+| EECM 2-by-8 mapped | 144.8 / 175.0 | 110.7 / 134.2 |
+| GMP-ECM reference | 111.2 / 139.7 | — |
+
+All 45 replays preserve the complete results and ordered
+assignments. All nine paired Suyama comparisons save elapsed
+time, with a median saving of 42.5 ms. The EECM comparisons
+save 40.6 ms at the median and include one candidate wall
+outlier at 209 ms. Both panels reuse the same three inputs.
+The controllers use 17.277 and 17.591 wall seconds, and
+17.873 and 18.089 child CPU seconds. All 180 thermal queries
+clear. See `p15-shallow-timeline-r1` and `p15-prebuilt-abi-r1`.
+
+An isolated declaration diagnostic validates the CFFI layouts
+for the progress and option structures. Python profiling finds
+parser import under `FFI.__init__` and token lookahead, lexing
+and declaration construction under `cdef`. The native sampler
+captures 194 samples outside stdin waits on a 144-load replay and adds
+5.5% CPU. Its PyPy frames lack symbols. The Python profiler
+roughly doubles the isolated single-load CPU, and malloc logging
+raises it from 31.9 to 42.1 ms. The clean generated load takes
+0.35 ms. Its heap reaches 28 KB over the pre-load baseline,
+versus 1.20 MB for runtime declarations. Most of the runtime
+increase remains after releasing the binding, including parsed
+module functions and code objects. The diagnostic opens no
+ECM library handle. The native malloc totals also include PyPy
+arenas, with no isolated native-byte saving established. Seven
+diagnostics use 8.078 wall and 6.271 child CPU seconds. See
+`p15-abi-profile-r1`.
+
 ### Per-family stage-one and stage-two bounds
 
 On committed `87ea7d5d`, the first bounds screen searches four fresh

@@ -57,6 +57,9 @@ squares for eligible four-, five-, and six-limb moduli. The portfolio
 receipt records each active native build and the paid prefix at pretest
 handoff.
 
+The explicit `--prepared-abi` build option generates the reference ECM
+CFFI declarations ahead of time to reduce first-search setup cost.
+
 The `--f2-curves` image accepts explicit `curve_tiers` for Suyama-11
 quotient, GKL4 quotient and Cd with scalar or pthread ECM. The provider
 constructs charts in C and

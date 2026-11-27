@@ -107,6 +107,10 @@ The [p15 extension](benchmarks/RESULTS.md#short-family-recipes-on-60-to-80-digit
 prices eleven shallow recipes at 60, 70 and 80 digits. Fresh 70- and
 80-digit calls each avoid one GMP-ECM fallback with a mapped Edwards
 recipe. GMP-ECM leads aggregate wall on the 60-digit panel.
+The [cold declaration replay](benchmarks/RESULTS.md#cold-declarations-on-shallow-p15-searches)
+finds a median 42.5 ms saving for Suyama on three retained 80-digit
+p15 inputs. The explicit `--prepared-abi` build option packages
+the generated declarations and checks them before native admission.
 The [rational Montgomery 2-by-8 census](benchmarks/RESULTS.md#rational-montgomery-2-by-8-catalogue)
 identifies 16 curves outside the released Edwards catalogues and
 checks their native admission along with overlapping models at all three

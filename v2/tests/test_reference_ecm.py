@@ -5,17 +5,21 @@ import json
 import random
 import unittest
 from contextlib import contextmanager
+from hashlib import sha256
 from math import gcd, lcm
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from v2.ecm.core import scalar_multiply, setup_curve
+from v2.ecm.reference_native.abi import BINDING_FILE, CDEF_SHA256
 from v2.ecm.reference_native.build import BUILD, WIDE_BUILD, build_directory
 from v2.ecm.reference_native.executor import ReferenceECMExecutor
 from v2.ecm.reference_native.owner import (
     WIDE_CODECS,
     NativeECM,
+    _checked_binding,
     f2_permutation,
 )
 from v2.execution.allocation import (
@@ -31,6 +35,29 @@ FIXTURES = (
     / "benchmarks/inputs/controls/b4a_native_correctness_v1.json"
 )
 MISSED_MODULUS = 440054034826859056921224347106145832973598799449799064289819
+
+
+class NativePreparedBindingTests(unittest.TestCase):
+    def test_binding_bytes_checked_again_after_replacement(self):
+        with TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            path = directory / BINDING_FILE
+            payload = b"generated declarations"
+            metadata = dict(
+                file=BINDING_FILE,
+                declarations_sha256=CDEF_SHA256,
+                sha256=sha256(payload).hexdigest(),
+            )
+            path.write_bytes(payload)
+            self.assertEqual(_checked_binding(directory, metadata), payload)
+
+            stale = metadata | {"declarations_sha256": "old"}
+            with self.assertRaisesRegex(ValueError, "metadata changed"):
+                _checked_binding(directory, stale)
+
+            path.write_bytes(b"different declarations")
+            with self.assertRaisesRegex(ValueError, "content changed"):
+                _checked_binding(directory, metadata)
 
 
 class NativePretestCurveLimitTests(unittest.TestCase):
