@@ -131,7 +131,8 @@ The ordinary packed product uses one reusable integer to reduce each
 slot directly into the canonical polynomial output.
 The `"rns"` codec uses exact cyclic number-theoretic transforms for
 eligible middle product windows and direct packing elsewhere. Each
-lane retains its transform tables and scratch for one modulus.
+lane retains its transform tables and scratch for one modulus. Canonical
+GMP limbs project directly into the transform's Montgomery domain.
 The default `"gmp"` uses GMP's byte codec. The selected codec is bound
 to a saved search.
 

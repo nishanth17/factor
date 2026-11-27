@@ -587,6 +587,25 @@ native SIQS in both arms. The SIQS time also varies independently.
 Adoption in the explicit RNS codec rests on the retained curve gains,
 exact products and matched complete-call checks.
 
+## B4c direct projection into RNS residue space
+
+Precomputed limb weights project GMP coefficients directly into each
+NTT's Montgomery domain. Exact product coefficients, ordered curve
+outcomes, outer actions and polynomial work match `e98c988b`.
+
+After retained warmup on disjoint moduli, median CPU per curve at
+B1=250,000 is 134.045→129.649 ms at 60 digits and 175.858→171.896 ms
+at 80 digits. At B1=1 million, the 60/80/100-digit medians are
+466.270→452.260, 612.754→609.879 and 718.821→709.227 ms.
+Each cell uses six settled misses and identical plans.
+
+Four complete portfolios preserve ordered ECM outcomes and native SIQS
+routing. The 100-digit success takes 9.255→9.156 s elapsed and the
+64-curve miss 15.999→15.761 s. The early 80-digit split takes
+1.117→1.116 s. The balanced 80-digit run takes 10.028→9.524 s, with
+ECM 2.286→2.048 s and native SIQS 7.586→7.334 s. SIQS variation is
+separate from the projection change.
+
 ## B4c whole portfolios against GMP-ECM on `59fcad1a`
 
 GMP-ECM 7.0.7 (`1c038e22`) uses its automatically selected stage-two

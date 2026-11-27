@@ -16,6 +16,7 @@ enum {
     RNS_SIZE_COUNT = 14,
     RNS_MIN_WIDTH = 24,
     RNS_MAX_WIDTH = 42,
+    RNS_MAX_LIMBS = (RNS_MAX_WIDTH + 7) / 8,
 };
 
 typedef __uint128_t double_word;
@@ -164,11 +165,6 @@ static void convolution(uint64_t *left, uint64_t *right, size_t length,
                         const transform *plan)
 {
     uint64_t prime = plan->prime;
-    multiplier to_montgomery = constant_multiplier(plan->one, prime);
-    for (size_t i = 0; i < length; ++i) {
-        left[i] = multiply_constant(left[i], to_montgomery, prime);
-        right[i] = multiply_constant(right[i], to_montgomery, prime);
-    }
     forward(left, length, plan);
     forward(right, length, plan);
     for (size_t i = 0; i < length; ++i) {
@@ -217,11 +213,6 @@ static void mixed_convolution(uint64_t *left, uint64_t *right, size_t row,
 {
     uint64_t p = plan->prime;
     size_t length = 3 * row;
-    multiplier to_montgomery = constant_multiplier(plan->one, p);
-    for (size_t i = 0; i < length; ++i) {
-        left[i] = multiply_constant(left[i], to_montgomery, p);
-        right[i] = multiply_constant(right[i], to_montgomery, p);
-    }
     for (size_t offset = 0; offset < length; offset += row) {
         forward(left + offset, row, plan);
         forward(right + offset, row, plan);
@@ -254,6 +245,7 @@ static void clear_transform(transform *plan)
 typedef struct {
     transform ntt;
     multiplier weight_conversion;
+    multiplier input_radix[RNS_MAX_LIMBS];
     uint64_t reciprocal_high, reciprocal_low;
     mpz_t coefficient;
 } basis_prime;
@@ -338,6 +330,12 @@ static int prepare(f3_context *c, size_t length)
         mpz_init(plan->coefficient);
         ++rns->count;
         if (initialize(c, &plan->ntt, prime, rns_basis[i][1], table)) break;
+        uint64_t power = plan->ntt.one;
+        for (size_t j = 0; j < (c->width + 7) / 8; ++j) {
+            plan->input_radix[j] = constant_multiplier(power, prime);
+            power = reduce_once(
+                multiply_constant(power, plan->input_radix[0], prime), prime);
+        }
         mpz_divexact_ui(partial, rns->product, prime);
         uint64_t inverse = power_mod(mpz_fdiv_ui(partial, prime), prime - 2, prime);
         plan->weight_conversion = constant_multiplier(inverse, prime);
@@ -354,6 +352,21 @@ done:
     if (c->error) destroy(rns);
     else c->rns = rns;
     return c->error;
+}
+
+/* For a canonical coefficient with base-2^64 limbs, weighting limb j
+ * by 2^(64*(j+1)) maps directly into the Montgomery domain. The two
+ * lazy summands are each below 2*p and fit in a word since p < 2^62. */
+static inline uint64_t project(mpz_srcptr value, const basis_prime *plan)
+{
+    size_t size = mpz_size(value);
+    mp_srcptr limbs = mpz_limbs_read(value);
+    uint64_t prime = plan->ntt.prime, reduced = 0;
+    for (size_t j = 0; j < size; ++j) {
+        uint64_t term = multiply_constant(limbs[j], plan->input_radix[j], prime);
+        reduced = reduce_once(reduced + term, 2 * prime);
+    }
+    return reduced;
 }
 
 static int check_coefficients(f3_context *c, const f3_poly *input)
@@ -484,15 +497,15 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
             memset(left, 0, length * sizeof(*left));
             memset(right, 0, length * sizeof(*right));
             for (size_t j = 0; j < a->length; ++j) {
-                left[mixed_index(j, row)] = mpz_fdiv_ui(a->v[j], prime);
+                left[mixed_index(j, row)] = project(a->v[j], plan);
             }
             for (size_t j = 0; j < b->length; ++j) {
-                right[mixed_index(j, row)] = mpz_fdiv_ui(b->v[j], prime);
+                right[mixed_index(j, row)] = project(b->v[j], plan);
             }
             mixed_convolution(left, right, row, &plan->ntt);
         } else {
-            for (size_t j = 0; j < a->length; ++j) left[j] = mpz_fdiv_ui(a->v[j], prime);
-            for (size_t j = 0; j < b->length; ++j) right[j] = mpz_fdiv_ui(b->v[j], prime);
+            for (size_t j = 0; j < a->length; ++j) left[j] = project(a->v[j], plan);
+            for (size_t j = 0; j < b->length; ++j) right[j] = project(b->v[j], plan);
             memset(left + a->length, 0, (length - a->length) * sizeof(*left));
             memset(right + b->length, 0, (length - b->length) * sizeof(*right));
             convolution(left, right, length, &plan->ntt);

@@ -29,6 +29,7 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Use the known prime base when checking coprimality during PRAC plan
   construction.
 - Add exact mixed-radix RNS periods for eligible wider polynomial products.
+- Project GMP coefficient limbs directly into the RNS transform domain.
 - Allow explicit ECM time/work ceilings for cofactors with a configured
   native SIQS route. Record complete outcomes and admission in the
   portfolio receipt.
