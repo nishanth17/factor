@@ -898,6 +898,10 @@ static void test_rns_polynomial_window(unsigned mode)
         bool uses_rns;
     } shapes[] = {
         {513, 209, 0, 721, true},
+        /* 820 coefficients fit the padding allowance for period 1024. */
+        {513, 307, 0, 819, false},
+        {513, 308, 0, 820, true},
+        {513, 308, 171, 820, true},
         {257, 512, 256, 512, true},
         {512, 191, 0, 702, false},
         {511, 209, 0, 719, false},

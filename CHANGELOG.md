@@ -16,6 +16,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   coefficient reductions in the explicit direct codec.
 - Use transposed final evaluation in the explicit direct codec.
 - Offer an explicit RNS codec for exact cyclic middle products.
+- Admit narrowly padded binary transforms for eligible products in the
+  explicit RNS codecs.
 - Expose F3 arithmetic settings by explicit portfolio tier, with settings
   included in the saved search identity.
 - Bring in the explicit F2 native curve owners and their checked stage-one

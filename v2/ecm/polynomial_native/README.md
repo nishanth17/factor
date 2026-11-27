@@ -16,7 +16,9 @@ the modulus limb count and uses GMP division for wider slots.
 The explicit RNS codec uses the same continuation and final evaluator.
 It selects cyclic periods that keep wrapped terms outside the requested
 coefficient window. An ordinary full product needs a period that holds
-all its terms. Word-prime transforms and integer CRT reconstruct the
+all its terms. When a shorter transform is unavailable, the selector
+admits a binary period with at most one quarter padding above the
+required length. Word-prime transforms and integer CRT reconstruct the
 requested coefficients modulo the original composite.
 The transform length can be a power of two or three times a power of two.
 The mixed transform indexes coefficients by their two residue classes so

@@ -617,7 +617,11 @@ size_t f3_rns_period(const f3_context *c, const f3_poly *a, const f3_poly *b,
     while (period < needed) period *= 2;
     size_t mixed = 3 * (period / 4);
     if (mixed >= needed && mixed <= RNS_MAX_MIXED_LENGTH) return mixed;
-    return period < full && period <= RNS_MAX_LENGTH ? period : 0;
+    /* A full product fits without wrap when the binary period contains
+     * every coefficient. Admit at most one quarter padding in that case. */
+    if (period <= RNS_MAX_LENGTH &&
+        (period < full || 4 * period <= 5 * needed)) return period;
+    return 0;
 }
 
 size_t f3_rns_monic_period(const f3_context *c, const f3_poly *a,
