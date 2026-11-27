@@ -9,6 +9,7 @@
 #include "../../ecm/reference_native/point.h"
 #include "../../ecm/reference_native/residue.h"
 #include "../../ecm/reference_native/team.h"
+#include "../../ecm/reference_native/transport.h"
 
 static void check_residue(mpz_ptr expected, mpz_ptr result, mpz_srcptr n,
                           const ref_residue *x, const ref_modulus *mod)
@@ -342,6 +343,59 @@ static void test_batch(void)
     assert(mpz_cmp_ui(result, 101) == 0);
     mpz_clears(n, result, NULL);
     ref_batch_destroy(batch);
+    ref_plan_destroy(plan);
+}
+
+static void test_mapped_batch(void)
+{
+    const uint64_t sigma = 7;
+    const unsigned long u = 44, v = 28;
+    ref_plan *plan = ref_plan_create(11, 47);
+    ref_batch *ordinary = ref_batch_create(), *mapped = ref_batch_create();
+    assert(plan && ordinary && mapped);
+    mpz_t n, x, z, a24, scratch, factor_a, factor_b;
+    mpz_inits(n, x, z, a24, scratch, factor_a, factor_b, NULL);
+    mpz_set_ui(n, 137 * 1009);
+    mpz_set_ui(x, u * u * u);
+    mpz_set_ui(z, v * v * v);
+    mpz_set_ui(scratch, 16 * u * u * u * v);
+    assert(mpz_invert(a24, scratch, n));
+    mpz_mul_ui(a24, a24, (u - v) * (u - v) * (u - v) * (v + 3 * u));
+    mpz_neg(a24, a24);
+    mpz_mod(a24, a24, n);
+
+    assert(ref_batch_begin(ordinary, plan, n, &sigma, 1) == 0);
+    assert(ref_batch_begin_mapped(mapped, plan, n, x, z, a24) == 0);
+    ref_progress a, b;
+    ref_status left, right;
+    do { left = ref_batch_step(ordinary, 32, 5, &a); } while (left == REF_ECM_MORE);
+    do { right = ref_batch_step(mapped, 32, 5, &b); } while (right == REF_ECM_MORE);
+    assert(left == REF_ECM_FACTOR && right == left);
+    assert(ref_batch_factor(ordinary, factor_a) == 0);
+    assert(ref_batch_factor(mapped, factor_b) == 0);
+    assert(mpz_cmp(factor_a, factor_b) == 0);
+    assert(a.factor_stage == b.factor_stage && a.actions == b.actions);
+
+    /* An infinite starting point does not hide a factor in a24-1. */
+    const unsigned char record[] = {
+        2, 27, 249,  /* N = 137 * 1009 */
+        0, 0, 1,    /* X */
+        0, 0, 0,    /* Z */
+        0, 0, 138,  /* a24 */
+    };
+    mpz_set_ui(z, 0);
+    assert(ref_batch_begin_mapped(mapped, plan, n, z, z, a24) != 0);
+    assert(ref_batch_begin_mapped_bytes(mapped, plan, record, 3) == 0);
+    ref_batch_cancel(mapped);
+    assert(ref_batch_step(mapped, 1, 5, &b) == REF_ECM_CANCELLED);
+    assert(b.completed == 0 && b.actions == 0);
+    assert(ref_batch_begin_mapped_bytes(mapped, plan, record, 3) == 0);
+    assert(ref_batch_step(mapped, 1, 5, &b) == REF_ECM_FACTOR);
+    assert(b.completed == 1 && b.actions == 1 && b.factor_stage == 0);
+    assert(ref_batch_factor(mapped, factor_b) == 0 && mpz_cmp_ui(factor_b, 137) == 0);
+    mpz_clears(n, x, z, a24, scratch, factor_a, factor_b, NULL);
+    ref_batch_destroy(ordinary);
+    ref_batch_destroy(mapped);
     ref_plan_destroy(plan);
 }
 
@@ -760,6 +814,7 @@ int main(void)
     test_paired_plan(630);
     test_paired_plan(2310);
     test_batch();
+    test_mapped_batch();
     test_team();
 #ifdef REF_WITH_POLYNOMIAL
     test_direct_polynomial_inverse();

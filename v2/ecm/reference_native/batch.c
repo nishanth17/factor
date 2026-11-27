@@ -83,18 +83,9 @@ uint64_t ref_batch_wide_work(const ref_batch *batch)
 
 /* A batch borrows an immutable plan and owns the modulus-specific
  * scratch. Curve boundaries are the durable unit of progress. */
-int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
-                    const uint64_t *sigmas, size_t count)
+static int bind_batch(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
+                size_t count)
 {
-    if (!batch || batch->status == REF_ECM_MORE || !plan || !n || !sigmas ||
-        count == 0 || count > batch->sigma_capacity) {
-        return -1;
-    }
-    for (size_t i = 0; i < count; ++i) {
-        if (!ref_sigma_valid(plan, sigmas[i])) {
-            return -1;
-        }
-    }
     if (plan->wheel && mpz_sizeinbase(n, 2) > 8 * REF_WIDE_INTEGER_BYTES) {
         return -1;
     }
@@ -109,7 +100,6 @@ int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
     }
 #endif
     mpz_set(batch->n, n);
-    memcpy(batch->sigmas, sigmas, count * sizeof(*sigmas));
     batch->curve_count = count;
     batch->plan = plan;
     batch->progress = (ref_progress){0};
@@ -117,6 +107,48 @@ int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
     batch->phase = REF_SETUP;
     batch->two_ready = false;
     atomic_store(&batch->cancelled, false);
+    return 0;
+}
+
+int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
+                    const uint64_t *sigmas, size_t count)
+{
+    if (!batch || batch->status == REF_ECM_MORE || !plan || !n || !sigmas ||
+        count == 0 || count > batch->sigma_capacity) {
+        return -1;
+    }
+    for (size_t i = 0; i < count; ++i) {
+        if (!ref_sigma_valid(plan, sigmas[i])) {
+            return -1;
+        }
+    }
+    if (bind_batch(batch, plan, n, count)) {
+        return -1;
+    }
+    memcpy(batch->sigmas, sigmas, count * sizeof(*sigmas));
+    return 0;
+}
+
+int ref_batch_begin_mapped(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
+                           mpz_srcptr x, mpz_srcptr z, mpz_srcptr a24)
+{
+    if (!batch || batch->status == REF_ECM_MORE || !plan ||
+        plan->family != REF_SUYAMA || !n || !x || !z || !a24 ||
+        mpz_sgn(x) < 0 || mpz_sgn(z) < 0 || mpz_sgn(a24) < 0 ||
+        mpz_cmp(x, n) >= 0 || mpz_cmp(z, n) >= 0 || mpz_cmp(a24, n) >= 0 ||
+        (!mpz_sgn(x) && !mpz_sgn(z))) {
+        return -1;
+    }
+    if (bind_batch(batch, plan, n, 1)) {
+        return -1;
+    }
+    if (!ref_encode(&batch->point.x, x, &batch->mod) ||
+        !ref_encode(&batch->point.z, z, &batch->mod) ||
+        !ref_encode(&batch->a24.encoded, a24, &batch->mod)) {
+        ref_batch_abandon(batch);
+        return -1;
+    }
+    batch->phase = REF_SETUP_MAPPED;
     return 0;
 }
 

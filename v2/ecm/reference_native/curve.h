@@ -13,6 +13,7 @@
 
 typedef enum {
     REF_SETUP,
+    REF_SETUP_MAPPED,
     REF_ONE,
     REF_ONE_LADDER_RETRY,
     REF_ONE_RECOVERY,

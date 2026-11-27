@@ -29,6 +29,23 @@ int ref_batch_begin_bytes(ref_batch *batch, const ref_plan *plan,
     return result;
 }
 
+int ref_batch_begin_mapped_bytes(ref_batch *batch, const ref_plan *plan,
+                                 const unsigned char *record, size_t width)
+{
+    if (!record || !width || width > REF_INTEGER_BYTES || !record[0]) {
+        return -1;
+    }
+    mpz_t n, x, z, a24;
+    mpz_inits(n, x, z, a24, NULL);
+    mpz_import(n, width, 1, 1, 0, 0, record);
+    mpz_import(x, width, 1, 1, 0, 0, record + width);
+    mpz_import(z, width, 1, 1, 0, 0, record + 2 * width);
+    mpz_import(a24, width, 1, 1, 0, 0, record + 3 * width);
+    int result = ref_batch_begin_mapped(batch, plan, n, x, z, a24);
+    mpz_clears(n, x, z, a24, NULL);
+    return result;
+}
+
 size_t ref_batch_factor_bytes(const ref_batch *batch,
                               unsigned char out[REF_INTEGER_BYTES])
 {

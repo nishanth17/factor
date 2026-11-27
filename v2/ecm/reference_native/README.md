@@ -67,6 +67,15 @@ and keeps the same prime powers and bounds.
 An exceptional difference falls back to the original ladder in a
 separately charged action.
 
+C callers can submit one existing Montgomery curve with
+`ref_batch_begin_mapped`, supplying the canonical `(X, Z, a24)` residues.
+The call uses the ordinary ladder or PRAC plan and its selected
+continuation. Its first paid action checks the projective coordinates and
+curve discriminant for proper factors before entering stage one. The
+caller owns the curve construction and any state needed to resume.
+`ref_batch_begin_mapped_bytes` accepts four equal-width unsigned
+big-endian fields in order `N, X, Z, a24`.
+
 For Suyama with paired continuation, the direct owner accepts
 `paired_wheel=630` or `paired_wheel=2310`. The default wheel is 210.
 The wheel changes how primes are reflected around giant steps while

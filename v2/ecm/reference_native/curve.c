@@ -70,15 +70,35 @@ static bool encoded_guard(ref_batch *c, const ref_residue *value)
     return record_curve_guard(c);
 }
 
+static void setup_mapped(ref_batch *c)
+{
+    c->a24.dyadic_numerator = 0;
+    c->saturated = c->direct = false;
+
+    /* Check the discriminant's two factors separately. A saturated scale
+     * can coexist with a proper divisor in another guard. */
+    ref_residue delta;
+    ref_sub(&delta, &c->a24.encoded, &c->mod.one, &c->mod);
+    if (encoded_guard(c, &c->point.z) || encoded_guard(c, &c->point.x) ||
+        encoded_guard(c, &c->a24.encoded) || encoded_guard(c, &delta)) {
+        return;
+    }
+    if (c->saturated) {
+        complete(c, false, 0);
+    } else {
+        start_one(c);
+    }
+}
+
+/* Fixed-base families share the affine x-coordinate 2. An optional
+ * batch exponent applies the full stage-one LCM with a ladder whose
+ * differential point is that common base. */
 static void fixed_base_point(ref_batch *c)
 {
     c->point.z = c->mod.one;
     ref_add(&c->point.x, &c->mod.one, &c->mod.one, &c->mod);
 }
 
-/* Fixed-base families share the affine x-coordinate 2. An optional
- * batch exponent applies the full stage-one LCM with a ladder whose
- * differential point is that common base. */
 static void start_fixed_base(ref_batch *c)
 {
     fixed_base_point(c);
@@ -600,6 +620,7 @@ void ref_curve_action(ref_batch *c)
 {
     switch (c->phase) {
         case REF_SETUP: setup(c); break;
+        case REF_SETUP_MAPPED: setup_mapped(c); break;
         case REF_ONE: stage_one(c); break;
         case REF_ONE_LADDER_RETRY: retry_one(c); break;
         case REF_ONE_RECOVERY: recover_one(c); break;

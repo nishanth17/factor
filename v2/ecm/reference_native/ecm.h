@@ -79,6 +79,11 @@ uint64_t ref_batch_wide_work(const ref_batch *batch);
  * caller. Point and modulus scratch never crosses the durable boundary. */
 int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
                     const uint64_t *sigmas, size_t count);
+/* Start one supplied Montgomery curve with the ordinary prime-power plan.
+ * The caller owns point provenance. Setup checks canonical inputs, units
+ * and the discriminant and publishes any discovered proper divisor. */
+int ref_batch_begin_mapped(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
+                           mpz_srcptr x, mpz_srcptr z, mpz_srcptr a24);
 ref_status ref_batch_step(ref_batch *batch, unsigned actions, unsigned millis,
                           ref_progress *progress);
 void ref_batch_cancel(ref_batch *batch);

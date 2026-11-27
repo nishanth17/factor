@@ -11,6 +11,9 @@ int ref_batch_begin_bytes(ref_batch *batch, const ref_plan *plan,
                           const unsigned char *n, size_t nbytes,
                           const uint64_t *sigmas, size_t count);
 /* Factor output uses minimal big endian. Zero means there is no factor. */
+/* The supplied record contains N, X, Z and a24 at the same width. */
+int ref_batch_begin_mapped_bytes(ref_batch *batch, const ref_plan *plan,
+                                 const unsigned char *record, size_t width);
 size_t ref_batch_factor_bytes(const ref_batch *batch,
                               unsigned char out[REF_INTEGER_BYTES]);
 
