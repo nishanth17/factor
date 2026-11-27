@@ -1281,6 +1281,45 @@ from 6.170 to 6.335 s. These are individual whole-call observations.
 The confirmation and whole-call controllers use 33.166 and 27.185
 wall seconds. Thermal readings were unavailable.
 
+### Fixed-prefix ECM allocation before native SIQS
+
+On `2c85f2fb`, two exposed inputs reach a root ECM stage with native
+SIQS already admitted. Each arm uses the same ordered Suyama assignments
+at 200/7,700, 2,000/81,000 and 10,000/554,000. Both quotas run 10 and
+30 curves in the first two tiers. The short and full quotas allow 20
+and 100 in the final tier. The B4a control uses one pthread lane and
+B4c uses paired ARM64 PRAC with one lane. Stage-two coverage differs.
+Both ECM owners close before native SIQS.
+
+| Input | B4a short / full wall (s) | B4c short / full wall (s) | Short / full split |
+| --- | ---: | ---: | --- |
+| 60 digits, p25 | 1.131 / 3.409 | 0.372 / 0.662 | Native SIQS / native SIQS |
+| 80 digits, p20 | 6.548 / 2.674 | 5.780 / 0.497 | Native SIQS / ECM |
+
+All eight calls reconstruct completely. At 60 digits the full B4c
+quota adds 0.290 s of ECM and all four SIQS calls take 0.127–0.132 s.
+At 80 digits both full arms find the same factor on the 66th curve of
+the final tier, avoiding 5.42–5.50 s of native SIQS. The values are
+single Factor calls measured inside fresh interpreter processes. The
+controller used 22.73 wall and 113.57 aggregate child CPU seconds with
+a peak child RSS of 309,411,840 B. Thermal readings were unavailable.
+
+A separate census draws 96 independent uniform inputs per width.
+The diagnostic stops at the first actual ECM boundary and preserves
+primes and cheap preprocessing outcomes. The admission probe is
+the same one used by the timed policy.
+
+| Root digits | Finished in preprocessing including primes | Root ECM with native SIQS ready | Child ECM with native SIQS ready | First ECM without native SIQS ready |
+| --- | ---: | ---: | ---: | ---: |
+| 60 | 24 | 1 | 1 | 70 |
+| 80 | 28 | 1 | 1 | 66 |
+| 100 | 15 | 0 | 0 | 81 |
+
+The census has no censors or missing cases. It estimates the reach
+of this specific admission mode and leaves completion cost on the
+affected random inputs open. The controller used 9.82 wall and 9.71
+aggregate child CPU seconds. Thermal readings were unavailable.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
