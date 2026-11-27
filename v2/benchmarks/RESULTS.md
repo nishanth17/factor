@@ -1213,6 +1213,45 @@ are mixed. The replay, whole-call and topology controllers used
 45.35, 32.48 and 27.19 wall seconds. Thermal queries in these
 experiments returned unavailable readings.
 
+### Committed short RNS portfolio against GMP-ECM
+
+On `230c26f0`, the same three previously observed Suyama workloads
+complete on B4c and GMP-ECM 7.0.7 (`1c038e22`). Both arms use the
+same ordered Suyama assignments, bounds, quotas and lane counts.
+GMP-ECM uses its own stage-two continuation geometry.
+
+| Input | B4c wall / CPU (s) | GMP-ECM wall / CPU (s) |
+| --- | ---: | ---: |
+| 60-digit p25, native SIQS fallback | 0.894 / 1.591 | 1.373 / 2.065 |
+| 80-digit parent, 78-digit p23 child fallback | 4.788 / 33.742 | 5.360 / 34.111 |
+| 100-digit p30, four-lane deep tier | 5.672 / 20.192 | 9.724 / 36.049 |
+
+Both SIQS routes match in recipe and seed. The 100-digit arms both
+split on deep-tier curve 36. The first two pairs exhaust 30 curves
+before SIQS. Each case has one matched pair on a previously exposed
+input. The controller used 28.783 wall and 128.671 child CPU seconds.
+Thermal readings were unavailable.
+
+### Alternative ARM64 Montgomery schedules
+
+The product-scanning square forms each off-diagonal term once,
+doubles the column sum, and interleaves each column with Montgomery
+reduction. It agrees with GMP on 69,120 raw results, including
+aliasing and operands near the redundant headroom limit. Its median
+dependent-square CPU ratios to the current CIOS kernel are
+1.146, 1.093 and 1.014 at four, five and six limbs.
+
+Two arithmetic-preserving schedule changes start the reduction
+quotient after the first column. The better one also interleaves
+the two carry chains. It uses 1.2–4.0% less isolated CPU across
+the tested multiply and square modes and passes the same size and
+aliasing oracle. Complete native ECM CPU ratios are .997–1.004 at
+60 digits, .998–1.003 at 80, and .991–.994 at 100 with one worker.
+At 100 with four workers, wall ratios span .984–1.022. Eight
+matched pairs settle identical curves, factors and actions.
+The whole-batch screen used 17.306 wall and 20.240 child CPU seconds.
+The observations support retaining the current stage-one schedule.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
