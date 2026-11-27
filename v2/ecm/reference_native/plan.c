@@ -123,6 +123,7 @@ void ref_plan_destroy(ref_plan *plan)
         free(plan->two);
         free(plan->chain_offsets);
         free(plan->chains);
+        free(plan->wide_options);
         free(plan);
     }
 }
@@ -172,7 +173,7 @@ ref_plan *ref_plan_create_wide_codec(uint32_t b1, uint32_t b2,
                                     uint32_t wheel, uint32_t block,
                                     unsigned codec)
 {
-    if (ref_wide_geometry(b1, b2, wheel, block) || codec > REF_WIDE_RNS ||
+    if (ref_wide_geometry(b1, b2, wheel, block) || codec > REF_WIDE_CODEC_ROOTS_NEON ||
         !(ref_wide_codecs() & (1u << codec))) {
         return NULL;
     }

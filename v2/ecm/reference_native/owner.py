@@ -2,6 +2,7 @@
 
 import json
 import threading
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cache
 from itertools import islice
@@ -20,7 +21,35 @@ PAIRED_WHEELS = (210, 630, 2310)
 WIDE_MAX_B1 = 2_000_000
 WIDE_MAX_B2 = 1_000_000_000
 WIDE_MAX_BITS = 512
-WIDE_CODECS = {"gmp": 0, "c": 1, "neon": 2, "direct": 3, "rns": 4}
+WIDE_CODECS = {
+    "gmp": 0,
+    "c": 1,
+    "neon": 2,
+    "direct": 3,
+    "rns": 4,
+    "roots-c": 5,
+    "roots-neon": 6,
+    "codec-roots-neon": 7,
+}
+WIDE_OPTION_MAXIMUM = {
+    "evaluation": 1,
+    "products": 2,
+    "packing": 3,
+    "tree_layout": 2,
+    "monic_products": 1,
+    "decode_window": 1,
+    "giant_reuse": 1,
+    "selective_normalization": 1,
+    "tight_inverse": 1,
+    "target_inverse": 1,
+    "crop_windows": 1,
+    "prune_clipped": 1,
+    "monic_windows": 1,
+    "small_kernels": 1,
+    "evaluation_block_size": 8192,
+    "middle_cutoff": 256,
+    "packed_cache_bytes": 64 * 1024 * 1024,
+}
 WIDE_EXTENSIONS = ("linear", "dickson-3")
 CURVE_FAMILIES = ("suyama", "batch-square", "batch-2")
 STAGE_ONE_PROGRAMS = ("prime-powers", "batch-ladder", "prac")
@@ -34,6 +63,16 @@ typedef struct ref_plan ref_plan;
 typedef struct ref_batch ref_batch;
 typedef struct ref_team ref_team;
 typedef int (*ref_poll)(void *);
+typedef struct f3_options {
+    unsigned evaluation, products, packing, tree_layout;
+    unsigned monic_products, decode_window, giant_reuse;
+    unsigned selective_normalization, tight_inverse, target_inverse;
+    unsigned crop_windows, prune_clipped, monic_windows, small_kernels;
+    unsigned evaluation_block_size, middle_cutoff;
+    uint64_t packed_cache_bytes;
+} f3_options;
+int ref_plan_wide_defaults(const ref_plan *, f3_options *);
+int ref_plan_set_wide_options(ref_plan *, const f3_options *);
 typedef struct {
     uint64_t actions;
     uint64_t completed;
@@ -143,6 +182,30 @@ def _build(*, polynomial=False):
     return ffi, library, manifest["library_sha256"]
 
 
+def normalize_wide_options(options):
+    """Freeze explicit overrides in checkpoint-compatible order."""
+    if options is None:
+        return ()
+    if not isinstance(options, Mapping):
+        raise TypeError("polynomial options require a mapping")
+    result = {}
+    for name, value in options.items():
+        if name not in WIDE_OPTION_MAXIMUM:
+            raise ValueError(f"unknown polynomial option {name!r}")
+        minimum = 8 if name == "middle_cutoff" else 0
+        if (
+            type(value) not in (int, bool)
+            or not minimum <= value <= WIDE_OPTION_MAXIMUM[name]
+        ):
+            raise ValueError(f"invalid polynomial option {name!r}")
+        result[name] = int(value)
+    if not result.get("products", 0) and result.get("middle_cutoff", 32) != 32:
+        raise ValueError(
+            "a middle cutoff override requires windowed or clipped products"
+        )
+    return tuple(sorted(result.items()))
+
+
 def _restore(checkpoint, identity, budget):
     payload = (
         checkpoint.get("payload") if isinstance(checkpoint, dict) else None
@@ -191,6 +254,7 @@ class NativeECM:
         polynomial=None,
         polynomial_codec="gmp",
         polynomial_extension="linear",
+        polynomial_options=None,
         curve_family="suyama",
         stage_one="prime-powers",
         paired_wheel=210,
@@ -232,6 +296,13 @@ class NativeECM:
             polynomial is None or curve_family != "suyama"
         ):
             raise ValueError("Dickson cubics require polynomial Suyama curves")
+        options = normalize_wide_options(polynomial_options)
+        if options and polynomial is None:
+            raise ValueError("polynomial options require explicit geometry")
+        if polynomial_extension == "dickson-3" and dict(options).get(
+            "giant_reuse"
+        ):
+            raise ValueError("giant reuse requires linear continuation")
         codec = WIDE_CODECS[polynomial_codec]
         wheel = block = 0
         if polynomial is not None:
@@ -255,6 +326,7 @@ class NativeECM:
         self.polynomial = polynomial
         self.polynomial_codec = polynomial_codec
         self.polynomial_extension = polynomial_extension
+        self.polynomial_options = options
         self.curve_family = curve_family
         self.stage_one = stage_one
         self.paired_wheel = paired_wheel
@@ -320,6 +392,19 @@ class NativeECM:
                 )
             if self.plan == self.ffi.NULL:
                 raise MemoryError("reference ECM plan allocation failed")
+            if options:
+                native_options = self.ffi.new("f3_options *")
+                if self.lib.ref_plan_wide_defaults(self.plan, native_options):
+                    raise ValueError("invalid polynomial plan")
+                for name, value in options:
+                    setattr(native_options, name, value)
+                status = self.lib.ref_plan_set_wide_options(
+                    self.plan, native_options
+                )
+                if status == -3:
+                    raise MemoryError("polynomial option allocation failed")
+                if status:
+                    raise ValueError("native ECM refused polynomial options")
             self.batch = (
                 self.lib.ref_batch_create()
                 if workers == 1
@@ -383,6 +468,10 @@ class NativeECM:
                 identity["polynomial"] = list(self.polynomial)
                 if self.polynomial_codec != "gmp":
                     identity["polynomial_codec"] = self.polynomial_codec
+                if self.polynomial_options:
+                    identity["polynomial_options"] = dict(
+                        self.polynomial_options
+                    )
                 if self.polynomial_extension != "linear":
                     identity["polynomial_extension"] = (
                         self.polynomial_extension

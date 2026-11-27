@@ -48,8 +48,9 @@ The package guides below describe the available techniques and configuration.
 The [experimental native ECM search](ecm/reference_native/README.md)
 accepts explicit Suyama curve batches through Python and C and can be selected
 through the portfolio's executor interface. The executor accepts explicit
-paired wheels and polynomial continuation geometry for selected numerical
-tiers. Exact RNS middle products and a cubic Dickson continuation are
+paired wheels, polynomial continuation geometry, and per-tier F3
+options for selected numerical tiers. Exact RNS middle products and a
+cubic Dickson continuation are
 independent explicit options. The portfolio receipt records each active
 native build and the paid prefix at pretest handoff.
 

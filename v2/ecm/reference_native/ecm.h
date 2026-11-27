@@ -7,6 +7,7 @@
 
 typedef struct ref_plan ref_plan;
 typedef struct ref_batch ref_batch;
+struct f3_options;
 typedef int (*ref_poll)(void *opaque);
 
 typedef enum {
@@ -36,7 +37,7 @@ ref_plan *ref_plan_create_paired(uint32_t b1, uint32_t b2, uint32_t wheel);
  * pthread owners. Each lane owns its continuation state. A cooperative
  * stop retains incurred work and the completed curve prefix. */
 unsigned ref_wide_supported(void);
-/* Codec bits denote GMP, C, NEON, direct packed limbs and RNS. */
+/* Codec bits denote packed transports and optional root kernels. */
 unsigned ref_wide_codecs(void);
 int ref_wide_geometry(uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block);
 ref_plan *ref_plan_create_wide(uint32_t b1, uint32_t b2,
@@ -63,6 +64,10 @@ ref_plan *ref_plan_create_prac(uint32_t b1, uint32_t b2, uint32_t paired_wheel,
  * must be a multiple of 210. Select the PRAC stage-one program with prac=1. */
 ref_plan *ref_plan_create_dickson3(uint32_t b1, uint32_t b2, uint32_t wheel,
                                   uint32_t block, unsigned codec, unsigned prac);
+/* Polynomial builds expose the existing F3 settings. Configure a plan
+ * at most once before publishing it to a batch or worker team. */
+int ref_plan_wide_defaults(const ref_plan *plan, struct f3_options *options);
+int ref_plan_set_wide_options(ref_plan *plan, const struct f3_options *options);
 void ref_plan_destroy(ref_plan *plan);
 ref_batch *ref_batch_create(void);
 void ref_batch_destroy(ref_batch *batch);

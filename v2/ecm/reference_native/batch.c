@@ -104,7 +104,7 @@ int ref_batch_begin(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
 
 #ifdef REF_WITH_POLYNOMIAL
     if (batch->wide && (!plan->wheel || plan->codec != batch->wide_codec ||
-                        mpz_cmp(batch->n, n) != 0)) {
+                        mpz_cmp(batch->n, n) != 0 || !ref_wide_matches(batch, plan))) {
         ref_wide_release(batch);
     }
 #endif

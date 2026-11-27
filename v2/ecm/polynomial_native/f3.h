@@ -9,7 +9,7 @@
 typedef struct f3_context f3_context;
 typedef int (*f3_poll)(void *opaque);
 
-typedef struct {
+typedef struct f3_options {
     unsigned evaluation, products, packing, tree_layout;
     unsigned monic_products, decode_window, giant_reuse;
     unsigned selective_normalization, tight_inverse, target_inverse;
@@ -35,6 +35,8 @@ enum { F3_DIRECT_MODE = 6, F3_RNS_MODE };
 unsigned f3_abi(void);
 const char *f3_gmp_version(void);
 const char *f3_build_id(void);
+int f3_valid_options(const f3_options *options);
+int f3_matches_options(const f3_context *context, const f3_options *options);
 f3_context *f3_create(const unsigned char *n, size_t nbytes,
                       const f3_options *options, f3_poll poll, void *opaque);
 void f3_destroy(f3_context *context);

@@ -184,8 +184,9 @@ int f3_import(f3_context *c, f3_poly *out,
     return F3_OK;
 }
 
-static int valid_options(const f3_options *o)
+int f3_valid_options(const f3_options *o)
 {
+    if (!o) return 0;
     unsigned values[] = {o->monic_products, o->decode_window, o->giant_reuse,
         o->selective_normalization, o->tight_inverse, o->target_inverse,
         o->crop_windows, o->prune_clipped, o->monic_windows, o->small_kernels};
@@ -197,12 +198,29 @@ static int valid_options(const f3_options *o)
         (o->products || o->middle_cutoff == 32) && o->packed_cache_bytes <= 64 * 1024 * 1024;
 }
 
+int f3_matches_options(const f3_context *c, const f3_options *o)
+{
+    if (!c || !o) return 0;
+    const f3_options *a = &c->options;
+    return a->evaluation == o->evaluation && a->products == o->products &&
+        a->packing == o->packing && a->tree_layout == o->tree_layout &&
+        a->monic_products == o->monic_products && a->decode_window == o->decode_window &&
+        a->giant_reuse == o->giant_reuse &&
+        a->selective_normalization == o->selective_normalization &&
+        a->tight_inverse == o->tight_inverse && a->target_inverse == o->target_inverse &&
+        a->crop_windows == o->crop_windows && a->prune_clipped == o->prune_clipped &&
+        a->monic_windows == o->monic_windows && a->small_kernels == o->small_kernels &&
+        a->evaluation_block_size == o->evaluation_block_size &&
+        a->middle_cutoff == o->middle_cutoff &&
+        a->packed_cache_bytes == o->packed_cache_bytes;
+}
+
 f3_context *f3_create(const unsigned char *n, size_t nbytes,
                       const f3_options *options, f3_poll poll, void *opaque)
 {
     f3_context *c;
     if (!n || !nbytes || nbytes > 64 || (nbytes > 1 && n[0] == 0) ||
-        !options || !valid_options(options)) return NULL;
+        !f3_valid_options(options)) return NULL;
     c = calloc(1, sizeof(*c));
     if (!c) return NULL;
     atomic_init(&c->busy, 0);

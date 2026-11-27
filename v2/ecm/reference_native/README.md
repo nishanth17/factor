@@ -147,6 +147,17 @@ GMP limbs project directly into the transform's Montgomery domain.
 The default `"gmp"` uses GMP's byte codec. The selected codec is bound
 to a saved search.
 
+The explicit codecs `"roots-c"`, `"roots-neon"` and `"codec-roots-neon"`
+exercise the F3 root kernels by themselves or with NEON byte conversion.
+
+Pass `polynomial_options={"tree_layout": 1, "giant_reuse": 1}` to
+`NativeECM` to override F3 settings for a linear continuation. The keys
+are the fields of [f3_options](../polynomial_native/f3.h). Unspecified
+fields use the selected codec’s settings. Tree layouts are nested (0),
+flat (1) and compact (2). Use 0 or 1 for flags. Giant reuse requires the
+linear extension. A nonstandard middle cutoff requires windowed or
+clipped products. Explicit overrides are saved with the search identity.
+
 Set `polynomial_extension="dickson-3"` to use a cubic Dickson continuation
 for Suyama curves with a polynomial wheel divisible by 210. The option
 changes search coverage and binds the saved search. The default
@@ -162,7 +173,10 @@ Supply `ReferenceECMExecutor(seed=..., workers=...)` as the explicit
 assignments and releases its native state at the end of each tier. The
 portfolio's usual preprocessing, certainty, checked split and fallback
 logic apply. `run.ecm_execution` records the actual backend and tier
-progress. A portfolio resume requires the same executor settings and numerical
+progress. To override options by tier, pass
+`polynomial_options={(B1, B2): {"tree_layout": 1}}` with the matching
+`polynomial_tiers` entry. The tier receipt records the explicit overrides.
+A portfolio resume requires the same executor settings and numerical
 configuration as the saved call. The executor follows an explicit
 `ECMAllocation` and charges native actions on the shared root ledger.
 When a pretest ceiling hands off during a native tier, the execution

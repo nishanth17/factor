@@ -31,6 +31,7 @@ struct ref_batch {
     atomic_bool cancelled;
     struct f3_context *wide;
     unsigned wide_codec;
+    bool wide_custom;
     ref_poll poll;
     void *poll_data;
     ref_modulus mod;
@@ -59,6 +60,7 @@ ref_status ref_batch_step_prac_grant(ref_batch *batch, unsigned actions,
 #ifdef REF_WITH_POLYNOMIAL
 ref_status ref_wide_begin(ref_batch *batch);
 ref_status ref_wide_step(ref_batch *batch);
+bool ref_wide_matches(const ref_batch *batch, const ref_plan *plan);
 void ref_wide_release(ref_batch *batch);
 #endif
 

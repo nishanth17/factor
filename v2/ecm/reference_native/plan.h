@@ -13,7 +13,10 @@
 #define REF_WIDE_MAX_B2 1000000000u
 #define REF_WIDE_INTEGER_BYTES 64u
 
-enum { REF_WIDE_DIRECT = 3, REF_WIDE_RNS };
+enum {
+    REF_WIDE_DIRECT = 3, REF_WIDE_RNS,
+    REF_WIDE_ROOTS_C, REF_WIDE_ROOTS_NEON, REF_WIDE_CODEC_ROOTS_NEON,
+};
 
 typedef struct {
     uint32_t prime, power;
@@ -34,6 +37,7 @@ struct ref_plan {
     size_t one_count, two_count;
     uint32_t paired_wheel, b1, wide_b2, wheel, block;
     unsigned codec;
+    struct f3_options *wide_options;
     bool dickson3;
     ref_curve_family family;
 };

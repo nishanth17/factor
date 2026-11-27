@@ -1,5 +1,6 @@
 #include "curve.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "../polynomial_native/f3.h"
@@ -8,7 +9,45 @@ unsigned ref_wide_codecs(void)
 {
     unsigned capabilities = f3_simd_capabilities();
     unsigned rns = capabilities & 4u ? 1u << REF_WIDE_RNS : 0u;
-    return 1u | (capabilities << 1) | rns;
+    unsigned roots_c = capabilities & 1u ? 1u << REF_WIDE_ROOTS_C : 0u;
+    unsigned roots_neon = capabilities & 2u ?
+        (1u << REF_WIDE_ROOTS_NEON) | (1u << REF_WIDE_CODEC_ROOTS_NEON) : 0u;
+    return 1u | (capabilities << 1) | rns | roots_c | roots_neon;
+}
+
+int ref_plan_wide_defaults(const ref_plan *plan, f3_options *options)
+{
+    if (!plan || !plan->wheel || !options) return REF_ECM_ERROR;
+    bool direct = plan->codec == REF_WIDE_DIRECT || plan->codec == REF_WIDE_RNS;
+    *options = (f3_options){
+        .evaluation = direct,
+        .middle_cutoff = 32,
+        .decode_window = direct,
+        .tree_layout = plan->codec == REF_WIDE_RNS ? F3_TREE_COMPACT : F3_TREE_NESTED,
+    };
+    return 0;
+}
+
+int ref_plan_set_wide_options(ref_plan *plan, const f3_options *options)
+{
+    if (!plan || !plan->wheel || plan->wide_options || !f3_valid_options(options) ||
+        (plan->dickson3 && options->giant_reuse)) return REF_ECM_ERROR;
+    plan->wide_options = malloc(sizeof(*options));
+    if (!plan->wide_options) return REF_ECM_ALLOCATION;
+    *plan->wide_options = *options;
+    return 0;
+}
+
+bool ref_wide_matches(const ref_batch *batch, const ref_plan *plan)
+{
+    if (!batch->wide_custom && !plan->wide_options) return true;
+    f3_options defaults;
+    const f3_options *options = plan->wide_options;
+    if (!options) {
+        ref_plan_wide_defaults(plan, &defaults);
+        options = &defaults;
+    }
+    return f3_matches_options(batch->wide, options);
 }
 
 static int should_stop(void *opaque)
@@ -35,28 +74,26 @@ ref_status ref_wide_begin(ref_batch *batch)
     unsigned char bytes[3][REF_WIDE_INTEGER_BYTES];
     if (!batch->wide) {
         export_fixed(bytes[0], width, batch->n);
-        bool direct = plan->codec >= REF_WIDE_DIRECT;
-        const f3_options options = {
-            .evaluation = direct,
-            .middle_cutoff = 32,
-            .decode_window = direct,
-            .tree_layout = plan->codec == REF_WIDE_RNS ?
-                F3_TREE_COMPACT : F3_TREE_NESTED,
-        };
-        batch->wide = f3_create(bytes[0], width, &options, should_stop, batch);
+        f3_options defaults;
+        const f3_options *options = plan->wide_options;
+        if (!options) {
+            ref_plan_wide_defaults(plan, &defaults);
+            options = &defaults;
+        }
+        batch->wide = f3_create(bytes[0], width, options, should_stop, batch);
         if (!batch->wide) {
             return REF_ECM_ALLOCATION;
         }
-        unsigned execution = plan->codec;
-        if (direct) {
-            execution = plan->codec == REF_WIDE_RNS ? F3_RNS_MODE : F3_DIRECT_MODE;
-        }
+        static const unsigned execution[] = {
+            0, 1, 2, F3_DIRECT_MODE, F3_RNS_MODE, 3, 4, 5,
+        };
         if (f3_poll_mode(batch->wide, 1) != F3_OK ||
-            f3_execution(batch->wide, execution) != F3_OK) {
+            f3_execution(batch->wide, execution[plan->codec]) != F3_OK) {
             ref_wide_release(batch);
             return REF_ECM_ERROR;
         }
         batch->wide_codec = plan->codec;
+        batch->wide_custom = plan->wide_options != NULL;
     }
 
     mpz_ptr temporary = batch->scratch[0];

@@ -1,6 +1,7 @@
 """Explicit portfolio adapter for the native reference ECM search."""
 
 import threading
+from collections.abc import Mapping
 
 from ...execution.allocation import HandoffRequiredError
 from ...execution.budget import BudgetExhaustedError
@@ -17,6 +18,7 @@ from .owner import (
     WIDE_MAX_B2,
     WIDE_MAX_BITS,
     NativeECM,
+    normalize_wide_options,
 )
 
 VERSION = "reference-native-portfolio-v2"
@@ -40,6 +42,7 @@ class ReferenceECMExecutor:
         paired_tiers=(),
         polynomial_workers=1,
         polynomial_extension="linear",
+        polynomial_options=None,
         stage_one="prime-powers",
     ):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
@@ -72,6 +75,25 @@ class ReferenceECMExecutor:
                 raise ValueError("duplicate polynomial tier bounds")
             geometry[b1, b2] = (wheel, block, codec)
         self.polynomial_tiers = tuple(sorted(geometry.items()))
+        options = {}
+        if polynomial_options is not None:
+            if not isinstance(polynomial_options, Mapping):
+                raise TypeError("polynomial tier options require a mapping")
+            for bounds, settings in polynomial_options.items():
+                if bounds not in geometry:
+                    raise ValueError(
+                        "polynomial options require explicit tier bounds"
+                    )
+                overrides = normalize_wide_options(settings)
+                if polynomial_extension == "dickson-3" and dict(overrides).get(
+                    "giant_reuse"
+                ):
+                    raise ValueError(
+                        "giant reuse requires linear continuation"
+                    )
+                if overrides:
+                    options[bounds] = overrides
+        self.polynomial_options = tuple(sorted(options.items()))
         if polynomial_extension != "linear" and not self.polynomial_tiers:
             raise ValueError(
                 "Dickson cubics require explicit polynomial tiers"
@@ -111,6 +133,8 @@ class ReferenceECMExecutor:
         identity = [self._version, self.seed, self.workers]
         if self.polynomial_tiers:
             identity.append(self.polynomial_tiers)
+        if self.polynomial_options:
+            identity.append(self.polynomial_options)
         if self.paired_tiers:
             identity.append(self.paired_tiers)
         if self.polynomial_workers != 1:
@@ -203,6 +227,7 @@ class ReferenceECMExecutor:
         offset = 0
         factor, reason, saved = None, "curves_exhausted", {}
         handoff = False
+        tier_options = dict(self.polynomial_options)
         # Reuse the ordered portfolio assignments for every continuation
         # geometry. A tier owns its native buffers only until it settles.
         for tier, (b1, b2, quota) in enumerate(manifest.tiers):
@@ -220,6 +245,9 @@ class ReferenceECMExecutor:
                     polynomial_extension=self.polynomial_extension,
                 )
                 decision["polynomial"] = list(geometry)
+                if settings_override := tier_options.get((b1, b2)):
+                    settings["polynomial_options"] = dict(settings_override)
+                    decision["polynomial_options"] = dict(settings_override)
                 if self.polynomial_extension != "linear":
                     decision["polynomial_extension"] = (
                         self.polynomial_extension

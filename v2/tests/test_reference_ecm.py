@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 from v2.ecm.core import scalar_multiply, setup_curve
 from v2.ecm.reference_native.build import BUILD, WIDE_BUILD
+from v2.ecm.reference_native.executor import ReferenceECMExecutor
 from v2.ecm.reference_native.owner import WIDE_CODECS, NativeECM
 from v2.execution.budget import Budget, BudgetExhaustedError
 
@@ -299,6 +300,69 @@ class NativePolynomialECMTests(unittest.TestCase):
             ) as owner:
                 self.assertEqual(owner.run(n, sigmas, budget), baseline)
                 self.assertGreater(owner.polynomial_work, 1000)
+
+    def test_explicit_polynomial_options_preserve_result_and_reduce_work(self):
+        n = MISSED_MODULUS
+        sigmas = [5157293332585384241, 808]
+        settings = dict(polynomial=(210, 24), stage_one="prac")
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            with NativeECM(2000, 81000, budget, **settings) as control:
+                expected = control.run(n, sigmas, budget)
+                control_work = control.polynomial_work
+            with NativeECM(
+                2000,
+                81000,
+                budget,
+                polynomial_options={"giant_reuse": 1},
+                **settings,
+            ) as tuned:
+                self.assertEqual(tuned.run(n, sigmas, budget), expected)
+                self.assertLess(tuned.polynomial_work, control_work)
+                self.assertEqual(tuned.run(n, sigmas, budget), expected)
+
+    def test_polynomial_options_bind_resume_and_portfolio_identity(self):
+        n = MISSED_MODULUS
+        sigma = [5157293332585384241]
+        settings = dict(polynomial=(210, 24), stage_one="prac")
+        custom = {"tree_layout": 1, "giant_reuse": 1}
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            with NativeECM(
+                2000, 81000, budget, polynomial_options=custom, **settings
+            ) as tuned:
+                budget.cancelled = (
+                    lambda: tuned.read_wide_work(tuned.batch) > 100
+                )
+                stopped = tuned.run(n, sigma, budget)
+                self.assertEqual(stopped.reason, "cancelled")
+
+        with Budget(seconds=5, cpu_seconds=5) as fresh:
+            with NativeECM(2000, 81000, fresh, **settings) as control:
+                with self.assertRaisesRegex(ValueError, "checkpoint identity"):
+                    control.run(n, sigma, fresh, checkpoint=stopped.checkpoint)
+            with NativeECM(
+                2000, 81000, fresh, polynomial_options=custom, **settings
+            ) as tuned:
+                resumed = tuned.run(
+                    n, sigma, fresh, checkpoint=stopped.checkpoint
+                )
+                self.assertEqual(resumed.reason, "curves_exhausted")
+                self.assertEqual(resumed.cofactor, n)
+            with self.assertRaisesRegex(ValueError, "linear"):
+                NativeECM(
+                    2000,
+                    81000,
+                    fresh,
+                    polynomial_options=custom,
+                    polynomial_extension="dickson-3",
+                    **settings,
+                )
+
+        tiers = ((2000, 81000, 210, 24, "gmp"),)
+        control = ReferenceECMExecutor(polynomial_tiers=tiers)
+        tuned = ReferenceECMExecutor(
+            polynomial_tiers=tiers, polynomial_options={(2000, 81000): custom}
+        )
+        self.assertNotEqual(tuned.identity, control.identity)
 
     def test_rns_recovers_a_deep_stage_two_factor(self):
         n = 179239094078899281143961437443751715963806857535731600329493
