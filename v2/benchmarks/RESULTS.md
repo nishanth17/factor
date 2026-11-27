@@ -630,6 +630,22 @@ has a long first-tier wall interval with little CPU. These are individual
 matched calls. They show the measured complete outcomes and retain the
 earlier opposite 100-digit ordering as a historical comparison.
 
+## B4c whole portfolios against GMP-ECM on `4a74fff7`
+
+Three refreshed pairs again use one worker for the original tiers
+and four lanes in the polynomial tier. They preserve all factors,
+settled curve prefixes and SIQS routes. B4c/GMP-ECM seconds follow.
+
+| Case | Wall | Total CPU | ECM wall | Native SIQS wall |
+| --- | ---: | ---: | ---: | ---: |
+| 80 digits, 61-digit child | 1.142 / 1.564 | 1.741 / 1.857 | 0.808 / 1.218 | 0.227 / 0.227 |
+| 80 digits, balanced | 9.805 / 9.574 | 72.355 / 70.255 | 2.199 / 2.217 | 7.525 / 7.275 |
+| 100 digits, 30-digit factor | 9.209 / 10.035 | 33.465 / 37.335 | 9.155 / 9.982 | — |
+
+These are matched portfolio outcomes at the same nominal bounds.
+The continuation rectangles differ. The balanced 80 elapsed gap is
+accounted for by the native SIQS stage.
+
 ## B4c ordinary ECM worker counts in complete portfolios
 
 With numerical schedules and polynomial workers fixed, selecting four
