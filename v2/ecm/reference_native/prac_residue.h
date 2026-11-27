@@ -15,6 +15,24 @@ void ref_prac_mul5_arm64(mp_limb_t *out, const mp_limb_t *a,
 void ref_prac_mul6_arm64(mp_limb_t *out, const mp_limb_t *a,
                          const mp_limb_t *b, const mp_limb_t *modulus,
                          mp_limb_t negative_inverse);
+
+static inline bool prac_mul_arm64(ref_residue *out, const ref_residue *a,
+                                  const ref_residue *b, const ref_modulus *mod)
+{
+    if (mod->size == 5) {
+        ref_prac_mul5_arm64(out->limb, a->limb, b->limb, mod->n.limb,
+                            mod->negative_inverse);
+    } else if (mod->size == 4) {
+        ref_prac_mul4_arm64(out->limb, a->limb, b->limb, mod->n.limb,
+                            mod->negative_inverse);
+    } else if (mod->size == 6) {
+        ref_prac_mul6_arm64(out->limb, a->limb, b->limb, mod->n.limb,
+                            mod->negative_inverse);
+    } else {
+        return false;
+    }
+    return true;
+}
 #endif
 
 /* Only the internal PRAC formulas use this redundant representation.
@@ -50,21 +68,7 @@ static inline void prac_mul(ref_residue *out, const ref_residue *a,
     }
 
 #ifdef REF_ARM64_PRAC
-    if (mod->size == 5) {
-        ref_prac_mul5_arm64(out->limb, a->limb, b->limb, mod->n.limb,
-                            mod->negative_inverse);
-        return;
-    }
-    if (mod->size == 4) {
-        ref_prac_mul4_arm64(out->limb, a->limb, b->limb, mod->n.limb,
-                            mod->negative_inverse);
-        return;
-    }
-    if (mod->size == 6) {
-        ref_prac_mul6_arm64(out->limb, a->limb, b->limb, mod->n.limb,
-                            mod->negative_inverse);
-        return;
-    }
+    if (prac_mul_arm64(out, a, b, mod)) return;
 #endif
 
     mp_limb_t words[2 * ECM_REF_MAX_LIMBS + 1];
@@ -80,6 +84,12 @@ static inline void prac_square(ref_residue *out, const ref_residue *a,
         ref_square(out, a, mod);
         return;
     }
+
+#ifdef REF_ARM64_PRAC
+    /* Even with the repeated cross products, the integrated kernel saves
+     * the separate GMP square's temporary product and reduction pass. */
+    if (prac_mul_arm64(out, a, a, mod)) return;
+#endif
 
     mp_limb_t words[2 * ECM_REF_MAX_LIMBS + 1];
     mpn_sqr(words, a->limb, mod->size);

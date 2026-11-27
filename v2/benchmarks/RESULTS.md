@@ -895,6 +895,17 @@ native-SIQS miss. Four initial deep cells refused the F2 B2 limit
 before numerical work. The repaired comparison retains the full
 B4c plan and uses F2 only to construct the input point.
 
+On top of the installed ARM64 multiplication, a separate candidate uses
+that integrated kernel for PRAC squaring. On fresh matched 60-, 80- and
+100-digit inputs, the complete ECM CPU ratios versus GMP squaring plus
+separate REDC are 0.892–0.897, 0.890–0.893 and 0.914–0.916, respectively.
+The independent deeper 100-digit tier at 250,000/130 million gives
+0.913–0.915. All ordinary and deep pairs match stage-one points, F3
+remainders, factors and charged work. The initial screen used 13.956 wall
+and 13.085 CPU seconds. Confirmation used 12.860 wall and 12.708 CPU
+seconds. These are mapped ECM results. Whole-factorization effects
+still need measurement.
+
 ## B4c allocation with the five-limb ARM64 image
 
 The short experimental policy holds the same six-curve prefix and
@@ -930,6 +941,32 @@ use the existing short and larger images with interpolated parameters.
 They each produce a verified factor pair in 0.055 and 4.160 s,
 respectively. These direct calls establish feasibility. Complete
 portfolio comparisons for these off-anchor routes are a separate scope.
+
+## B4c complete portfolio with the 53/78-digit child route
+
+On committed `c794345e`, the existing route and the new opt-in route
+used the same finite ECM schedule. The new route was also run with a
+zero ECM ceiling on eligible 53- and 78-digit children only. Each entry
+reports wall and aggregate CPU seconds for the original input.
+
+| Input | Existing route | Child route, full ECM | Child route, zero child cap |
+| --- | ---: | ---: | ---: |
+| 60-digit uniform draw | 0.260 / 0.254 | 0.248 / 0.245 | 0.212 / 0.344 |
+| 80-digit uniform draw | 1.232 / 1.232, unresolved | 5.452 / 38.112 | 4.422 / 38.449 |
+| 80-digit 25-digit-factor control | 8.281 / 64.792 | — | 8.051 / 63.366 |
+
+The 60-digit full arms find the same factors in ECM. The zero-cap arm
+splits the 53-digit child in native SIQS and completes both descendants.
+On the 80-digit draw, the existing route returns the 78-digit cofactor.
+Both new arms complete via native SIQS with the same seed. Their ECM
+wall costs are 1.208 s with the full schedule and 0.015 s with the cap.
+SIQS timing varies across the two calls. The odd 80-digit control uses
+the same existing SIQS recipe and seed in both arms. All results
+reconstruct and the full ECM arms agree on the curve outcomes. This
+replay establishes complete-call feasibility on the two observed
+children. Independent inputs are needed to select a general ECM ceiling.
+The controller used 30.133 wall and 208.669 aggregate child CPU seconds,
+with peak child RSS of 303,448,064 bytes.
 
 ## B4c F3 option and radix-four screens
 

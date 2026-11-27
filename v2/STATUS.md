@@ -5,7 +5,7 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `1ba189c7` passes 2,142 tests with 41 optional
+`eca9b847`. Committed-only `c794345e` passes 2,144 tests with 41 optional
 skips, C arithmetic under UBSan, lint and 328 benchmark imports. The opt-in
 polynomial image reuses the Factor F3 continuation with coalesced polling
 and a separate build identity. The
@@ -23,8 +23,8 @@ The explicit RNS codec reduces eligible polynomial costs through exact
 binary and mixed-radix transforms and shares retained baby-tree storage.
 An explicit Dickson cubic continuation uses native affine
 finite differences. Explicit short-image routing covers fresh 46–49-digit
-and 61-digit children. An additional explicit route covers odd 53- and
-78-digit cofactors even when the parent selected no SIQS stage.
+and 61-digit children. The explicit 53/78-digit route completed the
+original 80-digit input whose existing route left a 78-digit cofactor.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic

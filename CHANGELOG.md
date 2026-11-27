@@ -22,7 +22,8 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Let C callers submit checked mapped Montgomery points to the native ECM
   plan, with the same stage-one and stage-two work boundaries.
 - Add an opt-in macOS ARM64 PRAC image with integrated four-, five-,
-  and six-limb Montgomery multiplication for moduli with radix headroom.
+  and six-limb Montgomery multiplication and squaring for moduli with
+  radix headroom.
 - Offer an experimental fused radix-four RNS codec alongside the existing
   binary transform.
 - Add an explicit cubic Dickson stage-two continuation with batched affine

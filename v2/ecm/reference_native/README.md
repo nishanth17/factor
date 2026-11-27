@@ -71,10 +71,11 @@ On macOS ARM64, pass `--prac-arm64` to the build command and select
 `stage_one="prac-arm64"` on `NativeECM` or `ReferenceECMExecutor`.
 The separate image can be built with or without `--polynomial`.
 For a four-, five-, or six-limb modulus with at least four bits of
-headroom, PRAC
-multiplication uses coarsely integrated operand scanning with the
-accumulator resident in ARM64 registers. Squaring, other modulus widths
-and moduli with less headroom use the GMP path. The search receipt binds
+headroom, PRAC products and squares use coarsely integrated operand
+scanning with the accumulator resident in ARM64 registers. A square
+passes the same operand twice to avoid storing and separately reducing
+an intermediate double-width product. Other widths and moduli with
+less headroom use GMP. The search receipt binds
 the selected stage-one option and image. Verify the checked-in kernels with
 `pypy3 -B -m v2.ecm.reference_native.generate_prac_arm64 --check`.
 [Montgomery multiplication algorithms](https://www.microsoft.com/en-us/research/wp-content/uploads/1996/01/j37acmon.pdf)
