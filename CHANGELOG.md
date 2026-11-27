@@ -19,6 +19,8 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Bring in the explicit F2 native curve owners and their checked stage-one
   exports. Bind the standalone F3 native owner to the same polynomial
   image used by B4c.
+- Let C callers submit checked mapped Montgomery points to the native ECM
+  plan, with the same stage-one and stage-two work boundaries.
 - Offer an experimental fused radix-four RNS codec alongside the existing
   binary transform.
 - Add an explicit cubic Dickson stage-two continuation with batched affine

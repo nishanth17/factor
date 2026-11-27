@@ -802,6 +802,62 @@ selected curves, with owner setup effects included in the first
 execution. The comparison supports mapping these Edwards points
 before stage one at the tested bounds.
 
+A retained full-point profile observes 7,630 rebuilds among 7,837
+residual window programs on the second 80-digit curve. Retention
+through the full program sequence was tested on the same first
+four author curves at 80,000/13 million. In counterbalanced runs,
+complete ECM CPU falls from 2.174/2.241 s to 1.765/1.749 s with
+12 MiB of compiled-program cache and 8 MiB of C registration
+cache. All points, cubic remainders and outcomes agree. The first
+curve cost is approximately flat and peak child RSS across the
+panel is 104 MB. The result is scoped to this fixed four-curve
+batch and the larger caches remain experimental.
+
+
+On `daccff98`, the native mapped entry point keeps each F2 v4 family’s
+starting Montgomery curve and runs B4c PRAC and the same cubic F3
+continuation. Six curves per family were timed on one 60-digit and one
+80-digit input at 80,000/13 million, wheel 6930, block 720. Each pair
+starts in a fresh process. The table gives ECM CPU seconds including
+curve construction, plan preparation and owner close.
+
+| Family | 60 v4 → mapped | 80 v4 → mapped |
+| --- | ---: | ---: |
+| Suyama-11 Edwards | 1.181 → 0.274 | 1.335 → 0.358 |
+| Suyama-11 quotient | 1.437 → 0.278 | 1.620 → 0.361 |
+| GKL4 Edwards | 1.099 → 0.275 | 1.148 → 0.304 |
+| GKL4 quotient | 1.208 → 0.278 | 1.166 → 0.309 |
+| Cd | 1.198 → 0.274 † | 1.349 → 0.356 |
+
+The nine matched pairs agree on ordered outcomes, stage-one points and
+canonical remainders where continuation runs. All ten agree on proper
+divisors and curve rank. † On the first 60-digit Cd curve, v4 recovers
+the factor from stage-one coordinate guards. Mapped PRAC reaches a
+unit-scale stage-one point and the same factor in cubic stage two.
+The matched-work claim excludes that pair. Total measured controller
+work was 20.870 wall and 20.429 CPU seconds.
+
+
+The same mapped interface runs inside complete Factor calls with six
+ordinary prefix curves and up to 24 wide curves at the same bounds.
+The table gives internal end-to-end wall seconds on two exposed and two
+fresh p20 inputs.
+
+| Input | GMP-ECM | B4c Suyama | GKL4 Edwards v4 | GKL4 Edwards mapped | Suyama-11 quotient mapped |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Exposed 60, p mod 3 = 1 | 0.321 | 0.291 | 0.455 | 0.192 | 0.404 |
+| Exposed 80, p mod 3 = 2 | 1.245 | 1.168 | 1.460 | 0.545 | 1.176 |
+| Fresh 60, p mod 3 = 2 | 1.419 | 1.256 | 1.032 | 0.362 | 1.314 |
+| Fresh 80, p mod 3 = 1 | 7.723 | 7.669 | 10.108 | 7.514 | 0.320 |
+
+Every call reconstructs completely. For GKL4, all four matched pairs
+agree on curve assignments, divisor and discovery rank. On the fresh
+80-digit miss, GKL4 ECM falls from 4.222 to 1.422 s, while native SIQS
+takes 5.809 and 6.015 s. On that input Suyama-11 quotient finds the
+factor on wide curve three, so the large whole-path difference comes
+from avoiding SIQS. These small samples leave family choice open. The
+controller charged 51.312 wall and 241.563 CPU seconds.
+
 
 ## B4c F3 option and radix-four screens
 
