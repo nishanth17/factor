@@ -47,6 +47,10 @@ enum {
  * at a completed block boundary. */
 struct f3_context {
     mpz_t n, factor, coefficient_square;
+#if GMP_NUMB_BITS == 64
+    size_t packed_reciprocal_limbs;
+    mp_limb_t packed_reciprocal[6];
+#endif
     size_t width;
     f3_options options;
     f3_poll poll;

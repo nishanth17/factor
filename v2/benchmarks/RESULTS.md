@@ -1420,6 +1420,48 @@ and complete-batch controllers use 11.92 and 8.43 wall seconds
 and 10.78 and 8.32 child CPU seconds. Thermal readings were
 unavailable.
 
+Four fresh whole Factor inputs repeat the comparison with checked
+native SIQS handoff. All outputs, settled curve ranks, ECM work and
+SIQS recipe identities match. Times are internal wall seconds.
+
+| Input | ECM GMP reduction / reciprocal | Whole GMP reduction / reciprocal | Completion |
+| --- | ---: | ---: | --- |
+| 60-digit balanced | 0.404 / 0.400 | 0.630 / 0.622 | Native SIQS |
+| 80-digit p20, mod 3 = 1 | 1.191 / 1.175 | 8.555 / 8.375 | Native SIQS |
+| 80-digit p25, mod 3 = 2 | 1.102 / 1.096 | 1.182 / 1.175 | Final-tier curve 11 |
+| 80-digit p20, mod 3 = 2 | 0.341 / 0.339 | 0.419 / 0.417 | Final-tier curve 3 |
+
+The 80-digit p20 SIQS phase varies by 0.165 s. The p25
+control repeat takes 1.180 s overall. The committed decoder
+uses the retained inverse for the explicit direct codec on odd
+four- and five-limb moduli. Its checked owner adds 56 bytes.
+The trial used 24.41 wall and 142.98 child CPU seconds, with
+295,649,280 B peak child RSS and unavailable thermal readings.
+
+### Observed descendants of 100-digit inputs
+
+Four uniform inputs reach their first ECM stage with a 90-digit
+child. After the escalating 140-curve schedule, B4c completes one
+and leaves 54-, 79- and 90-digit cofactors. The existing 53/78-digit
+route does not engage on these runs. An isolated calibration adds
+54 and 79 to the width predicate and keeps the same ECM grants.
+
+| B4c outcome before the experimental handoff | B4c expanded route | B4a automatic ECM with expanded route |
+| --- | --- | --- |
+| 54-digit residual, 0.729 s | Native SIQS completes in 0.812 s | Leaves 73 digits in 0.942 s |
+| 79-digit residual, 0.667 s | Native SIQS completes in 5.633 s | Native SIQS completes in 6.102 s |
+| 90-digit residual, 0.641 s | Leaves 90 digits in 0.648 s | Leaves 90 digits in 0.864 s |
+| Complete in 0.225 s | ECM completes in 0.218 s | ECM completes in 0.278 s |
+
+A standalone preflight loads the existing 90-digit native recipe
+for the unresolved child. Historical 75-second collection attempts
+on a different 90-digit child both censored. Two additional
+100-digit roots outside the 90-digit cohort leave 73 and 87 digits
+under both backends. Both cheap controls complete in preprocessing.
+The expansion trials reconstruct all twelve outcomes and use
+20.04 wall and 108.69 aggregate child CPU seconds. The experiment
+sources and failures are retained in the local B4c audit.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and

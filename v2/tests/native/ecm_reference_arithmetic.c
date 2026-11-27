@@ -592,7 +592,7 @@ static void test_direct_polynomial_inverse(void)
         return;
     }
     enum { COEFFICIENTS = 37, PRECISION = 65, WIDTH = 64 };
-    const size_t widths[] = {1, 33, WIDTH};
+    const size_t widths[] = {1, 25, 32, 33, 40, WIDTH};
     const size_t precisions[] = {1, 9, 16, 17, 32, 33, 64, PRECISION};
     unsigned char modulus[WIDTH], input[COEFFICIENTS * WIDTH];
     unsigned char output[PRECISION * WIDTH];
@@ -639,6 +639,11 @@ static void test_direct_polynomial_inverse(void)
                 assert(mpz_cmp_ui(sum, k == 0) == 0);
             }
         }
+#if GMP_NUMB_BITS == 64
+        size_t limbs = mpz_size(n);
+        assert(context->packed_reciprocal_limbs ==
+               ((limbs == 4 || limbs == 5) ? limbs : 0));
+#endif
         f3_destroy(context);
     }
     for (size_t i = 0; i < PRECISION; ++i) {

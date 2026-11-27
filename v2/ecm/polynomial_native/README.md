@@ -9,6 +9,9 @@ public GMP limb API. It decodes the requested coefficient windows and lifts
 the polynomial reciprocal by computing only the newly required coefficients.
 For final evaluation, it descends the product tree with transposed coefficient
 products using the reciprocal already owned by the continuation.
+For odd four- and five-limb moduli on 64-bit GMP, direct packed decoding
+retains one Barrett inverse per modulus. It reduces slots of at most twice
+the modulus limb count and uses GMP division for wider slots.
 
 The explicit RNS codec uses the same continuation and final evaluator.
 It selects cyclic periods that keep wrapped terms outside the requested

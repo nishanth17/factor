@@ -204,6 +204,64 @@ static int load_limb_slot(f3_context *c, mpz_ptr out,
     return f3_load_bytes(c, out, width ? source + offset : NULL, width, 0);
 }
 
+#if GMP_NUMB_BITS == 64
+static size_t prepare_packed_reciprocal(f3_context *c)
+{
+    if (c->execution != F3_DIRECT_MODE) return 0;
+    if (c->packed_reciprocal_limbs) return c->packed_reciprocal_limbs;
+    size_t k = mpz_size(c->n);
+    if (k < 4 || k > 5 || !mpz_odd_p(c->n)) return 0;
+
+    /* The context owns a single modulus throughout its life. For an odd
+     * k-limb modulus, floor(2^(128k)/n) fits in k+1 limbs. */
+    mpz_t inverse;
+    mpz_init_set_ui(inverse, 1);
+    mpz_mul_2exp(inverse, inverse, 2 * GMP_NUMB_BITS * k);
+    mpz_fdiv_q(inverse, inverse, c->n);
+    if (mpz_size(inverse) == k + 1) {
+        memcpy(c->packed_reciprocal, mpz_limbs_read(inverse),
+               (k + 1) * sizeof(mp_limb_t));
+        c->packed_reciprocal_limbs = k;
+    }
+    mpz_clear(inverse);
+    return c->packed_reciprocal_limbs;
+}
+
+static void reduce_packed_slot(f3_context *c, mpz_ptr out, mpz_srcptr value,
+                               size_t k)
+{
+    size_t size = mpz_size(value);
+    if (size > 2 * k) {
+        mpz_mod(out, value, c->n);
+        return;
+    }
+    if (size < k) {
+        mpz_set(out, value);
+        return;
+    }
+
+    const mp_limb_t *modulus = mpz_limbs_read(c->n);
+    mp_limb_t input[10] = {0}, quotient[12], product[11], residual[6];
+    memcpy(input, mpz_limbs_read(value), size * sizeof(*input));
+
+    /* Barrett estimates the quotient at most two below the true one.
+     * The low k+1 limbs contain the whole nonnegative residual. */
+    mpn_mul_n(quotient, input + k - 1, c->packed_reciprocal, k + 1);
+    mpn_mul(product, quotient + k + 1, k + 1, modulus, k);
+    mpn_sub_n(residual, input, product, k + 1);
+    unsigned corrected = 0;
+    while (residual[k] || mpn_cmp(residual, modulus, k) >= 0) {
+        if (corrected++ == 2) {
+            mpz_mod(out, value, c->n);
+            return;
+        }
+        residual[k] -= mpn_sub_n(residual, residual, modulus, k);
+    }
+    memcpy(mpz_limbs_write(out, k), residual, k * sizeof(*residual));
+    mpz_limbs_finish(out, k);
+}
+#endif
+
 static int reduce_limb_slots(f3_context *c, f3_poly *out, mpz_srcptr value,
                               mpz_ptr digit, size_t slot, size_t count,
                               size_t start, size_t stop)
@@ -222,9 +280,18 @@ static int reduce_limb_slots(f3_context *c, f3_poly *out, mpz_srcptr value,
     size_t end = stop < count ? stop : count;
     size_t first_digit = c->options.decode_window ? start : 0;
     size_t last_digit = c->options.decode_window ? end : count;
+#if GMP_NUMB_BITS == 64
+    size_t reciprocal = prepare_packed_reciprocal(c);
+#endif
     for (size_t i = first_digit; i < last_digit; ++i) {
         if (load_limb_slot(c, digit, source, available, slot, i)) return c->error;
         if (i >= start && i < stop) {
+#if GMP_NUMB_BITS == 64
+            if (reciprocal) {
+                reduce_packed_slot(c, out->v[i - start], digit, reciprocal);
+                continue;
+            }
+#endif
             mpz_mod(out->v[i - start], digit, c->n);
         }
     }

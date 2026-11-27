@@ -12,6 +12,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   automatic ECM and SIQS policies.
 - Decode coefficient windows and use partial reciprocal lifts in the
   explicit direct polynomial codec.
+- Reuse a Barrett inverse for eligible four- and five-limb packed
+  coefficient reductions in the explicit direct codec.
 - Use transposed final evaluation in the explicit direct codec.
 - Offer an explicit RNS codec for exact cyclic middle products.
 - Expose F3 arithmetic settings by explicit portfolio tier, with settings
