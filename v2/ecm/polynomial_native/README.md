@@ -11,14 +11,15 @@ For final evaluation, it descends the product tree with transposed coefficient
 products using the reciprocal already owned by the continuation.
 
 The explicit RNS codec uses the same continuation and final evaluator.
-It recognizes product windows where the requested coefficients are
-unchanged by a shorter cyclic convolution. Word-prime transforms and
-integer CRT reconstruct those coefficients modulo the original composite.
+It selects cyclic periods that keep wrapped terms outside the requested
+coefficient window. An ordinary full product needs a period that holds
+all its terms. Word-prime transforms and integer CRT reconstruct the
+requested coefficients modulo the original composite.
 The transform length can be a power of two or three times a power of two.
 The mixed transform indexes coefficients by their two residue classes so
 that the radix-three and binary transforms run independently.
 The selector uses 24–42-byte moduli and operands up to 8,192 coefficients.
-At least one operand must have 512 coefficients. The shorter operand
+One operand must have 512 or more coefficients. The shorter operand
 can have as few as 192 when the window admits a supported period.
 Eligible periods reach 12,288 terms. Other windows use the direct packed
 path. One modulus owns the transform tables and scratch.

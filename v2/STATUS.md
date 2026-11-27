@@ -5,7 +5,7 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `c794345e` passes 2,144 tests with 41 optional
+`eca9b847`. Committed-only `27fca7a2` passes 2,144 tests with 41 optional
 skips, C arithmetic under UBSan, lint and 328 benchmark imports. The opt-in
 polynomial image reuses the Factor F3 continuation with coalesced polling
 and a separate build identity. The
@@ -19,8 +19,8 @@ Polled PRAC polynomial teams use finite stage-one action
 grants. The four-worker polynomial portfolio has completed a fresh
 100-digit input with a 30-digit factor. Explicit child-routing trials
 complete two fresh 100-digit inputs that exhaust under their root policies.
-The explicit RNS codec reduces eligible polynomial costs through exact
-binary and mixed-radix transforms and shares retained baby-tree storage.
+The explicit RNS codec uses exact binary and mixed-radix transforms for
+eligible symmetric and asymmetric products and shares retained baby-tree storage.
 An explicit Dickson cubic continuation uses native affine
 finite differences. Explicit short-image routing covers fresh 46–49-digit
 and 61-digit children. The explicit 53/78-digit route completed the

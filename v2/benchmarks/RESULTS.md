@@ -1063,6 +1063,39 @@ outcomes, charged actions and F3 remainders agree throughout.
 The screen and confirmation use 16.877 and 12.222 controller
 wall seconds. These are matched curve comparisons.
 
+Three whole-call checks on committed `27fca7a2` compare against
+`8e4b9669`. All pairs complete with matching factors, settled ECM
+prefixes and SIQS selections. Wall times are 0.928 to 0.897 s
+for the 60-digit native-SIQS fallback, 4.828 to 4.739 s for
+the 78-digit child fallback and 6.303 to 6.275 s for the
+100-digit search that hits on deep-tier curve 36. ECM wall times
+are 0.743 to 0.717 s, 1.002 to 0.965 s and 6.250 to 6.223 s,
+respectively. Each case has one matched pair. The controller
+used 24.972 wall and 117.830 aggregate child CPU seconds.
+
+Pinned GMP-ECM 7.0.7 completes the same three inputs with the same
+Suyama assignments, bounds, quotas and lane counts. It uses its
+own continuation geometry. Full costs follow as wall / aggregate
+CPU seconds.
+
+| Input | B4c `27fca7a2` | GMP-ECM `1c038e22` |
+| --- | ---: | ---: |
+| 60-digit p25, native SIQS fallback | 0.897 / 1.591 | 1.378 / 2.048 |
+| 80-digit parent, 78-digit p23 child fallback | 4.739 / 33.658 | 5.563 / 33.138 |
+| 100-digit p30, four-lane deep tier | 6.275 / 22.610 | 9.619 / 35.421 |
+
+All factor results agree. The two SIQS calls use matching recipes
+and seeds. The deep pair reaches the same factor on curve 36.
+The reference controller used 17.049 wall and 71.061 child CPU
+seconds. Each reference input is a single bounded call.
+
+In a fresh profile of the same 80-digit mapped stream, clean CPU
+for the next four curves falls from 0.1592 to 0.1546 s with
+the identical outer work charge. The fraction of sampled F3
+stacks through packed GMP multiplication falls from 74/178
+to 40/140. The new build retains 330 kB less native memory
+at the sampled boundary, despite 116 kB more RNS-attributed
+storage. The owner releases its retained native buffers at close.
 
 ## B4c F2 Edwards and Hessian handoff feasibility
 
