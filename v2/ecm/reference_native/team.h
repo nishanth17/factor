@@ -26,6 +26,11 @@ int ref_team_begin_bytes(ref_team *team, const ref_plan *plan,
 int ref_team_begin_source_bytes(ref_team *team, const ref_plan *plan,
     const unsigned char *n, size_t nbytes, ref_curve_source source, void *opaque,
     size_t count);
+/* Polynomial builds accept the same ordered source protocol for translated
+ * cubic charts. A Dickson degree-three plan is required. */
+int ref_team_begin_translated_source_bytes(ref_team *team, const ref_plan *plan,
+    const unsigned char *n, size_t nbytes, ref_translated_source source,
+    void *opaque, size_t count);
 ref_status ref_team_step(ref_team *team, unsigned actions, unsigned millis,
                          ref_progress *progress);
 void ref_team_cancel(ref_team *team);

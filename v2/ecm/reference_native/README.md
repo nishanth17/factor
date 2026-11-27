@@ -124,10 +124,11 @@ four- to six-limb moduli satisfying `N < R/64`, where `R = 2^(64*limbs)`.
 Other translated curves use canonical products. Point coordinates leave
 each chain in canonical form.
 
-This interface is scalar and uses the same borrowing, cancellation,
-attempt accounting and suffix rules as the Montgomery source. The
-caller supplies the chart and its point provenance. Hessian catalogue
-generation is a separate operation.
+Scalar batches and `ref_team_begin_translated_source_bytes` share the
+Montgomery source's borrowing, cancellation, attempt accounting and
+suffix rules. The team calls the source in assignment order on the
+stepping thread and searches prepared curves on its pthread lanes.
+The caller supplies the chart and its point provenance.
 
 ### F2 quotient and Cd tiers
 

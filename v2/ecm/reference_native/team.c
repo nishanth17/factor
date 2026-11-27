@@ -44,12 +44,21 @@ struct ref_team {
     const ref_plan *plan;
 #ifdef REF_WITH_POLYNOMIAL
     f3_rns_tables *rns_tables;
+    ref_translated_source translated_source;
 #endif
     mpz_t modulus, factor;
     uint64_t sigmas[REF_MAX_CURVES];
     size_t curve_count, wave_first;
     unsigned wave_count, prepared;
 };
+
+static bool has_source(const ref_team *team)
+{
+#ifdef REF_WITH_POLYNOMIAL
+    if (team->translated_source) return true;
+#endif
+    return team->source != NULL;
+}
 
 static void must(int error)
 {
@@ -216,6 +225,9 @@ static int bind_team(ref_team *team, const ref_plan *plan,
     team->plan = plan;
     team->source = NULL;
     team->source_data = NULL;
+#ifdef REF_WITH_POLYNOMIAL
+    team->translated_source = NULL;
+#endif
     team->progress = (ref_progress){0};
     team->status = REF_ECM_MORE;
     team->peak_workers = team->wave_count = 0;
@@ -248,6 +260,19 @@ int ref_team_begin_source_bytes(ref_team *team, const ref_plan *plan,
     team->source_data = opaque;
     return 0;
 }
+
+#ifdef REF_WITH_POLYNOMIAL
+int ref_team_begin_translated_source_bytes(ref_team *team, const ref_plan *plan,
+    const unsigned char *n, size_t nbytes, ref_translated_source source,
+    void *opaque, size_t count)
+{
+    if (!begin_valid(team, plan, n, nbytes, count) || plan->family != REF_SUYAMA ||
+        !plan->dickson3 || !source || bind_team(team, plan, n, nbytes, count)) return -1;
+    team->translated_source = source;
+    team->source_data = opaque;
+    return 0;
+}
+#endif
 
 int ref_team_set_poll(ref_team *team, ref_poll poll, void *opaque)
 {
@@ -296,6 +321,9 @@ void ref_team_abandon(ref_team *team)
         team->plan = NULL;
         team->source = NULL;
         team->source_data = NULL;
+#ifdef REF_WITH_POLYNOMIAL
+        team->translated_source = NULL;
+#endif
         for (unsigned i = 0; i < team->workers; ++i) {
             ref_batch_abandon(team->lanes[i].batch);
         }
@@ -309,17 +337,21 @@ static void start_wave(ref_team *team)
     team->wave_count = left > team->workers ? team->workers : (unsigned)left;
     team->prepared = 0;
 
+    bool supplied = has_source(team);
     for (unsigned i = 0; i < team->wave_count; ++i) {
         ref_lane *lane = &team->lanes[i];
         ref_batch *batch = lane->batch;
-        if (!team->source) batch->sigmas[0] = team->sigmas[team->wave_first + i];
+        if (!supplied) batch->sigmas[0] = team->sigmas[team->wave_first + i];
         batch->curve_count = 1;
         batch->plan = team->plan;
         batch->progress = (ref_progress){0};
         batch->source = team->source;
+#ifdef REF_WITH_POLYNOMIAL
+        batch->translated_source = team->translated_source;
+#endif
         batch->source_data = team->source_data;
         batch->source_offset = team->wave_first + i;
-        batch->phase = team->source ? REF_SETUP_SOURCE : REF_SETUP;
+        batch->phase = supplied ? REF_SETUP_SOURCE : REF_SETUP;
         batch->two_ready = false;
         atomic_store(&batch->cancelled, false);
         batch->status = lane->status = REF_ECM_MORE;
@@ -410,7 +442,7 @@ static void dispatch(ref_team *team, unsigned actions, unsigned millis)
             ++waiting;
         }
     }
-    if (team->source && !waiting) return;
+    if (has_source(team) && !waiting) return;
     unsigned remaining = actions;
     for (unsigned i = 0; i < team->workers; ++i) {
         ref_lane *lane = &team->lanes[i];
@@ -527,7 +559,7 @@ ref_status ref_team_step(ref_team *team, unsigned actions, unsigned millis,
         if (!team->wave_count) {
             start_wave(team);
         }
-        if (team->source && team->prepared < team->wave_count) {
+        if (has_source(team) && team->prepared < team->wave_count) {
             actions = prepare_source(team, actions, &millis);
         }
         if (team->status == REF_ECM_MORE && actions) {
@@ -536,7 +568,7 @@ ref_status ref_team_step(ref_team *team, unsigned actions, unsigned millis,
         if (team->status == REF_ECM_MORE) {
             if (atomic_load(&team->cancelled)) {
                 team->status = REF_ECM_CANCELLED;
-            } else if (!team->source || team->prepared == team->wave_count) {
+            } else if (!has_source(team) || team->prepared == team->wave_count) {
                 publish_prefix(team);
             }
         }

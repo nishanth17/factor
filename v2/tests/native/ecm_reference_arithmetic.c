@@ -1180,6 +1180,89 @@ static void test_translated_prac_headroom(void)
     mpz_clears(limit, n, value, NULL);
 }
 
+typedef struct {
+    translated_fixture fixture;
+    pthread_t owner;
+} translated_team_fixture;
+
+static ref_source_status translated_team_curve(void *opaque, size_t index,
+    mpz_ptr x, mpz_ptr z, mpz_ptr alpha, mpz_ptr beta, mpz_ptr factor)
+{
+    translated_team_fixture *source = opaque;
+    assert(pthread_equal(source->owner, pthread_self()));
+    return translated_curve(&source->fixture, index, x, z, alpha, beta, factor);
+}
+
+static void test_team_translated_source(void)
+{
+    ref_team *team = ref_team_create(2);
+    ref_batch *batch = ref_batch_create_capacity(3);
+    ref_plan *plan = ref_plan_create_dickson3(210, 500, 210, 24, 0, 1);
+    ref_plan *paired = ref_plan_create(11, 47);
+    assert(team && batch && plan && paired);
+
+    const unsigned char n_bytes[] = {0x0f, 0x42, 0x61};
+    mpz_t n;
+    mpz_init_set_ui(n, 1000033);
+    translated_team_fixture source = {
+        .fixture = {.alpha = 7, .beta = 1000033 - 35, .pending = true},
+        .owner = pthread_self(),
+    };
+    ref_progress serial, parallel;
+    assert(ref_team_begin_translated_source_bytes(team, paired, n_bytes, sizeof(n_bytes),
+                                                   translated_team_curve, &source, 3) != 0);
+    assert(ref_team_begin_translated_source_bytes(team, plan, n_bytes, sizeof(n_bytes),
+                                                   translated_team_curve, &source, 3) == 0);
+    assert(ref_team_step(team, 1, 5, &parallel) == REF_ECM_MORE);
+    ref_team_cancel(team);
+    assert(ref_team_step(team, 8, 5, &parallel) == REF_ECM_CANCELLED);
+    assert(parallel.completed == 0 && parallel.actions == 1 && source.fixture.calls == 1);
+
+    source.fixture.calls = 0;
+    assert(ref_batch_begin_translated_source(batch, plan, n, translated_curve, &source.fixture, 3) == 0);
+    ref_status status = REF_ECM_MORE;
+    for (unsigned i = 0; status == REF_ECM_MORE && i < 200; ++i) {
+        status = ref_batch_step(batch, 512, 5, &serial);
+    }
+    assert(status == REF_ECM_MISS && serial.completed == 3 && source.fixture.calls == 4);
+
+    source.fixture.calls = 0;
+    assert(ref_team_begin_translated_source_bytes(team, plan, n_bytes, sizeof(n_bytes),
+                                                   translated_team_curve, &source, 3) == 0);
+    status = REF_ECM_MORE;
+    for (unsigned i = 0; status == REF_ECM_MORE && i < 200; ++i) {
+        status = ref_team_step(team, 512, 5, &parallel);
+    }
+    assert(status == REF_ECM_MISS && source.fixture.calls == 4);
+    assert(parallel.completed == serial.completed && parallel.saturated == serial.saturated);
+    assert(parallel.actions == serial.actions && ref_team_peak_workers(team) == 2);
+    assert(ref_team_wide_work(team) == ref_batch_wide_work(batch));
+    assert(ref_team_discarded_actions(team) == 0 && ref_team_discarded_wide_work(team) == 0);
+
+    /* A setup factor stops admissions within the current wave. */
+    const unsigned char composite = 35;
+    source.fixture = (translated_fixture){.alpha = 5};
+    assert(ref_team_begin_translated_source_bytes(team, plan, &composite, 1,
+                                                   translated_team_curve, &source, 3) == 0);
+    assert(ref_team_step(team, 32, 5, &parallel) == REF_ECM_FACTOR);
+    unsigned char factor[REF_INTEGER_BYTES];
+    assert(ref_team_factor_bytes(team, factor) == 1 && factor[0] == 5);
+    assert(parallel.factor_stage == 0 && parallel.outcome_curve == 0);
+    assert(parallel.completed == 1 && parallel.actions == 1 && source.fixture.calls == 1);
+    assert(ref_team_peak_workers(team) == 0);
+
+    const uint64_t sigma = 7;
+    const unsigned char ordinary_n[] = {2, 27, 249};
+    assert(ref_team_begin_bytes(team, paired, ordinary_n, sizeof(ordinary_n), &sigma, 1) == 0);
+    assert(ref_team_step(team, 32, 5, &parallel) == REF_ECM_FACTOR && source.fixture.calls == 1);
+    assert(ref_team_factor_bytes(team, factor) == 1 && factor[0] == 137);
+    ref_team_destroy(team);
+    ref_batch_destroy(batch);
+    ref_plan_destroy(plan);
+    ref_plan_destroy(paired);
+    mpz_clear(n);
+}
+
 static void test_translated_source(void)
 {
     ref_batch *batch = ref_batch_create_capacity(2);
@@ -1362,6 +1445,7 @@ int main(void)
     test_dickson_continuation();
     test_translated_prac_headroom();
     test_translated_source();
+    test_team_translated_source();
     test_wide_batch();
     test_wide_team_drains_a_polled_stop(false);
     test_wide_team_drains_a_polled_stop(true);
