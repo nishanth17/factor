@@ -57,6 +57,11 @@ squares for eligible four-, five-, and six-limb moduli. The portfolio
 receipt records each active native build and the paid prefix at pretest
 handoff.
 
+The scalar `--f2-curves` image accepts explicit `curve_tiers` for Suyama-11
+quotient, GKL4 quotient and Cd. The provider constructs charts in C and
+rebuilds its duplicate history when a saved tier resumes. The native ECM
+guide includes the build flags and portfolio example.
+
 The [F2 curve packages](ecm/native/README.md#explicit-f2-curve-packages)
 are available as a separate explicit native build. Checked stage-one exports
 can continue in the [standalone F3 owner](ecm/polynomial_native/README.md#standalone-continuation).

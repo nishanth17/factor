@@ -106,6 +106,39 @@ charges work already incurred by incomplete attempts. For consumers that
 transport the modulus as canonical bytes, `ref_batch_begin_source_bytes`
 imports it once while the curve residues stay in C.
 
+### F2 quotient and Cd tiers
+
+Build a separate image with `--f2-curves`. Combine it with `--polynomial`
+for polynomial tiers and `--prac-arm64` to use the ARM64 PRAC kernels.
+Choose `curve_family="suyama11-quotient"`, `"gkl4-quotient"`, or `"cd"` on
+`NativeECM`. The scalar F2 image accepts odd moduli up to 384 bits and quotas
+of up to 1,024 curve attempts per tier. C consumers use
+[f2_source.h](f2_source.h).
+
+The portfolio selects the family by explicit `(B1, B2)` bounds. For example,
+with the ARM64 polynomial F2 image installed:
+
+```python
+from v2.ecm.reference_native.executor import ReferenceECMExecutor
+
+executor = ReferenceECMExecutor(
+    seed=17,
+    stage_one="prac-arm64",
+    polynomial_tiers=((80_000, 13_000_000, 6930, 720, "rns"),),
+    polynomial_extension="dickson-3",
+    curve_tiers={(80_000, 13_000_000): "suyama11-quotient"},
+)
+```
+
+The selected tier derives a deterministic F2 parameter permutation from the
+modulus and ordered assignments. F2 supplies the Montgomery chart and the
+regular B4c plan runs both ECM stages. Checkpoints bind the family, image,
+assignment stream and completed prefix. Resume replays the prefix's F2
+setup to restore auxiliary and duplicate state, then searches the suffix.
+The replay and fresh setup both consume bounded actions on the same ledger.
+Tier receipts report F2 setup work, replay actions and duplicates separately
+from B4c's action ledger. A factor ends the tier before the next curve starts.
+
 For Suyama with paired continuation, the direct owner accepts
 `paired_wheel=630` or `paired_wheel=2310`. The default wheel is 210.
 The wheel changes how primes are reflected around giant steps while

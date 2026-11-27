@@ -14,7 +14,7 @@ from ...execution.allocation import PretestBudget
 from ...execution.budget import BudgetExhaustedError
 from ...execution.resources import RESOURCE_VERSION
 from ...execution.worker_contract import digest
-from .build import LIBRARY, WIDE_LIBRARY, build_directory, sha, source_hashes
+from .build import build_directory, library_name, sha, source_hashes
 
 MAX_B2 = 10_000_000
 PAIRED_WHEELS = (210, 630, 2310)
@@ -52,7 +52,10 @@ WIDE_OPTION_MAXIMUM = {
     "packed_cache_bytes": 64 * 1024 * 1024,
 }
 WIDE_EXTENSIONS = ("linear", "dickson-3")
-CURVE_FAMILIES = ("suyama", "batch-square", "batch-2")
+F2_CURVES = ("suyama11-quotient", "gkl4-quotient", "cd")
+F2_MAX_BITS = 384
+F2_MAX_CURVES = 1024
+CURVE_FAMILIES = ("suyama", "batch-square", "batch-2", *F2_CURVES)
 PRAC_PROGRAMS = ("prac", "prac-arm64")
 STAGE_ONE_PROGRAMS = ("prime-powers", "batch-ladder", *PRAC_PROGRAMS)
 MAX_CURVES = 4096
@@ -60,10 +63,20 @@ MAX_WORKERS = 16
 # A durable checkpoint advances only across completed curves. The native
 # owner can reconstruct plans and resume the unprocessed sigma suffix.
 CHECKPOINT_VERSION = "reference-ecm-scalar-v1"
+F2_CHECKPOINT_VERSION = "reference-ecm-f2-source-v1"
 CDEF = """
 typedef struct ref_plan ref_plan;
 typedef struct ref_batch ref_batch;
 typedef struct ref_team ref_team;
+typedef struct ref_f2_source ref_f2_source;
+typedef struct { uint64_t work, replay_actions, duplicates; }
+    ref_f2_source_progress;
+unsigned ref_f2_source_abi(void);
+int ref_f2_source_begin(ref_f2_source **, ref_batch *, const ref_plan *,
+                        const unsigned char *, size_t, int, uint32_t, uint32_t,
+                        size_t, size_t);
+void ref_f2_source_read(const ref_f2_source *, ref_f2_source_progress *);
+void ref_f2_source_destroy(ref_f2_source *);
 typedef int (*ref_poll)(void *);
 typedef struct f3_options {
     unsigned evaluation, products, packing, tree_layout;
@@ -149,11 +162,15 @@ def _ffi():
     return ffi
 
 
-def _build(*, polynomial=False, arm64_prac=False):
+def _build(*, polynomial=False, arm64_prac=False, f2_curves=False):
     """Fail explicitly before work if the checked build cannot be used."""
-    options = dict(polynomial=polynomial, arm64_prac=arm64_prac)
+    options = dict(
+        polynomial=polynomial, arm64_prac=arm64_prac, f2_curves=f2_curves
+    )
     directory = build_directory(**options)
-    library_path = directory / (WIDE_LIBRARY if polynomial else LIBRARY)
+    library_path = directory / library_name(
+        polynomial=polynomial, f2_curves=f2_curves
+    )
     try:
         raw_manifest = (directory / "manifest.json").read_text()
         manifest = json.loads(raw_manifest)
@@ -162,6 +179,7 @@ def _build(*, polynomial=False, arm64_prac=False):
             manifest["abi"] == 1
             and manifest.get("polynomial", False) is polynomial
             and manifest.get("arm64_prac", False) is arm64_prac
+            and manifest.get("f2_curves", False) is f2_curves
             and manifest["sources"] == source_hashes(**options)
             and sha(gmp) == manifest["gmp_sha256"]
             and sha(library_path) == manifest["library_sha256"]
@@ -180,7 +198,14 @@ def _build(*, polynomial=False, arm64_prac=False):
         raise BackendUnavailableError(
             "cannot load native reference ECM"
         ) from error
-    if library.ref_abi() != 1 or library.ref_wide_supported() != polynomial:
+    if (
+        library.ref_abi() != 1
+        or library.ref_wide_supported() != polynomial
+        or (
+            f2_curves
+            and getattr(library, "ref_f2_source_abi", lambda: 0)() != 1
+        )
+    ):
         ffi.dlclose(library)
         raise BackendUnavailableError("reference ECM ABI changed")
     return ffi, library, manifest["library_sha256"]
@@ -210,14 +235,14 @@ def normalize_wide_options(options):
     return tuple(sorted(result.items()))
 
 
-def _restore(checkpoint, identity, budget):
+def _restore(checkpoint, identity, budget, version):
     payload = (
         checkpoint.get("payload") if isinstance(checkpoint, dict) else None
     )
     if (
         not isinstance(payload, dict)
         or set(payload) != {"identity", "completed", "saturated", "charges"}
-        or checkpoint.get("version") != CHECKPOINT_VERSION
+        or checkpoint.get("version") != version
         or checkpoint.get("digest") != digest(payload)
         or payload.get("identity") != identity
     ):
@@ -239,6 +264,17 @@ def _restore(checkpoint, identity, budget):
         work=charges["work"], wall=charges["wall"], cpu=charges["cpu"]
     )
     return completed, saturated
+
+
+def f2_permutation(n, stream, family):
+    """Derive the same F2 parameter permutation used in the matched probe."""
+    from ..curve_optimized_setup import GKL, SUYAMA
+    from ..curve_quotients import CD_STREAM
+
+    curve = (SUYAMA, GKL, CD_STREAM)[family]
+    seed = int(digest(["whole-native-families-r1", n, stream]), 16)
+    key = int(digest([curve.sampling, seed]), 16)
+    return key & 0xFFFFFFFF, ((key >> 32) & 0xFFFFFFFF) | 1
 
 
 class NativeECM:
@@ -272,18 +308,26 @@ class NativeECM:
         require_integer(b2, "B2", b1)
         if curve_family not in CURVE_FAMILIES:
             raise ValueError("unknown native ECM curve family")
+        f2_family = (
+            F2_CURVES.index(curve_family)
+            if curve_family in F2_CURVES
+            else None
+        )
+        if f2_family is not None and workers != 1:
+            raise ValueError("F2 curve sources require a scalar ECM owner")
+        variable_base = curve_family == "suyama" or f2_family is not None
         if stage_one not in STAGE_ONE_PROGRAMS:
             raise ValueError("unknown native ECM stage-one program")
-        if stage_one == "batch-ladder" and curve_family == "suyama":
+        if stage_one == "batch-ladder" and variable_base:
             raise ValueError("batch ladder requires a fixed-base curve family")
         prac = stage_one in PRAC_PROGRAMS
-        if prac and curve_family != "suyama":
+        if prac and not variable_base:
             raise ValueError("PRAC requires Suyama curves")
         require_integer(paired_wheel, "paired ECM wheel", 1)
         if paired_wheel not in PAIRED_WHEELS:
             raise ValueError("unsupported paired ECM wheel")
         if paired_wheel != 210 and (
-            polynomial is not None or curve_family != "suyama"
+            polynomial is not None or not variable_base
         ):
             raise ValueError(
                 "an alternate paired wheel requires paired Suyama"
@@ -298,7 +342,7 @@ class NativeECM:
         if polynomial_extension not in WIDE_EXTENSIONS:
             raise ValueError("unknown polynomial ECM extension")
         if polynomial_extension != "linear" and (
-            polynomial is None or curve_family != "suyama"
+            polynomial is None or not variable_base
         ):
             raise ValueError("Dickson cubics require polynomial Suyama curves")
         options = normalize_wide_options(polynomial_options)
@@ -333,6 +377,13 @@ class NativeECM:
         self.polynomial_extension = polynomial_extension
         self.polynomial_options = options
         self.curve_family = curve_family
+        self.f2_family = f2_family
+        self.checkpoint_version = (
+            F2_CHECKPOINT_VERSION
+            if f2_family is not None
+            else CHECKPOINT_VERSION
+        )
+        self.source_progress = None
         self.stage_one = stage_one
         self.paired_wheel = paired_wheel
         self.entries = 0
@@ -344,6 +395,7 @@ class NativeECM:
         self.ffi, self.lib, self.build = _build(
             polynomial=polynomial is not None,
             arm64_prac=stage_one == "prac-arm64",
+            f2_curves=f2_family is not None,
         )
         self.plan = self.batch = self.ffi.NULL
         self.attach_poll = self.read_wide_work = None
@@ -449,9 +501,14 @@ class NativeECM:
             )
         if self.polynomial is not None and n.bit_length() > WIDE_MAX_BITS:
             raise ValueError("polynomial ECM supports moduli up to 512 bits")
-        stream = tuple(islice(sigmas, MAX_CURVES + 1))
-        if not stream or len(stream) > MAX_CURVES:
-            raise ValueError(f"expected 1..{MAX_CURVES} curve parameters")
+        maximum = MAX_CURVES
+        if self.f2_family is not None:
+            if n.bit_length() > F2_MAX_BITS:
+                raise ValueError("F2 ECM supports moduli up to 384 bits")
+            maximum = F2_MAX_CURVES
+        stream = tuple(islice(sigmas, maximum + 1))
+        if not stream or len(stream) > maximum:
+            raise ValueError(f"expected 1..{maximum} curve parameters")
         sigma_bits = 32 if self.curve_family == "batch-square" else 64
         for sigma in stream:
             require_integer(sigma, "sigma", 6)
@@ -490,7 +547,9 @@ class NativeECM:
                 identity["paired_wheel"] = self.paired_wheel
             completed, saturated = (0, 0)
             if checkpoint is not None:
-                completed, saturated = _restore(checkpoint, identity, budget)
+                completed, saturated = _restore(
+                    checkpoint, identity, budget, self.checkpoint_version
+                )
             return self._run(n, stream, budget, identity, completed, saturated)
 
     def _run(self, n, stream, budget, identity, completed, saturated):
@@ -500,6 +559,8 @@ class NativeECM:
         work = 0
         self.peak_workers = self.discarded_actions = 0
         self.polynomial_work = self.discarded_polynomial_work = 0
+        self.source_progress = None
+        source = ffi.NULL
         pretest = isinstance(budget, PretestBudget)
         work_ceiling = budget.policy.pretest_work if pretest else None
         poll, callback_error, wide_start = None, None, None
@@ -520,15 +581,36 @@ class NativeECM:
                 if self.attach_poll(batch, poll, ffi.NULL):
                     raise RuntimeError("could not attach polynomial ECM poll")
             encoded = n.to_bytes((n.bit_length() + 7) // 8, "big")
-            with ffi.new("uint64_t[]", stream[start:]) as sigmas:
-                status = self.begin(
-                    batch,
-                    self.plan,
-                    encoded,
-                    len(encoded),
-                    sigmas,
-                    len(stream) - start,
-                )
+            if self.f2_family is None:
+                with ffi.new("uint64_t[]", stream[start:]) as sigmas:
+                    status = self.begin(
+                        batch,
+                        self.plan,
+                        encoded,
+                        len(encoded),
+                        sigmas,
+                        len(stream) - start,
+                    )
+            else:
+                offset, stride = f2_permutation(n, stream, self.f2_family)
+                with ffi.new("ref_f2_source **") as pointer:
+                    status = library.ref_f2_source_begin(
+                        pointer,
+                        batch,
+                        self.plan,
+                        encoded,
+                        len(encoded),
+                        self.f2_family,
+                        offset,
+                        stride,
+                        len(stream),
+                        start,
+                    )
+                    source = pointer[0]
+                if status == -3:
+                    raise MemoryError(
+                        "native F2 curve source allocation failed"
+                    )
             if status:
                 raise ArithmeticError("native reference ECM rejected batch")
             if poll is not None:
@@ -558,7 +640,7 @@ class NativeECM:
                             raise BudgetExhaustedError("cancelled")
                         if status == -3:
                             raise MemoryError(
-                                "native polynomial ECM allocation failed"
+                                "native ECM step allocation failed"
                             )
                         raise ArithmeticError(
                             "reference ECM native step failed"
@@ -615,6 +697,17 @@ class NativeECM:
             else:
                 self.peak_workers = int(work > 0)
             self.abandon(batch)
+            if source != ffi.NULL:
+                try:
+                    with ffi.new("ref_f2_source_progress *") as info:
+                        library.ref_f2_source_read(source, info)
+                        self.source_progress = dict(
+                            work=int(info.work),
+                            replay_actions=int(info.replay_actions),
+                            duplicates=int(info.duplicates),
+                        )
+                finally:
+                    library.ref_f2_source_destroy(source)
             if poll is not None:
                 self.attach_poll(batch, ffi.NULL, ffi.NULL)
                 if wide_start is not None:
@@ -629,7 +722,9 @@ class NativeECM:
             charges=budget.charges(),
         )
         checkpoint = dict(
-            version=CHECKPOINT_VERSION, payload=payload, digest=digest(payload)
+            version=self.checkpoint_version,
+            payload=payload,
+            digest=digest(payload),
         )
         return SearchResult(
             None, n, completed, saturated, None, reason, checkpoint

@@ -36,6 +36,9 @@ with source-catalogue curves. The in-tree [explicit F2 feature](ecm/native/READM
 includes the v4 Kummer and Edwards owners, v5 chain and differential
 owners, and checked stage-one exports. The [native C entry point](ecm/reference_native/ecm.h)
 accepts mapped Montgomery starting points for the regular ladder or PRAC plan.
+The explicit scalar `--f2-curves` image supplies Suyama-11 quotient,
+GKL4 quotient and Cd charts within a B4c tier and replays only setup
+for the saved prefix to reconstruct duplicate history on resume.
 The ordinary stage-one export also reaches the
 [standalone native F3 owner](ecm/polynomial_native/README.md#standalone-continuation).
 The [shared family portfolio screen](benchmarks/RESULTS.md#b4c-family-feasibility-against-gmp-ecm)

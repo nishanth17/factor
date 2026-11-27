@@ -8,6 +8,9 @@ from ...execution.budget import BudgetExhaustedError
 from ...execution.worker_contract import Manifest, digest, integer
 from ..workers import WorkerRun, arithmetic_options
 from .owner import (
+    F2_CURVES,
+    F2_MAX_BITS,
+    F2_MAX_CURVES,
     MAX_B2,
     MAX_CURVES,
     MAX_WORKERS,
@@ -28,6 +31,7 @@ GEOMETRY_VERSION = "reference-native-portfolio-paired-geometry-v1"
 POLYNOMIAL_TEAM_VERSION = "reference-native-portfolio-polynomial-team-v1"
 STAGE_ONE_VERSION = "reference-native-portfolio-stage-one-v1"
 EXTENSION_VERSION = "reference-native-portfolio-polynomial-extension-v1"
+F2_VERSION = "reference-native-portfolio-f2-source-v1"
 BACKEND = "reference-native"
 
 
@@ -45,6 +49,7 @@ class ReferenceECMExecutor:
         polynomial_extension="linear",
         polynomial_options=None,
         stage_one="prime-powers",
+        curve_tiers=None,
     ):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
         self.workers = integer(workers, "workers", 1, MAX_WORKERS)
@@ -115,11 +120,32 @@ class ReferenceECMExecutor:
                 raise ValueError("duplicate continuation tier bounds")
             paired[b1, b2] = wheel
         self.paired_tiers = tuple(sorted(paired.items()))
+        curves = {}
+        if curve_tiers is not None:
+            if not isinstance(curve_tiers, Mapping):
+                raise TypeError(
+                    "curve tiers require a bounds-to-family mapping"
+                )
+            for (b1, b2), family in curve_tiers.items():
+                wide = (b1, b2) in geometry
+                maximum = WIDE_MAX_B2 if wide else MAX_B2
+                integer(b1, "curve tier B1", 2, maximum)
+                integer(b2, "curve tier B2", b1, maximum)
+                if family not in F2_CURVES:
+                    raise ValueError("unsupported F2 curve tier family")
+                if (self.polynomial_workers if wide else self.workers) != 1:
+                    raise ValueError(
+                        "F2 curve tiers require a scalar ECM owner"
+                    )
+                curves[b1, b2] = family
+        self.curve_tiers = tuple(sorted(curves.items()))
         self.identity = self._identity()
         self.lock = threading.Lock()
 
     @property
     def _version(self):
+        if self.curve_tiers:
+            return F2_VERSION
         if self.polynomial_extension != "linear":
             return EXTENSION_VERSION
         if self.stage_one != "prime-powers":
@@ -144,6 +170,8 @@ class ReferenceECMExecutor:
             identity.append(self.stage_one)
         if self.polynomial_extension != "linear":
             identity.append(self.polynomial_extension)
+        if self.curve_tiers:
+            identity.append(self.curve_tiers)
         return digest(identity)
 
     def run(self, n, *, config, budget, lineage="root", checkpoint=None):
@@ -159,11 +187,16 @@ class ReferenceECMExecutor:
                 "reference ECM requires an odd 3..1024-bit modulus"
             )
         polynomial = dict(self.polynomial_tiers)
+        curves = dict(self.curve_tiers)
         for b1, b2, quota in config.ecm_tiers:
             if not quota:
                 continue
             if quota > MAX_CURVES:
                 raise ValueError("reference ECM tier exceeds its curve limit")
+            if (b1, b2) in curves and (
+                n.bit_length() > F2_MAX_BITS or quota > F2_MAX_CURVES
+            ):
+                raise ValueError("F2 tier exceeds its modulus or curve limit")
             if (b1, b2) in polynomial:
                 if n.bit_length() > WIDE_MAX_BITS:
                     raise ValueError("polynomial ECM modulus exceeds 512 bits")
@@ -204,12 +237,14 @@ class ReferenceECMExecutor:
         ):
             raise ValueError("invalid reference ECM portfolio progress")
         if self._version != VERSION:
+            families = ("paired", "polynomial")
+            if self.curve_tiers:
+                families += ("f2-paired", "f2-polynomial")
             if (
                 payload.get("executor") != self.identity
                 or not isinstance(build, dict)
                 or any(
-                    name not in ("paired", "polynomial")
-                    or not isinstance(value, str)
+                    name not in families or not isinstance(value, str)
                     for name, value in build.items()
                 )
             ):
@@ -229,6 +264,7 @@ class ReferenceECMExecutor:
         factor, reason, saved = None, "curves_exhausted", {}
         handoff = False
         tier_options = dict(self.polynomial_options)
+        curves = dict(self.curve_tiers)
         # Reuse the ordered portfolio assignments for every continuation
         # geometry. A tier owns its native buffers only until it settles.
         for tier, (b1, b2, quota) in enumerate(manifest.tiers):
@@ -256,6 +292,11 @@ class ReferenceECMExecutor:
             elif (b1, b2) in paired:
                 settings["paired_wheel"] = paired[b1, b2]
                 decision["paired_wheel"] = settings["paired_wheel"]
+            if (b1, b2) in curves:
+                settings["curve_family"] = decision["curve_family"] = curves[
+                    b1, b2
+                ]
+                family = "f2-" + family
             first, offset = offset, offset + quota
             if tier < start_tier:
                 decision.update(completed=quota, progress="saved")
@@ -317,6 +358,11 @@ class ReferenceECMExecutor:
                     discarded_polynomial_work += (
                         owner.discarded_polynomial_work
                     )
+                    if (
+                        family.startswith("f2-")
+                        and owner.source_progress is not None
+                    ):
+                        decision["curve_source"] = owner.source_progress
             search = None
 
         execution = dict(
@@ -337,9 +383,11 @@ class ReferenceECMExecutor:
         if self.stage_one != "prime-powers":
             execution["stage_one"] = self.stage_one
         if polynomial:
-            if "polynomial" in builds:
+            if "polynomial" in builds or "f2-polynomial" in builds:
                 threaded = self.polynomial_workers > 1
-                if "paired" in builds and threaded != (self.workers > 1):
+                if (
+                    "paired" in builds or "f2-paired" in builds
+                ) and threaded != (self.workers > 1):
                     execution["topology"] = "mixed"
                 else:
                     execution["topology"] = "threads" if threaded else "scalar"
@@ -354,6 +402,12 @@ class ReferenceECMExecutor:
                 if "polynomial" in builds
                 else None
             )
+        if self.curve_tiers:
+            execution["f2_builds"] = {
+                name: build
+                for name, build in builds.items()
+                if name.startswith("f2-")
+            }
         stats = {"ecm_execution": execution}
         if handoff:
             stats["pretest_handoff"] = True

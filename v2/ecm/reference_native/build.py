@@ -57,20 +57,46 @@ F3_NAMES = (
     "simd.c",
     "trees.c",
 )
+F2_SOURCE = SOURCE.parent / "native"
+F2_UNITS = ("packet.c", "team.c", "openmp.c")
+# packet.c includes the private F2 implementation in the opt-in build.
+F2_NAMES = (
+    *F2_UNITS,
+    "packet.h",
+    "curve.c",
+    "f2.h",
+    "f2.c",
+    "f2_auxiliary.c",
+    "f2_checks.c",
+    "f2_construction.c",
+    "f2_continuation.c",
+    "f2_differential.c",
+    "f2_kummer.c",
+    "f2_models.c",
+    "f2_pairs.c",
+    "f2_recovery.c",
+    "f2_scheduled.c",
+    "f2_sequence.c",
+)
 
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build_directory(*, polynomial=False, arm64_prac=False):
-    if not arm64_prac:
-        return WIDE_BUILD if polynomial else BUILD
-    directory = BUILD / "prac-arm64"
+def build_directory(*, polynomial=False, arm64_prac=False, f2_curves=False):
+    directory = BUILD / "prac-arm64" if arm64_prac else BUILD
+    if f2_curves:
+        directory /= "f2-curves"
     return directory / "polynomial" if polynomial else directory
 
 
-def source_hashes(*, polynomial=False, arm64_prac=False):
+def library_name(*, polynomial=False, f2_curves=False):
+    base = WIDE_LIBRARY if polynomial else LIBRARY
+    return base.replace(".dylib", "_f2.dylib") if f2_curves else base
+
+
+def source_hashes(*, polynomial=False, arm64_prac=False, f2_curves=False):
     hashes = {name: sha(SOURCE / name) for name in (*C_SOURCES, *HEADERS)}
     if polynomial:
         hashes["wide.c"] = sha(SOURCE / "wide.c")
@@ -80,6 +106,14 @@ def source_hashes(*, polynomial=False, arm64_prac=False):
         )
     if arm64_prac:
         hashes[ARM64_PRAC_SOURCE] = sha(SOURCE / ARM64_PRAC_SOURCE)
+    if f2_curves:
+        hashes.update(
+            (name, sha(SOURCE / name))
+            for name in ("f2_source.h", "f2_source.c")
+        )
+        hashes.update(
+            (f"native/{name}", sha(F2_SOURCE / name)) for name in F2_NAMES
+        )
     return hashes
 
 
@@ -88,6 +122,7 @@ def main():
     parser.add_argument("--cc", default="/usr/bin/clang")
     parser.add_argument("--gmp-prefix", required=True, type=Path)
     parser.add_argument("--polynomial", action="store_true")
+    parser.add_argument("--f2-curves", action="store_true")
     parser.add_argument("--prac-arm64", dest="arm64_prac", action="store_true")
     args = parser.parse_args()
     if args.arm64_prac and (
@@ -101,9 +136,15 @@ def main():
     if not header.is_file() or not gmp.is_file():
         parser.error("the specified GMP headers and dylib are required")
 
-    options = dict(polynomial=args.polynomial, arm64_prac=args.arm64_prac)
+    options = dict(
+        polynomial=args.polynomial,
+        arm64_prac=args.arm64_prac,
+        f2_curves=args.f2_curves,
+    )
     build = build_directory(**options)
-    library_name = WIDE_LIBRARY if args.polynomial else LIBRARY
+    filename = library_name(
+        polynomial=args.polynomial, f2_curves=args.f2_curves
+    )
     build.mkdir(parents=True, exist_ok=True)
     sources = source_hashes(**options)
     compiled = [SOURCE / name for name in C_SOURCES]
@@ -111,6 +152,10 @@ def main():
     if args.arm64_prac:
         flags.append("-DREF_ARM64_PRAC")
         compiled.append(SOURCE / ARM64_PRAC_SOURCE)
+    if args.f2_curves:
+        flags.extend(["-DB4_F2", "-I" + str(F2_SOURCE)])
+        compiled.append(SOURCE / "f2_source.c")
+        compiled.extend(F2_SOURCE / name for name in F2_UNITS)
     if args.polynomial:
         identifier = hashlib.sha256(
             json.dumps(sources, sort_keys=True).encode()
@@ -125,7 +170,7 @@ def main():
 
     with TemporaryDirectory(dir=build) as directory:
         temporary = Path(directory)
-        library = temporary / library_name
+        library = temporary / filename
         command = [
             args.cc,
             "-std=c11",
@@ -135,7 +180,7 @@ def main():
             "-Werror",
             "-dynamiclib",
             "-pthread",
-            "-Wl,-install_name,@rpath/" + library_name,
+            "-Wl,-install_name,@rpath/" + filename,
             "-I" + str(header.parent),
             *flags,
             *map(str, compiled),
@@ -161,13 +206,15 @@ def main():
                 ["/usr/bin/otool", "-L", library], text=True
             ),
         }
+        if args.f2_curves:
+            manifest["f2_curves"] = True
         if source_hashes(**options) != sources:
             raise RuntimeError("native source changed during the build")
         receipt = temporary / "manifest.json"
         receipt.write_text(json.dumps(manifest, indent=2) + "\n")
-        library.replace(build / library_name)
+        library.replace(build / filename)
         receipt.replace(build / receipt.name)
-    print(build / library_name)
+    print(build / filename)
 
 
 if __name__ == "__main__":

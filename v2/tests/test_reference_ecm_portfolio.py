@@ -4,7 +4,7 @@ import unittest
 from dataclasses import replace
 from unittest.mock import patch
 
-from v2.ecm.reference_native.build import BUILD, WIDE_BUILD
+from v2.ecm.reference_native.build import BUILD, WIDE_BUILD, build_directory
 from v2.ecm.reference_native.executor import ReferenceECMExecutor
 from v2.ecm.reference_native.owner import NativeECM
 from v2.execution.allocation import (
@@ -43,6 +43,42 @@ class ReferencePortfolioAdmissionTests(unittest.TestCase):
             )
         self.assertEqual(run.result.reconstruct(), 97)
         self.assertTrue(run.result.complete)
+
+    def test_explicit_f2_tier_rejects_workers_and_binds_family(self):
+        settings = dict(curve_tiers={(11, 47): "suyama11-quotient"})
+        with self.assertRaisesRegex(ValueError, "scalar"):
+            ReferenceECMExecutor(workers=2, **settings)
+        chosen = ReferenceECMExecutor(**settings)
+        other = ReferenceECMExecutor(curve_tiers={(11, 47): "cd"})
+        self.assertNotEqual(chosen.identity, other.identity)
+        self.assertNotEqual(chosen.identity, ReferenceECMExecutor().identity)
+
+
+@unittest.skipUnless(
+    (build_directory(f2_curves=True) / "manifest.json").is_file(),
+    "native ECM with F2 curves",
+)
+class NativeF2SourcePortfolioTests(unittest.TestCase):
+    def test_proper_setup_factor_routes_through_ecm_receipt(self):
+        n = 7 * 1_000_003
+        executor = ReferenceECMExecutor(
+            seed=9, curve_tiers={(11, 47): "suyama11-quotient"}
+        )
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            run = factorize_bounded(
+                n, config=CONFIG, budget=budget, ecm_executor=executor
+            )
+
+        self.assertEqual(run.result.reconstruct(), n)
+        self.assertTrue(run.result.complete)
+        (job,) = run.ecm_execution["jobs"]
+        first, other = job["tier_decisions"]
+        self.assertEqual(first["curve_family"], "suyama11-quotient")
+        self.assertEqual(first["completed"], 1)
+        self.assertEqual(first["progress"], "factor")
+        self.assertEqual(first["curve_source"]["replay_actions"], 0)
+        self.assertEqual(other["progress"], "not-reached")
+        self.assertIn("f2-paired", job["f2_builds"])
 
 
 @unittest.skipUnless((BUILD / "manifest.json").is_file(), "native ECM build")

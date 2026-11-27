@@ -1082,8 +1082,34 @@ with the Python handoff and 0.905 s with the native source. Both enter
 native SIQS with the same seed. The 80-digit Suyama-11 case takes 0.229 s
 and 0.220 s and finds its split at stage two of the third wide curve in
 both arms. These single pairs establish whole-call feasibility. The
-native F2 source is a probe using the committed C interface. Population
-effectiveness and explicit portfolio integration need further evidence.
+native F2 source used by these comparisons was the earlier probe.
+
+### Packaged F2 tiers against GMP-ECM
+
+The explicit `curve_tiers` path completes both prior handoff inputs on
+all five arms. Each arm gets a prefix of six attempts at (200, 7,700)
+and up to 24 attempts at (80,000, 13 million). The 60-digit row uses
+the same native SIQS seed and recipe in all arms. The GMP-ECM 7.0.7
+reference uses Suyama parameters and automatic stage-two geometry.
+The three F2 arms use their own chart sequences. Each cell is one
+complete Factor call. Times are wall seconds.
+
+| Wide-tier recipe | Balanced 60 digits | 80 digits, p20 ≡ 1 mod 3 | 80-digit split |
+| --- | ---: | ---: | --- |
+| GMP-ECM | 1.331 | 7.341 | Native SIQS |
+| B4c Suyama | 0.908 | 6.800 | Native SIQS |
+| B4c Suyama-11 quotient | 1.232 | 0.250 | Wide curve 3 |
+| B4c GKL4 quotient | 0.912 | 6.637 | Native SIQS |
+| B4c Cd | 0.913 | 0.210 | Wide curve 2 |
+
+All 60-digit searches exhaust their ECM quota. Aggregate CPU there is
+2.043 s for GMP-ECM and 1.617–1.667 s across the B4c arms, so the
+larger Suyama-11 wall value has little corresponding CPU increase.
+At 80 digits the large differences follow from early factors avoiding
+SIQS. These results establish packaging and handoff feasibility on the
+two exposed inputs. They leave family effectiveness on independent
+populations open. The runner used 28.540 s summed child wall time,
+166.323 s aggregate child CPU, and 293,994,496 B peak child RSS.
 
 ## B4c F3 option and radix-four screens
 

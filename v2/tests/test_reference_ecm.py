@@ -12,6 +12,11 @@ from v2.ecm.core import scalar_multiply, setup_curve
 from v2.ecm.reference_native.build import BUILD, WIDE_BUILD, build_directory
 from v2.ecm.reference_native.executor import ReferenceECMExecutor
 from v2.ecm.reference_native.owner import WIDE_CODECS, NativeECM
+from v2.execution.allocation import (
+    ECMAllocation,
+    HandoffRequiredError,
+    PretestBudget,
+)
 from v2.execution.budget import Budget, BudgetExhaustedError
 
 FIXTURES = (
@@ -19,6 +24,109 @@ FIXTURES = (
     / "benchmarks/inputs/controls/b4a_native_correctness_v1.json"
 )
 MISSED_MODULUS = 440054034826859056921224347106145832973598799449799064289819
+
+
+@unittest.skipUnless(
+    (build_directory(f2_curves=True) / "manifest.json").is_file(),
+    "native ECM with F2 curves",
+)
+class NativeF2SourceTests(unittest.TestCase):
+    def test_replayed_prefix_retains_a_cross_prefix_duplicate(self):
+        # The two distinct Cd parameters reduce to the same value modulo 101.
+        # A suffix-only source would miss the earlier duplicate.
+        with (
+            Budget(seconds=5, cpu_seconds=5) as budget,
+            NativeECM(2, 2, budget, curve_family="cd") as owner,
+        ):
+            code, ffi = owner.lib, owner.ffi
+            for prefix in (0, 1):
+                with self.subTest(prefix=prefix):
+                    source = ffi.new("ref_f2_source **")
+                    self.assertEqual(
+                        code.ref_f2_source_begin(
+                            source,
+                            owner.batch,
+                            owner.plan,
+                            b"\x65",
+                            1,
+                            2,
+                            0,
+                            101,
+                            2,
+                            prefix,
+                        ),
+                        0,
+                    )
+                    try:
+                        progress = ffi.new("ref_progress *")
+                        status = 0
+                        while status == 0:
+                            status = owner.step(owner.batch, 16, 4, progress)
+                        self.assertEqual(status, 1)
+                        self.assertEqual(progress.completed, 2 - prefix)
+                        details = ffi.new("ref_f2_source_progress *")
+                        code.ref_f2_source_read(source[0], details)
+                        self.assertEqual(details.duplicates, 1)
+                        self.assertEqual(
+                            bool(details.replay_actions), bool(prefix)
+                        )
+                    finally:
+                        owner.abandon(owner.batch)
+                        code.ref_f2_source_destroy(source[0])
+
+    def test_interruption_resumes_only_the_unsettled_suffix(self):
+        stream = tuple(range(6, 14))
+        settings = dict(curve_family="gkl4-quotient", stage_one="prac")
+        with (
+            Budget(seconds=5, cpu_seconds=5) as budget,
+            NativeECM(1000, 10000, budget, **settings) as owner,
+        ):
+            n = MISSED_MODULUS
+            clean = owner.run(n, stream, budget)
+            self.assertEqual(owner.source_progress["replay_actions"], 0)
+            step = owner.step
+
+            def stop_after_prefix(batch, actions, millis, progress):
+                status = step(batch, min(actions, 16), millis, progress)
+                if progress.completed == 3:
+                    budget.cancelled = lambda: True
+                return status
+
+            with patch.object(owner, "step", stop_after_prefix):
+                stopped = owner.run(n, stream, budget)
+            self.assertEqual(
+                (stopped.reason, stopped.completed), ("cancelled", 2)
+            )
+        with (
+            Budget(seconds=5, cpu_seconds=5) as budget,
+            NativeECM(1000, 10000, budget, **settings) as owner,
+        ):
+            self.assertEqual(
+                owner.run(n, stream, budget, checkpoint=stopped.checkpoint),
+                clean,
+            )
+            self.assertGreater(owner.source_progress["replay_actions"], 0)
+            self.assertGreater(
+                budget.used, stopped.checkpoint["payload"]["charges"]["work"]
+            )
+
+    def test_setup_respects_outer_action_ceiling(self):
+        with Budget(seconds=5, cpu_seconds=5) as budget:
+            ledger = PretestBudget(
+                budget,
+                ECMAllocation(mode="pretest", pretest_work=7),
+                fallback=True,
+            )
+            with NativeECM(
+                20, 100, ledger, curve_family="suyama11-quotient"
+            ) as owner:
+                with self.assertRaisesRegex(
+                    HandoffRequiredError, "pretest_work"
+                ):
+                    owner.run(MISSED_MODULUS, [11], ledger)
+                self.assertEqual(budget.used, 7)
+                self.assertEqual(owner._settled_prefix, (0, 0))
+                self.assertGreater(owner.source_progress["work"], 0)
 
 
 @unittest.skipUnless((BUILD / "manifest.json").is_file(), "native ECM build")

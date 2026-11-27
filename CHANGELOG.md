@@ -21,6 +21,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   image used by B4c.
 - Let C callers submit checked mapped Montgomery points to the native ECM
   plan, with the same stage-one and stage-two work boundaries.
+- Add explicit scalar Suyama-11 quotient, GKL4 quotient, and Cd tiers with
+  native curve setup and duplicate-history reconstruction on resume.
 - Add an opt-in macOS ARM64 PRAC image with integrated four-, five-,
   and six-limb Montgomery multiplication and squaring for moduli with
   radix headroom.
