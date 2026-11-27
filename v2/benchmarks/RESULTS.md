@@ -407,8 +407,30 @@ On two constructed 60-digit moduli with small factors, a separate
 affine oracle identifies collisions unique to each extension. The
 native resultant recovers 40,177 with degree five and 40,283 with
 degree three. The alternate degree misses each of those cases. These
-fixtures demonstrate different coverage. The isolated option still
-requires independent yield and full-call pricing at practical bounds.
+fixtures demonstrate different coverage.
+
+A fresh complete ECM screen replays the same Suyama and author
+Hessian starts with four native lanes per arm. Each stratum uses
+four independent moduli with both nonzero smaller-factor residues
+modulo three. The 80-digit p20 and p25 panels allow 20 curves at
+80K/13M and 250K/130M respectively. The 100-digit p30 panel allows
+12 at 1M/800M. Both degrees find the same seven splits at the same
+ranks and stages. The table sums elapsed and process CPU within
+the ECM call across both families.
+
+| Stratum | Splits per degree | D3 / D5 wall, s | D3 / D5 CPU, s |
+| --- | ---: | ---: | ---: |
+| 80-digit p20 | 5/8 | 1.485 / 1.841 | 4.619 / 5.076 |
+| 80-digit p25 | 1/8 | 5.400 / 5.596 | 19.585 / 20.054 |
+| 100-digit p30 | 1/8 | 15.022 / 15.263 | 57.242 / 58.401 |
+| Total | 7/24 | 21.907 / 22.700 | 81.446 / 83.531 |
+
+The isolated image passes UBSan and extension-bound cancellation
+and resume. The 48 settled calls give no yield reason to promote
+degree five at these allowances. All 96 thermal queries report no
+warning. Controller cost is 55.906 wall and 174.731 child CPU
+seconds, with peak child RSS 153,747,456 B. See
+`f3-dickson-fifth-curves-r1`.
 
 The first two oracle attempts stop on the shallow block exceeding the
 baby-tree degree and on a missing state export before reading the
@@ -817,10 +839,11 @@ with all 18 factorizations checked.
 Here p20, p25 and p30 describe the decimal width of the smaller
 factor. The modulus width governs arithmetic cost. Each broad
 enriched panel includes both nonzero smaller-factor residues modulo
-three. The matrix contains 15 size strata with varying evidence depth.
-Each broad panel measures candidate recipes. Family-wide bounds tuning,
-same-curve representation comparisons and independent confirmation are
-separate milestones. Factors below p20 or above p30, balanced inputs
+three. All 15 size strata have measured candidates. Evidence depth varies by
+cell. A complete portfolio measures through native SIQS where eligible,
+including ECM misses and charged unresolved cofactors where applicable.
+Family-specific bounds races and fresh complete-call confirmation
+remain open for many recipes. Factors below p20 or above p30, balanced inputs
 other than the 60-digit p30 panel, and off-size descendants have only
 separate evidence. The family matrix does not extend its ranking to them.
 
@@ -973,6 +996,33 @@ catalogue and 20 EECM points provide different starts on shared
 models. This file-level census covers the releases. The paper
 describes which models the full parameterized family generates.
 [JKL-ECM paper](https://doi.org/10.1112/S1461157016000231)
+
+### Rational Montgomery 2-by-8 catalogue
+
+The local census independently generates rational Montgomery
+models using signed primitive Pythagorean triples and multiples on
+Montgomery's auxiliary curve. It checks the order-eight generator
+and independent involution by rational group arithmetic, and
+certifies each starting point as nontorsion by good reduction.
+[Montgomery dissertation, section 6.2](https://cr.yp.to/bib/1992/montgomery.pdf)
+
+The 27 distinct j-invariants contain 32 checked x-coordinates.
+Eleven models have a numerator and denominator for a24 that fit
+in 64 bits. Eleven models overlap the union of the released JKL
+Edwards and EECM catalogues. Sixteen models are absent from those
+releases, including one with a 59-bit a24 ratio. The CADO fixed
+Montgomery16 model appears in both releases. The matching models
+share a j-invariant. Starting-point identity remains separate.
+
+The retained `9d0fc474` polynomial image runs each model's smallest
+checked x-coordinate on one balanced composite per 60-, 80-, and
+100-digit width at B1=210 and B2=4,500. Affine arithmetic over each
+prime factor agrees with all 81 stage-one projections and
+shallow continuation misses. A separate synthetic modulus gives
+the predicted stage-two split of 1,000,003 with the 59-bit-ratio
+model. These tests establish admission. Useful yield and full-call
+cost at practical allowances remain open. See
+`montgomery16-census-r3`.
 
 ### CPU-priced 80-digit p25 family screen
 

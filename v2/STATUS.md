@@ -42,8 +42,9 @@ An explicit Dickson cubic continuation uses native affine
 finite differences and
 [shares point doubles within each seed](benchmarks/RESULTS.md#shared-affine-doubles-in-dickson-seed-setup).
 An [isolated degree-five extension](benchmarks/RESULTS.md#isolated-dickson-degree-five-continuation)
-passes affine and remainder checks and shows distinct synthetic coverage
-at higher stage-two cost.
+passes affine and remainder checks and shows distinct synthetic coverage.
+A fresh 48-call ECM screen finds the same seven splits at higher aggregate
+CPU for degree five.
 The explicit ARM64 image also uses integrated products for eligible
 [affine Dickson root arithmetic](benchmarks/RESULTS.md#integrated-arm64-products-for-affine-dickson-roots).
 Explicit short-image routing covers fresh 46–49-digit
@@ -99,7 +100,13 @@ The pthread option shares one ordered source across all lanes.
 The ordinary stage-one export also reaches the
 [standalone native F3 owner](ecm/polynomial_native/README.md#standalone-continuation).
 The [family coverage matrix](benchmarks/RESULTS.md#family-and-representation-coverage)
-tracks work by both modulus and smaller-factor width.
+tracks 15 size strata by modulus and smaller-factor width. Broad screens
+cover all cells. Several still need matched representations or fresh
+complete-call confirmation.
+The [rational Montgomery 2-by-8 census](benchmarks/RESULTS.md#rational-montgomery-2-by-8-catalogue)
+identifies 16 curves outside the released Edwards catalogues and
+checks their native admission along with overlapping models at all three
+anchor widths.
 The [independent Hessian chart check](benchmarks/RESULTS.md#independently-generated-jkl-hessian-charts)
 verifies 27 rational starts through both native stages on all three anchor widths.
 Fresh 80-digit complete calls favor the independent catalogue for p20
