@@ -67,7 +67,7 @@ struct f3_context {
     f3_buffer buffers[24];
     size_t buffers_used;
     f3_poly output, roots, h, inverse;
-    f3_poly point, a24, giant_cursor;
+    f3_poly point, curve_coefficients, giant_cursor;
     f3_cache *cache;
     struct f3_rns *rns;
     f3_rns_tables *rns_tables;

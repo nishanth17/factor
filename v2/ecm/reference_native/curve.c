@@ -25,6 +25,11 @@ static void complete(ref_batch *c, bool factor, unsigned stage)
     }
     if (c->status == REF_ECM_MORE) {
         c->phase = c->source ? REF_SETUP_SOURCE : REF_SETUP;
+#ifdef REF_WITH_POLYNOMIAL
+        if (c->translated_source) {
+            c->phase = REF_SETUP_SOURCE;
+        }
+#endif
     }
 }
 
@@ -90,6 +95,38 @@ static void setup_mapped(ref_batch *c)
     }
 }
 
+#ifdef REF_WITH_POLYNOMIAL
+static void setup_translated(ref_batch *c, mpz_srcptr x, mpz_srcptr z,
+                             mpz_srcptr alpha, mpz_srcptr beta)
+{
+    if (!ref_mapped_valid(c->n, x, z, alpha) || mpz_sgn(beta) < 0 ||
+        mpz_cmp(beta, c->n) >= 0 || !ref_encode(&c->point.x, x, &c->mod) ||
+        !ref_encode(&c->point.z, z, &c->mod) ||
+        !ref_encode(&c->translated.alpha, alpha, &c->mod) ||
+        !ref_encode(&c->translated.beta, beta, &c->mod)) {
+        c->status = REF_ECM_ERROR;
+        return;
+    }
+
+    /* Discriminant factors beta and alpha²-4*beta must be checked
+     * separately to recover a proper factor even when another guard is zero. */
+    ref_residue delta, four_beta;
+    ref_square(&delta, &c->translated.alpha, &c->mod);
+    ref_add(&four_beta, &c->translated.beta, &c->translated.beta, &c->mod);
+    ref_add(&four_beta, &four_beta, &four_beta, &c->mod);
+    ref_sub(&delta, &delta, &four_beta, &c->mod);
+    if (encoded_guard(c, &c->point.z) || encoded_guard(c, &c->point.x) ||
+        encoded_guard(c, &c->translated.beta) || encoded_guard(c, &delta)) {
+        return;
+    }
+    if (c->saturated) {
+        complete(c, false, 0);
+    } else {
+        start_one(c);
+    }
+}
+#endif
+
 static void setup_source(ref_batch *c)
 {
     mpz_ptr x = c->scratch[0], z = c->scratch[1], a24 = c->scratch[2];
@@ -100,10 +137,27 @@ static void setup_source(ref_batch *c)
     mpz_set_ui(c->factor, 0);
 
     size_t index = c->source_offset + c->progress.completed;
-    switch (c->source(c->source_data, index, x, z, a24, c->factor)) {
+    ref_source_status status;
+#ifdef REF_WITH_POLYNOMIAL
+    mpz_ptr beta = c->scratch[3];
+    if (c->translated_source) {
+        mpz_set_ui(beta, 0);
+        status = c->translated_source(c->source_data, index, x, z, a24, beta, c->factor);
+    } else
+#endif
+    {
+        status = c->source(c->source_data, index, x, z, a24, c->factor);
+    }
+    switch (status) {
         case REF_SOURCE_PENDING:
             break;
         case REF_SOURCE_CURVE:
+#ifdef REF_WITH_POLYNOMIAL
+            if (c->translated_source) {
+                setup_translated(c, x, z, a24, beta);
+                break;
+            }
+#endif
             if (ref_mapped_valid(c->n, x, z, a24) &&
                 ref_mapped_encode(c, x, z, a24)) {
                 setup_mapped(c);
@@ -311,6 +365,29 @@ static void advance_one(ref_batch *c)
     }
 }
 
+static bool run_prac(ref_batch *c, uint32_t first, size_t count)
+{
+#ifdef REF_WITH_POLYNOMIAL
+    if (c->translated_source) {
+        return ref_translated_prac_packed(&c->point, &c->point, c->plan->chains,
+                                            first, count, &c->translated, &c->mod);
+    }
+#endif
+    return ref_prac_multiply_packed(&c->point, &c->point, c->plan->chains,
+                                     first, count, &c->a24, &c->mod);
+}
+
+static void multiply_one(ref_batch *c, uint32_t scalar)
+{
+#ifdef REF_WITH_POLYNOMIAL
+    if (c->translated_source) {
+        ref_translated_multiply(&c->point, &c->point, scalar, &c->translated, &c->mod);
+        return;
+    }
+#endif
+    ref_multiply(&c->point, &c->point, scalar, &c->a24, &c->mod);
+}
+
 static void stage_one(ref_batch *c)
 {
     if (c->position == c->plan->one_count) {
@@ -327,9 +404,7 @@ static void stage_one(ref_batch *c)
     if (c->plan->chain_offsets) {
         uint32_t first = c->plan->chain_offsets[c->position];
         count = c->plan->chain_offsets[c->position + 1] - first;
-        if (count && !ref_prac_multiply_packed(&c->point, &c->point,
-                                               c->plan->chains, first, count,
-                                               &c->a24, &c->mod)) {
+        if (count && !run_prac(c, first, count)) {
             /* The failed program leaves the original point live. Charge
              * the ladder replay as a separate cancellable action. */
             c->phase = REF_ONE_LADDER_RETRY;
@@ -338,7 +413,7 @@ static void stage_one(ref_batch *c)
     }
     if (!count) {
         uint32_t power = c->plan->one[c->position].power;
-        ref_multiply(&c->point, &c->point, power, &c->a24, &c->mod);
+        multiply_one(c, power);
     }
     advance_one(c);
 }
@@ -346,7 +421,7 @@ static void stage_one(ref_batch *c)
 static void retry_one(ref_batch *c)
 {
     uint32_t power = c->plan->one[c->position].power;
-    ref_multiply(&c->point, &c->point, power, &c->a24, &c->mod);
+    multiply_one(c, power);
     c->phase = REF_ONE;
     advance_one(c);
 }
@@ -381,7 +456,7 @@ static void stage_one_batch(ref_batch *c)
 static void recover_one(ref_batch *c)
 {
     const ref_prime_power *power = &c->plan->one[c->position];
-    ref_multiply(&c->point, &c->point, power->prime, &c->a24, &c->mod);
+    multiply_one(c, power->prime);
 
     int result = divisor(c, &c->point.z);
     if (result > 0) {

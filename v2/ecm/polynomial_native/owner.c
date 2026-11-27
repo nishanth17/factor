@@ -253,7 +253,7 @@ void f3_destroy(f3_context *c)
     free(c->scratch.slots);
     for (i = 0; i < 24; i++) free(c->buffers[i].data);
     f3_clear(&c->output); f3_clear(&c->roots); f3_clear(&c->h);
-    f3_clear(&c->inverse); f3_clear(&c->point); f3_clear(&c->a24);
+    f3_clear(&c->inverse); f3_clear(&c->point); f3_clear(&c->curve_coefficients);
     f3_clear(&c->giant_cursor);
     free(c->babies);
     mpz_clear(c->n); mpz_clear(c->factor); mpz_clear(c->coefficient_square);

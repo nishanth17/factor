@@ -56,7 +56,7 @@ static int point_double(f3_context *c, f3_poly *out, const f3_poly *p)
     mpz_mul(t->v[1], t->v[1], t->v[1]); mpz_mod(t->v[1], t->v[1], c->n);
     mpz_sub(t->v[2], t->v[0], t->v[1]);
     mpz_mul(t->v[3], t->v[0], t->v[1]);
-    mpz_mul(t->v[4], t->v[2], c->a24.v[0]);
+    mpz_mul(t->v[4], t->v[2], c->curve_coefficients.v[0]);
     mpz_add(t->v[4], t->v[4], t->v[1]); mpz_mod(t->v[4], t->v[4], c->n);
     mpz_mul(t->v[4], t->v[4], t->v[2]);
     if (f3_resize(c, out, 2)) goto done;

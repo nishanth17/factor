@@ -1065,7 +1065,19 @@ static void test_dickson_continuation(void)
     assert(f3_advance(context, 1, 1) == F3_FACTOR);
     assert(context->event == 20 && mpz_cmp_ui(context->factor, 2111) == 0);
 
-    /* Rebinding the same context uses the newly selected extension. */
+    /* The coordinate scale x' = 3*x maps A to 3*A and beta to 9. */
+    unsigned char scaled_x[sizeof(n)] = {0}, alpha[sizeof(n)] = {0};
+    unsigned char beta[sizeof(n)] = {0};
+    scaled_x[sizeof(n) - 1] = 9;
+    alpha[sizeof(n) - 2] = 1;
+    alpha[sizeof(n) - 1] = 242;
+    beta[sizeof(n) - 1] = 9;
+    assert(f3_begin_translated_cubic(context, scaled_x, z, alpha, beta,
+                                     210, 500, 210, 24) == F3_OK);
+    assert(f3_advance(context, 1, 1) == F3_FACTOR);
+    assert(context->event == 20 && mpz_cmp_ui(context->factor, 2111) == 0);
+
+    /* The retained context switches from two coefficients back to a24. */
     assert(f3_begin(context, x, z, a24, 210, 500, 210, 24) == F3_OK);
     assert(f3_advance(context, 1, 1) == F3_COMPLETE);
     z[sizeof(n) - 1] = 0;
@@ -1078,6 +1090,106 @@ static void test_dickson_continuation(void)
     assert(f3_advance(context, 1, 1) == F3_FACTOR);
     assert(context->event == 30 && mpz_cmp_ui(context->factor, 2111) == 0);
     f3_destroy(context);
+}
+
+typedef struct {
+    unsigned calls;
+    unsigned long alpha, beta;
+    bool pending;
+} translated_fixture;
+
+static ref_source_status translated_curve(void *opaque, size_t index,
+    mpz_ptr x, mpz_ptr z, mpz_ptr alpha, mpz_ptr beta, mpz_ptr factor)
+{
+    (void)factor;
+    translated_fixture *fixture = opaque;
+    ++fixture->calls;
+    if (fixture->pending && fixture->calls == 1) {
+        assert(index == 0);
+        return REF_SOURCE_PENDING;
+    }
+    assert(index == fixture->calls - 1 - fixture->pending);
+    mpz_set_ui(x, 12);
+    mpz_set_ui(z, 3);
+    mpz_set_ui(alpha, fixture->alpha);
+    mpz_set_ui(beta, fixture->beta);
+    return REF_SOURCE_CURVE;
+}
+
+static void test_translated_source(void)
+{
+    ref_batch *batch = ref_batch_create_capacity(2);
+    ref_plan *paired = ref_plan_create(11, 47);
+    ref_plan *ladder = ref_plan_create_dickson3(210, 500, 210, 24, 0, 0);
+    ref_plan *prac = ref_plan_create_dickson3(210, 500, 210, 24, 0, 1);
+    assert(batch && paired && ladder && prac);
+    mpz_t n, x, z, alpha, beta;
+    mpz_inits(n, x, z, alpha, beta, NULL);
+    mpz_set_ui(n, 1000033);
+    const ref_plan *plans[] = {ladder, prac};
+    ref_progress progress;
+    translated_fixture fixture = {.alpha = 7, .beta = 1000033 - 35, .pending = true};
+    assert(ref_batch_begin_translated_source(batch, paired, n, translated_curve,
+                                              &fixture, 1) != 0);
+    assert(ref_batch_begin_translated_source(batch, prac, n, translated_curve,
+                                              &fixture, 1) == 0);
+    assert(ref_batch_step(batch, 1, 5, &progress) == REF_ECM_MORE);
+    ref_batch_cancel(batch);
+    assert(ref_batch_step(batch, 1, 5, &progress) == REF_ECM_CANCELLED);
+    assert(progress.completed == 0 && progress.actions == 1 && fixture.calls == 1);
+
+    for (size_t plan = 0; plan < sizeof(plans) / sizeof(*plans); ++plan) {
+        fixture.calls = 0;
+        assert(ref_batch_begin_translated_source(batch, plans[plan], n,
+                                                  translated_curve, &fixture, 2) == 0);
+        assert(ref_batch_step(batch, 1, 5, &progress) == REF_ECM_MORE);
+        assert(progress.completed == 0 && fixture.calls == 1);
+        for (unsigned i = 0; !batch->two_ready && i < 200; ++i) {
+            assert(ref_batch_step(batch, 1, 5, &progress) == REF_ECM_MORE);
+        }
+        assert(ref_batch_stage_one(batch, x, z, alpha) != 0);
+        assert(ref_batch_translated_stage_one(batch, x, x, alpha, beta) != 0);
+        assert(ref_batch_translated_stage_one(batch, x, z, alpha, beta) == 0);
+        assert(mpz_cmp_ui(alpha, fixture.alpha) == 0 && mpz_cmp_ui(beta, fixture.beta) == 0);
+
+        /* Affine tangent/chord multiplication of (4,6) by lcm(1..210)
+         * on y²=x(x²+7*x-35) gives x=55404 modulo 1000033. */
+        assert(mpz_invert(z, z, n));
+        mpz_mul(x, x, z);
+        mpz_mod(x, x, n);
+        assert(mpz_cmp_ui(x, 55404) == 0);
+        ref_status status = REF_ECM_MORE;
+        for (unsigned i = 0; status == REF_ECM_MORE && i < 200; ++i) {
+            status = ref_batch_step(batch, 32, 5, &progress);
+        }
+        assert(status == REF_ECM_MISS && progress.completed == 2 && fixture.calls == 3);
+        assert(ref_batch_wide_work(batch) > 0);
+    }
+
+    mpz_set_ui(n, 35);
+    fixture = (translated_fixture){.alpha = 5, .beta = 0};
+    assert(ref_batch_begin_translated_source(batch, prac, n, translated_curve,
+                                              &fixture, 1) == 0);
+    assert(ref_batch_step(batch, 1, 5, &progress) == REF_ECM_FACTOR);
+    assert(progress.completed == 1 && progress.actions == 1 && progress.factor_stage == 0);
+    assert(ref_batch_factor(batch, x) == 0 && mpz_cmp_ui(x, 5) == 0);
+
+    fixture = (translated_fixture){.alpha = 7, .beta = 35};
+    assert(ref_batch_begin_translated_source(batch, prac, n, translated_curve,
+                                              &fixture, 1) == 0);
+    assert(ref_batch_step(batch, 1, 5, &progress) == REF_ECM_ERROR);
+    assert(progress.completed == 0 && progress.actions == 1);
+
+    const uint64_t sigma = 7;
+    mpz_set_ui(n, 137 * 1009);
+    assert(ref_batch_begin(batch, paired, n, &sigma, 1) == 0);
+    assert(ref_batch_step(batch, 32, 5, &progress) == REF_ECM_FACTOR);
+    assert(ref_batch_factor(batch, x) == 0 && mpz_cmp_ui(x, 137) == 0 && fixture.calls == 1);
+    ref_batch_destroy(batch);
+    ref_plan_destroy(paired);
+    ref_plan_destroy(ladder);
+    ref_plan_destroy(prac);
+    mpz_clears(n, x, z, alpha, beta, NULL);
 }
 
 static int interrupt_polynomial(void *opaque)
@@ -1184,6 +1296,7 @@ int main(void)
     test_shared_rns_tables();
     test_rebound_wheel_geometry();
     test_dickson_continuation();
+    test_translated_source();
     test_wide_batch();
     test_wide_team_drains_a_polled_stop(false);
     test_wide_team_drains_a_polled_stop(true);

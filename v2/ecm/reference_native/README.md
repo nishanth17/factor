@@ -107,6 +107,23 @@ charges work already incurred by incomplete attempts. For consumers that
 transport the modulus as canonical bytes, `ref_batch_begin_source_bytes`
 imports it once while the curve residues stay in C.
 
+### Translated cubic source
+
+Polynomial images accept a C source of canonical `(X, Z, alpha, beta)`
+residues on `y² = x(x² + alpha*x + beta)`. Bind it with
+`ref_batch_begin_translated_source` and a Dickson degree-three plan.
+The normal and PRAC prime-power schedules share their existing ordered
+recovery logic with this chart. The first paid setup action checks the
+projective coordinates and the two discriminant factors separately.
+`ref_batch_translated_stage_one` exports all four residues at the
+stage-one boundary. F3 lifts the supplied x-coordinate and uses the
+same polynomial and recovery owner for the continuation.
+
+This interface is scalar and uses the same borrowing, cancellation,
+attempt accounting and suffix rules as the Montgomery source. The
+caller supplies the chart and its point provenance. Hessian catalogue
+generation is a separate operation.
+
 ### F2 quotient and Cd tiers
 
 Build a separate image with `--f2-curves`. Combine it with `--polynomial`

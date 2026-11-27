@@ -35,6 +35,10 @@ struct ref_batch {
     struct f3_rns_tables *rns_tables;
     unsigned wide_codec;
     bool wide_custom;
+#ifdef REF_WITH_POLYNOMIAL
+    ref_translated_source translated_source;
+    ref_translated_curve translated;
+#endif
     ref_poll poll;
     void *poll_data;
     ref_curve_source source;

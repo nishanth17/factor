@@ -34,4 +34,11 @@ bool ref_prac_multiply_packed(ref_point *out, const ref_point *point,
                               size_t count, const ref_a24 *a24,
                               const ref_modulus *mod);
 
+#ifdef REF_WITH_POLYNOMIAL
+bool ref_translated_prac_packed(ref_point *out, const ref_point *point,
+                                const unsigned char *programs, size_t first,
+                                size_t count, const ref_translated_curve *curve,
+                                const ref_modulus *mod);
+#endif
+
 #endif

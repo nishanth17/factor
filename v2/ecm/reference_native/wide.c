@@ -66,8 +66,8 @@ static void export_fixed(unsigned char *bytes, size_t width, mpz_srcptr value)
     mpz_export(bytes + width - count, NULL, 1, 1, 1, 0, value);
 }
 
-/* Cross the stage boundary with canonical X, Z and a24. The polynomial
- * owner can reuse buffers for later curves on the same modulus without
+/* Cross the stage boundary with canonical X, Z and curve coefficients.
+ * The polynomial owner reuses buffers on the same modulus without
  * sharing mutable point or transform state across worker lanes. */
 ref_status ref_wide_begin(ref_batch *batch)
 {
@@ -104,12 +104,22 @@ ref_status ref_wide_begin(ref_batch *batch)
     export_fixed(bytes[0], width, temporary);
     ref_decode(temporary, &batch->point.z, &batch->mod);
     export_fixed(bytes[1], width, temporary);
-    ref_decode(temporary, &batch->a24.encoded, &batch->mod);
-    export_fixed(bytes[2], width, temporary);
-
-    int status = f3_begin_extended(batch->wide, bytes[0], bytes[1], bytes[2],
+    int status;
+    if (batch->translated_source) {
+        unsigned char beta[REF_WIDE_INTEGER_BYTES];
+        ref_decode(temporary, &batch->translated.alpha, &batch->mod);
+        export_fixed(bytes[2], width, temporary);
+        ref_decode(temporary, &batch->translated.beta, &batch->mod);
+        export_fixed(beta, width, temporary);
+        status = f3_begin_translated_cubic(batch->wide, bytes[0], bytes[1], bytes[2], beta,
+                                            plan->b1, plan->wide_b2, plan->wheel, plan->block);
+    } else {
+        ref_decode(temporary, &batch->a24.encoded, &batch->mod);
+        export_fixed(bytes[2], width, temporary);
+        status = f3_begin_extended(batch->wide, bytes[0], bytes[1], bytes[2],
                                    plan->b1, plan->wide_b2, plan->wheel, plan->block,
                                    plan->dickson3 ? 3 : 1);
+    }
     if (status == F3_OK) {
         return REF_ECM_MORE;
     }

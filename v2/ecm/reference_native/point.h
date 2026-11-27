@@ -14,6 +14,15 @@ typedef struct {
     mp_limb_t dyadic_numerator;
 } ref_a24;
 
+#ifdef REF_WITH_POLYNOMIAL
+typedef struct {
+    ref_residue alpha, beta;
+} ref_translated_curve;
+
+void ref_translated_multiply(ref_point *out, const ref_point *point, uint32_t scalar,
+                              const ref_translated_curve *curve, const ref_modulus *mod);
+#endif
+
 void ref_double(ref_point *out, const ref_point *p, const ref_a24 *a24,
                 const ref_modulus *mod);
 void ref_difference_add(ref_point *out, const ref_point *p, const ref_point *q,

@@ -109,6 +109,9 @@ static int bind_batch(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
     batch->source = NULL;
     batch->source_data = NULL;
     batch->source_offset = 0;
+#ifdef REF_WITH_POLYNOMIAL
+    batch->translated_source = NULL;
+#endif
     atomic_store(&batch->cancelled, false);
     return 0;
 }
@@ -180,6 +183,22 @@ int ref_batch_begin_source(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
     return 0;
 }
 
+#ifdef REF_WITH_POLYNOMIAL
+int ref_batch_begin_translated_source(ref_batch *batch, const ref_plan *plan,
+    mpz_srcptr n, ref_translated_source source, void *opaque, size_t count)
+{
+    if (!batch || batch->status == REF_ECM_MORE || !plan || !plan->dickson3 ||
+        plan->family != REF_SUYAMA || !n || !source ||
+        !count || count > batch->sigma_capacity || bind_batch(batch, plan, n, count)) {
+        return -1;
+    }
+    batch->translated_source = source;
+    batch->source_data = opaque;
+    batch->phase = REF_SETUP_SOURCE;
+    return 0;
+}
+#endif
+
 void ref_batch_cancel(ref_batch *batch)
 {
     if (batch) {
@@ -195,6 +214,9 @@ void ref_batch_abandon(ref_batch *batch)
         batch->plan = NULL;
         batch->source = NULL;
         batch->source_data = NULL;
+#ifdef REF_WITH_POLYNOMIAL
+        batch->translated_source = NULL;
+#endif
     }
 }
 
@@ -279,8 +301,30 @@ int ref_batch_stage_one(const ref_batch *batch, mpz_ptr x, mpz_ptr z,
         !batch->two_ready) {
         return -1;
     }
+#ifdef REF_WITH_POLYNOMIAL
+    if (batch->translated_source) {
+        return -1;
+    }
+#endif
     ref_decode(x, &batch->point.x, &batch->mod);
     ref_decode(z, &batch->point.z, &batch->mod);
     ref_decode(a24, &batch->a24.encoded, &batch->mod);
     return 0;
 }
+
+#ifdef REF_WITH_POLYNOMIAL
+int ref_batch_translated_stage_one(const ref_batch *batch, mpz_ptr x, mpz_ptr z,
+                                   mpz_ptr alpha, mpz_ptr beta)
+{
+    if (!batch || !batch->translated_source || !batch->two_ready ||
+        !x || !z || !alpha || !beta || x == z || x == alpha ||
+        x == beta || z == alpha || z == beta || alpha == beta) {
+        return -1;
+    }
+    ref_decode(x, &batch->point.x, &batch->mod);
+    ref_decode(z, &batch->point.z, &batch->mod);
+    ref_decode(alpha, &batch->translated.alpha, &batch->mod);
+    ref_decode(beta, &batch->translated.beta, &batch->mod);
+    return 0;
+}
+#endif

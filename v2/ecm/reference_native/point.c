@@ -98,6 +98,101 @@ POINT_INLINE void ladder_step(ref_point *twice, ref_point *total,
                    difference, mod, relaxed);
 }
 
+#ifdef REF_WITH_POLYNOMIAL
+POINT_INLINE void translated_double(ref_point *out, const ref_point *point,
+                                     const ref_translated_curve *curve,
+                                     const ref_modulus *mod)
+{
+    ref_residue xx, xz, beta_zz, alpha_xz, delta;
+    ref_square(&xx, &point->x, mod);
+    ref_square(&beta_zz, &point->z, mod);
+    ref_mul(&xz, &point->x, &point->z, mod);
+    ref_mul(&beta_zz, &beta_zz, &curve->beta, mod);
+    ref_mul(&alpha_xz, &xz, &curve->alpha, mod);
+    ref_sub(&delta, &xx, &beta_zz, mod);
+    ref_add(&alpha_xz, &alpha_xz, &xx, mod);
+    ref_add(&alpha_xz, &alpha_xz, &beta_zz, mod);
+    ref_add(&xz, &xz, &xz, mod);
+    ref_add(&xz, &xz, &xz, mod);
+
+    /* The tangent law gives x(2P) = (x²-beta)² / (4*x*(x²+alpha*x+beta)). */
+    ref_square(&out->x, &delta, mod);
+    ref_mul(&out->z, &xz, &alpha_xz, mod);
+}
+
+POINT_INLINE void translated_add(ref_point *out, const ref_point *p,
+                                  const ref_point *q, const ref_point *difference,
+                                  const ref_translated_curve *curve,
+                                  const ref_modulus *mod)
+{
+    ref_residue xx, zz, xz, zx;
+    ref_mul(&xx, &p->x, &q->x, mod);
+    ref_mul(&zz, &p->z, &q->z, mod);
+    ref_mul(&xz, &p->x, &q->z, mod);
+    ref_mul(&zx, &p->z, &q->x, mod);
+    ref_mul(&zz, &zz, &curve->beta, mod);
+    ref_sub(&xx, &xx, &zz, mod);
+    ref_sub(&xz, &xz, &zx, mod);
+    ref_square(&xx, &xx, mod);
+    ref_square(&xz, &xz, mod);
+
+    /* x(P+Q)x(P-Q) = (x(P)x(Q)-beta)²/(x(P)-x(Q))².
+     * Consume the difference before publishing either coordinate. */
+    ref_mul(&xx, &xx, &difference->z, mod);
+    ref_mul(&out->z, &xz, &difference->x, mod);
+    memcpy(out->x.limb, xx.limb, (size_t)mod->size * sizeof(mp_limb_t));
+}
+#endif
+
+/* Specialize the shared chain and ladder at each entry. The chart and
+ * residue range are constants throughout either interpreter. */
+POINT_INLINE void chain_double(ref_point *out, const ref_point *point,
+                                const void *curve, const ref_modulus *mod,
+                                bool relaxed, bool translated)
+{
+#ifdef REF_WITH_POLYNOMIAL
+    if (translated) {
+        translated_double(out, point, curve, mod);
+        return;
+    }
+#else
+    (void)translated;
+#endif
+    double_point(out, point, curve, mod, relaxed);
+}
+
+POINT_INLINE void chain_add(ref_point *out, const ref_point *p, const ref_point *q,
+                             const ref_point *difference, const void *curve,
+                             const ref_modulus *mod, bool relaxed, bool translated)
+{
+#ifdef REF_WITH_POLYNOMIAL
+    if (translated) {
+        translated_add(out, p, q, difference, curve, mod);
+        return;
+    }
+#else
+    (void)curve;
+    (void)translated;
+#endif
+    difference_add(out, p, q, difference, mod, relaxed);
+}
+
+POINT_INLINE void chain_step(ref_point *twice, ref_point *total,
+                              const ref_point *difference, const void *curve,
+                              const ref_modulus *mod, bool relaxed, bool translated)
+{
+#ifdef REF_WITH_POLYNOMIAL
+    if (translated) {
+        translated_add(total, twice, total, difference, curve, mod);
+        translated_double(twice, twice, curve, mod);
+        return;
+    }
+#else
+    (void)translated;
+#endif
+    ladder_step(twice, total, difference, curve, mod, relaxed);
+}
+
 POINT_INLINE bool usable_difference(const ref_point *point,
                                     const ref_modulus *mod, bool relaxed)
 {
@@ -117,18 +212,18 @@ static void swap_slots(ref_point **first, ref_point **second)
  * because the x-coordinate has the same value for P and -P. */
 POINT_INLINE bool prac_multiply(ref_point *out, const ref_point *point,
                                 const unsigned char *codes, size_t first, size_t count,
-                                const ref_a24 *a24, const ref_modulus *mod,
-                                bool relaxed, bool packed)
+                                const void *curve, const ref_modulus *mod,
+                                bool relaxed, bool packed, bool translated)
 {
     ref_point slots[5];
     ref_point *a = &slots[0], *b = &slots[1], *difference = &slots[2];
     ref_point *temporary = &slots[3], *other = &slots[4];
-    double_point(a, point, a24, mod, relaxed);
+    chain_double(a, point, curve, mod, relaxed, translated);
     point_copy(b, point, mod);
     point_copy(difference, point, mod);
 
     /* The target scalar is d*A+e*B. The other live register is A-B up
-     * to sign, which suffices for the Montgomery x-only formula. */
+     * to sign, which suffices for either x-only formula. */
     for (size_t i = 0; i < count; ++i) {
         unsigned code;
         if (packed) {
@@ -144,7 +239,7 @@ POINT_INLINE bool prac_multiply(ref_point *out, const ref_point *point,
         switch (code & ~REF_PRAC_REVERSE) {
         case REF_PRAC_ADD:
             if (!usable_difference(difference, mod, relaxed)) return false;
-            difference_add(temporary, b, a, difference, mod, relaxed);
+            chain_add(temporary, b, a, difference, curve, mod, relaxed, translated);
             swap_slots(&b, &difference);
             swap_slots(&b, &temporary);
             break;
@@ -153,28 +248,28 @@ POINT_INLINE bool prac_multiply(ref_point *out, const ref_point *point,
                 !usable_difference(a, mod, relaxed) || !usable_difference(b, mod, relaxed)) {
                 return false;
             }
-            difference_add(temporary, a, b, difference, mod, relaxed);
-            difference_add(other, temporary, a, b, mod, relaxed);
-            difference_add(b, b, temporary, a, mod, relaxed);
+            chain_add(temporary, a, b, difference, curve, mod, relaxed, translated);
+            chain_add(other, temporary, a, b, curve, mod, relaxed, translated);
+            chain_add(b, b, temporary, a, curve, mod, relaxed, translated);
             swap_slots(&a, &other);
             break;
         case REF_PRAC_ADD_DOUBLE_A:
             if (!usable_difference(difference, mod, relaxed)) return false;
-            ladder_step(a, b, difference, a24, mod, relaxed);
+            chain_step(a, b, difference, curve, mod, relaxed, translated);
             break;
         case REF_PRAC_DIFF_DOUBLE_A:
             if (!usable_difference(b, mod, relaxed)) return false;
-            ladder_step(a, difference, b, a24, mod, relaxed);
+            chain_step(a, difference, b, curve, mod, relaxed, translated);
             break;
         case REF_PRAC_TRIPLE_A_DIFF:
             if (!usable_difference(a, mod, relaxed) ||
                 !usable_difference(difference, mod, relaxed)) {
                 return false;
             }
-            double_point(temporary, a, a24, mod, relaxed);
-            difference_add(other, a, b, difference, mod, relaxed);
-            difference_add(a, temporary, a, a, mod, relaxed);
-            difference_add(difference, temporary, other, difference, mod, relaxed);
+            chain_double(temporary, a, curve, mod, relaxed, translated);
+            chain_add(other, a, b, difference, curve, mod, relaxed, translated);
+            chain_add(a, temporary, a, a, curve, mod, relaxed, translated);
+            chain_add(difference, temporary, other, difference, curve, mod, relaxed, translated);
             swap_slots(&b, &difference);
             break;
         case REF_PRAC_TRIPLE_A_SUM:
@@ -182,25 +277,25 @@ POINT_INLINE bool prac_multiply(ref_point *out, const ref_point *point,
                 !usable_difference(a, mod, relaxed) || !usable_difference(b, mod, relaxed)) {
                 return false;
             }
-            difference_add(temporary, a, b, difference, mod, relaxed);
-            difference_add(b, temporary, a, b, mod, relaxed);
-            double_point(temporary, a, a24, mod, relaxed);
-            difference_add(a, temporary, a, a, mod, relaxed);
+            chain_add(temporary, a, b, difference, curve, mod, relaxed, translated);
+            chain_add(b, temporary, a, b, curve, mod, relaxed, translated);
+            chain_double(temporary, a, curve, mod, relaxed, translated);
+            chain_add(a, temporary, a, a, curve, mod, relaxed, translated);
             break;
         case REF_PRAC_TRIPLE_A_SWAP:
             if (!usable_difference(difference, mod, relaxed) ||
                 !usable_difference(a, mod, relaxed) || !usable_difference(b, mod, relaxed)) {
                 return false;
             }
-            difference_add(temporary, a, b, difference, mod, relaxed);
-            difference_add(difference, difference, a, b, mod, relaxed);
+            chain_add(temporary, a, b, difference, curve, mod, relaxed, translated);
+            chain_add(difference, difference, a, b, curve, mod, relaxed, translated);
             swap_slots(&b, &temporary);
-            double_point(temporary, a, a24, mod, relaxed);
-            difference_add(a, temporary, a, a, mod, relaxed);
+            chain_double(temporary, a, curve, mod, relaxed, translated);
+            chain_add(a, temporary, a, a, curve, mod, relaxed, translated);
             break;
         case REF_PRAC_DIFF_DOUBLE_B:
             if (!usable_difference(a, mod, relaxed)) return false;
-            ladder_step(b, difference, a, a24, mod, relaxed);
+            chain_step(b, difference, a, curve, mod, relaxed, translated);
             break;
         default:
             return false;
@@ -210,7 +305,7 @@ POINT_INLINE bool prac_multiply(ref_point *out, const ref_point *point,
     if (!usable_difference(difference, mod, relaxed)) {
         return false;
     }
-    difference_add(out, a, b, difference, mod, relaxed);
+    chain_add(out, a, b, difference, curve, mod, relaxed, translated);
     if (relaxed) {
         prac_canonical(&out->x, mod);
         prac_canonical(&out->z, mod);
@@ -235,9 +330,9 @@ bool ref_prac_multiply(ref_point *out, const ref_point *point,
                        const ref_a24 *a24, const ref_modulus *mod)
 {
     if (mod->prac_headroom && !a24->dyadic_numerator) {
-        return prac_multiply(out, point, codes, 0, count, a24, mod, true, false);
+        return prac_multiply(out, point, codes, 0, count, a24, mod, true, false, false);
     }
-    return prac_multiply(out, point, codes, 0, count, a24, mod, false, false);
+    return prac_multiply(out, point, codes, 0, count, a24, mod, false, false, false);
 }
 
 bool ref_prac_multiply_packed(ref_point *out, const ref_point *point,
@@ -246,12 +341,21 @@ bool ref_prac_multiply_packed(ref_point *out, const ref_point *point,
                               const ref_modulus *mod)
 {
     if (mod->prac_headroom && !a24->dyadic_numerator) {
-        return prac_multiply(out, point, programs, first, count, a24, mod, true, true);
+        return prac_multiply(out, point, programs, first, count, a24, mod, true, true, false);
     }
-    return prac_multiply(out, point, programs, first, count, a24, mod, false, true);
+    return prac_multiply(out, point, programs, first, count, a24, mod, false, true, false);
 }
 
-#undef POINT_INLINE
+#ifdef REF_WITH_POLYNOMIAL
+bool ref_translated_prac_packed(ref_point *out, const ref_point *point,
+                                const unsigned char *programs, size_t first,
+                                size_t count, const ref_translated_curve *curve,
+                                const ref_modulus *mod)
+{
+    if (!usable_difference(point, mod, false)) return false;
+    return prac_multiply(out, point, programs, first, count, curve, mod, false, true, true);
+}
+#endif
 
 void ref_batch_ladder_bit(ref_point *lower, ref_point *upper, bool set, bool last,
                           const ref_a24 *a24, const ref_modulus *mod)
@@ -278,8 +382,8 @@ void ref_batch_ladder_bit(ref_point *lower, ref_point *upper, bool set, bool las
     ref_add(&total->z, &delta, &delta, mod);
 }
 
-void ref_multiply(ref_point *out, const ref_point *p, uint32_t scalar,
-                  const ref_a24 *a24, const ref_modulus *mod)
+POINT_INLINE void multiply_point(ref_point *out, const ref_point *p, uint32_t scalar,
+                                 const void *curve, const ref_modulus *mod, bool translated)
 {
     if (scalar < 2) {
         if (!scalar) {
@@ -291,8 +395,15 @@ void ref_multiply(ref_point *out, const ref_point *p, uint32_t scalar,
         }
         return;
     }
-    if (scalar == 2) {
-        ref_double(out, p, a24, mod);
+    /* A translated difference at infinity or at (0:1) is exceptional.
+     * Keep the original projective scale so recovery can still inspect it. */
+    bool two_torsion = translated && prac_zero(&p->x, mod, false);
+    if (translated && (prac_zero(&p->z, mod, false) || (two_torsion && (scalar & 1)))) {
+        if (out != p) point_copy(out, p, mod);
+        return;
+    }
+    if (scalar == 2 || two_torsion) {
+        chain_double(out, p, curve, mod, false, translated);
         return;
     }
 
@@ -300,22 +411,36 @@ void ref_multiply(ref_point *out, const ref_point *p, uint32_t scalar,
      * Keep that point live if the caller reuses its slot for the result. */
     ref_point lower, upper;
     point_copy(&lower, p, mod);
-    ref_double(&upper, p, a24, mod);
+    chain_double(&upper, p, curve, mod, false, translated);
 
     uint32_t mask = 1u << (30u - (unsigned)__builtin_clz(scalar));
     for (; mask > 1; mask >>= 1) {
         if (scalar & mask) {
-            ladder_step(&upper, &lower, p, a24, mod, false);
+            chain_step(&upper, &lower, p, curve, mod, false, translated);
         } else {
-            ladder_step(&lower, &upper, p, a24, mod, false);
+            chain_step(&lower, &upper, p, curve, mod, false, translated);
         }
     }
 
     /* Only the lower multiple survives the final bit. Both point formulas
      * consume their inputs before overwriting an aliased output. */
     if (scalar & 1u) {
-        ref_difference_add(out, &lower, &upper, p, mod);
+        chain_add(out, &lower, &upper, p, curve, mod, false, translated);
     } else {
-        ref_double(out, &lower, a24, mod);
+        chain_double(out, &lower, curve, mod, false, translated);
     }
 }
+
+void ref_multiply(ref_point *out, const ref_point *point, uint32_t scalar,
+                  const ref_a24 *a24, const ref_modulus *mod)
+{
+    multiply_point(out, point, scalar, a24, mod, false);
+}
+
+#ifdef REF_WITH_POLYNOMIAL
+void ref_translated_multiply(ref_point *out, const ref_point *point, uint32_t scalar,
+                              const ref_translated_curve *curve, const ref_modulus *mod)
+{
+    multiply_point(out, point, scalar, curve, mod, true);
+}
+#endif

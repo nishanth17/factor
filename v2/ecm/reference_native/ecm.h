@@ -37,6 +37,11 @@ typedef enum {
 typedef ref_source_status (*ref_curve_source)(void *opaque, size_t index,
     mpz_ptr x, mpz_ptr z, mpz_ptr a24, mpz_ptr factor);
 
+/* Same source protocol, with canonical X, Z, alpha and beta in the
+ * two-torsion chart y² = x(x² + alpha*x + beta). */
+typedef ref_source_status (*ref_translated_source)(void *opaque, size_t index,
+    mpz_ptr x, mpz_ptr z, mpz_ptr alpha, mpz_ptr beta, mpz_ptr factor);
+
 typedef struct {
     uint64_t actions;
     uint64_t completed;
@@ -107,6 +112,10 @@ int ref_batch_begin_mapped(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
  * source bound to the first unsearched assignment. Its first index is zero. */
 int ref_batch_begin_source(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
                            ref_curve_source source, void *opaque, size_t count);
+/* Polynomial builds accept a translated chart with a Dickson degree-three
+ * plan. The source has the same borrowing and resume rules as above. */
+int ref_batch_begin_translated_source(ref_batch *batch, const ref_plan *plan,
+    mpz_srcptr n, ref_translated_source source, void *opaque, size_t count);
 ref_status ref_batch_step(ref_batch *batch, unsigned actions, unsigned millis,
                           ref_progress *progress);
 void ref_batch_cancel(ref_batch *batch);
@@ -115,5 +124,9 @@ void ref_batch_abandon(ref_batch *batch);
 int ref_batch_factor(const ref_batch *batch, mpz_ptr out);
 int ref_batch_stage_one(const ref_batch *batch, mpz_ptr x, mpz_ptr z,
                         mpz_ptr a24);
+/* Polynomial builds export X, Z, alpha and beta at the stage-one boundary.
+ * All four output integers must be distinct. */
+int ref_batch_translated_stage_one(const ref_batch *batch, mpz_ptr x, mpz_ptr z,
+                                   mpz_ptr alpha, mpz_ptr beta);
 
 #endif

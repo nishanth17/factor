@@ -89,7 +89,7 @@ uint64_t f3_heap_counter(const f3_context *c, unsigned category)
             c->coefficient_square[0]._mp_alloc) * sizeof(mp_limb_t) +
             f3_poly_bytes(&c->output) + f3_poly_bytes(&c->roots) +
             f3_poly_bytes(&c->h) + f3_poly_bytes(&c->inverse) +
-            f3_poly_bytes(&c->point) + f3_poly_bytes(&c->a24) +
+            f3_poly_bytes(&c->point) + f3_poly_bytes(&c->curve_coefficients) +
             f3_poly_bytes(&c->giant_cursor);
     total = 0;
     if (category == 2) {

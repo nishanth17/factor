@@ -1,6 +1,6 @@
-/* Dickson cubics for Factor's polynomial continuation.
- * Montgomery x-only curves lift by choosing y=1 at the input point.
- * Both baby and giant roots use the same invertible affine X mapping. */
+/* Dickson cubics for Factor's polynomial continuation. The x-only
+ * input lifts using a quadratic twist. Baby and giant roots then
+ * share the same invertible affine x-coordinate map. */
 #include "internal.h"
 #include "../reference_native/residue.h"
 
@@ -57,11 +57,26 @@ static int initialize(f3_context *c, cubic_curve *curve)
     int status = F3_INVALID;
     if (!ref_modulus_init(&curve->mod, c->n)) goto done;
 
-    mpz_mul_ui(a, c->a24.v[0], 4);
-    mpz_sub_ui(a, a, 2);
-    mpz_mod(a, a, c->n);
-    mpz_mul(value, a, a);
-    mpz_sub_ui(value, value, 4);
+    bool beta_saturated = false;
+    if (c->curve_coefficients.length == 2) {
+        mpz_set(a, c->curve_coefficients.v[0]);
+        mpz_gcd(curve->scratch, c->curve_coefficients.v[1], c->n);
+        c->counts[C_GCD]++;
+        beta_saturated = mpz_cmp(curve->scratch, c->n) == 0;
+        if (!beta_saturated && mpz_cmp_ui(curve->scratch, 1) != 0) {
+            status = f3_found(c, curve->scratch, 1, 0, 0);
+            goto done;
+        }
+        mpz_mul_ui(b, c->curve_coefficients.v[1], 4);
+        mpz_mul(value, a, a);
+        mpz_sub(value, value, b);
+    } else {
+        mpz_mul_ui(a, c->curve_coefficients.v[0], 4);
+        mpz_sub_ui(a, a, 2);
+        mpz_mod(a, a, c->n);
+        mpz_mul(value, a, a);
+        mpz_sub_ui(value, value, 4);
+    }
     mpz_gcd(curve->scratch, value, c->n);
     c->counts[C_GCD]++;
     if (mpz_cmp_ui(curve->scratch, 1) != 0) {
@@ -69,16 +84,21 @@ static int initialize(f3_context *c, cubic_curve *curve)
             saturated(c, 2, 0) : f3_found(c, curve->scratch, 1, 0, 0);
         goto done;
     }
+    if (beta_saturated) {
+        status = saturated(c, 2, 0);
+        goto done;
+    }
     if ((status = invert_integer(c, x, c->point.v[1], curve->scratch))) goto done;
     mpz_mul(x, x, c->point.v[0]);
     mpz_mod(x, x, c->n);
 
-    /* B=x^3+A*x^2+x. With short coordinates X=B(x+A/3), Y=B^2,
-     * the implied short-curve coefficient is B^2(1-A^2/3).
-     * B must be a unit even when X itself will be kept as the root. */
+    /* B=x(x²+A*x+beta). With short coordinates X=B(x+A/3) and
+     * Y=B², the short coefficient is B²(beta-A²/3). The implicit
+     * Montgomery beta is one. The twist B must be a unit. */
     mpz_add(b, x, a);
     mpz_mul(b, b, x);
-    mpz_add_ui(b, b, 1);
+    if (c->curve_coefficients.length == 2) mpz_add(b, b, c->curve_coefficients.v[1]);
+    else mpz_add_ui(b, b, 1);
     mpz_mul(b, b, x);
     mpz_mod(b, b, c->n);
     mpz_gcd(curve->scratch, b, c->n);
@@ -102,7 +122,8 @@ static int initialize(f3_context *c, cubic_curve *curve)
     if (!ref_encode(&curve->base.y, value, &curve->mod)) goto done;
     mpz_mul(x, a, a);
     mpz_mul(x, x, third);
-    mpz_ui_sub(x, 1, x);
+    if (c->curve_coefficients.length == 2) mpz_sub(x, c->curve_coefficients.v[1], x);
+    else mpz_ui_sub(x, 1, x);
     mpz_mul(value, value, x);
     mpz_mod(value, value, c->n);
     if (!ref_encode(&curve->alpha, value, &curve->mod)) goto done;

@@ -67,14 +67,14 @@ int f3_begin(f3_context *c, const unsigned char *x,
     return f3_begin_extended(c, x, z, a24, b1, b2, wheel, block, 1);
 }
 
-int f3_begin_extended(f3_context *c, const unsigned char *x,
-                      const unsigned char *z, const unsigned char *a24,
-                      uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block,
-                      unsigned extension)
+static int begin_curve(f3_context *c, const unsigned char *x,
+                       const unsigned char *z, const unsigned char *coefficient,
+                       const unsigned char *beta, uint32_t b1, uint32_t b2,
+                       uint32_t wheel, uint32_t block, unsigned extension)
 {
     size_t mark;
     f3_poly *value;
-    if (!c || !x || !z || !a24 || mpz_even_p(c->n) || mpz_cmp_ui(c->n, 3) < 0 ||
+    if (!c || !x || !z || !coefficient || mpz_even_p(c->n) || mpz_cmp_ui(c->n, 3) < 0 ||
         wheel < 6 || wheel > b1 || wheel > 100000 || (wheel & 1) ||
         b1 > 2000000 || b1 >= b2 || b2 > 1000000000 || !block || block > 8192) return F3_INVALID;
     if (extension != 1 &&
@@ -93,7 +93,15 @@ int f3_begin_extended(f3_context *c, const unsigned char *x,
     if (f3_import(c, value, z, 1)) goto done;
     mpz_set(c->point.v[1], value->v[0]);
     if (!mpz_sgn(c->point.v[0]) && !mpz_sgn(c->point.v[1])) { c->error = F3_INVALID; goto done; }
-    if (f3_import(c, &c->a24, a24, 1) || f3_resize(c, &c->h, degree) ||
+    if (f3_import(c, &c->curve_coefficients, coefficient, 1)) goto done;
+    /* The vector length distinguishes (a24) from (alpha, beta). Importing
+     * a single coefficient resets the chart when the owner is reused. */
+    if (beta) {
+        if (f3_import(c, value, beta, 1) ||
+            f3_resize(c, &c->curve_coefficients, 2)) goto done;
+        mpz_set(c->curve_coefficients.v[1], value->v[0]);
+    }
+    if (f3_resize(c, &c->h, degree) ||
         f3_resize(c, &c->giant_cursor, 6)) goto done;
     c->h.length = 1; mpz_set_ui(c->h.v[0], 1);
     c->giant_cursor.length = 0;
@@ -108,6 +116,23 @@ done:
     c->scratch.used = mark;
     atomic_store(&c->busy, 0);
     return c->error;
+}
+
+int f3_begin_extended(f3_context *c, const unsigned char *x,
+                      const unsigned char *z, const unsigned char *a24,
+                      uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block,
+                      unsigned extension)
+{
+    return begin_curve(c, x, z, a24, NULL, b1, b2, wheel, block, extension);
+}
+
+int f3_begin_translated_cubic(f3_context *c, const unsigned char *x,
+                              const unsigned char *z, const unsigned char *alpha,
+                              const unsigned char *beta, uint32_t b1, uint32_t b2,
+                              uint32_t wheel, uint32_t block)
+{
+    if (!beta) return F3_INVALID;
+    return begin_curve(c, x, z, alpha, beta, b1, b2, wheel, block, 3);
 }
 
 /* Build the baby divisor B(X) from all coprime wheel offsets. Its
@@ -135,7 +160,8 @@ static int prepare_linear(f3_context *c)
         !(roots = f3_temp(c, 1)) || !(step = f3_temp(c, 2)) ||
         !(previous = f3_temp(c, 2)) || !(current = f3_temp(c, 2)) ||
         !(following = f3_temp(c, 2)) || !(reverse = f3_temp(c, 1))) goto done;
-    mpz_mul_ui(value->v[0], c->a24.v[0], 4); mpz_sub_ui(value->v[0], value->v[0], 2);
+    mpz_mul_ui(value->v[0], c->curve_coefficients.v[0], 4);
+    mpz_sub_ui(value->v[0], value->v[0], 2);
     mpz_mod(value->v[0], value->v[0], c->n);
     mpz_mul(value->v[0], value->v[0], value->v[0]); mpz_sub_ui(value->v[0], value->v[0], 4);
     mpz_gcd(value->v[1], value->v[0], c->n); c->counts[C_GCD]++;
