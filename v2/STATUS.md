@@ -5,8 +5,9 @@ The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base
 `749d8c77`, with measured pairing checkpoint `4cb42809` and pthread checkpoint
-`eca9b847`. Committed-only `59fcad1a` passes 2,013 tests with 41 optional
-skips, C arithmetic under UBSan, lint and 326 benchmark imports. The opt-in
+`eca9b847`. Committed-only `e98c988b` passes 2,013 tests with 41 optional
+skips, C arithmetic under UBSan, lint and 326 benchmark imports. The host
+RSS observer test required a separate run with access to `ps`. The opt-in
 polynomial image reuses the Factor F3 continuation with coalesced polling
 and a separate build identity. The
 [benchmark results](benchmarks/RESULTS.md) include the
@@ -24,7 +25,9 @@ finite differences. Explicit short-image routing covers fresh 46–49-digit
 and 61-digit children. Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
-prototype admits the checked F2 Hessian states.
+prototype admits the checked F2 Hessian states. An isolated native
+Hessian x-only stage one now also passes exact affine and F3 controls
+with source-catalogue curves.
 Local evidence is in
 `v2/audit/b4c/CURRENT.md`.
 

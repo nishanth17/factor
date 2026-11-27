@@ -680,6 +680,19 @@ independently computed remainder coefficients. The beta-one controls
 match the existing ordinary Montgomery continuation. A composite with
 nonunit beta recovers the expected proper divisor in both codecs.
 
+A separate x-only Hessian stage one passes affine scalar and F3
+remainder checks on six author-catalogue curves over 60, 80 and 100
+digits. Ladder and PRAC agree on 288 checked coefficients. At
+80,000/13 million, four full misses per width use 0.210/0.285/0.340 s
+of CPU for Hessian PRAC and 0.172/0.226/0.269 s for Suyama.
+
+On 16 fresh 60/80-digit inputs at the same bounds, Suyama finds 10
+factors and Hessian finds six within 24 curves. At one CPU second the
+counts are eight and six. Suyama finds three of the eight 25-digit
+factors. Hessian finds none. The arms issue 274/281 curves with
+13.43/17.62 CPU seconds and no censors. This panel does not support
+selecting Hessian for these bounds.
+
 ## B4c initial single-thread GMP-ECM reference gap
 
 Base `749d8c77136bc24fa884d5db82773dcedc61cc30`, with B4a scalar
