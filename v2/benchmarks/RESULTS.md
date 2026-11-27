@@ -1118,6 +1118,54 @@ advance to independent portfolio comparison. All 48 batches
 settle without resource stops or thermal warnings. Controller
 cost is 23.820 wall and 23.400 child CPU seconds.
 
+### Fresh 70-digit recipes at comparable ECM CPU cost
+
+Eight new p20 inputs and two p25 guards use frozen p20 recipes.
+A measured twelve-curve miss prices each wide quota at roughly
+0.4 serial CPU seconds. The candidate tiers follow six ordinary
+200/7,700 curves. B2 is 13M in the wide tier. Automatic B4a
+uses its incumbent schedule.
+
+Totals are seconds across the eight p20 inputs. Every run
+completes, including SIQS fallback on each ECM miss. Process
+wall includes interpreter startup, imports and shutdown.
+
+| Recipe | B1 / wide quota | ECM splits | Factor call wall | Process wall | Factor call CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Immediate native SIQS | — | 0/8 | 8.146 | 10.136 | 63.522 |
+| Automatic B4a | incumbent | 0/8 | 9.736 | 11.747 | 64.744 |
+| Ordinary Suyama | 80K / 12 | 6/8 | 4.375 | 6.378 | 18.473 |
+| Suyama-11 quotient | 25K / 16 | 4/8 | 6.676 | 8.702 | 33.233 |
+| Cd Kummer | 80K / 12 | 2/8 | 8.951 | 10.972 | 49.912 |
+| JKL Edwards mapped | 25K / 18 | 1/8 | 10.232 | 12.276 | 57.998 |
+| GMP-ECM 7.0.7 | 80K / 8 | 1/8 | 10.272 | 12.292 | 59.116 |
+
+Ordinary Suyama leads immediate SIQS on six p20 inputs and
+loses by up to 0.398 s on the other two. On the p25 guards,
+Suyama finds one factor and uses 1.784 s combined versus
+1.966 s for immediate SIQS, with a loss on the miss. The
+other recipes miss both guards and cost 2.371–2.765 s.
+Except for automatic B4a, the missed-search arms share
+each input's native SIQS seed, recipe and image. Different
+ECM quotas and bounds change the curve streams. These data
+select a candidate for further tuning on independent and
+unenriched inputs. All 70 exact calls settle without resource
+stops or thermal warnings. Controller cost is 94.239 wall
+and 470.845 child CPU seconds.
+
+A replay gives ordinary Suyama and GMP-ECM the same six
+prefix and twelve wide starts at the same nominal bounds.
+They find the same six factors at matching ranks and both
+miss the other two. B4c/GMP-ECM aggregate elapsed time is
+4.225/5.012 s for the complete calls and 1.887/2.672 s for
+their ECM phases. B4c whole-call time is 11–29% lower across
+the individual pairs. GMP-ECM selects its own continuation,
+so the comparison matches assignments and outcomes across
+complete implementations. The hit-count gap in the
+unequal-quota run disappears with identical starts and
+quotas. The 16 replay calls use 13.521 wall and 41.108 child
+CPU seconds with no resource stops or thermal warnings.
+
 ### Matched JKL Edwards representations through stage one
 
 On the same committed image, two balanced moduli each at 60,
@@ -1140,6 +1188,17 @@ these implementations. The comparison stops at the projective
 stage-one export. All 12 batches settle exactly. The controller
 charges 11.844 wall and 11.726 child CPU seconds with no thermal
 warning. Keep mapped PRAC as the current JKL stage-one route.
+
+A prototype supplies the same ordered Edwards starts through
+the native curve-source API. Affine and projective setup agree
+with the existing per-curve bridge on four eight-curve
+misses, a stage-two recovery and two nonunit-guard fixtures.
+Terminal stage-one projections and both work counters match.
+Projective setup removes one modular inverse and moves chart
+setup into C, with initialized-search CPU within 0.9% of the
+bridge in all five numerical comparisons. The prototype
+remains isolated pending a reason to integrate its additional
+catalogue transport and resume state.
 
 A separate doubling prototype uses a reduced positive ratio
 for a24, scaling both result coordinates by its denominator
