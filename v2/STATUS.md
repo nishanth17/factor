@@ -41,6 +41,9 @@ lint, 328 benchmark imports and codec-bound cancellation and resume.
 An explicit Dickson cubic continuation uses native affine
 finite differences and
 [shares point doubles within each seed](benchmarks/RESULTS.md#shared-affine-doubles-in-dickson-seed-setup).
+An [isolated degree-five extension](benchmarks/RESULTS.md#isolated-dickson-degree-five-continuation)
+passes affine and remainder checks and shows distinct synthetic coverage
+at higher stage-two cost.
 The explicit ARM64 image also uses integrated products for eligible
 [affine Dickson root arithmetic](benchmarks/RESULTS.md#integrated-arm64-products-for-affine-dickson-roots).
 Explicit short-image routing covers fresh 46–49-digit
@@ -141,6 +144,9 @@ favors immediate SIQS for wall time and author Hessian for total CPU
 at the tested allowance on six disjoint inputs.
 The [fixed-start bounds replay](benchmarks/RESULTS.md#shorter-bounds-on-the-observed-80-digit-hessian-hits)
 preserves all three observed Hessian hits at 500K/130M and finds a cheaper miss.
+The [fresh matched bounds comparison](benchmarks/RESULTS.md#fresh-matched-hessian-continuation-bounds-at-80-digit-p30)
+confirms lower ECM cost and a shared hit. Immediate SIQS still leads wall
+across those six inputs.
 A [fresh p25 comparison](benchmarks/RESULTS.md#fresh-100-digit-p25-recipes-at-comparable-cpu-cost)
 uses independently priced family quotas. A [scaled Hessian chart](benchmarks/RESULTS.md#short-coefficients-for-translated-hessian-curves)
 passes full native curve checks in a benchmark image.

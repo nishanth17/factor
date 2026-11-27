@@ -388,6 +388,35 @@ independent four-lane screen at smaller bounds, both paths find the same
 four 25-digit factors on the same curves and exhaust both 30-digit
 inputs after 64 curves. The yield advantage remains unresolved.
 
+### Isolated Dickson degree-five continuation
+
+The degree-five candidate uses the same native affine point engine and
+ordered baby/giant lattice. It seeds a finite-difference progression for
+`D5(x,1) = x^5 - 5x^3 + 5x`, with exact GMP integers for the seeds
+that exceed 128 bits. The degree-three arm retains its ordinary seeds
+in the same image. The reference-native C arithmetic suite passes
+under UBSan. Independent affine multiplication agrees on 984 ordered
+roots at 60, 80 and 100 digits, including giant indices near the upper
+bound. Both degrees agree with their independently computed polynomial
+remainders on all three shallow continuations.
+
+At 80K/13M, degree five uses 20–23%, 21–24% and 25% more
+stage-two CPU in two interleaved scalar pairs per width. The 12
+timed continuations use fixed balanced inputs and settle as misses.
+On two constructed 60-digit moduli with small factors, a separate
+affine oracle identifies collisions unique to each extension. The
+native resultant recovers 40,177 with degree five and 40,283 with
+degree three. The alternate degree misses each of those cases. These
+fixtures demonstrate different coverage. The isolated option still
+requires independent yield and full-call pricing at practical bounds.
+
+The first two oracle attempts stop on the shallow block exceeding the
+baby-tree degree and on a missing state export before reading the
+remainder. The final attempt uses the same binary and corrects both
+fixture boundaries. Combined controller cost is 11.065 wall and
+9.675 child CPU seconds, peak RSS 152,551,424 B. See
+`f3-dickson-fifth-r1` through `-r3` and `f3-dickson-fifth-distinct-r2`.
+
 ## B4c redundant Montgomery residues in PRAC
 
 At B1=250,000 and 1 million, the isolated redundant-range PRAC
@@ -2132,6 +2161,33 @@ selected single-curve replays leave population yield and
 complete portfolio cost open. All 16 results reconstruct.
 Controller cost is 4.752 wall and 4.589 child CPU seconds,
 peak RSS 72,581,120 B. See `hessian-p30-bounds-replay-r1`.
+
+### Fresh matched Hessian continuation bounds at 80-digit p30
+
+Six independent composites with 30-digit smaller factors
+compare `B2=130M` and `B2=400M` at `B1=500K`. Both ECM
+arms run the same six short scalar starts and the same ordered
+20 author-catalogue entries on four wide lanes. The respective
+stage-two wheel and block sizes are 30,030/2,160 and 60,060/5,760.
+The per-input SIQS image, recipe, seed and thread count match
+whenever handoff occurs. The table sums six complete Factor calls.
+
+| Policy | ECM splits | Factor wall | Factor CPU | ECM wall |
+| --- | ---: | ---: | ---: | ---: |
+| Immediate native SIQS | 0/6 | 38.234 s | 331.998 s | 0.054 s |
+| Hessian at 130M | 1/6 | 40.084 s | 310.216 s | 7.399 s |
+| Hessian at 400M | 1/6 | 41.541 s | 314.824 s | 8.948 s |
+
+Both ECM arms recover the same stage-two factor at rank seven
+on author row 1296. The complete hit takes 0.678 versus 0.785 s.
+The shorter continuation lowers whole wall on each paired call.
+It lowers discarded polynomial work on the hit from 218,711,681
+to 151,302,692 units, while both arms charge 41,543 discarded
+outer actions. Immediate SIQS leads wall on the other five
+inputs and in aggregate. All 18 calls reconstruct without
+censoring. Controller cost is 125.671 wall and 962.641 child CPU
+seconds, peak RSS 364,969,984 B. All 36 thermal queries report
+no warning. See `hessian-p30-bounds-fresh-r1`.
 
 ### Same-curve Hessian representations
 
