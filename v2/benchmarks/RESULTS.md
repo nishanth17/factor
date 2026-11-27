@@ -1063,6 +1063,28 @@ Each nonzero cap is faster on two inputs. The controller uses
 The packaged sized policy separately reproduces the favored arm's
 factors, ECM decisions and SIQS seeds on all 25 replayed roots.
 
+## B4c native F2 curve handoff
+
+A native source supplies the existing Suyama-11 quotient, GKL4 quotient
+and Cd charts to a scalar B4c batch. The admission check matches 144
+stream outcomes exactly against the Python-controlled F2 handoff,
+including runs starting at a nonzero index, and checks a proper setup
+factor separately. The paired screen keeps the native PRAC and RNS
+continuation identical. Across 60/80/100 digits and the three families,
+CPU falls 26–45% on 24 failed curves at (400, 7,700) and 4.5–9.3% on
+eight failed curves at (80,000, 13 million). Each cell has two runs
+per arm on one modulus per digit band. Settled attempts, factors,
+equivalent B4c actions and polynomial work agree.
+
+Two benchmark-only whole Factor pairs preserve the ECM schedule and the
+complete factorizations. The balanced 60-digit GKL4 case takes 0.927 s
+with the Python handoff and 0.905 s with the native source. Both enter
+native SIQS with the same seed. The 80-digit Suyama-11 case takes 0.229 s
+and 0.220 s and finds its split at stage two of the third wide curve in
+both arms. These single pairs establish whole-call feasibility. The
+native F2 source is a probe using the committed C interface. Population
+effectiveness and explicit portfolio integration need further evidence.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
