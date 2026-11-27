@@ -795,7 +795,7 @@ three.
 | 60 digits | Bounds screen and held-out complete Factor calls | Broad end-to-end screen against immediate native SIQS | Balanced fixed-work misses and SIQS controls |
 | 70 digits | Broad complete Factor screen and fresh comparable-CPU comparison | Broad screen and matched Suyama allowance checks | CPU-priced complete handoff screen against GMP-ECM, B4a and immediate native SIQS |
 | 80 digits | Bounds screen and held-out complete Factor calls | CPU-priced family screen, fresh selected complete calls, and matched four-worker Hessian allowances | Broad complete Factor screen with native SIQS |
-| 90 digits | Broad scalar ECM screen with verified hits | Broad scalar ECM miss costs | Broad scalar ECM miss costs |
+| 90 digits | Broad scalar ECM screen and fresh complete Factor calls through native SIQS | Broad scalar ECM miss costs | Broad scalar ECM miss costs |
 | 100 digits | Broad end-to-end screen with eligible incumbent controls | Broad complete Factor screen and fresh comparable-CPU comparison | Broad depth screen and selected complete Factor calls |
 
 The broad panels cover ordinary Suyama, Suyama-11 and GKL4
@@ -1321,6 +1321,61 @@ the seed recovery fixture exercises factor 101 before the
 ready boundary. Controller cost is 23.471 wall and 22.404
 child CPU seconds. See `cubic-canonical-arm64-r1`.
 
+Two clean four-worker replays on each committed build repeat
+a fixed 20-curve miss three times. Both builds settle 60
+curves, 470,580 outer actions and 9,144,263,658 polynomial
+units per replay. Baseline wall is 1.256–1.278 s and CPU is
+4.899–5.008 s. Current wall is 1.234–1.240 s and CPU is
+4.818–4.825 s. The separate sample and heap runs charge
+4.951 and 7.064 CPU seconds on the same work. The profile
+includes 1,711 active samples across all four lanes, with
+1,200 in F3, 473 in RNS, 433 in tree construction and 129 in
+cubic roots. The affine kernel is present in 62 samples.
+The coordinator also waits for observer input after the job.
+
+Lane continuations retain about 26.2 MiB, including about
+9.9 MiB of compact tree buffers. Allocation attribution is
+inclusive. Native owners release on close. PyPy's retained
+heap increases by about 54 KiB during the replay. The CFFI
+input buffers remain reachable from the diagnostic caller.
+Controller cost is 13.395 wall and 35.673 child CPU seconds.
+See `cubic-arm64-team-profile-r1`.
+
+### Paired forward transforms in the RNS convolution
+
+An isolated `508511e8` variant interleaves the two radix-two
+forward transforms so their butterflies share twiddle loads.
+The inverse and the radix-four alternative use the original
+arithmetic. A sanitizer check compares 1,965,840 raw spectral
+coefficients with the independent transforms over all twelve
+basis primes and binary lengths through 8,192.
+
+All 24 complete batches agree on paid work and terminal affine
+state. Mean CPU drops by 1.5–2.3% on the two 80-digit moduli
+and 0.4–0.8% on the two 100-digit moduli. At 60 digits the
+ordinary batch timings overlap and one control run is slower.
+The six independent affine and F3 oracle starts pass. This
+screen supports confirmation on complete calls with a stage-two
+hit and a miss. Controller cost is 23.706 wall and 22.454 child
+CPU seconds. See `f3-paired-forwards-r1`.
+
+### Independently generated JKL Hessian charts
+
+A bounded rational search generates 27 curves with distinct
+j-invariants. Seven are absent from the author table used in
+the earlier benchmarks. Exact verification covers the Hessian
+point, its rational translated chart and two independent
+good-reduction checks for infinite order. The point enumerator
+also agrees with direct enumeration in 84 small cases.
+
+All 27 starts go through the committed native image at each of
+60, 80 and 100 digits with the same shallow bounds. All 81
+affine stage-one endpoints and F3 remainders agree with the
+independent oracle. Controller cost is 1.998 wall and 1.656
+child CPU seconds. The experiment establishes native chart
+compatibility. The curve supply has separate yield evaluation
+pending. See `jkl-hessian-independent-oracles-r1`.
+
 ### Broad scalar family screen at 90 digits
 
 The `2ef5d5c2` image prices eight wide attempts per recipe at
@@ -1359,6 +1414,42 @@ revalidates the 42 settled results and measures the 18 remaining
 cells. The three receipts together charge 64.684 wall and 63.385
 child CPU seconds, with a peak child RSS of 101,400,576 B. See
 `family-regime-90-screen-r1` through `family-regime-90-screen-r3`.
+
+### Fresh 90-digit p20 portfolios through native SIQS
+
+The committed `508511e8` image runs five policies on two
+fresh 90-digit semiprimes with 20-digit smaller factors, one
+in each nonzero residue class modulo three. The ECM policies
+use six 200/7,700 prefix curves and eight 80K/13M wide curves.
+Hessian and ordinary Suyama use four wide workers. Batch-square
+and GMP-ECM use one. Native variable-base continuation uses
+cubic RNS. Batch-square uses linear RNS and GMP-ECM selects
+its continuation independently.
+
+| Policy | ECM splits | Factor wall, residue 1 | Factor wall, residue 2 | Total Factor CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Batch-square | 1/2 | 56.738 s | 0.453 s | 521.482 s |
+| GMP-ECM 7.0.7 | 0/2 | 51.240 s | 72.307 s | 1,134.027 s |
+| Four-worker Hessian | 0/2 | 54.607 s | 71.241 s | 1,160.095 s |
+| Four-worker Suyama | 0/2 | 58.252 s | 69.397 s | 1,174.458 s |
+| Immediate native SIQS | 0/2 | 58.464 s | 68.602 s | 1,170.403 s |
+
+The unique batch-square split is on wide curve six. The nine
+misses complete through matching per-input native SIQS seeds,
+recipes, images and ten-thread configurations. They take
+51–72 s wall with ECM phases below 0.5 s. SIQS on the first
+input varies by over seven seconds across the call order,
+despite processing about 2.195 million polynomials each time.
+This panel establishes actual fallback cost and a candidate
+for deeper p20 testing. The batch-square tier summary reports
+the outer wrapper's cubic default. The benchmark factory
+constructs the batch owner with linear continuation. An exact
+replay of the issued parameters using that linear owner
+recovers the same factor in stage two at curve six.
+All ten calls reconstruct. Controller cost is 564.575 wall
+and 5,163.596 child CPU seconds, with a 643,825,664 B peak
+child RSS. The 20 thermal queries record no warning. See
+`family-regime-90-p20-whole-r1`.
 
 ### Deep family screen at 100 digits
 

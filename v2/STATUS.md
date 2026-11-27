@@ -13,7 +13,7 @@ The explicit root and smaller-child mode at `258d359d` passes
 its packaged native cases and allocation tests. Committed-only
 suite coverage includes a separate run of both DLP fixture tests
 with a checkout-local SIQS build.
-Committed-only `2ef5d5c2` passes 2,160 tests with 41 optional skips,
+Committed-only `508511e8` passes 2,160 tests with 41 optional skips,
 along with native builds, C arithmetic under UBSan, lint and 328
 benchmark imports.
 The opt-in polynomial image reuses the Factor F3 continuation with
@@ -93,9 +93,12 @@ The ordinary stage-one export also reaches the
 [standalone native F3 owner](ecm/polynomial_native/README.md#standalone-continuation).
 The [family coverage matrix](benchmarks/RESULTS.md#family-and-representation-coverage)
 tracks work by both modulus and smaller-factor width.
+The [independent Hessian chart check](benchmarks/RESULTS.md#independently-generated-jkl-hessian-charts)
+verifies 27 rational starts through both native stages on all three anchor widths.
 The [90-digit scalar screen](benchmarks/RESULTS.md#broad-scalar-family-screen-at-90-digits)
-prices all ten recipes on p20, p25 and p30. Its p20 splits
-select candidates for complete calls through native SIQS.
+prices all ten recipes on p20, p25 and p30. A
+[fresh complete 90-digit p20 panel](benchmarks/RESULTS.md#fresh-90-digit-p20-portfolios-through-native-siqs)
+finds one batch-square factor and validates the native SIQS fallback.
 The [shared family portfolio screen](benchmarks/RESULTS.md#b4c-family-feasibility-against-gmp-ecm)
 covers all current family representatives on 60/80-digit failed ECM
 searches followed by native SIQS. The [family bounds trials](benchmarks/RESULTS.md#per-family-stage-one-and-stage-two-bounds)
