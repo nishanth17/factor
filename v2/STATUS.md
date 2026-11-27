@@ -34,6 +34,9 @@ complete two fresh 100-digit inputs that exhaust under their root policies.
 The explicit RNS codec uses exact binary and mixed-radix transforms for
 eligible symmetric and asymmetric products and shares retained baby-tree storage. It also admits narrowly
 padded binary periods at the established RNS boundaries.
+The explicit `rns-montgomery-crt` codec packages the fixed-limb
+CRT accumulator at `9d0fc474`. Committed-only targeted native checks,
+UBSan arithmetic, lint and benchmark imports pass.
 An explicit Dickson cubic continuation uses native affine
 finite differences and
 [shares point doubles within each seed](benchmarks/RESULTS.md#shared-affine-doubles-in-dickson-seed-setup).
@@ -125,6 +128,9 @@ carry selected families into end-to-end calls against GMP-ECM,
 automatic B4a and immediate native SIQS.
 The [gap portfolio screen](benchmarks/RESULTS.md#80-digit-p30-and-100-digit-p25-portfolio-screen)
 prices all ten recipes at 80-digit p30 and 100-digit p25.
+The [longer 80-digit p30 screen](benchmarks/RESULTS.md#longer-80-digit-p30-curve-family-screen)
+finds different stage-two splits from Suyama-11 quotient and the author
+Hessian catalogue. Complete-call comparisons at that allowance remain open.
 A [fresh p25 comparison](benchmarks/RESULTS.md#fresh-100-digit-p25-recipes-at-comparable-cpu-cost)
 uses independently priced family quotas. A [scaled Hessian chart](benchmarks/RESULTS.md#short-coefficients-for-translated-hessian-curves)
 passes full native curve checks in a benchmark image.

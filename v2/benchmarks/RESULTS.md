@@ -788,13 +788,18 @@ with all 18 factorizations checked.
 Here p20, p25 and p30 describe the decimal width of the smaller
 factor. The modulus width governs arithmetic cost. Each broad
 enriched panel includes both nonzero smaller-factor residues modulo
-three.
+three. The matrix contains 15 size strata with varying evidence depth.
+Each broad panel measures candidate recipes. Family-wide bounds tuning,
+same-curve representation comparisons and independent confirmation are
+separate milestones. Factors below p20 or above p30, balanced inputs
+other than the 60-digit p30 panel, and off-size descendants have only
+separate evidence. The family matrix does not extend its ranking to them.
 
 | Modulus | p20 | p25 | p30 |
 | --- | --- | --- | --- |
 | 60 digits | Bounds screen and held-out complete Factor calls | Broad end-to-end screen against immediate native SIQS | Balanced full portfolio screen against immediate native SIQS |
 | 70 digits | Broad complete Factor screen and fresh comparable-CPU comparison | Broad screen and matched Suyama allowance checks | CPU-priced complete handoff screen against GMP-ECM, B4a and immediate native SIQS |
-| 80 digits | Bounds screen and held-out complete Factor calls, plus independent Hessian catalogue and allowance comparisons | CPU-priced family screen, fresh selected complete calls, and matched four-worker Hessian allowances | Broad complete Factor screen with native SIQS |
+| 80 digits | Bounds screen and held-out complete Factor calls, plus independent Hessian catalogue and allowance comparisons | CPU-priced family screen, fresh selected complete calls, and matched four-worker Hessian allowances | Broad complete Factor screen with native SIQS and fresh longer ECM-only screen |
 | 90 digits | Broad scalar ECM screen and fresh complete Factor calls through native SIQS | Broad depth screen and fresh GKL4/GMP-ECM/initial SIQS portfolios | Broad depth screen and fresh mapped Edwards/GMP-ECM/initial SIQS portfolios |
 | 100 digits | Broad end-to-end screen with eligible incumbent controls | Broad complete Factor screen and fresh comparable-CPU comparison | Broad depth screen and selected complete Factor calls |
 
@@ -817,6 +822,12 @@ The native F2 Edwards and quotient alternatives have complete
 fallback screening at 60 and 80 digits. Full-point versus
 x-only Hessian and broader coverage of the F2 alternatives at
 70, 90 and 100 digits remain open.
+
+Use exact replays across 60/80/100 digits for alternative coordinates
+on a shared curve and point. Check a boundary width when the arithmetic
+or continuation dispatch changes. Test distinct starting-point policies
+on independent inputs, preserving curve and point identities so that
+overlapping JKL and EECM entries do not count as independent starts.
 
 Within a regime, numerical tuning varies B1, B2 and the curve
 allowance. Stage-two geometry, worker count and ownership
@@ -1523,6 +1534,21 @@ speculative polynomial work across arms. Controller cost
 is 66.284 wall and 259.465 child CPU seconds. See
 `f3-rns-limb-crt-complete-r1`.
 
+A cold-launch control relinks the adapter against the unchanged control
+library. Its first complete call on the same 80-digit hit takes 0.628 s
+with 0.551 s in ECM. Later calls with that adapter take 0.314–0.323 s.
+The existing control and candidate start at 0.310 and 0.310 s. The
+slow-first-call pattern reproduces on unchanged arithmetic. The exact
+source of the first-launch delay remains unmeasured. See
+`f3-rns-cold-hit-timeline-r1`.
+
+Commit `9d0fc474` packages the fixed-limb Montgomery variant as the
+explicit `rns-montgomery-crt` codec. Committed-only targeted QA passes
+the packaged stage-two factor check with both codecs, the native UBSan
+suite, lint and 328 benchmark imports. The reference test module runs
+35 checks with seven optional image skips. Full-suite validation is
+pending for this commit.
+
 The matching 80-digit four-worker miss profile charges
 the same 60 completed curves, 470,580 outer actions and
 9,144,263,658 F3 units in each arm. Clean CPU is 4.845 s
@@ -1890,6 +1916,42 @@ zero validation failures or resource stops. The controller uses
 241.909 wall and 1,209.678 aggregate child CPU seconds, with
 308,445,184 B peak child RSS. Thermal readings were unavailable.
 See `family-regime-gap-portfolio-r1` in the local B4c receipts.
+
+### Longer 80-digit p30 curve-family screen
+
+The `9d0fc474` image runs 11 recipes on two fresh 80-digit
+semiprimes with 30-digit smaller factors, one per nonzero residue
+modulo three. Each recipe receives up to 20 scalar starts at
+500K/400M. Native variable-base recipes use cubic RNS with wheel
+60,060 and block 5,760. Batch recipes use linear RNS. GMP-ECM
+7.0.7 selects its own geometry. Cells show ECM CPU seconds,
+including owner setup and actual work through the hit or miss.
+
+| Recipe | Residue 1 | Residue 2 |
+| --- | ---: | ---: |
+| Suyama-11 quotient | 2.306, stage two at rank 11 | 4.159 |
+| Author JKL Hessian | 4.941 | 0.805, stage two at rank 3 |
+| JKL Edwards mapped | 4.109 | 4.172 |
+| Independent Hessian | 4.967 | 4.968 |
+| EECM 2-by-8 mapped | 4.091 | 4.098 |
+| Ordinary Suyama | 4.129 | 4.119 |
+| GKL4 quotient | 4.137 | 4.145 |
+| Cd Kummer | 4.144 | 4.142 |
+| Batch parameter 2 | 6.724 | 6.642 |
+| Batch-square | 6.312 | 6.306 |
+| GMP-ECM 7.0.7 | 7.612 | 7.623 |
+
+Only Suyama-11 and the author Hessian catalogue split either input.
+Their splits are on different roots. Both warrant a portfolio trial
+against immediate SIQS and GMP-ECM on disjoint inputs.
+This screen uses ECM alone and leaves the handoff payoff open.
+The first run settles 14 cells and records eight pre-search failures
+caused by resolving the adapter inside the committed archive. The
+repair revalidates all 14 results and runs the eight blocked cells
+against the same bridge by absolute path. The combined controller
+charge is 110.857 wall and 109.960 child CPU seconds with peak child
+RSS 101,056,512 B. All 22 final outcomes validate. The 60 thermal
+queries record no warning. See `family-regime-80p30-depth-r1` and `-r2`.
 
 ### Broad 60-digit p25 and 100-digit p20 portfolio screen
 
