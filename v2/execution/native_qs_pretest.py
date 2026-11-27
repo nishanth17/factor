@@ -10,7 +10,8 @@ from ..qs.auto import (
 )
 from .allocation import (
     NATIVE_CHILD_PRETEST_MODES,
-    OFF_ANCHOR_CHILD_PRETEST,
+    OFF_ANCHOR_PRETEST_MODES,
+    SIZED_CHILD_PRETEST,
     PretestBudget,
 )
 
@@ -35,7 +36,7 @@ class NativeSIQSPretest:
             return budget, None
         n = int(current["n"])
         options = {}
-        if self.policy.mode == OFF_ANCHOR_CHILD_PRETEST:
+        if self.policy.mode in OFF_ANCHOR_PRETEST_MODES:
             if self.original is None or not off_anchor_siqs_child(
                 n, self.original
             ):
@@ -56,10 +57,13 @@ class NativeSIQSPretest:
         admitted, reason = admit(n, config.siqs, budget, seed=0, **options)
         if admitted is None:
             return budget, reason
-        owner, _ = admitted
+        owner, selection = admitted
         owner.close()
 
         policy = self.policy
+        if policy.mode == SIZED_CHILD_PRETEST and selection.digits == 53:
+            # A zero wall ceiling hands off before preparing an ECM plan.
+            policy = replace(policy, pretest_work=0, pretest_seconds=0)
         remaining = replace(
             policy,
             pretest_work=work + policy.pretest_work,

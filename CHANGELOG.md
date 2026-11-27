@@ -53,6 +53,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   short native SIQS image and its input-size parameter interpolation.
 - Offer explicit child routing for odd 53- and 78-digit cofactors, including
   children whose original input selected no relation engine.
+- Offer a width-dependent child policy that skips ECM for an admitted
+  53-digit child and uses the caller's ECM ceiling at 78 digits.
 
 ## B5a explicit native SIQS (25 November 2026)
 

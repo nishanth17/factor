@@ -10,6 +10,7 @@ from v2.execution.allocation import (
     CHILD_61_PRETEST,
     OFF_ANCHOR_CHILD_PRETEST,
     SHORT_CHILD_PRETEST,
+    SIZED_CHILD_PRETEST,
     ECMAllocation,
     HandoffRequiredError,
 )
@@ -24,6 +25,44 @@ MODULUS = FIXTURES[0][0]
 
 
 class AllocationScopeTests(unittest.TestCase):
+    def test_sized_scope_applies_distinct_child_ceilings_after_admission(self):
+        policy = ECMAllocation(mode=SIZED_CHILD_PRETEST, pretest_work=48_000)
+        config = PortfolioConfig(allocation=policy, ecm_tiers=((11, 47, 8),))
+        for digits in (53, 78):
+            child = 10 ** (digits - 1) + 3
+            selector = NativeSIQSPretest(policy, original=child * 3)
+            owner = Mock()
+            recipe = SimpleNamespace(digits=digits)
+            with (
+                self.subTest(digits=digits),
+                Budget(
+                    wall_clock=Clock(), cpu_clock=Clock(), provider=Provider()
+                ) as budget,
+                patch(
+                    "v2.execution.native_qs_pretest.admit",
+                    return_value=((owner, recipe), None),
+                ),
+            ):
+                budget.consume(100)
+                ledger, selection = selector.for_stage(
+                    "ecm", {"n": child}, config, budget
+                )
+                self.assertEqual(selection, "native-siqs-ready")
+                owner.close.assert_called_once()
+                if digits == 53:
+                    with self.assertRaisesRegex(
+                        HandoffRequiredError, "pretest_wall"
+                    ):
+                        ledger.consume(0)
+                    self.assertEqual(budget.used, 100)
+                else:
+                    ledger.consume(48_000)
+                    with self.assertRaisesRegex(
+                        HandoffRequiredError, "pretest_work"
+                    ):
+                        ledger.consume(1)
+                    self.assertEqual(budget.used, 48_100)
+
     def test_scope_starts_at_eligible_cofactor_and_reuses_admission(self):
         clock = Clock()
         policy = ECMAllocation(

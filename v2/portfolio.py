@@ -31,7 +31,7 @@ from .execution.allocation import (
     fallback_refusal,
 )
 from .execution.allocation import (
-    OFF_ANCHOR_CHILD_PRETEST as _OFF_ANCHOR_CHILD_PRETEST,
+    OFF_ANCHOR_PRETEST_MODES as _OFF_ANCHOR_PRETEST_MODES,
 )
 from .execution.budget import Budget, BudgetExhaustedError
 from .execution.portfolio_config import (
@@ -1949,10 +1949,10 @@ def _factorize_bounded(
     if allocation is not None and allocation.mode in (
         "native-siqs-pretest",
         *NATIVE_CHILD_PRETEST_MODES,
-        _OFF_ANCHOR_CHILD_PRETEST,
+        *_OFF_ANCHOR_PRETEST_MODES,
     ):
         optional_budget = budget
-        if allocation.mode == _OFF_ANCHOR_CHILD_PRETEST:
+        if allocation.mode in _OFF_ANCHOR_PRETEST_MODES:
             enable_pretest = config._off_anchor_siqs
         else:
             enable_pretest = config.siqs is not None

@@ -9,7 +9,7 @@ from .. import constants
 from ..common import arithmetic, utils
 from ..common.arithmetic import isqrt
 from ..ecm.programs import ECMPrograms
-from .allocation import OFF_ANCHOR_CHILD_PRETEST, ECMAllocation
+from .allocation import OFF_ANCHOR_PRETEST_MODES, ECMAllocation
 from .resources import removed_arguments
 from .schedules import ScheduleCache, SieveContext
 
@@ -307,7 +307,7 @@ class PortfolioConfig:
     def _off_anchor_siqs(self):
         return (
             self.allocation is not None
-            and self.allocation.mode == OFF_ANCHOR_CHILD_PRETEST
+            and self.allocation.mode in OFF_ANCHOR_PRETEST_MODES
             and self.backend == "python-int"
             and self.sss is None
         )

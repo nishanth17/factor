@@ -1001,6 +1001,34 @@ show how the value of ECM changes with early hit frequency.
 Estimating that frequency requires a representative sample of
 eligible children.
 
+### Uniform-input child admission
+
+The first-ECM census starts from 384 uniform roots at each of 60
+and 80 digits. It runs Factor's actual preprocessing and then
+records the first cofactor passed to the ECM executor.
+
+| Root digits | Prime | Other preprocessing exit | Eligible first ECM child | Other first ECM cofactor |
+| --- | ---: | ---: | ---: | ---: |
+| 60 | 2 | 134 | 13 | 235 |
+| 80 | 1 | 76 | 9 | 298 |
+
+Trial stripping alone would have missed seven of the 13 eligible
+53-digit children. A separate whole-call comparison excludes the
+pilot roots and compares zero with 48,000 ECM actions at the
+eligible child. The 13 matched 53-digit pairs all complete.
+Zero is faster in 12, with a median short-minus-zero wall cost
+of 0.062 s. On eight 78-digit pairs, short ECM avoids SIQS in
+seven and reduces median whole wall by 4.378 s. The miss costs
+0.331 s more under the short policy. Both policies complete all
+eight calls, and all four cheap-exit controls agree. The sample
+supports an explicit width-dependent policy for this schedule.
+The census covers the first ECM boundary. Later children are
+outside that count.
+
+The pilot, census and matched comparison use 10.269, 24.472 and
+58.115 controller wall seconds, and 63.990, 24.157 and 373.814
+child CPU seconds, respectively.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and

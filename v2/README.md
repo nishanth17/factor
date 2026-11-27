@@ -81,6 +81,12 @@ relation engine. Before native admission the child keeps its ECM schedule.
 An unavailable native image or a checkpoint resume uses the configured
 Python SIQS policy or, when none was configured, the child's Python recipe.
 
+With `mode="native-siqs-sized-child-pretest"`, a 53-digit child goes
+directly to SIQS after admission. A 78-digit child gets the caller's
+ECM allowance. The uniform-input trial used `pretest_work=48_000`
+with six curves at (200, 7,700) and up to 24 at (80,000, 13 million).
+The useful allowance depends on the ECM schedule.
+
 ## Python usage
 
 Use the bounded portfolio when stages and recursive children must share one
