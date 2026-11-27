@@ -1073,6 +1073,76 @@ both sides of the exact radix cutoff for each supported limb width.
 Controller cost for the twelve fresh calls is 10.314 wall and 10.193
 child CPU seconds. See `hessian-arm64-fresh-r1` in the local receipts.
 
+### Fresh 80-digit p25 portfolios with translated ARM64 arithmetic
+
+Committed `c77369aa` prices the Hessian allowance at 21 curves
+from two fresh six-curve misses and a target of roughly 1.65 serial
+CPU seconds. Four disjoint p25 inputs compare this recipe with the
+previous Suyama and GMP quotas, automatic B4a, and immediate SIQS.
+The Suyama pair keeps its exact starts and numerical work at one
+and four workers. Each candidate reaching SIQS uses the same
+fallback recipe, seed, image and worker count as immediate SIQS.
+B4a uses its incumbent policy and seed.
+
+| Recipe | Wide curves | ECM splits | Total Factor wall | Total Factor CPU |
+| --- | ---: | ---: | ---: | ---: |
+| GMP-ECM 7.0.7 | 8 | 1/4 | 27.591 s | 190.237 s |
+| JKL Hessian, one worker | 21 | 1/4 | 28.051 s | 192.023 s |
+| Immediate SIQS | 0 | 0/4 | 28.726 s | 250.905 s |
+| Suyama, four workers | 14 | 0/4 | 31.121 s | 257.382 s |
+| Automatic B4a | incumbent | 0/4 | 31.926 s | 264.844 s |
+| Suyama, one worker | 14 | 0/4 | 34.776 s | 255.098 s |
+
+Hessian and GMP-ECM split different inputs on wide curves 12
+and five. Immediate SIQS leads on the two inputs every ECM
+arm misses. This four-input panel compares complete policies.
+Hessian's observed miss cost is 1.739–1.988 s in the ECM phase
+with the full prefix. All 24 calls reconstruct and 48 thermal
+readings report no warning. Controller cost is 193.092 wall
+and 1,420.149 child CPU seconds. See
+`hessian-arm64-portfolio-fresh-r1` in the local receipts.
+
+On the earlier fixed fifteen-curve miss, refreshed observation
+after the ARM64 change records 1.183 s clean CPU, 1.205 s with
+sampling, and 1.296 s with heap capture. The same work previously
+took 1.514 s clean CPU. Of 771 sampled stacks, 243 are within
+translated PRAC and 209 reach the five-limb ARM64 product.
+Polynomial continuation accounts for 526 inclusive stacks,
+with RNS work in 185 and tree construction in 183. Retained
+native continuation allocations total about 6.87 MiB, including
+the compact trees and transform capacity. They release when the
+batch closes. PyPy grows by about 15 KiB between ready and
+retained snapshots with the CFFI buffers held by the caller.
+Controller cost is 7.752 wall and 7.282 child CPU seconds.
+See `hessian-arm64-profile-r1` in the local receipts.
+
+With the translated pthread source at `1cca8925`, one and four
+workers replay one hit and one miss from this panel, twice each.
+These calls cover native ECM and cleanup. The two owners use the
+same starts and preserve factor, stage, rank, outer actions and
+F3 work. The hit resolves at the end of its four-curve wave,
+so neither input exposes discarded search work.
+
+| Fixed search | One worker wall | Four workers wall | One worker CPU | Four workers CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Hit at curve 12 | 0.946–0.968 s | 0.258–0.259 s | 0.946–0.967 s | 1.000–1.001 s |
+| Full 21-curve miss | 1.640–1.641 s | 0.501–0.502 s | 1.640–1.641 s | 1.730–1.732 s |
+
+The four-worker owner retains one 296,328-byte shared table set.
+Controller cost is 11.647 wall and 14.467 child CPU seconds,
+with 114,147,328 bytes peak child RSS and no thermal warnings.
+See `hessian-translated-team-r1` in the local receipts.
+
+One complete Factor replay per owner uses the same inputs and
+curve starts through the paced ECM budget loop. The hit takes
+1.494 s scalar and 0.410 s with four workers, with 1.141 and
+1.159 s of CPU. The miss takes 7.999 and 6.788 s wall, with the
+ECM phase at 1.733 and 0.575 s. Both misses enter native SIQS
+with matching seed, recipe, image and worker count. All four calls
+preserve the factor outcomes and paid work. Controller cost is
+17.985 wall and 116.417 child CPU seconds. See
+`hessian-translated-team-whole-r1` in the local receipts.
+
 ### Deep family screen at 100 digits
 
 On committed `72d2bf50`, two fresh 100-digit composites with 30-digit

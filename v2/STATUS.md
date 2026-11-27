@@ -13,9 +13,9 @@ The explicit root and smaller-child mode at `258d359d` passes
 its packaged native cases and allocation tests. Committed-only
 suite coverage includes a separate run of both DLP fixture tests
 with a checkout-local SIQS build.
-Committed-only `e14d5c99` passes 2,160 tests with 41 optional skips
-in one run, along with native builds, C arithmetic under UBSan,
-lint and 328 benchmark imports.
+Committed-only `1cca8925` passes 2,160 tests with 41 optional skips,
+along with native builds, C arithmetic under UBSan, lint and 328
+benchmark imports.
 The opt-in polynomial image reuses the Factor F3 continuation with
 coalesced polling and a separate build identity. The
 [benchmark results](benchmarks/RESULTS.md) include the
@@ -62,6 +62,12 @@ with source-catalogue curves. The polynomial image now accepts
 with checked setup, PRAC and Dickson continuation. The
 [fixed-start Hessian replay](benchmarks/RESULTS.md#checked-translated-cubic-source)
 preserves factor rank and paid search work in complete 80-digit calls.
+Eligible translated PRAC chains use integrated products in the
+ARM64 polynomial image. A
+[fresh p25 portfolio comparison](benchmarks/RESULTS.md#fresh-80-digit-p25-portfolios-with-translated-arm64-arithmetic)
+prices the resulting allowance against ordinary Suyama, GMP-ECM,
+automatic B4a, and immediate SIQS. Polynomial pthread teams
+accept the same translated C source and preserve ordered setup.
 The in-tree [explicit F2 feature](ecm/native/README.md#explicit-f2-curve-packages)
 includes the v4 Kummer and Edwards owners, v5 chain and differential
 owners, and checked stage-one exports. The [native C entry point](ecm/reference_native/ecm.h)
