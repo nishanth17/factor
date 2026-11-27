@@ -30,7 +30,7 @@ enum {
 };
 
 enum { F3_TREE_NESTED = 0, F3_TREE_FLAT, F3_TREE_COMPACT };
-enum { F3_DIRECT_MODE = 6, F3_RNS_MODE };
+enum { F3_DIRECT_MODE = 6, F3_RNS_MODE, F3_RNS_RADIX4_MODE };
 
 unsigned f3_abi(void);
 const char *f3_gmp_version(void);
@@ -52,7 +52,7 @@ int f3_fail_allocation(f3_context *context, uint64_t after);
 int f3_poll_mode(f3_context *context, unsigned coalesce);
 /* Execution choices are separate from the 17 numerical options. Zero keeps
  * the original GMP codecs/tree leaves. Direct and RNS modes use direct packed
- * limbs when capability bit 2 is present. RNS also uses eligible cyclic products. */
+ * limbs when capability bit 2 is present. Both RNS modes use eligible cyclic products. */
 unsigned f3_simd_capabilities(void);
 int f3_execution(f3_context *context, unsigned mode);
 int f3_codec_bytes(unsigned mode, unsigned reverse, unsigned char *out,

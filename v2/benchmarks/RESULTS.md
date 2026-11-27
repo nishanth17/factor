@@ -777,6 +777,16 @@ ceiling, with 57 RNS products per continuation, it drops by 2.5–2.8%.
 The controller charged 13.891 wall and 12.351 CPU seconds. The result
 supports testing the fused arithmetic on independent 60/80/100 inputs.
 
+Six fresh balanced Suyama continuations reproduce the CPU improvement.
+Matched medians fall by 1.1–1.3% at 60 digits, 1.6–2.4% at 80 digits,
+and 2.3–2.4% at 100 digits, with matching arithmetic and exact outcomes.
+Two complete matched 80/100 calls reconstruct identically. The balanced
+80-digit whole call takes 9.432 versus 9.627 s, of which ECM takes
+2.080 versus 2.175 s. The 100-digit call takes 9.192 versus 9.140 s,
+of which ECM takes 9.138 versus 9.084 s. The kernel improvement supports
+the explicit `rns-radix4` experiment. The whole calls leave portfolio
+selection open.
+
 
 ## B4c F2 Edwards and Hessian handoff feasibility
 

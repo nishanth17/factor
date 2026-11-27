@@ -23,7 +23,7 @@ unsigned f3_simd_capabilities(void)
 
 int f3_execution(f3_context *c, unsigned mode)
 {
-    if (!c || mode > F3_RNS_MODE) return F3_INVALID;
+    if (!c || mode > F3_RNS_RADIX4_MODE) return F3_INVALID;
     if (atomic_exchange(&c->busy, 1)) return F3_BUSY;
     if (c->begun) {
         atomic_store(&c->busy, 0);

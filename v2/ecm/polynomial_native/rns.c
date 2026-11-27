@@ -137,6 +137,16 @@ static void forward(uint64_t *values, size_t length, const transform *plan)
     }
 }
 
+/* For a nonzero index j, w^(-j) is -w^(L/2-j). The scaled
+ * constant for p-x is UINT64_MAX-floor(2^64*x/p). */
+static inline multiplier inverse_twiddle(const transform *plan, size_t exponent)
+{
+    multiplier pair = plan->powers[plan->length / 2 - exponent];
+    pair.value = plan->prime - pair.value;
+    pair.scaled = ~pair.scaled;
+    return pair;
+}
+
 static void backward(uint64_t *values, size_t length, const transform *plan)
 {
     uint64_t prime = plan->prime, twice = 2 * prime;
@@ -149,12 +159,7 @@ static void backward(uint64_t *values, size_t length, const transform *plan)
             for (size_t j = 1; j < half; ++j) {
                 uint64_t *left = values + start + j, *right = left + half;
                 uint64_t even = *left;
-                /* For the current level root w of order L, w^(-j) is
-                 * -w^(L/2-j). The fixed-point constant for p-x is
-                 * UINT64_MAX-floor(2^64*x/p). */
-                multiplier pair = plan->powers[plan->length / 2 - j * stride];
-                pair.value = prime - pair.value;
-                pair.scaled = ~pair.scaled;
+                multiplier pair = inverse_twiddle(plan, j * stride);
                 uint64_t odd = multiply_constant(*right, pair, prime);
                 *left = reduce_once(even + odd, twice);
                 *right = reduce_once(even + twice - odd, twice);
@@ -163,16 +168,130 @@ static void backward(uint64_t *values, size_t length, const transform *plan)
     }
 }
 
+/* Fixed-size codelets fuse two Cooley-Tukey stages in registers. They
+ * use the same twiddles, bit-reversed ordering and redundant residues
+ * as the independent radix-two path. */
+static inline void forward_codelet(uint64_t *values, size_t quarter,
+                                   size_t index, size_t stride,
+                                   const transform *plan, bool first)
+{
+    uint64_t prime = plan->prime, twice = 2 * prime;
+    uint64_t a = values[index], b = values[index + quarter];
+    uint64_t c = values[index + 2 * quarter], d = values[index + 3 * quarter];
+
+    uint64_t even_sum = reduce_once(a + c, twice);
+    uint64_t odd_sum = reduce_once(b + d, twice);
+    uint64_t even_diff = a + twice - c;
+    uint64_t odd_diff = multiply_constant(b + twice - d,
+                                   plan->powers[(index + quarter) * stride], prime);
+    if (first) even_diff = reduce_once(even_diff, twice);
+    else even_diff = multiply_constant(even_diff, plan->powers[index * stride], prime);
+
+    uint64_t top = even_sum + twice - odd_sum;
+    uint64_t bottom = even_diff + twice - odd_diff;
+    if (first) {
+        top = reduce_once(top, twice);
+        bottom = reduce_once(bottom, twice);
+    } else {
+        multiplier pair = plan->powers[2 * index * stride];
+        top = multiply_constant(top, pair, prime);
+        bottom = multiply_constant(bottom, pair, prime);
+    }
+    values[index] = reduce_once(even_sum + odd_sum, twice);
+    values[index + quarter] = top;
+    values[index + 2 * quarter] = reduce_once(even_diff + odd_diff, twice);
+    values[index + 3 * quarter] = bottom;
+}
+
+static inline void backward_codelet(uint64_t *values, size_t quarter,
+                                    size_t index, size_t stride,
+                                    const transform *plan, bool first)
+{
+    uint64_t prime = plan->prime, twice = 2 * prime;
+    uint64_t a = values[index], b = values[index + quarter];
+    uint64_t c = values[index + 2 * quarter], d = values[index + 3 * quarter];
+
+    if (!first) {
+        multiplier pair = inverse_twiddle(plan, 2 * index * stride);
+        b = multiply_constant(b, pair, prime);
+        d = multiply_constant(d, pair, prime);
+    }
+    uint64_t first_sum = reduce_once(a + b, twice);
+    uint64_t second_sum = reduce_once(c + d, twice);
+    uint64_t first_diff = reduce_once(a + twice - b, twice);
+    uint64_t second_diff = reduce_once(c + twice - d, twice);
+
+    if (!first) second_sum = multiply_constant(second_sum, inverse_twiddle(plan, index * stride), prime);
+    second_diff = multiply_constant(second_diff, inverse_twiddle(plan, (index + quarter) * stride), prime);
+
+    values[index] = reduce_once(first_sum + second_sum, twice);
+    values[index + quarter] = reduce_once(first_diff + second_diff, twice);
+    values[index + 2 * quarter] = reduce_once(first_sum + twice - second_sum, twice);
+    values[index + 3 * quarter] = reduce_once(first_diff + twice - second_diff, twice);
+}
+
+static void forward_fused(uint64_t *values, size_t length, const transform *plan)
+{
+    size_t size = length;
+    for (; size >= 4; size /= 4) {
+        size_t quarter = size / 4, stride = plan->length / size;
+        for (size_t start = 0; start < length; start += size) {
+            forward_codelet(values + start, quarter, 0, stride, plan, true);
+            for (size_t i = 1; i < quarter; ++i) {
+                forward_codelet(values + start, quarter, i, stride, plan, false);
+            }
+        }
+    }
+    if (size == 2) {
+        uint64_t twice = 2 * plan->prime;
+        for (size_t start = 0; start < length; start += 2) {
+            uint64_t a = values[start], b = values[start + 1];
+            values[start] = reduce_once(a + b, twice);
+            values[start + 1] = reduce_once(a + twice - b, twice);
+        }
+    }
+}
+
+static void backward_fused(uint64_t *values, size_t length, const transform *plan)
+{
+    size_t size = 2;
+    for (; size <= length / 2; size *= 4) {
+        size_t quarter = size / 2, stride = plan->length / (2 * size);
+        for (size_t start = 0; start < length; start += 2 * size) {
+            backward_codelet(values + start, quarter, 0, stride, plan, true);
+            for (size_t i = 1; i < quarter; ++i) {
+                backward_codelet(values + start, quarter, i, stride, plan, false);
+            }
+        }
+    }
+    if (size == length) {
+        uint64_t prime = plan->prime, twice = 2 * prime;
+        size_t half = size / 2, stride = plan->length / size;
+        uint64_t a = values[0], b = values[half];
+        values[0] = reduce_once(a + b, twice);
+        values[half] = reduce_once(a + twice - b, twice);
+        for (size_t i = 1; i < half; ++i) {
+            a = values[i];
+            b = multiply_constant(values[i + half], inverse_twiddle(plan, i * stride), prime);
+            values[i] = reduce_once(a + b, twice);
+            values[i + half] = reduce_once(a + twice - b, twice);
+        }
+    }
+}
+
+typedef void (*transform_pass)(uint64_t *, size_t, const transform *);
+
 static void convolution(uint64_t *left, uint64_t *right, size_t length,
-                        const transform *plan)
+                        const transform *plan, transform_pass forward_pass,
+                        transform_pass backward_pass)
 {
     uint64_t prime = plan->prime;
-    forward(left, length, plan);
-    forward(right, length, plan);
+    forward_pass(left, length, plan);
+    forward_pass(right, length, plan);
     for (size_t i = 0; i < length; ++i) {
         left[i] = montgomery_product(left[i], right[i], plan);
     }
-    backward(left, length, plan);
+    backward_pass(left, length, plan);
     multiplier scaling = plan->inverse_length[__builtin_ctzl(length)];
     for (size_t i = 0; i < length; ++i) {
         left[i] = reduce_once(multiply_constant(left[i], scaling, prime), prime);
@@ -214,13 +333,14 @@ static size_t mixed_index(size_t coefficient, size_t row)
 }
 
 static void mixed_convolution(uint64_t *left, uint64_t *right, size_t row,
-                              const transform *plan)
+                              const transform *plan, transform_pass forward_pass,
+                              transform_pass backward_pass)
 {
     uint64_t p = plan->prime;
     size_t length = 3 * row;
     for (size_t offset = 0; offset < length; offset += row) {
-        forward(left + offset, row, plan);
-        forward(right + offset, row, plan);
+        forward_pass(left + offset, row, plan);
+        forward_pass(right + offset, row, plan);
     }
     radix_three(left, row, plan, false);
     radix_three(right, row, plan, false);
@@ -229,7 +349,7 @@ static void mixed_convolution(uint64_t *left, uint64_t *right, size_t row,
     }
     radix_three(left, row, plan, true);
     for (size_t offset = 0; offset < length; offset += row) {
-        backward(left + offset, row, plan);
+        backward_pass(left + offset, row, plan);
     }
 
     /* Divide the ordinary inverse scale by three modulo p. Every mixed
@@ -487,6 +607,9 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
         if (prepare(c, capacity)) return c->error;
     }
     struct f3_rns *rns = c->rns;
+    const bool fused = c->execution == F3_RNS_RADIX4_MODE;
+    transform_pass forward_pass = fused ? forward_fused : forward;
+    transform_pass backward_pass = fused ? backward_fused : backward;
     bool mixed = (length & (length - 1)) != 0;
     size_t row = mixed ? length / 3 : length;
     /* Including 1/4 in Q64 makes extracting the integer part exact.
@@ -510,13 +633,13 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
             for (size_t j = 0; j < b->length; ++j) {
                 right[mixed_index(j, row)] = project(b->v[j], plan);
             }
-            mixed_convolution(left, right, row, &plan->ntt);
+            mixed_convolution(left, right, row, &plan->ntt, forward_pass, backward_pass);
         } else {
             for (size_t j = 0; j < a->length; ++j) left[j] = project(a->v[j], plan);
             for (size_t j = 0; j < b->length; ++j) right[j] = project(b->v[j], plan);
             memset(left + a->length, 0, (length - a->length) * sizeof(*left));
             memset(right + b->length, 0, (length - b->length) * sizeof(*right));
-            convolution(left, right, length, &plan->ntt);
+            convolution(left, right, length, &plan->ntt, forward_pass, backward_pass);
         }
 
         for (size_t j = start; j < stop; ++j) {

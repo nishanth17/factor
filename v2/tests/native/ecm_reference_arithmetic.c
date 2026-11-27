@@ -529,7 +529,7 @@ static int poll_rns(void *opaque)
            f3_counter(stop->context, C_RNS_BUTTERFLIES) > stop->after;
 }
 
-static void test_rns_polynomial_window(void)
+static void test_rns_polynomial_window(unsigned mode)
 {
     if (!(f3_simd_capabilities() & 4)) {
         return;
@@ -552,7 +552,7 @@ static void test_rns_polynomial_window(void)
     assert(direct && rns);
     stop.context = rns;
     assert(f3_execution(direct, F3_DIRECT_MODE) == F3_OK);
-    assert(f3_execution(rns, F3_RNS_MODE) == F3_OK);
+    assert(f3_execution(rns, mode) == F3_OK);
     assert(f3_begin(rns, x, z, a24, 250000, 130000000, 30030, 2160) == F3_OK);
     assert(f3_polynomial(direct, F3_WINDOW, left, LEFT, right, RIGHT,
                          START, LEFT) == F3_OK);
@@ -765,7 +765,8 @@ int main(void)
     test_direct_polynomial_inverse();
     test_direct_polynomial_evaluation();
     test_compact_polynomial_tree();
-    test_rns_polynomial_window();
+    test_rns_polynomial_window(F3_RNS_MODE);
+    test_rns_polynomial_window(F3_RNS_RADIX4_MODE);
     test_dickson_continuation();
     test_wide_batch();
     test_wide_team_drains_a_polled_stop(false);

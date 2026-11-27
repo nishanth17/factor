@@ -30,6 +30,7 @@ WIDE_CODECS = {
     "roots-c": 5,
     "roots-neon": 6,
     "codec-roots-neon": 7,
+    "rns-radix4": 8,
 }
 WIDE_OPTION_MAXIMUM = {
     "evaluation": 1,

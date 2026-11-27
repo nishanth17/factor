@@ -25,6 +25,10 @@ Work completed over each transform
 prime stays charged if the curve stops. The published polynomial work
 counter includes the incurred transforms, projections and per-prime accumulation.
 
+The opt-in fused radix-four mode keeps two adjacent binary passes in
+registers. It preserves the same redundant modular residues, twiddle
+ordering, coefficient reconstruction and measured work counters.
+
 The RNS owner also stores each retained baby-tree level in one coefficient
 buffer with read-only GMP views. The views borrow the level's fixed-width
 limb slots and share a constant for each monic leading term. Root-only

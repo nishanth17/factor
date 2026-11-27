@@ -14,6 +14,10 @@ below record decisions in their dated scope; later entries may supersede routes.
   explicit direct polynomial codec.
 - Use transposed final evaluation in the explicit direct codec.
 - Offer an explicit RNS codec for exact cyclic middle products.
+- Expose F3 arithmetic settings by explicit portfolio tier, with settings
+  included in the saved search identity.
+- Offer an experimental fused radix-four RNS codec alongside the existing
+  binary transform.
 - Add an explicit cubic Dickson stage-two continuation with batched affine
   inversion, denominator recovery and extension-bound resume.
 - Reduce Montgomery comparisons inside explicit PRAC chains when the limb

@@ -8,7 +8,8 @@
 unsigned ref_wide_codecs(void)
 {
     unsigned capabilities = f3_simd_capabilities();
-    unsigned rns = capabilities & 4u ? 1u << REF_WIDE_RNS : 0u;
+    unsigned rns = capabilities & 4u ?
+        (1u << REF_WIDE_RNS) | (1u << REF_WIDE_RNS_RADIX4) : 0u;
     unsigned roots_c = capabilities & 1u ? 1u << REF_WIDE_ROOTS_C : 0u;
     unsigned roots_neon = capabilities & 2u ?
         (1u << REF_WIDE_ROOTS_NEON) | (1u << REF_WIDE_CODEC_ROOTS_NEON) : 0u;
@@ -18,12 +19,13 @@ unsigned ref_wide_codecs(void)
 int ref_plan_wide_defaults(const ref_plan *plan, f3_options *options)
 {
     if (!plan || !plan->wheel || !options) return REF_ECM_ERROR;
-    bool direct = plan->codec == REF_WIDE_DIRECT || plan->codec == REF_WIDE_RNS;
+    bool rns = plan->codec == REF_WIDE_RNS || plan->codec == REF_WIDE_RNS_RADIX4;
+    bool direct = plan->codec == REF_WIDE_DIRECT || rns;
     *options = (f3_options){
         .evaluation = direct,
         .middle_cutoff = 32,
         .decode_window = direct,
-        .tree_layout = plan->codec == REF_WIDE_RNS ? F3_TREE_COMPACT : F3_TREE_NESTED,
+        .tree_layout = rns ? F3_TREE_COMPACT : F3_TREE_NESTED,
     };
     return 0;
 }
@@ -85,7 +87,7 @@ ref_status ref_wide_begin(ref_batch *batch)
             return REF_ECM_ALLOCATION;
         }
         static const unsigned execution[] = {
-            0, 1, 2, F3_DIRECT_MODE, F3_RNS_MODE, 3, 4, 5,
+            0, 1, 2, F3_DIRECT_MODE, F3_RNS_MODE, 3, 4, 5, F3_RNS_RADIX4_MODE,
         };
         if (f3_poll_mode(batch->wide, 1) != F3_OK ||
             f3_execution(batch->wide, execution[plan->codec]) != F3_OK) {

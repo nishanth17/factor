@@ -360,7 +360,7 @@ static int f3_packed_body(f3_context *c, f3_poly *out, const f3_poly *a,
     size_t origin = 0, end = stop < length ? stop : length, even_start, odd_start;
     f3_poly *values, *coefficients, *ar, *br, *even, *odd;
     if (f3_check(c)) return c->error;
-    if (c->execution == F3_RNS_MODE && f3_direct_slots(c)) {
+    if (c->execution >= F3_RNS_MODE && f3_direct_slots(c)) {
         if (!start && stop == length) {
             size_t period = f3_rns_monic_period(c, a, b, length);
             if (period) return f3_rns_monic(c, out, a, b, period);
