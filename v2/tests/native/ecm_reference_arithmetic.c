@@ -1092,14 +1092,18 @@ static void test_dickson_continuation(void)
     f3_destroy(context);
 }
 
-static void test_dickson_seed_nonunit(void)
+static void check_dickson_seed_nonunit(const unsigned char *n, size_t width)
 {
     /* x=102 is 1 modulo 101. Doubling reaches two-torsion modulo
      * 101 while the same point remains finite modulo 1009. */
-    const unsigned char n[] = {0x01, 0x8e, 0x15};
-    const unsigned char x[] = {0, 0, 102}, z[] = {0, 0, 1}, a24[] = {0, 0, 2};
+    enum { max_width = 5 * sizeof(mp_limb_t) };
+    unsigned char x[max_width] = {0}, z[max_width] = {0}, a24[max_width] = {0};
+    assert(width && width <= sizeof(x));
+    x[width - 1] = 102;
+    z[width - 1] = 1;
+    a24[width - 1] = 2;
     const f3_options options = {.middle_cutoff = 32};
-    f3_context *context = f3_create(n, sizeof(n), &options, NULL, NULL);
+    f3_context *context = f3_create(n, width, &options, NULL, NULL);
     assert(context);
     assert(f3_begin_extended(context, x, z, a24, 210, 500, 210, 24, 3) == F3_OK);
     assert(f3_advance(context, 1, 1) == F3_FACTOR);
@@ -1107,6 +1111,25 @@ static void test_dickson_seed_nonunit(void)
     assert(context->event == 30 && context->event_a == 1);
     assert(mpz_cmp_ui(context->factor, 101) == 0);
     f3_destroy(context);
+}
+
+static void test_dickson_seed_nonunit(void)
+{
+    const unsigned char n[] = {0x01, 0x8e, 0x15};
+    check_dickson_seed_nonunit(n, sizeof(n));
+
+    /* Keep the same two residue fields at a width that uses the
+     * integrated products in the ARM64 polynomial image. */
+    mpz_t wide;
+    mpz_init(wide);
+    mpz_ui_pow_ui(wide, 1009, 26);
+    mpz_mul_ui(wide, wide, 101);
+    assert(mpz_size(wide) == 5 && mpz_sizeinbase(wide, 2) <= 5 * GMP_NUMB_BITS - 4);
+    unsigned char expanded[5 * sizeof(mp_limb_t)];
+    size_t width;
+    mpz_export(expanded, &width, 1, 1, 1, 0, wide);
+    check_dickson_seed_nonunit(expanded, width);
+    mpz_clear(wide);
 }
 
 typedef struct {

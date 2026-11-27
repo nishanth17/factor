@@ -76,6 +76,9 @@ scanning with the accumulator resident in ARM64 registers. A square
 passes the same operand twice to avoid storing and separately reducing
 an intermediate double-width product. Paired point sums and differences
 share operand loads, with a correction by twice the modulus on borrow.
+The polynomial image also uses these products to advance affine Dickson
+roots. It reduces their results to canonical residues before testing for
+zero or using ordinary affine addition and subtraction.
 Other widths and moduli with less headroom use GMP. The search receipt binds
 the selected stage-one option and image. Verify the checked-in kernels with
 `pypy3 -B -m v2.ecm.reference_native.generate_prac_arm64 --check`.

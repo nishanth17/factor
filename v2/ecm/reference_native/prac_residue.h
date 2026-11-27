@@ -61,7 +61,7 @@ static inline void prac_sub(ref_residue *out, const ref_residue *a,
 /* Separate the portable scratch frame from the ARM64 dispatch. The small
  * dispatch can tail-call either the integrated kernel or the GMP path. */
 #ifdef REF_ARM64_PRAC
-#define REF_PRAC_DISPATCH static __attribute__((noinline))
+#define REF_PRAC_DISPATCH static __attribute__((noinline, unused))
 #else
 #define REF_PRAC_DISPATCH static inline
 #endif

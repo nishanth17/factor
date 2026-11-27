@@ -37,6 +37,8 @@ padded binary periods at the established RNS boundaries.
 An explicit Dickson cubic continuation uses native affine
 finite differences and
 [shares point doubles within each seed](benchmarks/RESULTS.md#shared-affine-doubles-in-dickson-seed-setup).
+The explicit ARM64 image also uses integrated products for eligible
+[affine Dickson root arithmetic](benchmarks/RESULTS.md#integrated-arm64-products-for-affine-dickson-roots).
 Explicit short-image routing covers fresh 46–49-digit
 and 61-digit children. The explicit 53/78-digit route completed the
 original 80-digit input whose existing route left a 78-digit cofactor.
@@ -74,6 +76,9 @@ The [matched four-worker family panel](benchmarks/RESULTS.md#four-worker-hessian
 measures complete p25 calls against GMP-ECM and immediate SIQS.
 The [matched Hessian allowance trial](benchmarks/RESULTS.md#three-and-five-hessian-waves-before-native-siqs-at-80-digits)
 finds three complete splits in the final two native waves on six fresh roots.
+The [fresh mixed-wave comparison](benchmarks/RESULTS.md#mixed-hessian-and-suyama-waves-on-fresh-80-digit-p25-inputs)
+finds three shared early Hessian splits against GMP-ECM, automatic B4a
+and immediate native SIQS. Both tested late-wave policies miss the other roots.
 Fresh CPU and heap captures locate most active lane work in
 the polynomial continuation and verify release after drain.
 The in-tree [explicit F2 feature](ecm/native/README.md#explicit-f2-curve-packages)

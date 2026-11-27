@@ -2,7 +2,7 @@
  * input lifts using a quadratic twist. Baby and giant roots then
  * share the same invertible affine x-coordinate map. */
 #include "internal.h"
-#include "../reference_native/residue.h"
+#include "../reference_native/prac_residue.h"
 
 #include <stdbool.h>
 
@@ -25,6 +25,36 @@ typedef struct {
     uint32_t position;
     unsigned degree;
 } cubic_progression;
+
+#ifdef REF_ARM64_PRAC
+static bool integrated_product(ref_residue *out, const ref_residue *a,
+                               const ref_residue *b, const ref_modulus *mod)
+{
+    if (!mod->prac_headroom || !prac_mul_arm64(out, a, b, mod)) return false;
+    /* The integrated product is below 2N. Affine zero tests and
+     * ordinary add/subtract require canonical residues. */
+    prac_canonical(out, mod);
+    return true;
+}
+#endif
+
+static inline void cubic_product(ref_residue *out, const ref_residue *a,
+                                 const ref_residue *b, const ref_modulus *mod)
+{
+#ifdef REF_ARM64_PRAC
+    if (integrated_product(out, a, b, mod)) return;
+#endif
+    ref_mul(out, a, b, mod);
+}
+
+static inline void cubic_square(ref_residue *out, const ref_residue *value,
+                                const ref_modulus *mod)
+{
+#ifdef REF_ARM64_PRAC
+    if (integrated_product(out, value, value, mod)) return;
+#endif
+    ref_square(out, value, mod);
+}
 
 static bool zero(const ref_residue *value, const cubic_curve *curve)
 {
@@ -169,11 +199,11 @@ static void from_slope(cubic_point *out, const cubic_point *left,
                        const cubic_curve *curve)
 {
     ref_residue x, y;
-    ref_square(&x, slope, &curve->mod);
+    cubic_square(&x, slope, &curve->mod);
     ref_sub(&x, &x, &left->x, &curve->mod);
     ref_sub(&x, &x, &right->x, &curve->mod);
     ref_sub(&y, &left->x, &x, &curve->mod);
-    ref_mul(&y, &y, slope, &curve->mod);
+    cubic_product(&y, &y, slope, &curve->mod);
     ref_sub(&y, &y, &left->y, &curve->mod);
     *out = (cubic_point){x, y, false};
 }
@@ -208,7 +238,7 @@ static int add(f3_context *c, cubic_curve *curve, cubic_point *out,
             return c->error = F3_INVALID;
         }
         ref_residue square;
-        ref_square(&square, &left->x, &curve->mod);
+        cubic_square(&square, &left->x, &curve->mod);
         ref_add(&numerator, &square, &square, &curve->mod);
         ref_add(&numerator, &numerator, &square, &curve->mod);
         ref_add(&numerator, &numerator, &curve->alpha, &curve->mod);
@@ -217,7 +247,7 @@ static int add(f3_context *c, cubic_curve *curve, cubic_point *out,
     if (invert(c, curve, &slope, &denominator, &denominator, &label, 1)) {
         return c->error;
     }
-    ref_mul(&slope, &slope, &numerator, &curve->mod);
+    cubic_product(&slope, &slope, &numerator, &curve->mod);
     from_slope(out, left, right, &slope, curve);
     return F3_OK;
 }
@@ -277,8 +307,8 @@ static int advance(f3_context *c, cubic_curve *curve, cubic_progression *work,
                 if (!zero(&denominators[count], curve)) {
                     expected[count] = index;
                     labels[count] = work[i].position + stride;
-                    ref_mul(&prefixes[count + 1], &prefixes[count],
-                            &denominators[count], &curve->mod);
+                    cubic_product(&prefixes[count + 1], &prefixes[count],
+                                  &denominators[count], &curve->mod);
                     ++count;
                     continue;
                 }
@@ -301,9 +331,9 @@ static int advance(f3_context *c, cubic_curve *curve, cubic_progression *work,
         const cubic_point *right = left + 1;
         ref_residue slope, numerator;
         ref_sub(&numerator, &right->y, &left->y, &curve->mod);
-        ref_mul(&slope, &reciprocal, &prefixes[count], &curve->mod);
-        ref_mul(&reciprocal, &reciprocal, &denominators[count], &curve->mod);
-        ref_mul(&slope, &slope, &numerator, &curve->mod);
+        cubic_product(&slope, &reciprocal, &prefixes[count], &curve->mod);
+        cubic_product(&reciprocal, &reciprocal, &denominators[count], &curve->mod);
+        cubic_product(&slope, &slope, &numerator, &curve->mod);
         from_slope(&next[index], left, right, &slope, curve);
     }
     for (unsigned i = 0; i < lanes; ++i) {

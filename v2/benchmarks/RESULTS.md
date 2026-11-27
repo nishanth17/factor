@@ -1227,6 +1227,37 @@ cells once. Combined controller cost is 118.617 wall and
 967.613 child CPU seconds, with 335,806,464 B peak child RSS.
 See `hessian-p25-wave-budget-r1` and `hessian-p25-wave-budget-r2`.
 
+### Mixed Hessian and Suyama waves on fresh 80-digit p25 inputs
+
+Six disjoint p25 inputs, three per nonzero residue modulo three,
+use the committed `2ef5d5c2` executable. Both native policies
+run four workers and share the first twelve ordered Hessian
+curves. The last two waves use either Hessian or ordinary
+Suyama. The wide plan stays at 80K/130M, wheel 30,030 and
+block 2,160. The mixed policy opens a fresh native owner for
+Suyama after closing the Hessian team. GMP-ECM uses eight
+serial wide curves at 250K/130M with automatic continuation.
+
+| Policy | ECM splits | Total Factor wall | Total Factor CPU |
+| --- | ---: | ---: | ---: |
+| Twelve Hessian plus eight Suyama | 3/6 | 21.462 s | 172.451 s |
+| Twenty Hessian | 3/6 | 22.453 s | 174.897 s |
+| Immediate native SIQS | 0/6 | 40.708 s | 356.638 s |
+| Automatic B4a | 0/6 | 45.181 s | 378.233 s |
+| GMP-ECM 7.0.7 | 0/6 | 49.163 s | 361.241 s |
+
+Both native policies hit the same stage-two factors at ranks
+three, four and five with identical charges. The late family
+change adds no splits. On each of the three misses the mixed
+ECM phase uses 0.523–0.570 s wall versus 0.548–0.579 s for
+twenty Hessian curves. Most of the aggregate wall difference
+between native policies is SIQS time on one input. Matching
+fallbacks share the same seed, image, recipe and worker count.
+Automatic B4a uses its incumbent seed. All 30 calls reconstruct.
+Controller cost is 188.260 wall and 1,452.422 child CPU seconds,
+peak child RSS 350,912,512 B. All 60 thermal checks report no
+recorded warning. See `hessian-suyama-mixed-fresh-r1`.
+
 ### Shared affine doubles in Dickson seed setup
 
 Each Dickson seed needs ten scalar products of the same point.
@@ -1247,6 +1278,48 @@ oracles pass. A seed that doubles into two-torsion modulo 101
 still reports a factor of 101 at the same label. Controller cost
 is 25.712 wall and 24.659 child CPU seconds. See
 `f3-cubic-seed-powers-r1` in the local receipts.
+
+### Inverse butterfly signs and direct residue decoding
+
+Two isolated candidates use the `2ef5d5c2` control behind the
+same checked Hessian source. Each uses two balanced moduli at
+60, 80 and 100 digits, with two six-curve batches per arm and
+modulus. Factor outcomes, terminal stage-one points, action
+charges and polynomial work agree across all 24 batches per
+comparison. Six affine and F3 oracle starts pass in each build.
+
+Folding the mirrored twiddle's negative sign into the butterfly
+sums passes 13,608 independent short inverse-transform checks
+under UBSan, including radix two and fused radix four. Per-modulus
+mean complete-batch CPU ranges from 1.13% lower to 0.57% higher.
+Applying Montgomery reduction directly to the low input words
+avoids forming a product with one. It passes the native UBSan
+suite and gives mean CPU differences from 0.28% lower to 0.22%
+higher. Both comparisons leave the original arithmetic as the
+control. Controller costs are 23.952 wall and 22.918 child CPU
+seconds, then 23.673 wall and 22.590 child CPU seconds. See the
+local `f3-inverse-twiddle-sign-r1` and `cubic-direct-residue-decode-r1`
+receipts.
+
+### Integrated ARM64 products for affine Dickson roots
+
+The four-worker Hessian profile places 339 of 2,751 active
+lane samples under cubic root generation. Affine point products
+and squares can reuse the existing integrated four-, five- and
+six-limb kernels when the modulus has four bits of headroom.
+The affine formulas canonicalize each product before ordinary
+additions, subtractions and zero tests.
+
+An isolated prototype on `2ef5d5c2` compares two balanced
+moduli per width, two interleaved six-curve batches per arm.
+Mean complete-batch CPU is 2.0–2.1% lower at 60 digits,
+2.8–2.9% lower at 80, and 1.3–1.6% lower at 100. All 24
+outcomes, terminal stage-one points and paid work counts
+agree. Six independent affine and F3 oracle starts and the
+native UBSan arithmetic checks pass. A five-limb version of
+the seed recovery fixture exercises factor 101 before the
+ready boundary. Controller cost is 23.471 wall and 22.404
+child CPU seconds. See `cubic-canonical-arm64-r1`.
 
 ### Broad scalar family screen at 90 digits
 
