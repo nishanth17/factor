@@ -32,6 +32,10 @@ balanced monic full products with 129 or 257 coefficients per operand.
 Eligible periods reach 12,288 terms. Other windows use the direct packed
 path. One modulus owns the transform scratch.
 A single table per prime supplies both the forward and inverse powers.
+Each continuation owner also retains the sorted coprime baby offsets for
+its most recent wheel. The offsets depend only on the wheel and are reused
+when later curves use that geometry.
+
 Work completed over each transform
 prime stays charged if the curve stops. The published polynomial work
 counter includes the incurred transforms, projections and per-prime accumulation.

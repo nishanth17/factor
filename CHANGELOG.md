@@ -30,6 +30,8 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Run explicit F2 tiers on pthread lanes with one ordered curve source
   and charge all work done before factor publication.
 - Share read-only RNS twiddle tables across polynomial pthread lanes.
+- Retain each native polynomial owner's coprime wheel offsets across curves
+  with the same geometry.
 - Use short exact RNS transforms for selected monic and middle
   products with 33- to 42-byte moduli.
 - Add an opt-in macOS ARM64 PRAC image with integrated four-, five-,

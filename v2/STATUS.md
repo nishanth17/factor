@@ -80,6 +80,9 @@ extends those controls to both p20 and p25, with Cd splitting both
 p20 cases and immediate native SIQS leading both p25 cases. The
 [same-width CPU-priced comparison](benchmarks/RESULTS.md#fresh-70-digit-recipes-at-comparable-ecm-cpu-cost)
 on disjoint p20 inputs selects ordinary Suyama for further tuning.
+The [matched 70-digit prefix trial](benchmarks/RESULTS.md#matched-suyama-prefixes-before-native-siqs-at-70-digits)
+finds useful late splits after the eighth wide curve and an off-size
+native-SIQS handoff opportunity on an observed natural descendant.
 The [matched JKL representation comparison](benchmarks/RESULTS.md#matched-jkl-edwards-representations-through-stage-one)
 checks equivalent stage-one output from the same author starts at all three widths.
 Complete-curve measurements also price the rational doubling prototype

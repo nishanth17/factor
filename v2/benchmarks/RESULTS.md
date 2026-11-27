@@ -1166,6 +1166,50 @@ unequal-quota run disappears with identical starts and
 quotas. The 16 replay calls use 13.521 wall and 41.108 child
 CPU seconds with no resource stops or thermal warnings.
 
+### Matched Suyama prefixes before native SIQS at 70 digits
+
+A disjoint panel uses the same six cheap curves and a twelve-curve
+80K/13M assignment stream. The shorter policy stops after eight
+wide curves on a cofactor admitted to native SIQS. All reached
+prefixes and matching early hits agree. Both ECM variants share
+the immediate policy's SIQS recipe and seed when they hand off the
+same target.
+
+Cells give total Factor call wall seconds. Parenthesized values
+are ECM splits on the first admitted target.
+
+| Panel | Immediate SIQS | Eight wide curves | Twelve wide curves |
+| --- | ---: | ---: | ---: |
+| Eight p20 | 7.522 (0) | 7.578 (2) | 6.559 (4) |
+| Four p25 | 3.759 (0) | 3.742 (1) | 3.100 (2) |
+| Two p30 | 1.781 (0) | 2.341 (0) | 2.582 (0) |
+
+The shorter prefix forgoes two p20 splits at ranks ten and
+eleven and a p25 split at rank ten. All fourteen semiprimes
+complete with every policy. The tested p30 bounds make no
+splits and miss costs favor immediate SIQS on those two cases.
+
+The same experiment observes 128 uniform 70-digit inputs at
+their first ECM boundary. Five admit native SIQS, 93 reach
+other ECM cofactors and 30 finish in preprocessing. Immediate
+SIQS completes all four sampled admissions. Both ECM prefixes
+complete three. On the fourth, they split the 70-digit
+cofactor and Python SIQS hits the 384 MiB limit on its
+57-digit descendant. One cheap-exit guard preserves its
+preprocessing route. All 57 calls reconstruct, including
+both memory stops. The controller uses 73.167 wall and
+346.647 child CPU seconds with no thermal warnings.
+
+A benchmark-only policy composes the existing root pretest
+with immediate native SIQS on supported 49–63-digit children.
+On the observed parent, the stock ECM replay stops at the
+same memory limit. Both composed prefixes preserve the root
+starts and split while completing through the 57-digit
+native numeric recipe in 0.303–0.308 s. Immediate SIQS on the
+parent takes 1.265 s. The child alone takes 0.116 s. A second
+root preserves its unaffected ECM route. The replay establishes
+feasibility on this observed descendant.
+
 ### Matched JKL Edwards representations through stage one
 
 On the same committed image, two balanced moduli each at 60,
@@ -1324,6 +1368,24 @@ there are no resource stops. Thermal readings were unavailable.
 The controller uses 124.160 wall and 123.948 aggregate child
 CPU seconds, with 90,406,912 B peak child RSS. See
 `p25-family-budget-r1` in the local B4c receipts.
+
+### Retained F3 wheel offsets
+
+The continuation computes the coprime offset table once per
+wheel and retains it across curves on the same owner. UBSan
+checks 284 cases against independently enumerated offsets,
+including alternating wheels and failed imports. In six-curve
+matched batches, diagnostic polynomial work falls by 39,836,
+172,661 and 300,288 units at 60, 80 and 100 digits. Outer ECM
+actions and outcomes agree. Median CPU after the first image
+load is 0.2%, 0.3% and 0.6% lower across those widths.
+
+Two four-worker 100-digit p30 pairs recover the same factors
+with the same outer ECM work. Candidate/control complete wall
+ratios are 1.059 and 0.979, with CPU ratios 1.010 and 0.977.
+The repeated pairs leave a whole-call gain unresolved. The
+batch and whole controllers consume 20.282/30.234 wall and
+26.591/105.348 child CPU seconds.
 
 ### Short coefficients for translated Hessian curves
 

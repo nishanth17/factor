@@ -8,6 +8,48 @@ static unsigned gcd_small(unsigned a, unsigned b)
     return a;
 }
 
+static size_t wheel_degree(unsigned wheel)
+{
+    unsigned remaining = wheel, totient = wheel;
+    for (unsigned prime = 2; prime <= remaining / prime; ++prime) {
+        if (remaining % prime) continue;
+        totient -= totient / prime;
+        do {
+            remaining /= prime;
+        } while (remaining % prime == 0);
+    }
+    if (remaining > 1) totient -= totient / remaining;
+
+    /* Negation pairs coprime offsets on the two sides of an even wheel. */
+    return totient / 2;
+}
+
+static int prepare_baby_offsets(f3_context *c, unsigned wheel, size_t block)
+{
+    size_t degree = c->baby_wheel == wheel ? c->baby_degree : wheel_degree(wheel);
+    if (degree > 8192 || block > degree) return c->error = F3_INVALID;
+    if (c->baby_wheel == wheel) return F3_OK;
+
+    if (degree > c->baby_capacity) {
+        unsigned *babies = f3_allocate(c, degree, sizeof(*babies));
+        if (!babies) return c->error;
+        free(c->babies);
+        c->babies = babies;
+        c->baby_capacity = degree;
+    }
+
+    size_t index = 0;
+    for (unsigned offset = 1; offset < wheel / 2; offset += 2) {
+        if (gcd_small(offset, wheel) == 1) c->babies[index++] = offset;
+    }
+    c->counts[C_WORK] += wheel / 4;
+    /* The offsets depend only on the wheel, so they also survive a failed
+     * curve import. The active continuation keeps its own geometry. */
+    c->baby_wheel = wheel;
+    c->baby_degree = degree;
+    return F3_OK;
+}
+
 static void put_point(f3_poly *points, size_t index, const f3_poly *point)
 {
     mpz_set(points->v[2 * index], point->v[0]);
@@ -26,8 +68,7 @@ int f3_begin_extended(f3_context *c, const unsigned char *x,
                       uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block,
                       unsigned extension)
 {
-    size_t i, degree = 0, mark;
-    unsigned *babies;
+    size_t mark;
     f3_poly *value;
     if (!c || !x || !z || !a24 || mpz_even_p(c->n) || mpz_cmp_ui(c->n, 3) < 0 ||
         wheel < 6 || wheel > b1 || wheel > 100000 || (wheel & 1) ||
@@ -40,20 +81,8 @@ int f3_begin_extended(f3_context *c, const unsigned char *x,
     c->event = 0; c->event_a = c->event_b = 0;
     c->scratch.used = c->buffers_used = 0;
     mark = c->scratch.used;
-    if (f3_check(c)) goto done;
-    for (i = 1; i < wheel / 2; i++) degree += gcd_small((unsigned)i, wheel) == 1;
-    c->counts[C_WORK] += wheel / 2 - 1;
-    if (degree > 8192 || block > degree) { c->error = F3_INVALID; goto done; }
-    if (degree > c->baby_capacity) {
-        babies = f3_allocate(c, degree, sizeof(unsigned));
-        if (!babies) goto done;
-        free(c->babies); c->babies = babies;
-        c->baby_capacity = degree;
-    }
-    babies = c->babies;
-    degree = 0;
-    for (i = 1; i < wheel / 2; i++) if (gcd_small((unsigned)i, wheel) == 1) babies[degree++] = (unsigned)i;
-    c->counts[C_WORK] += wheel / 2 - 1;
+    if (f3_check(c) || prepare_baby_offsets(c, wheel, block)) goto done;
+    size_t degree = c->baby_degree;
     if (!(value = f3_temp(c, 1)) || f3_resize(c, &c->point, 2) ||
         f3_import(c, value, x, 1)) goto done;
     mpz_set(c->point.v[0], value->v[0]);

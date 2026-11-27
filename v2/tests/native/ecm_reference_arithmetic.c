@@ -1012,6 +1012,32 @@ static int poll_cubic(void *opaque)
     return f3_counter(opaque, C_POINT) >= 12;
 }
 
+static void test_rebound_wheel_geometry(void)
+{
+    const unsigned char n = 35, x = 5, z = 1, a24 = 2, invalid_x = 36;
+    const unsigned thirty[] = {1, 7, 11, 13};
+    const unsigned forty_two[] = {1, 5, 11, 13, 17, 19};
+    const f3_options options = {.middle_cutoff = 32};
+    f3_context *context = f3_create(&n, 1, &options, NULL, NULL);
+    assert(context);
+
+    assert(f3_begin(context, &x, &z, &a24, 100, 500, 30, 4) == F3_OK);
+    assert(context->degree == 4);
+    assert(memcmp(context->babies, thirty, sizeof(thirty)) == 0);
+
+    /* A failed import after a wheel switch must not leave stale offsets
+     * under either wheel's identity. */
+    assert(f3_begin(context, &invalid_x, &z, &a24, 100, 500, 42, 6) == F3_INVALID);
+    assert(f3_begin(context, &x, &z, &a24, 120, 550, 42, 5) == F3_OK);
+    assert(context->degree == 6);
+    assert(memcmp(context->babies, forty_two, sizeof(forty_two)) == 0);
+    assert(f3_begin(context, &x, &z, &a24, 100, 500, 30, 5) == F3_INVALID);
+    assert(f3_begin(context, &x, &z, &a24, 100, 500, 30, 4) == F3_OK);
+    assert(context->degree == 4);
+    assert(memcmp(context->babies, thirty, sizeof(thirty)) == 0);
+    f3_destroy(context);
+}
+
 static void test_dickson_continuation(void)
 {
     /* On p=2111, D3(101) and D3(210) agree up to sign on the
@@ -1156,6 +1182,7 @@ int main(void)
     test_rns_polynomial_window(F3_RNS_MODE);
     test_rns_polynomial_window(F3_RNS_RADIX4_MODE);
     test_shared_rns_tables();
+    test_rebound_wheel_geometry();
     test_dickson_continuation();
     test_wide_batch();
     test_wide_team_drains_a_polled_stop(false);

@@ -77,7 +77,8 @@ struct f3_context {
     unsigned event;
     uint64_t event_a, event_b;
     unsigned *babies;
-    size_t degree, baby_capacity;
+    unsigned baby_wheel;
+    size_t degree, baby_capacity, baby_degree;
 };
 
 void *f3_allocate(f3_context *c, size_t count, size_t size);
