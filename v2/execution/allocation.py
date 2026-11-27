@@ -8,6 +8,7 @@ from ..common import utils
 ALLOCATION_VERSION = "cumulative-pretest/reserved-fallback-v1"
 SHORT_CHILD_PRETEST = "native-siqs-short-child-pretest"
 CHILD_61_PRETEST = "native-siqs-61-child-pretest"
+OFF_ANCHOR_CHILD_PRETEST = "native-siqs-off-anchor-child-pretest"
 NATIVE_CHILD_PRETEST_MODES = (SHORT_CHILD_PRETEST, CHILD_61_PRETEST)
 
 
@@ -35,6 +36,7 @@ class ECMAllocation:
             "campaign",
             "native-siqs-pretest",
             *NATIVE_CHILD_PRETEST_MODES,
+            OFF_ANCHOR_CHILD_PRETEST,
         ):
             raise ValueError("invalid ECM allocation mode")
         utils.require_integer(self.fallback_work, "fallback_work", 0)

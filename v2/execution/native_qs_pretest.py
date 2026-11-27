@@ -2,8 +2,17 @@
 
 from dataclasses import replace
 
-from ..qs.auto import admit, native_input, short_siqs_child
-from .allocation import NATIVE_CHILD_PRETEST_MODES, PretestBudget
+from ..qs.auto import (
+    admit,
+    native_input,
+    off_anchor_siqs_child,
+    short_siqs_child,
+)
+from .allocation import (
+    NATIVE_CHILD_PRETEST_MODES,
+    OFF_ANCHOR_CHILD_PRETEST,
+    PretestBudget,
+)
 
 
 class NativeSIQSPretest:
@@ -25,24 +34,26 @@ class NativeSIQSPretest:
         if not any(quota for _, _, quota in config.ecm_tiers):
             return budget, None
         n = int(current["n"])
-        short_child = self.policy.mode in NATIVE_CHILD_PRETEST_MODES
-        if short_child:
+        options = {}
+        if self.policy.mode == OFF_ANCHOR_CHILD_PRETEST:
+            if self.original is None or not off_anchor_siqs_child(
+                n, self.original
+            ):
+                return budget, None
+            options["off_anchor_child"] = True
+        elif self.policy.mode in NATIVE_CHILD_PRETEST_MODES:
             if self.original is None or not short_siqs_child(
                 n, self.original, self.policy.mode
             ):
                 return budget, None
+            options["short_child"] = True
         elif not native_input(n):
             return budget, "unsupported-input"
 
         work, wall, cpu = budget.used, budget.wall_used, budget.cpu_used
         # The seed affects only numerical setup. This probe borrows no
         # portfolio RNG draws and closes before any ECM or SIQS work begins.
-        if short_child:
-            admitted, reason = admit(
-                n, config.siqs, budget, seed=0, short_child=True
-            )
-        else:
-            admitted, reason = admit(n, config.siqs, budget, seed=0)
+        admitted, reason = admit(n, config.siqs, budget, seed=0, **options)
         if admitted is None:
             return budget, reason
         owner, _ = admitted

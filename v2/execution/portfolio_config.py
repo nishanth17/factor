@@ -9,7 +9,7 @@ from .. import constants
 from ..common import arithmetic, utils
 from ..common.arithmetic import isqrt
 from ..ecm.programs import ECMPrograms
-from .allocation import ECMAllocation
+from .allocation import OFF_ANCHOR_CHILD_PRETEST, ECMAllocation
 from .resources import removed_arguments
 from .schedules import ScheduleCache, SieveContext
 
@@ -131,7 +131,7 @@ class PortfolioConfig:
         if self.allocation is not None:
             if not isinstance(self.allocation, ECMAllocation):
                 raise TypeError("allocation must be an ECMAllocation or None")
-            if not (self.siqs or self.sss) and any(
+            if not (self.siqs or self.sss or self._off_anchor_siqs) and any(
                 (
                     self.allocation.fallback_work,
                     self.allocation.fallback_seconds,
@@ -302,6 +302,15 @@ class PortfolioConfig:
 
             if not isinstance(self.siqs, SIQSConfig):
                 raise TypeError("siqs must be a SIQSConfig or None")
+
+    @property
+    def _off_anchor_siqs(self):
+        return (
+            self.allocation is not None
+            and self.allocation.mode == OFF_ANCHOR_CHILD_PRETEST
+            and self.backend == "python-int"
+            and self.sss is None
+        )
 
     def for_input(self, n):
         """Resolve the same size-based numerical and cache recipes once."""

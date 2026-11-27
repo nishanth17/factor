@@ -3,15 +3,17 @@
 import os
 import unittest
 from dataclasses import replace
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from v2.execution.allocation import (
     CHILD_61_PRETEST,
+    OFF_ANCHOR_CHILD_PRETEST,
     SHORT_CHILD_PRETEST,
     ECMAllocation,
     HandoffRequiredError,
 )
-from v2.execution.budget import Budget
+from v2.execution.budget import Budget, BudgetExhaustedError
 from v2.execution.native_qs_pretest import NativeSIQSPretest
 from v2.portfolio import PortfolioConfig, factorize_bounded
 from v2.qs.defaults import default_siqs_config
@@ -133,6 +135,145 @@ class AllocationScopeTests(unittest.TestCase):
             admit.assert_called_once_with(
                 child, config.siqs, budget, seed=0, short_child=True
             )
+
+    def test_off_anchor_admission_selects_the_checked_image_and_limits(self):
+        from v2.qs.auto import admit, off_anchor_siqs_child
+
+        for digits, group, threads in ((53, "short", 4), (78, "larger", 10)):
+            with (
+                self.subTest(digits=digits),
+                Budget(seconds=5, cpu_seconds=5) as budget,
+                patch("v2.qs.native_siqs.NativeSIQS.load") as load,
+                patch("v2.qs.native_siqs.recipes.validate_manifest") as check,
+            ):
+                child = 10 ** (digits - 1) + 3
+                self.assertTrue(off_anchor_siqs_child(child, 2 * child))
+                self.assertFalse(off_anchor_siqs_child(child, child))
+                self.assertFalse(off_anchor_siqs_child(child - 1, 2 * child))
+                self.assertFalse(
+                    off_anchor_siqs_child(10 * child + 1, 20 * child)
+                )
+                admitted, reason = admit(
+                    child, None, budget, seed=7, off_anchor_child=True
+                )
+                self.assertIsNone(reason)
+                owner, selected = admitted
+                self.assertEqual(
+                    (selected.digits, selected.group), (digits, group)
+                )
+                self.assertEqual(
+                    (selected.config.threads, selected.config.seed),
+                    (threads, 7),
+                )
+                self.assertEqual(selected.config.row_excess, 64)
+                self.assertEqual(selected.config.max_polynomials, 8_000_000)
+                self.assertEqual(selected.config.max_relations, 1_000_000)
+                self.assertEqual(
+                    load.call_args.kwargs["build_directory"].name, group
+                )
+                check.assert_called_once_with(owner.manifest, group)
+
+    def test_off_anchor_child_without_root_siqs_resumes_in_python(self):
+        from v2.ecm.auto import AutomaticECMOwner
+
+        p = 1903029413895313554296279322821631276126225960167
+        q = 141845733799337629354276860007
+        child = p * q
+        original = 2 * child
+        config = PortfolioConfig(
+            trial_bound=2,
+            rho_attempts=0,
+            pm1_attempts=0,
+            ecm_tiers=((11, 47, 1),),
+            ecm_kernel="python",
+            allocation=ECMAllocation(
+                mode=OFF_ANCHOR_CHILD_PRETEST,
+                pretest_work=0,
+                pretest_seconds=0,
+                fallback_seconds=1,
+            ),
+        )
+        self.assertIsNone(config.siqs)
+
+        def interrupted(owner, selected, budget, receipt):
+            release.assert_called_once()
+            self.assertIs(release.call_args.args[1], budget)
+            receipt.update(
+                backend="native-siqs-neon", seed=selected.config.seed
+            )
+            budget.record_incurred_work(17)
+            owner.close()
+            raise BudgetExhaustedError("time_limit")
+
+        preflight_owner, native_owner = Mock(), Mock()
+        recipe = SimpleNamespace(config=SimpleNamespace(seed=7))
+        with (
+            Budget(seconds=5, cpu_seconds=5) as budget,
+            patch(
+                "v2.execution.native_qs_pretest.admit",
+                return_value=((preflight_owner, recipe), None),
+            ) as probe,
+            patch(
+                "v2.qs.auto.admit", return_value=((native_owner, recipe), None)
+            ) as admit,
+            patch("v2.qs.auto.run", side_effect=interrupted),
+            patch.object(
+                AutomaticECMOwner, "release_for_siqs", autospec=True
+            ) as release,
+        ):
+            paused = factorize_bounded(
+                original, seed=7, config=config, budget=budget
+            )
+
+        probe.assert_called_once()
+        admit.assert_called_once()
+        self.assertEqual(probe.call_args.args, (child, None, budget))
+        self.assertTrue(probe.call_args.kwargs["off_anchor_child"])
+        self.assertTrue(admit.call_args.kwargs["off_anchor_child"])
+        preflight_owner.close.assert_called_once()
+        native_owner.close.assert_called_once()
+        self.assertEqual(paused.reason, "time_limit")
+        self.assertEqual(paused.result.reconstruct(), original)
+        self.assertEqual(paused.ecm_execution["backend"], "not-engaged")
+        self.assertTrue(paused.qs_execution["collection_discarded"])
+        current = paused.checkpoint["payload"]["state"]["current"]
+        self.assertEqual(current["stage"], "siqs")
+        self.assertGreaterEqual(
+            paused.work_used - current["siqs_start_work"], 17
+        )
+
+        job = Mock(
+            n=child, seed=current["siqs_seed"], finished_reason="factored"
+        )
+        job.run.return_value = SimpleNamespace(
+            divisor=p, reason="factored", stats={}
+        )
+        with (
+            Budget(seconds=5, cpu_seconds=5) as budget,
+            patch(
+                "v2.portfolio._relation_type",
+                return_value=Mock(return_value=job),
+            ) as relation,
+            patch("v2.qs.auto.admit") as admit,
+        ):
+            resumed = factorize_bounded(
+                original,
+                checkpoint=paused.checkpoint,
+                config=config,
+                budget=budget,
+            )
+            relation.return_value.assert_called_once_with(
+                child,
+                seed=current["siqs_seed"],
+                config=default_siqs_config(child),
+                budget=budget,
+            )
+        admit.assert_not_called()
+        self.assertTrue(resumed.result.complete)
+        self.assertEqual(resumed.result.reconstruct(), original)
+        self.assertEqual(
+            resumed.qs_execution, dict(backend="python", reason="checkpoint")
+        )
 
 
 @unittest.skipUnless(

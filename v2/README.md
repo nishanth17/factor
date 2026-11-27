@@ -72,6 +72,14 @@ a larger input. It uses the short image's bit-length parameter interpolation
 and the same root resource ledger. Set only `pretest_work` to allow ECM up
 to the specified work ceiling before handoff.
 
+Use `mode="native-siqs-off-anchor-child-pretest"` to try the four-thread
+short image on odd 53-digit cofactors or the ten-thread larger image on odd
+78-digit cofactors. The current cofactor must be smaller than the original
+input. This mode can add a SIQS stage when the original input selected no
+relation engine. Before native admission the child keeps its ECM schedule.
+An unavailable native image or a checkpoint resume uses the configured
+Python SIQS policy or, when none was configured, the child's Python recipe.
+
 ## Python usage
 
 Use the bounded portfolio when stages and recursive children must share one

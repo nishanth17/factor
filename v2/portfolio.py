@@ -30,6 +30,9 @@ from .execution.allocation import (
     PretestBudget,
     fallback_refusal,
 )
+from .execution.allocation import (
+    OFF_ANCHOR_CHILD_PRETEST as _OFF_ANCHOR_CHILD_PRETEST,
+)
 from .execution.budget import Budget, BudgetExhaustedError
 from .execution.portfolio_config import (
     _AUTO_SIQS as _AUTO_SIQS,
@@ -43,6 +46,9 @@ from .execution.portfolio_config import (
 )
 from .execution.portfolio_config import (
     _execution_context as _execution_context,
+)
+from .execution.portfolio_config import (
+    close_execution_context as _close_execution_context,
 )
 from .execution.resources import (
     accounted_entry,
@@ -246,6 +252,14 @@ def _classify_step(current, config, budget, generator, policy):
     return None
 
 
+def _off_anchor_siqs_child(state, config):
+    if not config._off_anchor_siqs:
+        return False
+    from .qs.auto import off_anchor_siqs_child
+
+    return off_anchor_siqs_child(state["current"]["n"], state["original"])
+
+
 def _handoff(state, config, budget, reason):
     """Commit handoff with spent work and partial-assignment evidence."""
     current = state["current"]
@@ -287,7 +301,7 @@ def _handoff(state, config, budget, reason):
             remaining_work=None,
         )
     current["job"] = None
-    if config.siqs is not None:
+    if config.siqs is not None or _off_anchor_siqs_child(state, config):
         current.update(stage="siqs", siqs_start_work=budget.used)
     elif config.sss is not None:
         current.update(stage="sss", sss_start_work=budget.used)
@@ -320,17 +334,16 @@ def _advance_native_qs(state, config, budget, generator, runtime, receipt):
     from .qs.auto import admit, run, short_siqs_child
 
     n = current["n"]
-    short_child = config.allocation is not None and short_siqs_child(
+    options = {}
+    if _off_anchor_siqs_child(state, config):
+        options["off_anchor_child"] = True
+    elif config.allocation is not None and short_siqs_child(
         n, state["original"], config.allocation.mode
+    ):
+        options["short_child"] = True
+    admitted, reason = admit(
+        n, config.siqs, budget, seed=current["siqs_seed"], **options
     )
-    if short_child:
-        admitted, reason = admit(
-            n, config.siqs, budget, seed=current["siqs_seed"], short_child=True
-        )
-    else:
-        admitted, reason = admit(
-            n, config.siqs, budget, seed=current["siqs_seed"]
-        )
     runtime["native_checked"] = True
     receipt.clear()
     receipt.update(backend="python", reason=reason)
@@ -565,12 +578,19 @@ def _advance(
 
             job_type = CurrentParallelSIQSJob
         if job is None:
+            siqs_config = config.siqs
+            if siqs_config is None:
+                # An off-anchor child can reach SIQS even when the root did
+                # not select a stage. Resolve the same fallback on resume.
+                from .qs.defaults import default_siqs_config
+
+                siqs_config = default_siqs_config(n, backend=config.backend)
             if current.get("siqs_checkpoint") is not None:
                 if qs_workers is None:
                     job = job_type.from_checkpoint(
                         current["siqs_checkpoint"],
                         budget=budget,
-                        config=config.siqs,
+                        config=siqs_config,
                     )
                 else:
                     job = job_type.from_checkpoint(
@@ -578,7 +598,7 @@ def _advance(
                         budget=budget,
                         workers=qs_workers,
                     )
-                    if job.config != config.siqs:
+                    if job.config != siqs_config:
                         raise ValueError("parallel SIQS configuration changed")
             else:
                 if "siqs_seed" not in current:
@@ -587,7 +607,7 @@ def _advance(
                 job = job_type(
                     n,
                     seed=current["siqs_seed"],
-                    config=config.siqs,
+                    config=siqs_config,
                     budget=budget,
                     **(
                         {"workers": qs_workers}
@@ -1586,7 +1606,10 @@ def _unpack(checkpoint, config):
             raise ValueError("candidate modulus disagrees with parent")
         if current:
             if current["stage"] == "siqs":
-                if config.siqs is None or current["job"] is not None:
+                if current["job"] is not None or (
+                    config.siqs is None
+                    and not _off_anchor_siqs_child(state, config)
+                ):
                     raise ValueError("incompatible SIQS dispatcher progress")
                 utils.require_integer(
                     current["siqs_start_work"], "SIQS work start", 0
@@ -1926,9 +1949,14 @@ def _factorize_bounded(
     if allocation is not None and allocation.mode in (
         "native-siqs-pretest",
         *NATIVE_CHILD_PRETEST_MODES,
+        _OFF_ANCHOR_CHILD_PRETEST,
     ):
         optional_budget = budget
-        if native_qs and config.siqs is not None:
+        if allocation.mode == _OFF_ANCHOR_CHILD_PRETEST:
+            enable_pretest = config._off_anchor_siqs
+        else:
+            enable_pretest = config.siqs is not None
+        if native_qs and enable_pretest:
             from .execution.native_qs_pretest import NativeSIQSPretest
 
             native_pretest = NativeSIQSPretest(allocation, original=n)
@@ -2021,6 +2049,13 @@ def _factorize_bounded(
                     context, programs = _execution_context(
                         state, config, ledger
                     )
+                if stage == "siqs" and _off_anchor_siqs_child(state, config):
+                    # Quiesce owned ECM before either relation engine starts.
+                    # Borrowed executors still own their own lifetimes.
+                    _close_execution_context(programs or context)
+                    context = programs = None
+                    if _owned_ecm and ecm_executor is not None:
+                        ecm_executor.release_for_siqs(budget)
                 native_done = (
                     stage == "siqs"
                     and native_qs
@@ -2085,9 +2120,7 @@ def _factorize_bounded(
     except BudgetExhaustedError as error:
         reason = str(error)
     finally:
-        from .execution.portfolio_config import close_execution_context
-
-        close_execution_context(programs or context)
+        _close_execution_context(programs or context)
         if owned_qs_pool is not None:
             owned_qs_pool.close(budget=budget)
 

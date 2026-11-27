@@ -2,6 +2,10 @@
 
 from ..execution.allocation import CHILD_61_PRETEST, SHORT_CHILD_PRETEST
 
+# The experimental scope is based on the current cofactor's size. The
+# configured worker counts and finite limits match the direct feasibility run.
+_OFF_ANCHOR_RECIPES = {53: ("short", 4), 78: ("larger", 10)}
+
 
 def native_input(n):
     """Recognize selected regimes without imports or build probes."""
@@ -29,7 +33,20 @@ def short_siqs_child(n, original, mode=SHORT_CHILD_PRETEST):
     )
 
 
-def admit(n, config, budget, *, seed, short_child=False):
+def _off_anchor_recipe(n):
+    if type(n) is int and n > 2 and n & 1:
+        return _OFF_ANCHOR_RECIPES.get(len(str(n)))
+    return None
+
+
+def off_anchor_siqs_child(n, original):
+    """Recognize a supported odd cofactor below the original input."""
+    return n < abs(original) and _off_anchor_recipe(n) is not None
+
+
+def admit(
+    n, config, budget, *, seed, short_child=False, off_anchor_child=False
+):
     """Return a loaded, unstarted owner or a bounded fallback explanation.
 
     Optional absence/identity/load errors permit Python. Mathematical setup
@@ -39,7 +56,12 @@ def admit(n, config, budget, *, seed, short_child=False):
 
     from ..execution.budget import Budget
 
-    if short_child:
+    off_anchor = None
+    if off_anchor_child:
+        off_anchor = _off_anchor_recipe(n)
+        if off_anchor is None:
+            return None, "unsupported-off-anchor-child"
+    elif short_child:
         if not (_short_siqs_input(n) or _siqs_61_input(n)):
             return None, "unsupported-short-child"
     elif not native_input(n):
@@ -51,9 +73,12 @@ def admit(n, config, budget, *, seed, short_child=False):
         or budget._cpu_clock is not time.process_time
     ):
         return None, "custom-budget"
-    if config.backend != "python-int" or config.mode != "siqs":
+    if config is None:
+        if not off_anchor_child:
+            return None, "custom-configuration"
+    elif config.backend != "python-int" or config.mode != "siqs":
         return None, "custom-configuration"
-    if not short_child:
+    if not (short_child or off_anchor_child):
         from .defaults import default_siqs_config
 
         if config != default_siqs_config(n):
@@ -65,12 +90,24 @@ def admit(n, config, budget, *, seed, short_child=False):
         validate_manifest,
     )
 
-    if short_child:
+    if short_child or off_anchor_child:
         from .native_siqs import NativeSIQSConfig
         from .native_siqs.recipes import SelectedRecipe
 
-        recipe = NativeSIQSConfig.for_input(n, threads=4, seed=seed)
-        selected = SelectedRecipe(len(str(n)), "short", recipe)
+        group, threads = off_anchor or ("short", 4)
+        limits = (
+            dict(
+                max_polynomials=8_000_000,
+                max_relations=1_000_000,
+                row_excess=64,
+            )
+            if off_anchor_child
+            else {}
+        )
+        recipe = NativeSIQSConfig.for_input(
+            n, threads=threads, seed=seed, **limits
+        )
+        selected = SelectedRecipe(len(str(n)), group, recipe)
     else:
         selected = select_recipe(n, seed=seed)
     budget.consume(0)

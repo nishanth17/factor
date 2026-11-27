@@ -14,7 +14,7 @@ matched stage-one reference gap, exploratory stage-two costs, concurrency
 and native-SIQS handoff feasibility. The eligible-native-SIQS pretest mode is
 explicit. Larger paired wheels and checked PRAC programs are available for
 explicit tiers. A dedicated macOS ARM64 image uses register-resident
-Montgomery multiplication for eligible five-limb PRAC products.
+Montgomery multiplication for eligible four-, five-, and six-limb PRAC products.
 Polled PRAC polynomial teams use finite stage-one action
 grants. The four-worker polynomial portfolio has completed a fresh
 100-digit input with a 30-digit factor. Explicit child-routing trials
@@ -23,7 +23,9 @@ The explicit RNS codec reduces eligible polynomial costs through exact
 binary and mixed-radix transforms and shares retained baby-tree storage.
 An explicit Dickson cubic continuation uses native affine
 finite differences. Explicit short-image routing covers fresh 46–49-digit
-and 61-digit children. Source review, native profiling and allocation
+and 61-digit children. An additional explicit route covers odd 53- and
+78-digit cofactors even when the parent selected no SIQS stage.
+Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
 prototype admits the checked F2 Hessian states. An isolated native

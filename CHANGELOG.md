@@ -49,6 +49,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   using the checked short native SIQS image.
 - Offer a separate scoped allocation for fresh 61-digit children using the
   short native SIQS image and its input-size parameter interpolation.
+- Offer explicit child routing for odd 53- and 78-digit cofactors, including
+  children whose original input selected no relation engine.
 
 ## B5a explicit native SIQS (25 November 2026)
 
