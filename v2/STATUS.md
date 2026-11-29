@@ -166,6 +166,9 @@ with matched prepared bindings.
 An outlined first row preserves existing text addresses, passes
 the four-limb guard and saves 1.9–2.4% CPU in four five-limb
 replays. It is selected by the explicit ARM64 build.
+Committed-only `786202f8` passes the full suite. A fixed
+80-digit Hessian hit finishes 4.0% faster in paired complete
+calls. Mixed and native SIQS fallback timings vary.
 A [fresh four-lane profile](benchmarks/RESULTS.md#cpu-and-allocation-capture-on-a-deep-100-digit-hessian-miss)
 puts deep stage-one PRAC ahead of polynomial continuation in
 active samples and verifies that retained native storage releases.

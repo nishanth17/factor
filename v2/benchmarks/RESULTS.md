@@ -1609,6 +1609,32 @@ owner close, and reachable PyPy bytes stay within 45 KB of the
 ready snapshot. The controller uses 12.368 wall and 34.539
 child CPU seconds. See `p25-direct-profile-r1`.
 
+#### Compact rolling storage for giant products
+
+On `786202f8`, an isolated variant uses compact coefficient
+storage for the two rolling giant-product levels. It keeps
+the retained baby tree and polynomial schedule. An independent
+schoolbook oracle under UBSan checks 9,912 coefficients per
+modulus across all three layouts, including odd degrees,
+2,160 roots and transitions between retained and rolling use.
+
+At the 264-bit modulus, the standalone sequence reduces
+the compact tree path's F3 allocation calls from 6,136 to
+176 and raises retained rolling capacity at degree 257 from
+25,128 to 39,552 bytes. F3 allocation calls count the engine's
+allocator requests. GMP's underlying limb allocations are
+outside that counter.
+
+Forty native calls across two fixed Hessian misses at both
+65M and 130M, and one stage-two hit at 65M, match factors,
+curve ranks and all paid and discarded work. Median paired
+CPU ratios are .995–1.000 on the misses and .978 on the hit.
+Wall ratios range from .999 to 1.065. The incumbent remains
+the control given the limited full-batch savings and higher
+rolling capacity. The controller takes 34.424 wall and
+88.725 child CPU seconds, with 80 clear thermal readings.
+See `f3-compact-giant-pilot-r1`.
+
 ### Checked translated cubic source
 
 On committed `e14d5c99`, the polynomial image accepts canonical
@@ -4277,6 +4303,30 @@ explicit ARM64 build uses it. The timing controller takes
 44.311 wall and 114.987 child CPU seconds with 192 clear
 thermal readings. See `prac-first-row-five-outline-r3` and
 `prac-first-row-five-outline-price-r1`.
+
+Committed-only `786202f8` reproduces the priced instructions
+and addresses, passes native arithmetic and resume checks,
+lint and 328 benchmark imports, and finishes all 2,164 tests
+with 41 optional skips. The QA controller takes 384.448 wall
+and 619.975 observed CPU seconds.
+
+Twenty complete Factor calls compare this image with
+`fd43bf70` on three fixed 80-digit p25 roots. Both use the
+same SIQS binary. The paired committed/control ratios price
+execution on the same ordered curve starts.
+
+| Fixed complete call | Pairs | Median ECM wall ratio | Median complete wall ratio | Median complete CPU ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Hessian stage-two split at rank 15 | 4 | 0.950 | 0.960 | 0.964 |
+| Mixed Hessian–Edwards stage-two split at rank 11 | 4 | 0.986 | 0.990 | 0.989 |
+| Hessian miss through native SIQS | 2 | 0.963 | 0.981 | 0.993 |
+
+Every call reconstructs and preserves its settled rank
+and continuation work. The rank-15 whole-wall ratios range
+from .928 to .977. Mixed-hit timing crosses parity. SIQS
+wall variation limits attribution of the small whole-miss
+difference. The controller takes 44.999 wall and 283.518
+child CPU seconds. See `prac-first-row-five-factor-r1`.
 
 ### Paired ARM64 PRAC sums and differences
 
