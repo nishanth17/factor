@@ -148,6 +148,12 @@ The [mixed native chart prototype](benchmarks/RESULTS.md#mixed-native-chart-sour
 preserves factor ranks, charged work and resume across both chart
 types. Placing both charts in each wave raises elapsed time in the
 80- and 100-digit fixed-start replays.
+The [direct chart API](ecm/reference_native/README.md#ordered-chart-records)
+accepts both charts in one native team and binds the full ordered packet
+to its checkpoint. Committed-only `fd43bf70` passes the packaged native
+checks and the full 2,164-test suite with 41 optional skips.
+The [p25 Hessian continuation comparison](benchmarks/RESULTS.md#complete-p25-calls-with-the-shorter-hessian-continuation)
+keeps a shared rank-15 split at 65M and lowers ECM wall on three shared misses.
 A [fresh four-lane profile](benchmarks/RESULTS.md#cpu-and-allocation-capture-on-a-deep-100-digit-hessian-miss)
 puts deep stage-one PRAC ahead of polynomial continuation in
 active samples and verifies that retained native storage releases.

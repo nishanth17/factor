@@ -1433,6 +1433,113 @@ and complete drain match across misses. The controller uses
 peak child RSS. All 48 thermal readings clear. See
 `mixed-p25-before-siqs-r1`.
 
+#### Direct chart portfolios on a disjoint p25 panel
+
+Committed `fd43bf70` runs the same nominal wide schedule
+through `NativeECM.run_charts`. The short Hessian, long Hessian,
+and mixed policies share the first eight wide starts. The
+longer policies add eight Hessian or eight EECM starts.
+All matched misses retain the per-input SIQS image, recipe,
+seed, and ten-worker setting. The panel has six disjoint
+80-digit p25 roots, three per nonzero residue modulo three.
+
+The controller settles 28 of 30 calls. Immediate SIQS and
+GMP-ECM on the sixth input do not enter because the remaining
+controller grant cannot cover another full cell. The table
+uses the five inputs on which all policies settle.
+
+| Policy | ECM splits | Complete wall | Complete CPU |
+| --- | ---: | ---: | ---: |
+| Immediate native SIQS | 0/5 | 43.152 s | 348.596 s |
+| Hessian 8 | 0/5 | 55.370 s | 402.686 s |
+| Hessian 16 | 1/5 | 50.313 s | 351.749 s |
+| Hessian 8 then EECM 8 | 0/5 | 56.545 s | 386.620 s |
+| GMP-ECM 16 | 0/5 | 54.443 s | 373.645 s |
+
+The longer Hessian schedule splits at wide rank 13 in stage
+two and finishes in 0.745 s against 6.454 s for immediate
+SIQS. All three native policies miss on the sixth input.
+At 250K/130M their median ECM miss wall times across all
+available calls are 0.372 s for Hessian 8, 0.858 s for Hessian
+16, and 0.614 s for the mix. GMP-ECM 16 takes 1.002 s.
+
+On the fourth input, SIQS wall ranges from 7.481 to 18.386 s
+across policies while successfully completing 451,582–451,722
+polynomials. Aggregate SIQS collection CPU grows from about
+65 to 113 s. The whole-call totals record actual
+costs. The variability leaves their differences unattributed
+to ECM. Controller charge is 322.710 wall and 2,225.650 child
+CPU seconds, peak 349,552,640 B, with 56 clear thermal readings.
+See `p25-direct-chart-portfolios-r1`.
+
+#### Shorter bounds on the direct p25 chart schedules
+
+On `fd43bf70`, 16 wide records run with four native lanes,
+cubic RNS, wheel 30,030 and block 2,160. All depth comparisons
+retain the same chart order and geometry. The elapsed and
+CPU endpoints cover the wide ECM calls through worker drain.
+
+On three retained stage-two hits, halving B1 from 250K to
+125K at B2=130M preserves the exact factors at ranks 13,
+11, and 2. Halving B2 from 130M to 65M at B1=250K keeps
+the two Hessian hits and loses the late EECM split. On one
+retained miss, CPU for Hessian is
+2.257 s at the original bounds, 1.541 s at shorter B1, and
+2.016 s at shorter B2. Mixed CPU is 2.029 s, 1.537 s, and
+1.812 s respectively.
+
+The depth screen repeats those three choices on six new
+80-digit p25 roots. The shorter B1 loses a fresh rank-one
+split shared by the Hessian and mixed policies, while the
+shorter B2 retains the baseline's exact splits and ranks.
+
+| Chart order | Bounds | Splits | Median miss wall / CPU |
+| --- | --- | ---: | ---: |
+| Hessian 16 | 250K/130M | 2/6 | 0.574 / 2.227 s |
+| Hessian 16 | 125K/130M | 1/6 | 0.392 / 1.517 s |
+| Hessian 16 | 250K/65M | 2/6 | 0.512 / 1.988 s |
+| Hessian 8 then EECM 8 | 250K/130M | 1/6 | 0.537 / 2.077 s |
+| Hessian 8 then EECM 8 | 125K/130M | 0/6 | 0.378 / 1.458 s |
+| Hessian 8 then EECM 8 | 250K/65M | 1/6 | 0.477 / 1.832 s |
+
+The 65M continuation retains all four Hessian hits across
+the retained and fresh checks and uses less CPU on the four
+paired fresh Hessian misses. It advances to complete calls
+with Hessian only. The controller settles all 15 replay and
+36 fresh cells. The two stages use 8.915 and 22.416 wall
+seconds, 25.464 and 66.180 child CPU seconds, respectively.
+All 102 thermal readings clear. See `p25-chart-depth-r1-replay`
+and `p25-chart-depth-r1`.
+
+#### Complete p25 calls with the shorter Hessian continuation
+
+Four disjoint 80-digit p25 roots run on the full QA image of
+committed `fd43bf70`. The two explicit Hessian portfolios share
+six shallow starts, all sixteen wide records, four workers and
+the 250K stage-one bound. B2 is either 65M or 130M. Both use
+the direct chart API and the same continuation geometry as the
+earlier depth screen. Immediate native SIQS supplies a third
+complete-call policy.
+
+| Policy | ECM splits | Complete wall | Complete CPU |
+| --- | ---: | ---: | ---: |
+| Hessian 16, B2=65M | 1/4 | 24.404 s | 198.513 s |
+| Hessian 16, B2=130M | 1/4 | 25.124 s | 200.074 s |
+| Immediate native SIQS | 0/4 | 32.220 s | 258.838 s |
+
+Both Hessian bounds split the same input at wide rank 15
+in stage two. The complete call takes 0.610 s at 65M,
+0.680 s at 130M, and 9.013 s with immediate SIQS. Across the
+three shared misses, the 65M ECM phase is quicker on every
+input. Median ECM miss wall is 0.598 s at 65M and 0.692 s
+at 130M. Total Factor wall favors 65M on one of the three
+misses, with SIQS wall varying by more than the ECM saving
+on two roots. The result supports the shorter continuation
+as a cheap Hessian control and leaves population yield open.
+All 12 calls reconstruct and complete. The controller uses
+84.773 wall and 660.298 child CPU seconds, with 24 clear
+thermal readings. See `p25-hessian-stage-two-portfolio-r1`.
+
 ### Checked translated cubic source
 
 On committed `e14d5c99`, the polynomial image accepts canonical
@@ -3393,6 +3500,38 @@ thermal queries clear. Two earlier controllers fail in the
 benchmark binding before a complete comparison. Their costs
 are 3.263 wall and 2.776 child CPU seconds. See
 `ecm-mixed-team-admission-r1` through `-r3`.
+
+#### Direct ordered chart records
+
+An isolated direct byte intake and the existing callback adapter
+execute identical chart records at 60, 80 and 100 digits. Both
+recover the retained stage-two factor at wide rank 16. Matched
+settled actions and polynomial counters agree in all eight
+outcomes. The 80-digit miss takes 0.503 s with direct intake
+and 0.504 s with the adapter. The comparison verifies parity.
+
+The direct path rejects malformed model, status and length
+fields, rejects an improper supplied divisor, and then returns
+a proper setup factor after one skip and one saturation. A
+cancelled 16-record stream settles four starts, resumes the
+remaining 12 and rejects a changed row order. The controller
+uses 11.819 wall and 28.945 child CPU seconds with all 24
+thermal checks clear. See `packed-chart-team-admission-r1`.
+
+The direct API is exposed by `fd43bf70` as
+`NativeECM.run_charts` and `ref_team_begin_charts_bytes`.
+Committed-only targeted QA builds all six native variants
+and the native SIQS image. It passes 39 native reference
+tests, UBSan, prepared binding parity, lint, and 328 runner
+imports. The controller uses 24.800 wall and 23.466 child CPU
+seconds. See `qa-direct-charts-fd43bf70-r1`.
+
+Full committed-only QA on the same revision passes the native
+images, C UBSan checks, prefix and child handoff controls,
+Montgomery CRT resume, lint, and 328 benchmark imports. The
+2,164-test suite has 41 optional skips. The controller uses
+386.983 wall and 623.169 observed CPU seconds. See
+`qa-direct-charts-fd43bf70-full-r1`.
 
 ### CPU and allocation capture on a deep 100-digit Hessian miss
 
