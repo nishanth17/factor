@@ -1540,6 +1540,75 @@ All 12 calls reconstruct and complete. The controller uses
 84.773 wall and 660.298 child CPU seconds, with 24 clear
 thermal readings. See `p25-hessian-stage-two-portfolio-r1`.
 
+#### Eight versus sixteen wide Hessian curves at 65M
+
+A fresh wide-tier-only screen uses 12 independent 80-digit
+semiprimes with a 25-digit factor, six in each nonzero residue
+class modulo three. On committed `fd43bf70`, nested Hessian
+prefixes use 8, 12 and 16 starts at B1=250K, B2=65M with four
+workers and cubic RNS. GMP-ECM 7.0.7 uses 16 Suyama starts
+and four processes at the same nominal bounds, with its own
+automatic continuation and a separate ordered stream.
+
+| Wide tier | Stage-two splits | Median miss wall | Median miss CPU |
+| --- | ---: | ---: | ---: |
+| Hessian 8 | 3/12 | 0.353 s | 1.090 s |
+| Hessian 12 | 3/12 | 0.608 s | 1.651 s |
+| Hessian 16 | 3/12 | 0.736 s | 2.165 s |
+| GMP-ECM 16 | 2/12 | 0.854 s | 3.299 s |
+
+All Hessian prefixes split the same three roots at ranks 2, 2
+and 7. The reference splits two other roots at ranks 11 and 3.
+The eight-start prefix buys the same observed yield for less
+CPU. Earlier rank-13 and rank-15 Hessian hits show that this
+screen leaves the value of the later waves open. All 48 calls
+settle and reconstruct. The controller uses 35.643 wall and
+96.233 child CPU seconds with 96 clear thermal readings. See
+`p25-wide-quota-r1`.
+
+Four further disjoint roots run through complete Factor with
+immediate native SIQS or six common shallow starts followed by
+8 or 16 wide Hessian starts. All 12 calls finish through the
+same native SIQS backend, recipe, worker count and per-root seed.
+
+| Policy | ECM splits | Complete wall | Complete CPU | Median ECM wall |
+| --- | ---: | ---: | ---: | ---: |
+| Immediate native SIQS | 0/4 | 27.548 s | 236.569 s | 0.009 s |
+| Hessian 8 | 0/4 | 28.355 s | 238.584 s | 0.315 s |
+| Hessian 16 | 0/4 | 30.513 s | 249.109 s | 0.613 s |
+
+Eight starts lower the ECM phase and whole-call wall on all
+four misses versus sixteen. Immediate SIQS has the lowest
+aggregate cost on these misses. The earlier rank-15 split
+saved over eight seconds, so expected crossover depends on the
+frequency of those hits. The controller uses 89.450 wall and
+727.149 child CPU seconds with 24 clear thermal readings. See
+`p25-hessian-quota-portfolio-r1`.
+
+#### CPU and allocation capture on the shorter Hessian continuation
+
+Five repeats of an exact 16-start Hessian miss at 250K/65M
+produce identical outcomes, 1,763,840 outer actions and
+9,831,505,610 polynomial units in clean, sampled and malloc-logged
+runs. The clean run uses 2.629 wall and 9.748 CPU seconds.
+Sampling uses 9.729 CPU seconds and malloc logging uses 11.541,
+18.4% above the clean run. The four workers have 3,263 active
+samples. Translated PRAC appears on 2,223, the five-limb
+Montgomery product on 1,908, continuation on 1,018,
+tree build or evaluation on 797, and NTT on 397. These are
+inclusive stack counts. The coordinator waits in 815 of its
+829 samples.
+
+Continuation allocations retain 24.81 MB below the workers,
+including 17.97 MB through subproduct-tree construction and 10.40 MB
+through compact root storage. Inclusive transform and GMP
+reallocation paths account for 4.62 MB and 8.99 MB, respectively.
+Shared powers use 296,328 logical bytes and 442,368 allocated
+bytes, counted once. The tracked native allocations release at
+owner close, and reachable PyPy bytes stay within 45 KB of the
+ready snapshot. The controller uses 12.368 wall and 34.539
+child CPU seconds. See `p25-direct-profile-r1`.
+
 ### Checked translated cubic source
 
 On committed `e14d5c99`, the polynomial image accepts canonical
@@ -4127,6 +4196,33 @@ The retained native allocation snapshots agree across both
 images. The direct stage, RNS window and baby tree allocations
 are released at owner close. The instrumented timings serve
 only to account for capture overhead.
+
+### Five-limb zero-accumulator first row
+
+The isolated five-limb trial uses the same initial carry
+schedule as the six-limb kernel. A GMP oracle checks 23,040
+changed-width operand pairs plus four- and six-limb controls,
+including maximum redundant inputs and both aliased outputs.
+Dependent chains on two 80-digit moduli use about 2% less CPU
+for multiply and 4% less for square.
+
+On the same 250K/65M chart paths as the quota screen, four
+counterbalanced pairs per input preserve factors, accepted
+curve ranks, charged actions, polynomial work and discarded
+work. Ratios are median paired first-row/current timings.
+
+| Four-worker native replay | Wall ratio | CPU ratio |
+| --- | ---: | ---: |
+| First 16-curve miss | 1.049 | 0.994 |
+| Second 16-curve miss | 0.955 | 0.974 |
+| Rank-2 stage-two split | 1.271 | 1.051 |
+
+The hit uses more wall and CPU in all four pairs. Whole-miss
+wall direction varies, so the current packaged arithmetic
+remains the control. All 24 calls settle. The two controllers
+use 1.211 and 18.060 wall seconds and 0.677 and 43.663 child
+CPU seconds. See `prac-first-row-five-r1` and
+`prac-first-row-five-charts-r1`.
 
 ### Paired ARM64 PRAC sums and differences
 
