@@ -110,8 +110,8 @@ def source_hashes(*, polynomial=False, arm64_prac=False, f2_curves=False):
             for name in F3_NAMES
         )
     if arm64_prac:
-        hashes[ARM64_PRAC_SOURCE] = sha(SOURCE / ARM64_PRAC_SOURCE)
-        hashes[ARM64_PRAC_FIRST_ROW_SOURCE] = sha(SOURCE / ARM64_PRAC_FIRST_ROW_SOURCE)
+        for name in (ARM64_PRAC_SOURCE, ARM64_PRAC_FIRST_ROW_SOURCE):
+            hashes[name] = sha(SOURCE / name)
     if f2_curves:
         hashes.update(
             (name, sha(SOURCE / name))
