@@ -4,6 +4,9 @@ import argparse
 from pathlib import Path
 
 ASSEMBLY = Path(__file__).with_name("prac_arm64.S")
+FIRST_ROW_ASSEMBLY = ASSEMBLY.with_name("prac_first_row5.S")
+FIVE_LIMB_FIRST_ROW = "_ref_prac_first_row5_arm64"
+WIDE_FRAME_BYTES = 80
 ROWS = (
     (range(19, 23), range(23, 27), 16),
     (range(19, 24), range(24, 29), 10),
@@ -89,8 +92,7 @@ def kernel(left, modulus, high):
     row = f"L_prac_row{width}"
     acc = tuple(range(5, 5 + width))
     # x19–x26 hold the four-word operands. Five and six use x19–x28.
-    saved = 8 if width == 4 else 10
-    frame = 8 * saved
+    frame = 64 if width == 4 else WIDE_FRAME_BYTES
 
     yield from (
         ".p2align 2",
@@ -114,6 +116,12 @@ def kernel(left, modulus, high):
         yield from first_product_row(left, acc, high)
         yield ""
         yield from reduction_row(modulus, acc, high)
+    elif width == 5:
+        # The linked helper performs the first row and branches to x16.
+        # Fill the five original instruction slots to preserve later addresses.
+        yield f"    adr     x16, {row}"
+        yield f"    b       {FIVE_LIMB_FIRST_ROW}"
+        yield from ("    nop",) * 3
     else:
         for reg in acc:
             yield f"    mov     x{reg}, xzr"
@@ -153,6 +161,26 @@ def kernel(left, modulus, high):
         "    .cfi_endproc",
         "",
     )
+
+
+def five_limb_first_row():
+    """Emit the specialized first row using the caller's live frame."""
+    left, modulus, high = ROWS[1]
+    acc = tuple(range(5, 10))
+    yield from (
+        ".p2align 2",
+        f".globl {FIVE_LIMB_FIRST_ROW}",
+        f".private_extern {FIVE_LIMB_FIRST_ROW}",
+        f"{FIVE_LIMB_FIRST_ROW}:",
+        "    .cfi_startproc",
+        "    // The caller has already saved x19 through x28.",
+        f"    .cfi_def_cfa_offset {WIDE_FRAME_BYTES}",
+    )
+    for offset, reg in enumerate(range(19, 29)):
+        yield f"    .cfi_offset {reg}, {8 * offset - WIDE_FRAME_BYTES}"
+    yield from first_product_row(left, acc, high)
+    yield from reduction_row(modulus, acc, high)
+    yield from ("    br      x16", "    .cfi_endproc", "")
 
 
 def addsub_kernel(width):
@@ -203,12 +231,16 @@ def main():
     args = parser.parse_args()
     products = ("\n".join(kernel(*row)) for row in ROWS)
     sums = ("\n".join(addsub_kernel(len(row[0]))) for row in ROWS)
-    source = "\n".join((PREAMBLE, *products, *sums))
-    if args.check:
-        if ASSEMBLY.read_text() != source:
-            parser.exit(1, "PRAC assembly disagrees with its generator\n")
-    else:
-        ASSEMBLY.write_text(source)
+    sources = (
+        (ASSEMBLY, "\n".join((PREAMBLE, *products, *sums))),
+        (FIRST_ROW_ASSEMBLY, "\n".join((PREAMBLE, *five_limb_first_row()))),
+    )
+    for path, source in sources:
+        if args.check:
+            if path.read_text() != source:
+                parser.exit(1, f"{path.name} disagrees with its generator\n")
+        else:
+            path.write_text(source)
 
 
 if __name__ == "__main__":

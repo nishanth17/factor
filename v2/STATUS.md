@@ -161,8 +161,11 @@ total cost on immediate handoff.
 The [65M Hessian profile](benchmarks/RESULTS.md#cpu-and-allocation-capture-on-the-shorter-hessian-continuation)
 places the five-limb product on 58% of active worker stacks.
 A [first-row shortcut](benchmarks/RESULTS.md#five-limb-zero-accumulator-first-row)
-helps isolated products and slows the repeated native hit. The
-shortcut remains experimental.
+reduces CPU by 2.6–2.9% across three exact native replays
+with matched prepared bindings.
+An outlined first row preserves existing text addresses, passes
+the four-limb guard and saves 1.9–2.4% CPU in four five-limb
+replays. It is selected by the explicit ARM64 build.
 A [fresh four-lane profile](benchmarks/RESULTS.md#cpu-and-allocation-capture-on-a-deep-100-digit-hessian-miss)
 puts deep stage-one PRAC ahead of polynomial continuation in
 active samples and verifies that retained native storage releases.

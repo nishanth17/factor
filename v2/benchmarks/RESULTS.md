@@ -4206,23 +4206,77 @@ including maximum redundant inputs and both aliased outputs.
 Dependent chains on two 80-digit moduli use about 2% less CPU
 for multiply and 4% less for square.
 
-On the same 250K/65M chart paths as the quota screen, four
-counterbalanced pairs per input preserve factors, accepted
-curve ranks, charged actions, polynomial work and discarded
-work. Ratios are median paired first-row/current timings.
+The first native comparison used a prepared CFFI binding in
+the control and parsed the binding at startup in the trial.
+It remains an unmatched timing record. The corrected replay
+uses identical prepared bindings and changes only the verified
+assembly. On the 250K/65M chart paths, four counterbalanced
+pairs per input preserve factors, curve ranks, paid actions,
+polynomial work and discarded work. Ratios are median paired
+first-row/current timings.
 
 | Four-worker native replay | Wall ratio | CPU ratio |
 | --- | ---: | ---: |
-| First 16-curve miss | 1.049 | 0.994 |
-| Second 16-curve miss | 0.955 | 0.974 |
-| Rank-2 stage-two split | 1.271 | 1.051 |
+| First 16-curve miss | 1.006 | 0.971 |
+| Second 16-curve miss | 0.971 | 0.971 |
+| Rank-2 stage-two split | 0.980 | 0.974 |
 
-The hit uses more wall and CPU in all four pairs. Whole-miss
-wall direction varies, so the current packaged arithmetic
-remains the control. All 24 calls settle. The two controllers
-use 1.211 and 18.060 wall seconds and 0.677 and 43.663 child
-CPU seconds. See `prac-first-row-five-r1` and
-`prac-first-row-five-charts-r1`.
+The CPU reduction appears on all three inputs. The first miss
+has mixed wall direction, including a slow first candidate
+launch. All 24 calls settle in each panel. The microbenchmark,
+unmatched replay and corrected replay take 1.211, 18.060 and
+15.937 wall seconds and 0.677, 43.663 and 40.321 child CPU
+seconds. See `prac-first-row-five-r1` and
+`prac-first-row-five-charts-r1/r2`.
+
+A disjoint panel replays four 80/90-digit p25 roots twice with
+each family. Hessian CPU is 2.3–3.7% lower across four cases,
+including the same stage-one and stage-two splits at 90 digits.
+Edwards CPU is 2.0–2.2% lower in three cases. The fourth
+has one slow candidate run and a second run within 1.3% of
+control. All 40 calls preserve outcomes and charges, including
+the four-limb guard. The controller takes 21.193 wall and
+57.651 child CPU seconds. See `prac-first-row-five-fresh-r1`.
+
+A separate four-limb guard uses two 70-digit roots and replayed
+controls. An initial comparison halts when a reference repeat
+discards less work after the same split. The revised comparison
+checks accepted work and records speculative work separately.
+All 48 revised calls match both accepted and discarded work
+within each cell. Median candidate CPU ratios are .910–1.076
+across the four cells. The slowest case is a 16-curve Edwards
+miss with a control-repeat ratio of .994. The candidate also
+shifts later native functions by 176 bytes. The current
+package stays in place while the source of the guard variation
+is unresolved. The two guard controllers take 2.342 and
+15.590 wall seconds and 3.233 and 28.225 child CPU seconds.
+See `prac-first-row-five-guard-r1/r2`.
+
+The address-preserving variant branches to the first row in
+the last linked object. The caller supplies the existing
+register frame and the loop address. All 230 existing text
+symbols keep their addresses in the measured polynomial image.
+The independent GMP oracle checks 23,040 changed-width cases.
+All 96 chart calls preserve settled and discarded work.
+
+| Four-lane replay | Outlined wall ratio | Outlined CPU ratio | Other CPU ratio |
+| --- | ---: | ---: | ---: |
+| 70-digit Hessian, residue 1 | 0.999 | 0.998 | 0.998 control repeat |
+| 70-digit Edwards, residue 1 | 1.000 | 0.998 | 0.999 control repeat |
+| 70-digit Hessian, residue 2 | 1.001 | 1.001 | 1.044 control repeat |
+| 70-digit Edwards, residue 2 | 0.997 | 0.998 | 0.997 control repeat |
+| 80-digit Hessian, residue 1 | 0.979 | 0.976 | 0.973 inline |
+| 80-digit Hessian, residue 2 | 0.980 | 0.977 | 0.973 inline |
+| 90-digit Hessian, residue 1 | 0.985 | 0.979 | 0.974 inline |
+| 90-digit Edwards, residue 1 | 0.982 | 0.981 | 0.980 inline |
+
+The controls are repeated four times per case in three-arm
+order. The outlined variant preserves the four-limb guard and
+uses 1.9–2.4% less median paired CPU at five limbs. The
+explicit ARM64 build uses it. The timing controller takes
+44.311 wall and 114.987 child CPU seconds with 192 clear
+thermal readings. See `prac-first-row-five-outline-r3` and
+`prac-first-row-five-outline-price-r1`.
 
 ### Paired ARM64 PRAC sums and differences
 

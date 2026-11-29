@@ -55,6 +55,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   so the ARM64 PRAC dispatch can tail-call the integrated kernels.
 - Specialize the zero-accumulator first row of the explicit six-limb
   ARM64 Montgomery kernel.
+- Specialize the first row of the explicit five-limb ARM64 Montgomery
+  kernel in the last linked object to preserve existing code addresses.
 - Add an explicit native SIQS handoff mode for 49–69-digit children
   with the existing 78–79-digit recipes and the caller's ECM allowance.
 - Offer an explicit root pretest with immediate native SIQS for

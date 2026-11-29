@@ -117,11 +117,11 @@ _ref_prac_mul5_arm64:
     ldp     x26, x27, [x3, #16]
     ldr     x28, [x3, #32]
     add     x17, x2, #40
-    mov     x5, xzr
-    mov     x6, xzr
-    mov     x7, xzr
-    mov     x8, xzr
-    mov     x9, xzr
+    adr     x16, L_prac_row5
+    b       _ref_prac_first_row5_arm64
+    nop
+    nop
+    nop
 
 L_prac_row5:
     ldr     x11, [x2], #8

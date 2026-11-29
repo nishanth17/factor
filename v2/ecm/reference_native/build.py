@@ -17,6 +17,7 @@ SOURCE = Path(__file__).resolve().parent
 BUILD = SOURCE / "build"
 WIDE_BUILD = BUILD / "polynomial"
 ARM64_PRAC_SOURCE = "prac_arm64.S"
+ARM64_PRAC_FIRST_ROW_SOURCE = "prac_first_row5.S"
 LIBRARY = "libfactor_ecm_reference.dylib"
 WIDE_LIBRARY = "libfactor_ecm_reference_polynomial.dylib"
 # The paired ECM image has its own C source set. A polynomial build
@@ -110,6 +111,7 @@ def source_hashes(*, polynomial=False, arm64_prac=False, f2_curves=False):
         )
     if arm64_prac:
         hashes[ARM64_PRAC_SOURCE] = sha(SOURCE / ARM64_PRAC_SOURCE)
+        hashes[ARM64_PRAC_FIRST_ROW_SOURCE] = sha(SOURCE / ARM64_PRAC_FIRST_ROW_SOURCE)
     if f2_curves:
         hashes.update(
             (name, sha(SOURCE / name))
@@ -172,6 +174,11 @@ def main():
         compiled.extend(
             F3_SOURCE / name for name in F3_NAMES if name.endswith(".c")
         )
+
+    # Link the extra first row after the existing native code so that it
+    # does not shift the other functions in the text section.
+    if args.arm64_prac:
+        compiled.append(SOURCE / ARM64_PRAC_FIRST_ROW_SOURCE)
 
     with TemporaryDirectory(dir=build) as directory:
         temporary = Path(directory)

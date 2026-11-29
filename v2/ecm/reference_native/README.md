@@ -243,6 +243,7 @@ exceptional coordinates can change the stage that first exposes a split.
 | [plan.c](plan.c), [chain.c](chain.c), [point.c](point.c) | Prime-power plans encode the stage-one LCM. Montgomery PRAC chooses differential chains and the x-only ladder supplies the fallback and recovery path. |
 | [residue.c](residue.c), [reduction.h](reduction.h), [prac_residue.h](prac_residue.h) | Montgomery limb reduction. The PRAC kernel uses redundant residues where the modulus leaves enough word headroom. |
 | [prac_arm64.S](prac_arm64.S) | Generated ARM64 multiplication cancels one low word per operand row. Paired addition and subtraction share the two operand loads. |
+| [prac_first_row5.S](prac_first_row5.S) | Generated five-limb startup row uses the multiplication frame and continues at the shared loop. The builder links it last to keep the measured code addresses fixed. |
 | [batch.c](batch.c), [team.c](team.c), [owner.py](owner.py) | Each native worker owns modulus-dependent scratch. The controller charges every lane and publishes complete curves in assignment order. |
 | [wide.c](wide.c) | Export the checked stage-one point to the F3 product-tree continuation. |
 
