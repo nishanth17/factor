@@ -420,6 +420,11 @@ finds that cutting B2 from 3M to 2.245M or 1.4M saves
 8.7% or 12.4% median CPU on common tail misses. The
 shorter bounds lose one or two of 12 splits in the fresh
 85-admission panel. Native SIQS replay favors keeping 3M.
+A [retained giant recurrence](benchmarks/RESULTS.md#reused-giant-recurrence-across-the-32k-cubic-blocks)
+preserves 11 splits in 84 disjoint admissions and saves
+2.8% median CPU on their common tail misses. Across six
+complete Factor parents, tail CPU falls by 4.5% with
+similar whole wall. The recurrence remains experimental.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

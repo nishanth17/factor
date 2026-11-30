@@ -6697,6 +6697,53 @@ in median wall ratio. All tested divisors and ranks agree.
 The smaller basis remains experimental. See
 `cubic-32k-basis-r1/r2` and `cubic-32k-basis-confirm-r1`.
 
+###### Direct limb copies in the cubic packed fallback
+
+An isolated image copies four-word inputs directly into
+their zero-padded slots and reduces each output through a
+read-only GMP view of aligned scratch. No transform or
+integer multiplication changes. The 5,670 independent
+coefficient checks under UBSan cover mixed coefficient
+sizes, zero tails, full products and middle windows.
+Decoded-byte and arithmetic work counters agree.
+
+Three fixed eight-worker misses at 237, 243 and 251 bits
+preserve all settled work. CPU changes by +0.25%, −1.92%
+and −0.49%. Wall changes by +3.16%, +4.35% and −0.77%.
+Both stage-two guards keep their exact factors and ranks.
+The current packed fallback stays selected. See
+`cubic-32k-packed-slots-r1`.
+
+###### Reused giant recurrence across the 32K cubic blocks
+
+The first 480-root block finishes on a complete group of 48
+lanes. Retaining that group's finite differences lets the
+163-root block start with one batched advance in place of
+a new seed. The polynomial products and root indices agree.
+An independent affine oracle matches all 1,929 ordered roots
+across three widths. Native UBSan checks cover interruption
+of both blocks, exact retry and state reset on the next curve.
+A rank-16 guard that requires giant row 638 keeps its split.
+
+All three matched pilot misses save about 2.8–3.0% tail CPU.
+On 84 disjoint admissions both images find the same 11
+divisors at the same stages and ranks. Median CPU and wall
+fall by 2.8% and 2.3% on 73 common misses. Each complete
+miss charges 88,992 fewer F3 work units. The experiment
+retains about 50 KiB per worker for the recurrence.
+
+The public Factor replay covers two of those hits and four
+misses outside the prior whole-call panel. Both images complete
+every parent with the same prefix, reconstructed factors and
+all SIQS jobs. Tail CPU falls from 1.323 to 1.264 s, with a
+saving on all six parents. Tail wall totals are 0.236 and
+0.232 s. Whole Factor wall totals are 7.605 and 7.627 s.
+The per-parent whole wall differences range from 38 ms slower
+to 22 ms faster. Keep the recurrence in the experimental
+image pending compact ownership and explicit packaging.
+See `cubic-32k-cursor-r1`, `cubic-32k-cursor-confirm-r1/r2`,
+and `cubic-32k-cursor-factor-r1`.
+
 ###### Shorter stage-two bounds for the packaged cubic tail
 
 Independent arithmetic places all 11 observed stage-two
