@@ -3640,6 +3640,86 @@ reconstruct without resource stops. Controller cost
 is 47.361 wall and 86.889 child CPU seconds with 108
 clear thermal readings. See `70-sized-child-gmp-prefix-r1`.
 
+###### Coverage of the partial sixth and fifteenth curves
+
+The capped search first reproduces all 18 target receipts
+from the matched reference trial. It then runs on the 328
+remaining untimed first decisions across the two existing
+uniform draws. The panel includes 64 inputs at 64–65 digits
+and 264 at 66–69. The checked `151385d0` executor keeps
+the actual two-tier manifest and work cap. It finds 242
+proper divisors and reaches the work limit on 86 searches.
+
+One 68-digit input finds a 23-digit divisor on wide
+curve 15, in stage one at total work 117,925. The first
+14 wide curves have completed. The final curve needs
+3,713 actions, leaving 75 before the cap. The independent
+binary ladder reproduces the divisor at the 116th GCD
+check after 3,712 prime powers ending at prime 34,757.
+It uses the original stage-one powers for B1=80K.
+
+The original 70-digit parent completes in 0.464 s under
+the cap and 1.189 s under the exact-prefix policy. The
+prefix reaches the same target without the divisor and
+hands off to native SIQS. On the prespecified 18-parent
+completion panel apart from this witness, the two policies
+find the same 12 splits at the same ranks. Sixteen joint
+completions show a 4.047 ms mean whole-call saving under
+the prefix (paired 95% interval 0.829–7.085). One pair
+retains a 33-digit residual under both policies. A later
+SIQS branch in the prefix arm of another pair reaches the
+RSS cap after the same target ECM result. The demonstrated
+coverage difference supports keeping the sized work caps.
+
+The coverage and whole-call controllers use 57.582/30.353
+wall and 57.272/56.402 child CPU seconds. All 136 thermal
+reads report no warning. See
+`70-sized-partial-curve-coverage-r1` and
+`70-sized-partial-curve-parents-r1`.
+
+###### CPU and retained storage on the late-factor search
+
+Six fresh native wide owners reproduce the same stage-one
+split at curve 15. Clean, sampled and allocator-logged
+runs each charge 681,090 actions and 6,018,245,772
+polynomial units. The sampler adds 0.6% CPU and allocation
+logging adds 12.4%. Of 732 samples in active native steps,
+371 include PRAC and 359 include polynomial continuation.
+The four-limb multiply accounts for 229 samples. Hot
+instruction offsets are in the last modulus product, its
+carry and the row loop check. Polynomial products occur
+in 236 continuation stacks, of which 75 include an RNS
+transform. Tree build or evaluation appears in 218 stacks.
+
+The retained native continuation owns about 1.74 MB.
+Baby-tree construction accounts for 0.89 MB inclusive
+and RNS workspace for 0.49 MB, with overlapping ownership
+paths. Native wide allocations release at close. Reachable
+PyPy storage grows about 142 KB across the replay, including
+26 KB in arrays of GC references. The CFFI data count falls
+from 37 to 22 after close while module dictionaries retain
+the invariant FFI objects. Controller cost is 10.694 wall
+and 10.121 child CPU seconds. See
+`70-child68-late-factor-profile-r1`.
+
+Return addresses in the sampled packed PRAC interpreter
+distinguish 182 multiply and 84 square samples across the
+four-limb kernel and its outlined first row. Eleven
+samples lack a resolved call site. Two isolated schedules
+unroll the three remaining rows after the existing
+zero-accumulator row. One also reduces callee-saved
+register spills. Both pass the independent GMP oracle
+on 69,120 operand pairs including alias checks.
+
+Dependent multiplication and squaring chains on 64-,
+68- and 69-digit moduli match each final residue. The
+unrolled CPU ratios range from 0.990 to 1.033 and the
+fewer-spills ratios from 0.988 to 1.035. The direction
+varies across widths and operations. Retain the current
+kernel. Controller cost is 2.943 wall and 1.632 child
+CPU seconds with 216 clear thermal reads. See
+`prac-four-row-loop-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

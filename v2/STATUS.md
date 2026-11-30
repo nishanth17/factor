@@ -461,7 +461,15 @@ completes all 18 first admissions at 64–69 digits.
 B4c and GMP-ECM settle the same twelve splits at the
 same ranks, with 9.181 s and 11.357 s paid Factor wall.
 An exact-prefix B4c prototype removes partial-curve work
-from the six misses on that panel.
+from the six misses on that panel. A fresh
+[partial-curve screen](benchmarks/RESULTS.md#coverage-of-the-partial-sixth-and-fifteenth-curves)
+finds a stage-one factor on wide curve 15 just before
+the cap. The hit avoids native SIQS and saves 0.725 s
+in the original parent replay. Keep the sized work caps.
+The [late-factor profile](benchmarks/RESULTS.md#cpu-and-retained-storage-on-the-late-factor-search)
+attributes the main costs to four-limb Montgomery
+arithmetic and polynomial products. Straight-line
+row trials show mixed timings.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced
