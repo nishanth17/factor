@@ -2486,6 +2486,113 @@ The controller takes 34.409 wall and 163.538 child CPU
 seconds with 86 clear thermal readings. See
 `f3-quadratic-curves-r1`.
 
+#### Reusing stage one for both continuations
+
+An isolated native plan runs cubic stage two at 80K/13M,
+then starts the two-stride quadratic pass after a cubic
+miss. It reuses the stage-one point and the lane's
+polynomial owner. On the retained quadratic hit, the
+stage-one-only run pays 7,840 outer actions. Cubic pays
+7,843 and quadratic 7,846. The combined run pays 7,849,
+with exactly the sum of both polynomial work counters.
+Cancellation inside the second pass publishes the unretired
+curve and its paid actions. Resuming replays that curve,
+recovers the same factor and charges the prior work. The
+cubic-only plan rejects the combined checkpoint.
+
+| Fixed Suyama input | Single pass and SIQS | Combined, complete Factor |
+| --- | ---: | ---: |
+| Quadratic-only stage-two hit at rank 15 | 7.538 s with cubic | 0.301 s |
+| Cubic-only stage-two hit at rank 17 | 7.707 s with quadratic | 0.358 s |
+
+Twelve fresh p20 roots, six each at 70 and 80 digits, use
+20 ordered Suyama starts per policy with four workers
+and the same nominal bounds. All four arms split all six
+70-digit roots and the same three 80-digit roots.
+
+| Continuation | 70-digit total ECM wall | 80-digit total ECM wall | 80-digit median miss CPU |
+| --- | ---: | ---: | ---: |
+| Current native cubic | 0.445 s | 0.763 s | 0.688 s |
+| Native quadratic, two strides | 0.555 s | 0.820 s | 0.747 s |
+| Combined native | 0.635 s | 1.141 s | 1.059 s |
+| GMP-ECM automatic | 0.759 s | 1.384 s | 1.260 s |
+
+GMP-ECM reaches one shared factor a curve earlier. Native
+policies agree on all fresh factor ranks. The combined
+candidate buys additional known coverage at higher miss
+cost and remains isolated. The first controller compared
+resumed cumulative actions with a fresh call's actions.
+A later verifier used cubic geometry for one quadratic
+cell. The recorded cell validates with its actual geometry
+and the continuation runs only the unstarted cells. All 48
+wide calls and four complete calls settle. The three
+controllers take 37.434 wall and 168.981 child CPU seconds.
+See `f3-cubic-quadratic-r1/r2/r3`.
+
+On one fresh shared 80-digit miss repeated ten times per
+capture, clean cubic and combined CPU are 6.793 and 11.105 s.
+Sampling raises CPU by 0.9% and 2.5%. Malloc logging
+raises it by 41.8% and 61.0%. Continuation appears on 47%
+and 67% of active lane samples. Packed products and tree
+work grow as a share. Retained native continuation bytes
+rise from 7.75 MB to 9.23 MB, with packed-slot capacity
+rising from 0.81 MB to 1.57 MB. These heap attributions are
+inclusive. Both owners release tracked allocations on close.
+The paired diagnostic uses 23.607 wall and 69.894 child CPU
+seconds. See `p20-cubic-quadratic-profile-r1`.
+
+#### Bounding the quadratic followup
+
+A second isolated plan keeps cubic at 13M and halves the
+quadratic bound twice to 3.25M. It retains both fixed
+stage-two splits. Their ranks stay 15 and 17. CPU falls
+from 0.933 to 0.871 s and from 1.066 to 0.889 s in the
+two complete-call pairs. The first shortened call has a
+long first-launch wall outlier of 0.696 s against 0.306 s
+at the full bound. The other pair favors the short pass
+at 0.296 s against 0.341 s.
+
+On 12 further independent 80-digit p20 roots, all native
+policies and GMP-ECM split the same ten roots. GMP-ECM
+settles one of them at rank 8 versus rank 13 in the native
+arms. Median paid CPU on the two shared misses is 0.693 s
+for cubic, 0.857 s with the short followup, 1.145 s with
+the full followup and 1.243 s for GMP-ECM. The two-pass
+schedule buys no extra split across either fresh panel.
+The current cubic policy remains the control. All 48
+wide calls and four fixed whole calls settle. The
+controller uses 21.593 wall and 37.811 child CPU seconds.
+See `f3-cubic-short-quadratic-r1`.
+
+#### Exact NTT trial for the quadratic product sizes
+
+On the shared full miss, a bounded recorder counts 60
+instances each of three quadratic packed-product shapes.
+The full 480-by-444 product, low 443 terms of 443-by-443,
+and low 480 terms of 443-by-481 all fit an exact 1,024-term
+transform with the existing padding limit. The recorder
+keeps the same outcomes and work and adds about 9% CPU
+relative to the two clean runs. See
+`p20-quadratic-shape-r1`.
+
+A broad rule for wide coefficients and two operands of at
+least 384 terms lowers combined median miss CPU from
+1.067 to 1.026 s, while cubic rises from 0.685 to 0.711 s.
+The narrower rule applies only to quadratic windows with
+440–481 terms per operand and keeps the existing exact
+wrap and padding checks. Each rule passes an independent
+3,294-coefficient convolution oracle and sixteen clean
+batch calls with identical outcomes and outer actions.
+F3 work counters reflect the chosen kernel.
+
+With the narrow rule median combined CPU falls from 1.086
+to 1.060 s. Cubic remains at about 0.685 s in both builds.
+This supports the narrow rule as a candidate for quadratic
+pricing. Both versions stay isolated. The two native
+controllers use 9.818 and 9.564 wall seconds and 18.848
+and 18.968 child CPU seconds. See
+`p20-quadratic-ntt-r1/r2`.
+
 ### Broad scalar family screen at 90 digits
 
 The `2ef5d5c2` image prices eight wide attempts per recipe at

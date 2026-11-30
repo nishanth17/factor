@@ -187,8 +187,12 @@ GMP-ECM and four for cubic native Suyama. A fixed
 [quadratic two-stride replay](benchmarks/RESULTS.md#quadratic-stage-two-coverage-on-the-extra-gmp-ecm-split)
 recovers the reference-only split and finishes from the
 native Factor API in 0.250 s. Cubic finds a complementary
-split on the separate fresh wide-tier screen. A
-[native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
+split on the separate fresh wide-tier screen. An isolated
+[shared stage-one trial](benchmarks/RESULTS.md#reusing-stage-one-for-both-continuations)
+recovers both fixed splits, with more CPU and the same
+coverage as cubic on 24 fresh inputs. A shorter quadratic
+pass and a scoped NTT trial lower its miss cost.
+A [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.
 The [90-digit scalar screen](benchmarks/RESULTS.md#broad-scalar-family-screen-at-90-digits)
