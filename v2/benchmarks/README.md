@@ -1138,6 +1138,12 @@ The [short RNS transform results](RESULTS.md#short-exact-rns-transforms-at-wide-
 report coefficient-level exactness, fixed-work scalar and pthread costs, and
 separate whole Factor outcomes with actual native SIQS handoffs.
 
+The [matched 140-start comparison](RESULTS.md#full-140-start-ecm-comparison-against-gmp-ecm)
+holds native SIQS fixed and compares complete factoring with B4c, GMP-ECM,
+and B4a on 80-digit inputs that reach the 72–77-digit child route.
+The [packaged replay](RESULTS.md#packaged-140-start-b4c-route) retests
+the same parents through both explicit Factor allocation modes.
+
 ## Explicit native SIQS shipping route
 
 Build and select [the frozen native recipes](../qs/native_siqs/README.md).

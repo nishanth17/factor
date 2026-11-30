@@ -3467,6 +3467,50 @@ reconstruct, with no censoring. The controller uses
 157.449 wall and 994.958 child CPU seconds. See
 `uniform-80-middle-child-full-ecm-match-r1`.
 
+#### Packaged 140-start B4c route
+
+Commit `e237261a` exposes the scoped B4c route as
+`native-siqs-72-77-child-reference-ecm`. It uses the
+same manifest assignments as the matched B4a comparison.
+The committed-only checks reproduce the rank-110 hit,
+then exhaust all 140 starts on one held-out input at each
+of the six widths. The eight ECM workers release their
+state before each ten-worker native SIQS handoff. All
+seven parents fully factor. A separate rank-132 case
+resumes from an interrupted native tier and fully factors
+with the same winning prefix and restored ledger.
+
+Validation covers native builds, UBSan, lint, 328 runner
+imports and 2,175 tests with 41 skips. The whole suite
+could not invoke `ps` in the host observer test. That
+individual test passes with process inspection on the same
+checkout. See `qa-reference-late-child-e237261a-full-r1/r2/r3`.
+
+The packaged replay reuses the 24 matched parents. Both
+Factor engines run through their explicit allocation modes.
+The GMP-ECM arm uses the pinned reference receiver only at
+the target child. All arms preserve the original complete
+factor multisets, the same eleven target hits and the same
+thirteen ten-worker native SIQS handoffs.
+
+| ECM policy | Complete | Target splits | Factor wall | Factor CPU | Cold process wall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| B4c reference | 24/24 | 11/24 | 36.725 s | 272.577 s | 40.322 s |
+| GMP-ECM 7.0.7 | 24/24 | 11/24 | 38.798 s | 282.066 s | 42.362 s |
+| B4a incumbent | 24/24 | 11/24 | 45.846 s | 312.016 s | 49.469 s |
+
+B4c has lower wall on every pair in the replay. Its
+mean saving is 0.086 s per parent versus GMP-ECM
+(paired 95% interval 0.059–0.120) and 0.380 s versus
+B4a (0.286–0.470). The original comparison on these
+inputs had an interval spanning zero versus GMP-ECM.
+The separate late witness retains the B4c rank-110 and
+GMP-ECM rank-67 splits. Its complete walls are 0.326 s
+for B4c, 0.342 for GMP-ECM and 0.734 for B4a. All 75
+calls complete. The controller uses 135.313 wall and
+882.562 child CPU seconds. See
+`packaged-late-child-ecm-compare-r1`.
+
 #### Stage-two coverage of the earlier GMP-ECM split
 
 An exact ladder verifies the retained ordinal-67 Suyama

@@ -300,7 +300,15 @@ finds eleven common ECM splits on 24 unused parents and
 lower B4c complete wall versus the incumbent. B4c and
 GMP-ECM match the eleven split ordinals and have an
 uncertain complete-call ranking. The retained ordinal-110
-split also completes under full B4c. A
+split also completes under full B4c. The separate explicit
+`native-siqs-72-77-child-reference-ecm` mode uses this
+schedule and the ten-worker SIQS handoff on supported
+descendants of 80-digit inputs. The
+[packaged replay](benchmarks/RESULTS.md#packaged-140-start-b4c-route)
+reuses all 24 parents. B4c has lower wall than B4a and
+GMP-ECM on every pair in that replay, with the same
+eleven target splits. The native resume check recovers
+the same late factor as the uninterrupted call. A
 [stage-two trace](benchmarks/RESULTS.md#stage-two-coverage-of-the-earlier-gmp-ecm-split)
 recovers the GMP-ECM ordinal-67 split at wider B2 with
 wheel 630, preserves eleven other split ranks, and finds

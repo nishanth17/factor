@@ -18,6 +18,8 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Add an explicit 72–77-digit descendant mode that uses four-worker
   native SIQS after the configured ECM schedule exhausts. A second explicit
   mode selects ten SIQS workers for the same handoff.
+- Offer reference-native ECM before the ten-worker handoff on 72–77-digit
+  descendants of 80-digit inputs using the measured 140-curve schedule.
 - Accept ordered Montgomery and translated cubic records in one explicit
   native ECM team, with checked setup outcomes and suffix resume.
 - Expose paired geometry, direct polynomial coefficient transport and
