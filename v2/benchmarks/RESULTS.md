@@ -6551,6 +6551,50 @@ See `paired-canonical-tail-depth-r1`,
 `paired-canonical-mixed-tail-r1` and
 `paired-canonical-tail-factor-r1`.
 
+###### Lower stage-one bounds for the 16-curve cubic tail
+
+Two earlier uniform-parent draws provide all 51 and 57 ordinary
+admissions that exhaust the fixed 140-start prefix. Each comparison
+starts the same 16 tail curves in order under the committed
+`481c7e17` polynomial image, with eight workers, B2=3M, wheel
+4,620, block 480 and the short RNS codec. The 32K controls
+reproduce every earlier divisor, rank, stage and accepted F3 charge.
+
+| Tail B1 | Splits in the two draws | Total tail wall / CPU | Median CPU ratio to 32K on common misses |
+| --- | ---: | ---: | ---: |
+| 32K | 5/51 and 7/57 | 4.567 / 25.507 s | 1.000 / 1.000 |
+| 28K | 5/51 and 7/57 | 4.287 / 25.041 s | 0.984 / 0.979 |
+| 24K | 4/51 and 6/57 | 4.112 / 23.057 s | 0.901 / 0.901 |
+
+At 28K all 12 factors keep their original rank and stage. At 24K
+the fourth and sixteenth starts lose distinct stage-two splits on
+`mid2k-471` and `fresh-32k-214`. Independent projective arithmetic
+modulo the recovered divisors reproduces the Dickson collisions
+at 28K. The witnessed equalities require the extra stage-one
+prime multipliers 24,251 and 27,031, respectively.
+
+Both changed parents, one shared hit and two shared misses per
+draw run through the public canonical portfolio using the same
+stock wheel-210 prefix. Only the selected target's cubic B1
+varies. All 24 calls complete and reconstruct the same factors.
+At 32K/28K/24K the eight calls take 12.088/12.427/15.799 s of
+whole wall and 1.666/1.609/1.605 s of target-tail CPU. The two
+24K losses use the ten-worker SIQS handoff and add 3.103 s of
+whole wall combined relative to 32K. Shared target misses use
+the same SIQS input, recipe, seed and image. The 28K arm saves
+tail CPU and takes 0.339 s longer across the complete replay. The four
+sampled common misses and the enriched mix limit the whole
+comparison. Keep 32K in the packaged route.
+
+Each measured stage holds the performance lock through cleanup.
+The numerical cohorts and full replays have 18/20/48 thermal
+queries with no warnings. See `paired-canonical-tail-b1-screen-r1`,
+`paired-canonical-tail-b1-confirm-r1`,
+`paired-canonical-tail-b1-factor-r1` and
+`paired-canonical-tail-b1-witness-r1`. Controller wall/child CPU are
+13.762/42.308, 15.426/47.285 and 63.647/325.961 s, respectively,
+for the three timed stages.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

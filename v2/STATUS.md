@@ -399,6 +399,12 @@ misses. Its whole-call effect remains open.
 reduces exact tail costs slightly and keeps 8.46 MB
 of continuation storage alive across the boundary.
 Whole-factor latency gives no supported gain.
+A [cubic stage-one bound comparison](benchmarks/RESULTS.md#lower-stage-one-bounds-for-the-16-curve-cubic-tail)
+finds the same 12 splits at 28K as at 32K across 108 ordinary
+prefix misses, with about 2% less tail CPU and no whole-call
+gain in the measured panel. At 24K two lost splits add
+3.1 seconds of whole wall time on their two parents.
+The packaged mode keeps 32K.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
