@@ -272,7 +272,13 @@ replay completes the original 48-to-41 chain and
 retains the inherited 71-digit curve cutoff.
 Committed-only `223c7f1b` passes native builds, UBSan,
 lint, 328 runner imports and the 2,169-test suite with
-41 optional skips.
+41 optional skips. A
+[72–77-digit child feasibility study](benchmarks/RESULTS.md#native-siqs-after-ecm-exhaustion-on-7277-digit-children)
+finds that native SIQS after ordinary ECM exhaustion
+completes all twelve observed parents, versus seven on the
+current route. It preserves the fast shared ECM completions.
+The benchmark-only fallback awaits unused-admission
+confirmation.
 A [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.

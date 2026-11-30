@@ -3284,6 +3284,45 @@ verify the same factors. The embedding changes the
 ancestor history and permits a controlled replay of the
 48-digit child. See `48-after-71-handoff-r1`.
 
+#### Native SIQS after ECM exhaustion on 72–77-digit children
+
+Two retained uniform draws of 192 and 384 80-digit integers
+observe 176 first ECM children at 72–77 digits. Counts by
+width are 21, 37, 29, 35, 27 and 27. The first case at each
+width from each draw enters a paired feasibility test. The
+control uses the existing short-descendant mode on `223c7f1b`.
+A prototype admits the four-thread larger native SIQS image
+at those six child widths with a zero ECM pretest.
+
+Immediate native SIQS completes 12/12 in 46.476 s total.
+The control completes 7/12 in 11.804 s including the
+unfinished calls. On the seven shared completions, the
+control uses 3.501 s versus 24.070 s with immediate SIQS.
+Two control calls hit the RSS limit in Python SIQS.
+
+A second paired trial preserves ordinary ECM on the first
+child and invokes native SIQS at that width after schedule
+exhaustion. The curve manifests, completed counts and
+outcomes agree across all twelve pairs. All five misses
+exhaust the same 140 curves with identical native operation
+counts. Parallel work on hit paths can vary before drain.
+
+| Policy | Complete | Paid Factor wall | Paid Factor CPU |
+| --- | ---: | ---: | ---: |
+| Repeat control | 7/12 | 11.578 s | 36.585 s |
+| Native SIQS after ECM exhaustion | 12/12 | 29.687 s | 109.405 s |
+
+The seven shared completions cost 3.415 s on the repeat
+control and 3.378 s with the late fallback. The five rescued
+parents complete in 3.617–6.487 s. Two control RSS stops
+recur. All returned factors and unresolved cofactors
+reconstruct, and every native SIQS visit drains. The
+controllers use 109.528 wall and 364.739 child CPU seconds.
+These are retained uniform admissions selected by child width.
+The benchmark-only fallback advances to confirmation on
+unused admissions. See `uniform-80-middle-child-feasibility-r1`
+and `uniform-80-middle-child-fallback-r1`.
+
 #### Immediate short SIQS on 46–48-digit children
 
 The committed `c512a248` executable compares the extended
