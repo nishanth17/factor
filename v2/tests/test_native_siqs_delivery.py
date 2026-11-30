@@ -68,13 +68,15 @@ FIXTURES = (
 )
 
 
-def manifest(group, *, scalar=False):
+def manifest(group, *, scalar=False, packed_atoms=False):
     return dict(
-        build_options(group, scalar=scalar),
+        build_options(group, scalar=scalar, packed_atoms=packed_atoms),
         abi=1,
         neon=not scalar,
         abi_binding={"file": "_factor_siqs_abi.abi"},
-        selected_recipe=build_descriptor(group, scalar=scalar),
+        selected_recipe=build_descriptor(
+            group, scalar=scalar, packed_atoms=packed_atoms
+        ),
         source={"siqs/setup.c": "checked-source"},
         compiler="test compiler",
         library_sha256="checked-image",
@@ -122,6 +124,7 @@ class NativeDeliverySelectionTests(unittest.TestCase):
                 self.assertNotIn("word_ecm", data)
                 self.assertNotIn("generated_full_word", data)
                 self.assertNotIn("compact_atom_storage", data)
+                self.assertNotIn("packed_atoms", data)
                 data.pop("selected_recipe")
                 with self.assertRaisesRegex(ValueError, "not the packaged"):
                     validate_manifest(data, group)
@@ -129,6 +132,21 @@ class NativeDeliverySelectionTests(unittest.TestCase):
         data["matrix_d1"] = True
         with self.assertRaisesRegex(ValueError, "not the packaged"):
             validate_manifest(data, "short")
+
+    def test_packed_atom_build_requires_larger_and_matching_manifest(self):
+        data = manifest("larger", packed_atoms=True)
+        validate_manifest(data, "larger")
+        self.assertIs(data["selected_recipe"]["options"]["packed_atoms"], True)
+        data.pop("packed_atoms")
+        with self.assertRaisesRegex(ValueError, "not the packaged"):
+            validate_manifest(data, "larger")
+
+        data = manifest("numeric", packed_atoms=True)
+        validate_manifest(data, "numeric")
+        self.assertNotIn("packed_atoms", data)
+        data["packed_atoms"] = True
+        with self.assertRaisesRegex(ValueError, "invalid native SIQS packed"):
+            validate_manifest(data, "numeric")
 
     def test_existing_default_import_does_not_load_native(self):
         code = (

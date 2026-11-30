@@ -8,6 +8,7 @@ from .parameters import NativeSIQSConfig
 RECIPE_VERSION = 1
 SOURCE_FRONTIER = "f6b830177a765191a3890efcce23567bab134ef5"
 BUILD_ROOT = Path(__file__).resolve().parents[1] / "native/build/selected"
+PACKED_ATOM_BUILD_ROOT = BUILD_ROOT.with_name("selected-packed-atoms")
 
 # These are the validated complete configurations, including the larger
 # solver and cofactor choices. They do not depend on local audit records.
@@ -174,13 +175,15 @@ def select_recipe(n, *, threads=10, seed=104729):
     return SelectedRecipe(digits, group, config)
 
 
-def build_options(group, *, scalar=False):
+def build_options(group, *, scalar=False, packed_atoms=False):
     """Copy immutable recipe options, retaining the exact scalar fallback."""
     if group not in _PROFILES:
         raise ValueError(
             "native SIQS build recipe must be short, numeric or larger"
         )
     values = dict(_PROFILES[group])
+    if packed_atoms and group == "larger":
+        values["packed_atoms"] = True
     if scalar:
         for name in (
             "medium_gray_vector",
@@ -191,13 +194,13 @@ def build_options(group, *, scalar=False):
     return values
 
 
-def build_descriptor(group, *, scalar=False):
+def build_descriptor(group, *, scalar=False, packed_atoms=False):
     return dict(
         version=RECIPE_VERSION,
         group=group,
         scalar=scalar,
         frontier=SOURCE_FRONTIER,
-        options=build_options(group, scalar=scalar),
+        options=build_options(group, scalar=scalar, packed_atoms=packed_atoms),
     )
 
 
@@ -208,7 +211,12 @@ def validate_manifest(data, group):
         raise ValueError(
             "native SIQS build does not identify its instruction backend"
         )
-    expected = build_descriptor(group, scalar=not neon)
+    packed_atoms = data.get("packed_atoms", False)
+    if type(packed_atoms) is not bool or (packed_atoms and group != "larger"):
+        raise ValueError("invalid native SIQS packed atom build")
+    expected = build_descriptor(
+        group, scalar=not neon, packed_atoms=packed_atoms
+    )
     if data.get("selected_recipe") != expected or any(
         data.get(key) != value for key, value in expected["options"].items()
     ):

@@ -5,6 +5,54 @@
 #include <stdio.h>
 #endif
 
+#if NQS_PACKED_ATOMS
+/* Each atomic relation's canonical limbs and factor list are immutable
+ * until graph teardown. Keep their addresses stable even when the atom
+ * index array grows. The publisher fills this arena under ctx->mutex. */
+struct nqs_atom_slab {
+    nqs_atom_slab *previous;
+    size_t used;
+};
+#define NQS_ATOM_SLAB_BYTES (64U * 1024U)
+
+_Static_assert(sizeof(nqs_atom_slab) % _Alignof(nqs_factor) == 0
+               && sizeof(nqs_atom_slab) % _Alignof(mp_limb_t) == 0
+               && sizeof(nqs_factor) % _Alignof(mp_limb_t) == 0
+               && sizeof(mp_limb_t) % _Alignof(nqs_factor) == 0,
+               "atom payloads must preserve both element alignments");
+
+static void *atom_payload(nqs_context *ctx, size_t bytes) {
+    const size_t capacity = NQS_ATOM_SLAB_BYTES - sizeof(nqs_atom_slab);
+    if (bytes > capacity) return NULL;
+    nqs_atom_slab *slab = ctx->atom_slabs;
+    if (!slab || bytes > capacity - slab->used) {
+        nqs_atom_slab *next = malloc(NQS_ATOM_SLAB_BYTES);
+        if (!next) return NULL;
+        next->previous = slab;
+        next->used = 0;
+        ctx->atom_slabs = slab = next;
+    }
+    void *payload = (unsigned char *)slab + sizeof(*slab) + slab->used;
+    slab->used += bytes;
+    return payload;
+}
+
+/* Reuse the earlier compact-atom encoding and its unsigned index order. */
+static inline nqs_factor atom_factor_at(const nqs_atom *atom, uint32_t index) {
+    if (atom->compact_factors) {
+        uint32_t word = ((const uint32_t *)atom->factors)[index];
+        return (nqs_factor){word >> 16, word & UINT16_MAX};
+    }
+    return ((const nqs_factor *)atom->factors)[index];
+}
+
+static int packed_factor_order(const void *left, const void *right) {
+    uint32_t a = *(const uint32_t *)left, b = *(const uint32_t *)right;
+    return (a > b) - (a < b);
+}
+
+#endif
+
 static nqs_factor *short_cycle_factors(const nqs_factor *a, uint32_t na,
                                        const nqs_factor *b, uint32_t nb,
                                        uint32_t *count, int *overflow) {
@@ -123,9 +171,19 @@ int nqs_graph_init(nqs_context *ctx) {
 }
 
 void nqs_graph_clear(nqs_context *ctx) {
+#if NQS_PACKED_ATOMS
+    /* The GMP atom views do not own their limbs. Free their common
+     * storage once, after all collection threads have joined. */
+    while (ctx->atom_slabs) {
+        nqs_atom_slab *slab = ctx->atom_slabs;
+        ctx->atom_slabs = slab->previous;
+        free(slab);
+    }
+#else
     for (uint32_t i = 0; i < ctx->atom_count; ++i) {
         mpz_clear(ctx->atoms[i].u); free(ctx->atoms[i].factors);
     }
+#endif
     for (uint32_t i = 0; i < ctx->row_count; ++i) {
         mpz_clears(ctx->rows[i].u, ctx->rows[i].square, NULL);
         free(ctx->rows[i].factors);
@@ -254,7 +312,12 @@ static int row(nqs_worker *w, uint32_t a, uint32_t b, uint32_t edge) {
         sign ^= atom->sign;
         if (short_cycle) continue;
         for (uint32_t k = 0; k < atom->count; ++k) {
+#if NQS_PACKED_ATOMS
+            nqs_factor factor = atom_factor_at(atom, k);
+            uint32_t index = factor.index, exponent = factor.exponent;
+#else
             uint32_t index = atom->factors[k].index, exponent = atom->factors[k].exponent;
+#endif
             if (ctx->exponents[index] > UINT32_MAX - exponent) {
                 nqs_fail(ctx, "cycle exponent exceeds its exact u32 representation");
                 goto failed;
@@ -271,9 +334,20 @@ static int row(nqs_worker *w, uint32_t a, uint32_t b, uint32_t edge) {
          * cycles can use those lists directly, avoiding full-FB scans while
          * retaining exact-sized row ownership and every verification below.
          * Longer cycles always clear their dense scratch before using it. */
+#if NQS_PACKED_ATOMS
+        /* A published atom has at most NQS_MAX_FACTORS entries. Use the
+         * same checked merge for the decoded short cycles. */
+        nqs_factor left[NQS_MAX_FACTORS], right[NQS_MAX_FACTORS];
+        for (uint32_t i = 0; i < first->count; ++i) left[i] = atom_factor_at(first, i);
+        uint32_t right_count = second ? second->count : 0;
+        for (uint32_t i = 0; i < right_count; ++i) right[i] = atom_factor_at(second, i);
+        factors = short_cycle_factors(left, first->count, right, right_count,
+                                      &nonzero, &overflow);
+#else
         factors = short_cycle_factors(first->factors, first->count,
             second ? second->factors : NULL, second ? second->count : 0,
             &nonzero, &overflow);
+#endif
         if (!factors) {
             if (overflow)
                 nqs_fail(ctx, "cycle exponent exceeds its exact u32 representation");
@@ -348,6 +422,42 @@ int nqs_publish(nqs_worker *w, nqs_candidate *c, uint64_t lp1, uint64_t lp2) {
         if (!p) { ok = 0; goto done; }
         ctx->atoms = p; ctx->atom_capacity *= 2;
     }
+#if NQS_PACKED_ATOMS
+    /* Keep the full-width representation if either field does not fit.
+     * Packing the index into the high half preserves index sort order. */
+    uint32_t packed = 1;
+    for (uint32_t i = 0; i < c->count; ++i)
+        if (c->factors[i].index > UINT16_MAX || c->factors[i].exponent > UINT16_MAX) {
+            packed = 0;
+            break;
+        }
+    size_t slot_bytes = packed ? sizeof(uint32_t) : sizeof(nqs_factor);
+    size_t factor_bytes = (size_t)c->count * slot_bytes;
+    /* Compact lists can end on a half-limb. Each payload ends after the
+     * aligned read-only limbs, so the following payload is aligned too. */
+    const size_t alignment = _Alignof(mp_limb_t);
+    size_t limb_start = ((factor_bytes + alignment - 1) / alignment) * alignment;
+    size_t limb_count = mpz_size(c->u);
+    size_t limb_bytes = (limb_count ? limb_count : 1) * sizeof(mp_limb_t);
+    void *factors = atom_payload(ctx, limb_start + limb_bytes);
+    if (!factors) { ok = 0; goto done; }
+    mp_limb_t *limbs = (mp_limb_t *)((unsigned char *)factors + limb_start);
+    if (packed) {
+        uint32_t *words = factors;
+        for (uint32_t i = 0; i < c->count; ++i)
+            words[i] = (c->factors[i].index << 16) | c->factors[i].exponent;
+        qsort(words, c->count, slot_bytes, packed_factor_order);
+    } else {
+        memcpy(factors, c->factors, factor_bytes);
+        qsort(factors, c->count, slot_bytes, factor_order);
+    }
+    if (limb_count) memcpy(limbs, mpz_limbs_read(c->u), limb_bytes);
+    else limbs[0] = 0;
+    uint32_t edge = ctx->atom_count++;
+    nqs_atom *atom = ctx->atoms + edge;
+    mpz_roinit_n(atom->u, limbs, (mp_size_t)limb_count);
+    atom->compact_factors = (uint16_t)packed;
+#else
     nqs_factor *factors = malloc((size_t)c->count * sizeof(nqs_factor));
     if (!factors) { ok = 0; goto done; }
     memcpy(factors, c->factors, (size_t)c->count * sizeof(nqs_factor));
@@ -355,6 +465,7 @@ int nqs_publish(nqs_worker *w, nqs_candidate *c, uint64_t lp1, uint64_t lp2) {
     uint32_t edge = ctx->atom_count++;
     nqs_atom *atom = ctx->atoms + edge;
     mpz_init_set(atom->u, c->u);
+#endif
     atom->factors = factors; atom->count = c->count; atom->sign = c->sign;
     atom->lp1 = lp1; atom->lp2 = lp2;
     ctx->atom_hash[slot] = edge + 1;
@@ -389,7 +500,12 @@ int nqs_debug_relation(nqs_context *ctx, uint32_t combined, uint32_t index,
         if (index >= ctx->atom_count || factor_capacity < ctx->atoms[index].count) return 0;
         nqs_atom *r = ctx->atoms + index;
         mpz_get_str(u, 10, r->u); strcpy(square, ctx->q2 ? "2" : "1");
+#if NQS_PACKED_ATOMS
+        for (uint32_t i = 0; i < r->count; ++i)
+            factors[i] = atom_factor_at(r, i);
+#else
         memcpy(factors, r->factors, (size_t)r->count * sizeof(nqs_factor));
+#endif
         *count = r->count; *sign = r->sign; *lp1 = r->lp1; *lp2 = r->lp2;
     }
     return 1;

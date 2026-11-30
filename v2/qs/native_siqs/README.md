@@ -35,6 +35,13 @@ invoke with `--native-siqs-build-root /path/to/scalar-build`. Non-ARM builds
 select scalar C. `--native-siqs-threads` overrides the measured ten-thread
 configuration explicitly; measurements on other configurations are separate.
 
+Use `--packed-atoms` to build the larger recipe with packed atomic
+relation payloads and shared storage for their GMP limbs. These builds go
+under `v2/qs/native/build/selected-packed-atoms` by default. Select that
+directory with `--native-siqs-build-root` or the public API's `build_root`.
+The smaller recipes use their established storage. The larger variant
+reduces peak RSS on the measured late handoffs, with similar wall time.
+
 ```python
 from v2.execution.budget import Budget
 from v2.factor import factorize_native_siqs
