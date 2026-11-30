@@ -3083,6 +3083,72 @@ All 60 calls reconstruct without resource stops. The
 controller charges 55.911 wall and 279.353 child CPU s.
 See `70-p20-mixed-giant-factor-r1`.
 
+##### Uniform 70-digit admission and end-to-end comparison
+
+On the committed `fe58ffb9` image, the first ECM allocation
+decision admits 11 of 640 independent uniform 70-digit
+integers to the measured 70-digit route (1.72%, Wilson 95%
+interval 0.96–3.05%). Nine admissions are the original
+integer and two remain 70 digits after a small factor is
+stripped. The same draw gives three primes, 181 other
+preprocessing completions, 249 immediate native SIQS
+decisions at 49–63 digits and 196 first cofactors outside
+the policy. Of the 196, 170 are 64–69-digit children.
+
+Retain all eleven admissions for complete original-input
+calls. The ECM policies share six Suyama assignments at
+200/7,700. Three arms then allow up to twelve starts at
+80K/13M with four workers. The native arms use cubic RNS
+at wheel 6,930 and block 720. The mixed arm uses four
+translated Hessian starts followed by the first eight
+shared wide Suyama starts. GMP-ECM 7.0.7 uses its automatic
+continuation and runs its own shallow kernel on the common
+prefix. All four arms preserve the existing immediate
+49–63-digit descendant route.
+
+| ECM policy | 70-digit ECM splits | Complete | Paid wall | Paid CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Six shallow starts only | 1/11 | 10/11 | 11.974 s | 81.789 s |
+| Twelve wide native Suyama | 6/11 | 10/11 | 7.890 s | 43.481 s |
+| Four Hessian and eight Suyama | 6/11 | 10/11 | 7.833 s | 43.872 s |
+| Twelve wide GMP-ECM | 6/11 | 9/11 | 8.945 s | 46.751 s |
+
+The wall and CPU sums include work paid before memory
+stops, so use both the disclosed stops and completion counts
+when reading them. All three wide arms find the same five
+additional factors. On the nine complete pairs for each
+comparison with the mix, mean native Suyama minus mixed
+wall is 0.002 s (paired 95% bootstrap interval −0.018 to
+0.019). GMP-ECM minus mixed is 0.059 s (0.030 to 0.083).
+Shallow only minus mixed is 0.468 s (0.131 to 0.806).
+These intervals apply only to their respective jointly
+completed pairs. The native family policies are tied on
+these natural admissions within the measured uncertainty.
+
+All 56 calls, including three guard inputs in all four arms,
+reconstruct. Five RSS stops at the 384 MiB limit affect two
+parents, after a successful shared native SIQS handoff.
+Matched SIQS inputs use the same recipe, seed and workers;
+downstream splits expose different descendants. On one
+parent two arms stop after reaching a 43-digit cofactor,
+while the other two complete via a 49-digit child. On the
+other parent three arms stop after reaching a 46-digit
+cofactor, while the mix completes via a 31-digit child.
+Completion differences reflect the descendant paths and
+subsequent memory stops.
+
+The first census observer stopped in the ECM executor and
+therefore paid for immediate smaller SIQS before observing
+its decision. It stopped after 416 observations, with 37 CPU
+stops and 35.875 wall/91.687 CPU seconds charged. The revised
+observer stops at the actual allocation boundary before
+either engine executes, on the same frozen draw. It
+settles all 640 for 18.743 wall/18.544 CPU seconds.
+The complete comparison uses 50.679 wall/230.189 CPU
+seconds. See `70-uniform-mixed-census-r1`, `-r2` and
+`70-uniform-mixed-factor-r1`. This census describes first
+decisions. The policy timing applies to those admissions.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

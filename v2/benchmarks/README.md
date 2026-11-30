@@ -32,6 +32,11 @@ prices the explicit late native SIQS policy on 24 unused 80-digit parent
 admissions. It completes 24 parents versus 14 under the short-descendant
 control, with matching ECM searches.
 
+The [uniform 70-digit admission and handoff comparison](RESULTS.md#uniform-70-digit-admission-and-end-to-end-comparison)
+counts first ECM decisions on 640 draws and times all eleven eligible
+parents against matched native Suyama, mixed Hessian–Suyama, GMP-ECM
+and a shallow-only policy. The paid totals retain memory stops.
+
 ## H3 correctness and recorder boundary
 
 H3's fixed-work oracle is `infrastructure/h3_correctness.py`. Under the shared

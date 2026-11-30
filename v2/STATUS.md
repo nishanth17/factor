@@ -396,6 +396,13 @@ the eight-start Hessian and GMP-ECM policies remains uncertain.
 A disjoint [mixed Hessian and Suyama comparison](benchmarks/RESULTS.md#mixed-hessian-and-ordinary-suyama-at-70-digits)
 uses 11.668 s with 15/24 p20 splits, versus 15.960 s and 11/24
 with GMP-ECM. Pure Suyama leads the six p25 guards.
+The [uniform 70-digit comparison](benchmarks/RESULTS.md#uniform-70-digit-admission-and-end-to-end-comparison)
+admits 11/640 first decisions. Native Suyama, the mix and GMP-ECM
+all find the same five extra splits beyond the shallow prefix.
+The two native families have comparable complete-pair costs.
+The census also finds 170 first cofactors at 64–69 digits outside
+the root-plus-smaller-child handoff. Two admitted parents incur
+downstream memory stops after native SIQS splits.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced
