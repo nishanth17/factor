@@ -4636,6 +4636,63 @@ calls complete. The controller uses 135.313 wall and
 882.562 child CPU seconds. See
 `packaged-late-child-ecm-compare-r1`.
 
+#### Extra ECM after the 140-start schedule
+
+On committed executable `04a2fe65`, all 13 retained
+misses replay their original 140-start assignment stream.
+Three candidate tails each have up to 16 new Suyama starts
+in eight native lanes. The candidates share the new sigmas.
+The shallow plan uses paired wheel 630. The two deeper
+plans use cubic RNS with wheel and block 2,310/240 or
+6,930/720. The unchanged target native SIQS previously
+used a combined 34.748 wall seconds on these misses.
+
+| Extra bounds | Target splits | Added ECM wall | Added ECM CPU |
+| --- | ---: | ---: | ---: |
+| 10K/611K | 0/13 | 0.276 s | 1.242 s |
+| 40K/3M | 1/13 | 0.776 s | 4.812 s |
+| 80K/13M | 1/13 | 1.446 s | 8.402 s |
+
+Both deeper plans find the same 21-digit factor on
+extra curve 15. In a separate full-parent replay, the
+40K/3M tail bypasses target SIQS and completes in
+0.322 s versus 1.588 s for packaged B4c and 1.639 s
+for pinned GMP-ECM 7.0.7.
+
+Eighteen unused parents from the two earlier uniform
+80-digit draws supply three first 72–77-digit admissions
+per width. The three arms use the same 140-start Suyama
+prefix, native SIQS paths and matched handoff numerics.
+GMP-ECM uses automatic continuation. Only the candidate
+runs another 16 starts at 40K/3M upon full exhaustion.
+The retained witness is separate from the following totals.
+
+| Target policy | ECM splits | Complete | Factor wall | Factor CPU | Cold process wall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Packaged B4c | 12/18 | 18/18 | 17.966 s | 125.954 s | 20.752 s |
+| B4c plus 40K/3M tail | 13/18 | 18/18 | 16.813 s | 115.261 s | 19.608 s |
+| GMP-ECM 7.0.7 | 12/18 | 18/18 | 18.821 s | 129.237 s | 21.614 s |
+
+The five tail misses and one hit use 0.361 added wall
+and 2.244 CPU seconds. The hit finds a 23-digit factor
+in stage two of the first extra curve on a 73-digit
+cofactor. Full parent wall falls from 1.688 to 0.215 s
+on that input. The two baseline arms find the same 12
+factors, at matching ordinals on ten of those inputs.
+Mean paired wall savings per parent are 0.047 s for
+packaged B4c versus GMP-ECM (95% interval 0.038–0.057 s)
+and 0.064 s for the tail versus packaged B4c (−0.030 to
+0.235 s). The tail gains a fresh split. Its aggregate
+lead over packaged B4c warrants independent confirmation.
+Keep the packaged 140-start schedule for now.
+
+All 57 full calls reconstruct and settle with no resource
+stops. The screen and full comparison use 85.933 wall and
+457.249 child CPU seconds with 198 clear thermal reads,
+including the first screen's rejected polynomial geometry.
+See `middle-child-tail-screen-r1/r2` and
+`middle-child-tail-factor-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

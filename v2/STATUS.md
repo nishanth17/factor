@@ -314,6 +314,13 @@ reuses all 24 parents. B4c has lower wall than B4a and
 GMP-ECM on every pair in that replay, with the same
 eleven target splits. The native resume check recovers
 the same late factor as the uninterrupted call. A
+[fresh 80-digit comparison](benchmarks/RESULTS.md#extra-ecm-after-the-140-start-schedule)
+completes 18 further parents in 17.966 s for packaged
+B4c and 18.821 s for GMP-ECM, with 12 target splits
+in each arm. An isolated 16-curve extension at 40K/3M
+finds an extra 23-digit factor and completes the same
+panel in 16.813 s. Its lead versus packaged B4c needs
+further confirmation. A
 [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate
