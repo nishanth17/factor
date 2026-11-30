@@ -415,6 +415,11 @@ native continuation storage.
 Committed-only `8c71aae8` passes the full 2,200-test suite
 with 41 skips, native UBSan, lint, 328 benchmark imports,
 and a real checkpoint replay from the previous build.
+A [stage-two depth trial](benchmarks/RESULTS.md#shorter-stage-two-bounds-for-the-packaged-cubic-tail)
+finds that cutting B2 from 3M to 2.245M or 1.4M saves
+8.7% or 12.4% median CPU on common tail misses. The
+shorter bounds lose one or two of 12 splits in the fresh
+85-admission panel. Native SIQS replay favors keeping 3M.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

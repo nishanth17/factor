@@ -6682,6 +6682,45 @@ misses. One stage-two guard is slower with both candidates.
 The current 48-lane geometry retains its evidence lead.
 See `cubic-32k-giant-lanes-r1`.
 
+###### A smaller CRT basis for short cubic windows
+
+An isolated selector allows eight reconstruction primes when
+the shorter operand has at most 512 terms and the eight primes'
+product exceeds four times the corresponding coefficient bound. A larger operand
+promotes the owner to the normal nine-prime basis. An
+independent oracle checks 5,120 coefficients, cancellation,
+and same-period promotion. Across three affected misses
+at 241–243 bits, CPU ranges from 1.7% lower to 1.0% higher.
+On six disjoint affected misses, median tail CPU and wall
+fall by 0.67% and 0.41%. Repeated controls differ by 1.02%
+in median wall ratio. All tested divisors and ranks agree.
+The smaller basis remains experimental. See
+`cubic-32k-basis-r1/r2` and `cubic-32k-basis-confirm-r1`.
+
+###### Shorter stage-two bounds for the packaged cubic tail
+
+Independent arithmetic places all 11 observed stage-two
+splits in a 108-admission tuning cohort by giant row 299.
+At fixed B1=32,000, the 3M, 2.245M and 1.4M B2 settings
+reach rows 649, 486 and 303. All three replay the same 12
+splits in that cohort, including one from stage one.
+
+On 85 disjoint admissions the three bounds find 12, 11
+and 10 splits. Across their 73 common misses, the lower
+bounds reduce median tail CPU by 8.7% and 12.4%, and
+median tail wall by 9.8% and 13.2%. Independent arithmetic
+locates the missing rank-13 and rank-16 splits at rows
+445 and 638, respectively.
+
+Both changed parents and six shared controls complete
+through Factor in all 24 runs and reconstruct the same
+divisors. The 3M, 2.245M and 1.4M arms use 11.521, 13.545
+and 15.114 s of whole-call wall on these eight parents.
+The lost splits invoke native SIQS. The two affected
+parents take 1.85 s longer combined at 2.245M and 3.54 s
+longer at 1.4M. The packaged route keeps 3M.
+See `cubic-32k-b2-{witness,screen,confirm,factor,held-witness}`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
