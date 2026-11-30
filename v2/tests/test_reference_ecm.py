@@ -910,6 +910,51 @@ class NativeARM64PracTests(unittest.TestCase):
                             expected,
                         )
 
+    def test_paired_search_through_polynomial_image_binds_resume(self):
+        n = MISSED_MODULUS
+        sigmas = (6, 7, 8)
+        settings = {"stage_one": "prac-arm64"}
+        manifest = build_directory(polynomial=True, arm64_prac=True) / (
+            "manifest.json"
+        )
+        polynomial_build = json.loads(manifest.read_text())["library_sha256"]
+        with (
+            Budget(seconds=5) as control,
+            NativeECM(200, 7700, control, **settings) as paired,
+            Budget(seconds=5) as alternate,
+            NativeECM(
+                200,
+                7700,
+                alternate,
+                paired_in_polynomial_image=True,
+                **settings,
+            ) as same_image,
+        ):
+            self.assertEqual(same_image.build, polynomial_build)
+            self.assertNotEqual(same_image.build, paired.build)
+            expected = paired.run(n, sigmas, control)
+            self.assertIsNone(expected.checkpoint)
+            self.assertEqual(same_image.run(n, sigmas, alternate), expected)
+            self.assertEqual(alternate.used, control.used)
+            self.assertEqual(same_image.polynomial_work, 0)
+
+            previous = alternate.used
+            alternate.cancelled = lambda: alternate.used > previous
+            stopped = same_image.run(n, sigmas, alternate)
+            self.assertEqual(stopped.reason, "cancelled")
+            with (
+                Budget(seconds=5) as resumed,
+                self.assertRaisesRegex(ValueError, "identity changed"),
+            ):
+                paired.run(n, sigmas, resumed, checkpoint=stopped.checkpoint)
+            with Budget(seconds=5) as resumed:
+                self.assertEqual(
+                    same_image.run(
+                        n, sigmas, resumed, checkpoint=stopped.checkpoint
+                    ),
+                    expected,
+                )
+
 
 @unittest.skipUnless(
     (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"

@@ -449,6 +449,10 @@ A [binding replay](benchmarks/RESULTS.md#first-load-cost-for-paired-and-polynomi
 locates the first-use delay inside dynamic loading. An
 isolated single-library trial preserves both native tiers
 and lowers fresh-path wall on its two fixed witnesses.
+A disjoint 64–69-digit comparison confirms the first-use
+gain on 18 calls that reach both tiers. The
+[explicit paired image option](ecm/reference_native/README.md#portfolio-use)
+binds the selected image to the saved executor.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced

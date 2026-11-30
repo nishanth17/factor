@@ -32,12 +32,23 @@ def run(n, *, config, budget, lineage, checkpoint, reference, allowance):
             checkpoint=checkpoint,
             seed=reference.seed,
             allowance=allowance,
+            paired_in_polynomial_image=reference.paired_in_polynomial_image,
         )
     finally:
         reference.lock.release()
 
 
-def _run(n, *, config, budget, lineage, checkpoint, seed, allowance):
+def _run(
+    n,
+    *,
+    config,
+    budget,
+    lineage,
+    checkpoint,
+    seed,
+    allowance,
+    paired_in_polynomial_image,
+):
     """Keep the selected native stream and its remaining cofactor allowance."""
     before = budget.used
     assignment = digest(
@@ -77,6 +88,7 @@ def _run(n, *, config, budget, lineage, checkpoint, seed, allowance):
         stage_one="prac-arm64",
         polynomial_tiers=(GEOMETRY,),
         polynomial_extension="dickson-3",
+        paired_in_polynomial_image=paired_in_polynomial_image,
     )
     outcome = executor.run(
         n,

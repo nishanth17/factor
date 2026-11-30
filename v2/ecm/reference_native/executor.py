@@ -59,6 +59,7 @@ class ReferenceECMExecutor:
         curve_tiers=None,
         native_pretest_curve_limit=None,
         native_child_pretest_curve_limits=None,
+        paired_in_polynomial_image=False,
     ):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
         self.workers = integer(workers, "workers", 1, MAX_WORKERS)
@@ -91,6 +92,13 @@ class ReferenceECMExecutor:
                 "unsupported reference portfolio stage-one program"
             )
         self.stage_one = stage_one
+        if type(paired_in_polynomial_image) is not bool:
+            raise ValueError("paired_in_polynomial_image requires a boolean")
+        if paired_in_polynomial_image and stage_one != "prac-arm64":
+            raise ValueError(
+                "paired use of the polynomial image requires ARM64 PRAC"
+            )
+        self.paired_in_polynomial_image = paired_in_polynomial_image
         if polynomial_extension not in WIDE_EXTENSIONS:
             raise ValueError("unknown polynomial ECM extension")
         self.polynomial_extension = polynomial_extension
@@ -209,6 +217,9 @@ class ReferenceECMExecutor:
             identity.append(self.native_pretest_curve_limit)
         if self.native_child_pretest_curve_limits:
             identity.append(self.native_child_pretest_curve_limits)
+        if self.paired_in_polynomial_image:
+            # Saved tiers bind the image even when their arithmetic agrees.
+            identity.append({"paired_image": "polynomial"})
         return digest(identity)
 
     @property
@@ -381,6 +392,8 @@ class ReferenceECMExecutor:
                     b1, b2
                 ]
                 family = "f2-" + family
+            if self.paired_in_polynomial_image and family == "paired":
+                settings["paired_in_polynomial_image"] = True
             if tier < start_tier:
                 decision.update(completed=quota, progress="saved")
                 continue

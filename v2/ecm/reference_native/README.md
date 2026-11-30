@@ -358,6 +358,13 @@ The outstanding paired and polynomial work shares the same curve manifest
 and both build identities are recorded when engaged. Polynomial tiers use
 one compute thread by default. Paired tiers use the requested worker count.
 
+With `stage_one="prac-arm64"`, set `paired_in_polynomial_image=True` to bind
+ordinary paired Suyama tiers to the checked ARM64 polynomial image. This
+also applies to paired tiers in the sized-child allocation. Each tier
+keeps its continuation and independently owned buffers and library handles.
+The setting binds checkpoint identity. The first-load benefit was measured
+on 64–69-digit children that reach both tiers.
+
 An explicit `ECMAllocation(mode="native-siqs-pretest", pretest_work=...,
 pretest_seconds=...)` starts its allowance at the current cofactor's ECM
 boundary after checking the native SIQS recipe and build. The preflight

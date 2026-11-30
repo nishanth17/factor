@@ -3561,6 +3561,33 @@ Controller cost is 25.406 wall and 41.131 child CPU
 seconds with 64 clear thermal reads. See
 `child64-shared-native-binding-r1`.
 
+A disjoint panel uses 24 natural first decisions, four
+per cofactor width at 64–69 digits, plus two preprocessing
+guards. The committed `444cf4b7` portfolio runs four
+fresh-interpreter calls per input. Each arm starts once
+at a distinct copied library path and then repeats at
+that same path. The paired and polynomial images match
+the validated native binaries. All 104 calls preserve
+the settled target curve work, continuation charges,
+handoff choices and exact complete factors.
+
+| Reached tier | Inputs | Mean first-use wall saving | Mean repeat-launch wall saving |
+| --- | ---: | ---: | ---: |
+| All sized admissions | 24 | 100.9 ms (71.5 to 128.6) | 3.0 ms (−0.7 to 7.1) |
+| Wide continuation | 18 | 137.2 ms (121.7 to 153.0) | 3.9 ms (−0.4 to 8.8) |
+| Paired only | 6 | −8.1 ms (−31.5 to 23.1) | 0.5 ms (−7.2 to 7.5) |
+
+Intervals are paired 95% bootstrap intervals. Paid wall
+on the sized admissions is 16.756/14.334 s at first use
+and 9.980/9.907 s on repeat, separate/single image.
+Fresh-process totals, including runner startup, are
+24.253/21.872 s on first use and 17.479/17.419 s on
+repeat. The supported gain is scoped to first use of
+the library paths when both tiers are reached. The
+controller uses 85.998 wall and 134.180 child CPU
+seconds with 208 clear thermal reads. See
+`child64-shared-native-binding-fresh-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

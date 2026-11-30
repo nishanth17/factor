@@ -273,6 +273,7 @@ class NativeECM:
         curve_family="suyama",
         stage_one="prime-powers",
         paired_wheel=210,
+        paired_in_polynomial_image=False,
     ):
         require_integer(workers, "ECM workers", 1)
         if workers > MAX_WORKERS:
@@ -291,6 +292,16 @@ class NativeECM:
         variable_base = curve_family == "suyama" or f2_family is not None
         if stage_one not in STAGE_ONE_PROGRAMS:
             raise ValueError("unknown native ECM stage-one program")
+        if type(paired_in_polynomial_image) is not bool:
+            raise ValueError("paired_in_polynomial_image requires a boolean")
+        if paired_in_polynomial_image and (
+            polynomial is not None
+            or stage_one != "prac-arm64"
+            or curve_family != "suyama"
+        ):
+            raise ValueError(
+                "paired use of the polynomial image requires ARM64 Suyama ECM"
+            )
         if stage_one == "batch-ladder" and variable_base:
             raise ValueError("batch ladder requires a fixed-base curve family")
         prac = stage_one in PRAC_PROGRAMS
@@ -365,8 +376,10 @@ class NativeECM:
         self.polynomial_work = self.discarded_polynomial_work = 0
         self.lock = threading.Lock()
         budget.consume(0)
+        # The selected image may export both continuations. Geometry still
+        # determines the plan, and each owner closes its own library handle.
         self.ffi, self.lib, self.build = _build(
-            polynomial=polynomial is not None,
+            polynomial=polynomial is not None or paired_in_polynomial_image,
             arm64_prac=stage_one == "prac-arm64",
             f2_curves=f2_family is not None,
         )
