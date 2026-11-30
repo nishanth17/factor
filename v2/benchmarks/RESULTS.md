@@ -3495,6 +3495,32 @@ still open. Controller cost is 11.063 wall and 13.796
 child CPU seconds, with 40 clear thermal reads. See
 `70-small-residual-parent-r1`.
 
+An independent comparison isolates the short SIQS change
+using the original first-decision records. From two uniform
+draws of 1,024 and 640 inputs, all 21 previously untimed
+120-bit through 44-digit admissions enter the panel. The
+existing 41-digit case is a guard alongside a prime and a
+preprocessing exit. The allocation prefix, reference ECM
+executor, and budget are shared. Each call starts in a fresh
+interpreter and retains exact reconstruction and charges.
+
+| Policy | Complete | Paid wall | Paid CPU | Process wall |
+| --- | ---: | ---: | ---: | ---: |
+| Current sized and short route | 12/21 | 4.178 s | 5.809 s | 10.394 s |
+| Immediate short SIQS at the new widths | 21/21 | 2.321 s | 2.917 s | 8.500 s |
+
+All 21 candidate targets enter four-worker short SIQS
+without target ECM. The nine additional completions occur
+in both draws, with no reverse outcome (exact paired
+two-sided p=0.0039). The control stops at 384 MiB on four
+and returns unresolved cofactors on the other five. On
+the 12 joint completions, the candidate adds 11.446 ms
+mean Factor wall (paired 95% interval 4.832–17.060 ms)
+and 39.534 ms CPU. This supports an explicit option for
+completion. The controller uses 21.709 wall and 23.289
+child CPU s with 96 clear thermal reads. See
+`70-small-siqs-first-compare-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

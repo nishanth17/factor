@@ -166,6 +166,12 @@ proper descendants of 70-digit parents directly to the four-worker short
 SIQS image after admission. The 64–69-digit ECM plan and child allowance
 are the same as in the sized policy.
 
+Use `mode="native-siqs-root-and-sized-child-with-extended-short-fallback"`
+to also admit odd proper descendants from 120 bits through 44 decimal
+digits for 70-digit parents. Admission uses the same short image and four
+workers. The root and sized-child ECM policies are inherited from the
+short-fallback mode.
+
 With `mode="native-siqs-sized-child-pretest"`, a 53-digit child goes
 directly to SIQS after admission. A 78-digit child gets the caller's
 ECM allowance. The uniform-input trial used `pretest_work=48_000`

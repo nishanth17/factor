@@ -437,6 +437,11 @@ replays eight 70-digit parents selected from incomplete
 outcomes. Immediate short SIQS completes three additional
 parents. The bounded ECM recipe below the SIQS floor
 has standalone hits and no integrated gain in the replay.
+Independent first admissions finish 21/21 under immediate
+short SIQS versus 12/21 on the previous route. Joint
+completions cost a mean 11.4 ms additional wall. The
+[optional extended short fallback](README.md#algorithms-available)
+exposes the added SIQS scope for 70-digit parents.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced
