@@ -2636,6 +2636,131 @@ The alternate image remains isolated. The pilot charges
 14.923 wall and 23.934 child CPU seconds. All 52 thermal
 queries are clear. See `f3-cubic-two-stride-r1`.
 
+### Deeper Hessian and Edwards suffixes at 80 digits
+
+Sixteen independently drawn 80-digit roots cover eight p20
+and eight p25 factors, balanced across the two nonzero
+residues modulo three. The low tier is 80K/13M with wheel
+6,930 and block 720. The deep tier is 250K/65M with wheel
+30,030 and block 2,160. Native policies use four lanes, raw
+ordered chart records and cubic RNS. GMP-ECM 7.0.7 uses
+four processes at the stated nominal bounds, with its
+automatic continuation and a separate curve stream.
+
+Both two-tier native recipes share 12 low-tier Hessian
+starts. The first adds the last eight Hessian rows of the
+20-row control at the deep bounds. The other adds eight
+mapped EECM 2-by-8 starts at those same deep bounds.
+The pure deep policy uses the first 16 Hessian rows.
+These calls time the wide ECM stages through drain.
+
+| Wide ECM recipe | p20 splits | p20 median miss wall | p25 splits | p25 median miss wall |
+| --- | ---: | ---: | ---: | ---: |
+| 20 low Hessian | 4/8 | 0.224 s | 2/8 | 0.217 s |
+| 12 low Hessian and 8 deep Hessian | 5/8 | 0.395 s | 2/8 | 0.392 s |
+| 12 low Hessian and 8 deep mapped Edwards | 7/8 | 0.353 s | 3/8 | 0.345 s |
+| 16 deep Hessian | 6/8 | 0.491 s | 2/8 | 0.511 s |
+| GMP-ECM, 20 low for p20 and 16 deep for p25 | 6/8 | 0.314 s | 2/8 | 0.748 s |
+
+The deeper Hessian suffix picks up one p20 factor that the
+20 low starts miss. The Edwards suffix picks up three such
+p20 splits and a p25 split. The deeper pure Hessian control
+finds a distinct p20 factor. GMP-ECM and the mixed policy
+intersect on five p20 roots and one p25 root. All shared
+shallow prefixes settle with the same outcomes. All 80 calls
+reconstruct and finish within the allocated search. The
+controller takes 39.416 wall and 105.221 child CPU seconds.
+See `80-hessian-late-depth-r1`.
+
+#### Full Factor calls on disjoint 80-digit roots
+
+Four new p20 and four new p25 semiprimes compare the
+same mixed schedule with pure Hessian, GMP-ECM and
+immediate native SIQS. All ECM arms share six starts
+at 200/7,700. The mixed arm then uses 12 Hessian starts
+at 80K/13M and eight mapped Edwards starts at 250K/65M.
+The pure Hessian and GMP-ECM comparison schedules use
+20 starts at 80K/13M in p20 and 16 at 250K/65M in p25.
+The comparison settings are frozen within each stratum.
+Four wide workers and the same per-input SIQS fallback
+are used throughout.
+
+| Factor size | Policy | ECM splits | Total Factor wall | Total Factor CPU |
+| --- | --- | ---: | ---: | ---: |
+| p20 | Hessian then mapped Edwards | 4/4 | 1.451 s | 4.366 s |
+| p20 | Pure Hessian | 1/4 | 22.447 s | 186.543 s |
+| p20 | GMP-ECM 7.0.7 | 1/4 | 23.681 s | 197.117 s |
+| p20 | Immediate SIQS | 0/4 | 29.433 s | 256.866 s |
+| p25 | Hessian then mapped Edwards | 0/4 | 31.065 s | 258.512 s |
+| p25 | Pure Hessian | 1/4 | 24.484 s | 201.443 s |
+| p25 | GMP-ECM 7.0.7 | 1/4 | 25.130 s | 201.187 s |
+| p25 | Immediate SIQS | 0/4 | 28.387 s | 246.778 s |
+
+The mixed p20 hits come from Edwards rows 24, 19, 9
+and 11 at suffix ranks 1, 1, 1 and 4. The first is a
+stage-one split and the other three occur in stage two.
+Pure Hessian and GMP-ECM hit different p20 inputs.
+Their two p25 hits are also distinct. The mixed p25
+ECM phases take 0.396–0.465 s and all four calls reach
+SIQS. All 32 Factor calls reconstruct and complete with
+matching handoff identities on common misses. These
+small enriched strata measure policy consequences on
+the declared inputs. The controller uses 194.174 wall
+and 1,560.519 child CPU seconds. See
+`80-hessian-late-depth-factor-r1`.
+
+#### Stage-one and stage-two bounds for the Edwards suffix
+
+All twelve p20 roots from the two preceding panels replay the
+same eight mapped Edwards assignments in isolation. The two
+one-bound changes hold the deep wheel and block fixed. The
+compact policy also reduces the wheel and block to 6,930/720.
+Both observed and unvisited suffixes enter this retained replay.
+
+| Edwards suffix | Splits | Total ECM CPU | Median miss CPU |
+| --- | ---: | ---: | ---: |
+| 250K/65M, deep geometry | 10/12 | 7.679 s | 0.860 s |
+| 80K/65M, deep geometry | 10/12 | 5.111 s | 0.544 s |
+| 250K/13M, deep geometry | 8/12 | 7.948 s | 0.813 s |
+| 80K/13M, compact geometry | 8/12 | 3.570 s | 0.342 s |
+
+All retained hits settle at the original rank. Three of four
+full-Factor hits use stage two, and truncating stage two loses
+two of those four complete-call hits on replay. The 80K/65M
+recipe preserves the ten splits and reduces aggregate CPU
+by 33.4% on these retained inputs. All 48 calls settle.
+The controller uses 15.267 wall and 30.310 child CPU seconds.
+See `80-eecm-suffix-bounds-r1`.
+
+Four further p20 roots compare complete Factor calls at
+250K and 80K suffix B1. Both arms keep the same first six
+starts, the same low Hessian tier, the same eight Edwards
+rows and the same 65M geometry. All four roots complete
+with ECM under both bounds. Three splits settle in the
+common Hessian prefix. The remaining split moves from
+Edwards row 19 at suffix rank 1 to row 23 at rank 4 when
+B1 falls. Both splits occur in stage two. Its full call
+takes 0.326 s at 250K and 0.290 s at 80K. Aggregate
+Factor wall is 0.777 and 0.741 s, respectively. The single
+suffix exposure establishes feasibility at the lower
+bound with a changed hit rank. The eight settled calls use
+3.470 controller wall and 5.515 child CPU seconds. See
+`80-eecm-lower-b1-factor-r1`.
+
+#### Applicability on uniform 80-digit inputs
+
+A separate draw of 192 exact-width integers uses the current
+committed executable to observe its first ECM boundary.
+Four inputs reach native-SIQS-eligible 80-digit roots and
+three reach eligible children. Another 137 first reach
+children outside that native pretest admission and 48
+finish in preprocessing. The probe stops at the first ECM
+request, so it estimates applicability of an exact-root
+proposal. It provides no estimate of complete-factorization
+latency across the uniform workload. The controller uses
+7.239 wall and 7.142 child CPU seconds. See
+`uniform-80-root-admission-r1`.
+
 ### Broad scalar family screen at 90 digits
 
 The `2ef5d5c2` image prices eight wide attempts per recipe at

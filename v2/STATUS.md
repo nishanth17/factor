@@ -201,6 +201,15 @@ attributes two earlier reference splits to stage-two coverage.
 An isolated two-stride cubic geometry recovers both fixed
 splits at 13M and shows the same yield at higher miss cost
 than standard cubic on six fresh inputs.
+The [80-digit late-wave comparison](benchmarks/RESULTS.md#deeper-hessian-and-edwards-suffixes-at-80-digits)
+adds a deeper mapped Edwards suffix to a fixed Hessian
+prefix. It finds complementary p20 splits through full
+Factor calls and loses the p25 four-input confirmation.
+A fixed suffix replay preserves all ten p20 splits at
+80K/65M. A fresh four-root comparison preserves all four
+whole results with one later suffix hit. The uniform
+applicability probe finds only four
+eligible 80-digit roots among 192 draws.
 A [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.
