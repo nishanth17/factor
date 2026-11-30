@@ -210,7 +210,16 @@ A fixed suffix replay preserves all ten p20 splits at
 whole results with one later suffix hit. At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five
-mixed and five GMP-ECM splits. The uniform
+mixed and five GMP-ECM splits. The
+[single-wave p20 comparison](benchmarks/RESULTS.md#one-ecm-wave-at-60-and-70-digits)
+keeps immediate SIQS ahead on 60-digit wall, while all
+tested pretests improve the 70-digit totals. On a disjoint
+70-digit panel the [eight-curve Hessian policy](benchmarks/RESULTS.md#a-second-ecm-wave-at-70-digits)
+finds six splits and leads paid wall. A
+[60-digit miss profile](benchmarks/RESULTS.md#cpu-and-ownership-cost-of-a-four-curve-hessian-miss)
+attributes 5.6 ms per wave to measured owner reuse and
+locates the remaining cost in translated PRAC and polynomial
+continuation. The uniform
 applicability probe finds only four
 eligible 80-digit roots among 192 draws.
 A [whole-call replay on all four uniform root admissions](benchmarks/RESULTS.md#complete-replay-of-the-four-uniform-root-admissions)

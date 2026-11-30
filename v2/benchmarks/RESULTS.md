@@ -2782,6 +2782,93 @@ All 32 calls validate, with no resource stops. The
 controller uses 16.911 wall and 43.486 child CPU seconds.
 See `60-p20-mixed-family-factor-r1`.
 
+#### One ECM wave at 60 and 70 digits
+
+Eight fresh p20 semiprimes per width cover both nonzero
+smaller-prime residues modulo three. Each pretest uses
+one wave of four starts at 80K/13M, without a shallow tier.
+Hessian and mapped Edwards use four native lanes, cubic
+RNS, wheel 6,930 and block 720. GMP-ECM 7.0.7 uses four
+processes, ordinary Suyama starts and automatic stage two.
+Every call completes. Shared misses use identical native
+SIQS recipes, worker counts and seeds per input.
+
+| Policy | 60-digit ECM splits | 60-digit wall / CPU | 70-digit ECM splits | 70-digit wall / CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Immediate native SIQS | 0/8 | 1.678 / 9.028 s | 0/8 | 7.897 / 63.844 s |
+| Hessian | 2/8 | 1.745 / 8.056 s | 2/8 | 6.544 / 49.966 s |
+| Mapped Edwards | 1/8 | 1.849 / 8.884 s | 2/8 | 6.475 / 49.388 s |
+| GMP-ECM | 2/8 | 1.905 / 8.691 s | 3/8 | 5.599 / 41.159 s |
+
+At 60 digits the Hessian wave has a median 42 ms missed-call
+premium and saves 88–101 ms on its two hits. Immediate
+SIQS has the lowest aggregate wall and Hessian the lowest
+CPU. At 70 digits each ECM policy lowers aggregate wall
+and CPU. The native families share one 70-digit hit and
+find one distinct hit each. GMP-ECM finds one split both
+native families miss and one shared with each family.
+All 64 calls reconstruct with no resource stops. The
+controller takes 49.138 wall and 253.891 child CPU seconds.
+See `p20-single-wave-factor-r1`.
+
+#### A second ECM wave at 70 digits
+
+Eight disjoint 70-digit p20 inputs test four and eight
+starts under the same 80K/13M bounds and native geometry.
+The three native policies share their first four Hessian
+charts. The second wave uses either four more Hessian
+charts or four mapped Edwards charts. GMP-ECM shares its
+first four sigmas across its two quotas.
+
+| Policy | ECM splits | Paid Factor wall | Paid Factor CPU |
+| --- | ---: | ---: | ---: |
+| Eight Hessian | 6/8 | 2.541 s | 15.370 s |
+| Four Hessian then four mapped Edwards | 6/8 | 2.845 s | 18.443 s |
+| Four Hessian | 5/8 | 3.453 s | 24.270 s |
+| GMP-ECM eight | 3/8 | 5.767 s | 40.804 s |
+| Immediate native SIQS | 0/8 | 7.510 s | 59.845 s |
+| GMP-ECM four | 0/8 | 8.042 s | 61.601 s |
+
+Both native extensions preserve all five prefix splits at
+the same ranks. The pure Hessian and mapped Edwards
+suffixes add different splits at ranks six and eight,
+respectively. The four-curve GMP-ECM prefix misses every
+input on this draw. Three reference splits occur in its
+second wave. Two overlap the native hits and one is
+unique to GMP-ECM.
+All 48 calls complete and validate with matched fallback
+identities and zero resource stops. The controller takes
+43.115 wall and 232.854 child CPU seconds. See
+`70-p20-two-wave-factor-r1`.
+
+#### CPU and ownership cost of a four-curve Hessian miss
+
+The first settled 60-digit four-curve Hessian miss is
+replayed 36 times per mode. Every replay keeps 31,372
+charged actions and 230,164,210 polynomial work. Native
+work excludes the four actions used by the checked
+chart preparation. Fresh owners use 1.331 wall and
+4.659 CPU seconds. One retained owner uses 1.129 wall
+and 4.402 CPU seconds. Reusing it saves 5.6 ms per wave
+in the retained interpreter, including saved setup and
+drain costs.
+
+The sample and allocation modes add 1.8% and 68.7% CPU
+respectively to the fresh-owner replay. Of 2,121 active
+lane samples, 1,242 include translated PRAC and 863
+include the polynomial continuation. The latter
+includes 515 tree samples. On the coordinator, 19 of
+25 plan creation samples include PRAC program compilation.
+Retained native allocations include 7.01 MB below wide
+continuation, with 4.01 MB inclusive below the baby
+tree and 71,680 B in shared transform tables. The
+tracked native allocations release on owner close.
+Reachable PyPy storage rises about 50 KB, mainly in
+arrays of object references, while the counted FFI
+object population is unchanged across the snapshots.
+The controller uses 10.198 wall and 25.190 child CPU
+seconds. See `60-p20-wave-owner-profile-r1`.
+
 #### Applicability on uniform 80-digit inputs
 
 A separate draw of 192 exact-width integers uses the current
