@@ -2905,6 +2905,83 @@ This is calibration on the retained five admissions. The
 118,000-work option is a B4c policy candidate for disjoint
 confirmation. See `uniform-80-first-71-allowance-r1`.
 
+#### Disjoint 71-digit pretest confirmation
+
+A new draw of 384 uniform 80-digit integers yields 20 odd
+71-digit first ECM children. The first 12 admissions in draw
+order form the held-out panel on committed executable
+`40693a5c`. All arms share the parent search. B4c uses its
+118,000-work cap, six shallow starts at 200/7,700 and up to
+24 wide starts at 80K/13M with four native lanes. GMP-ECM
+7.0.7 uses the same ordered first six shallow and twelve
+wide sigmas at the same nominal bounds, with four wide
+processes and automatic stage two. Native continuation uses
+cubic RNS, wheel 6,930 and block 720.
+
+| Child policy | Complete | Paid Factor wall | Paid Factor CPU | Cold child wall |
+| --- | ---: | ---: | ---: | ---: |
+| B4c pretest plus native SIQS | 12/12 | 8.589 s | 25.795 s | 11.091 s |
+| GMP-ECM pretest plus native SIQS | 12/12 | 9.121 s | 27.916 s | 11.612 s |
+| Immediate native SIQS | 12/12 | 23.911 s | 86.128 s | 26.398 s |
+| Prior range with automatic ECM | 7/12 | 11.181 s | 34.961 s | 13.648 s |
+
+Both explicit pretests split the same nine children at the
+same ranks. On each of the three misses both settle twelve
+wide starts. Every pair then follows identical native SIQS
+visits by modulus, image, seed and worker count. B4c uses
+5.8% less aggregate Factor wall and 7.6% less CPU than the
+GMP-ECM policy. Paired Factor wall savings range from
+5.4 to 91.9 ms, with a median of 35.1 ms. The figures apply
+to these admitted children and measured continuation policies.
+All 48 calls reconstruct. The controller uses 63.570 wall
+and 185.027 child CPU seconds. See
+`uniform-80-71-holdout-census-r1` and
+`uniform-80-71-holdout-factor-r1`.
+
+#### Neighboring allowances on the reserved admissions
+
+The eight remaining admissions compare 118,000 work at
+80K/13M with 158,000 work at the same bounds, and with
+118,000 work at 25K/13M. Curve identities are held fixed.
+All three arms complete eight of eight and find the same
+five ECM splits. Paid Factor wall and CPU seconds are
+7.598 and 23.294 for the control, 7.639 and 23.697 for
+the longer allowance, and 7.691 and 23.551 for lower
+B1. The lower B1 reduces the charged work but traverses
+all 24 wide curves on misses. The control stays at
+80K/13M and 118,000 work. All 24 calls validate. The
+controller uses 28.518 wall and 75.857 child CPU seconds.
+See `uniform-80-71-neighbor-factor-r1`.
+
+An exact replay of a shared miss isolates the twelve
+settled wide curves. It uses 94,116 stage-one and other
+outer actions versus 113,590 under the cap, with identical
+stage-two work. Six shallow starts account separately for
+4,410 actions. CPU sampling adds 1.1% overhead and malloc
+logging 54.5% on identical work. Active lane stacks include
+both stage-one PRAC and stage-two trees. About 7.24 MB
+is retained below the wide phase, including 4.11 MB below
+the baby tree. Shared tables retain 81,920 bytes. The tracked
+native allocations release at owner close. See
+`uniform-80-71-wide-profile-r1`.
+
+#### Exact twelve-wide-curve cutoff on retained inputs
+
+An isolated explicit curve cap replays all six observed
+misses and both rank-10 hits from the two panels. The
+cap permits six shallow and twelve wide starts, with the
+same sigmas and 118,000-work guard. It preserves both
+hits, all complete factorizations, stage-two work including
+discarded work, and every SIQS handoff. On each miss it
+uses 98,526 actions instead of 118,000, a 16.5% saving.
+Paid Factor wall and CPU across all eight replays fall from
+11.816 and 41.310 s to 11.561 and 40.530 s. All eight
+paired wall changes favor the cutoff by 2.0–121.9 ms.
+The controller settles all 16 calls in 27.306 wall and
+85.547 child CPU seconds. Results apply to the selected
+replays. Fresh coverage and saved-policy integration
+remain open. See `uniform-80-71-exact-prefix-factor-r1`.
+
 ### Broad scalar family screen at 90 digits
 
 The `2ef5d5c2` image prices eight wide attempts per recipe at

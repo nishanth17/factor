@@ -219,7 +219,17 @@ skips and the five real-route checks. On five previously
 untimed 71-digit admissions, immediate native SIQS completes
 all five and ordinary ECM completes four. A subsequent
 B4c allowance comparison retains the five completions with
-less paid time on those inputs.
+less paid time on those inputs. On a
+[disjoint panel of 12 such admissions](benchmarks/RESULTS.md#disjoint-71-digit-pretest-confirmation),
+B4c and GMP-ECM complete every input and find the same nine
+ECM splits at identical ranks. Complete Factor wall is
+8.589 s for B4c, 9.121 s for GMP-ECM and 23.911 s for
+immediate native SIQS. The prior range completes seven.
+A longer allowance and a lower B1 find the same five ECM
+splits on eight reserved inputs at slightly higher cost.
+An [exact curve cutoff replay](benchmarks/RESULTS.md#exact-twelve-wide-curve-cutoff-on-retained-inputs)
+removes 19,474 paid actions on each of the six retained
+misses and preserves both retained late hits.
 A [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.
