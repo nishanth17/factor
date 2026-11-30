@@ -5121,6 +5121,54 @@ controller uses 67.043 wall and 501.228 child CPU seconds
 with 38 clear thermal observations. See
 `f3-padded-late-joint-r1`.
 
+##### Packaged conditional ECM tail
+
+The explicit `native-siqs-72-77-child-reference-ecm-tail`
+allocation uses the original ordered 140-start prefix.
+On exhaustion, it runs the measured 16 starts at 40K/3M
+in the cubic 4,620/480 layout with the short-transform
+codec. The tail uses padded ARM64 PRAC at 253–256 bits.
+The root budget pays both passes. A stopped tail keeps
+completed prefix state and the native checkpoint, if a
+curve has started. The tail owner closes before fallback.
+
+Committed-only `c9c400e2` reproduces the p26 stage-two
+factor at extra rank ten, a 256-bit padded miss with its
+recorded work and ten-worker SIQS visit, and an early
+prefix hit that bypasses the tail. An actual interruption
+and resume recover the stage-two factor without rerunning
+the 140-start prefix. Verification reuses the 16 checked
+native images by digest. Lint, 328 benchmark imports and
+2,191 tests pass with 41 skips. Controller 343.399 wall
+and 515.966 child CPU seconds. The first attempt used a
+mis-copied 81-digit fixture and stops at the focused test
+after 6.810 wall and 10.572 CPU seconds. The corrected
+fixture reconstructs the archived parent. See
+`qa-late-child-ecm-tail-{16291368,c9c400e2}-full-r1`.
+
+A new 192-parent uniform draw yields 43 prefix hits and
+16 misses. The first nine misses and two prefix hits in
+draw order are selected before running the extra pass.
+Both policies fully factor all eleven parents. Every
+tail exhausts its 16 starts, and the fallback image,
+recipe, seed and ten-worker topology agree on each miss.
+
+| Policy on the nine misses | Fully factored | Extra splits | Factor wall | Factor CPU | Cold process wall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original 140-start prefix | 9/9 | 0 | 23.779 s | 193.147 s | 25.084 s |
+| Packaged 16-start tail | 9/9 | 0 | 24.360 s | 195.532 s | 25.664 s |
+
+The paired cold-wall ratio is 1.022 (98⅓% interval
+1.004–1.040). The 2.2% difference is within the 4.4%
+range of three original-policy runs on the same fixed
+input. The preregistered decision remains inconclusive.
+Three of the nine first cofactors have smaller factors
+of 19–25 digits and the rest have 29–35, identified
+after the calls. Both bypass guards skip the tail. The
+controller uses 74.484 wall and 489.024 child CPU
+seconds, with 74 clear thermal observations. See
+`late-child-tail-live-factor-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

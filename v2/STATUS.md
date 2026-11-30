@@ -345,6 +345,14 @@ the combined codec and padded ARM64 arithmetic cut the extra
 pass from 1.696 to 1.113 CPU seconds. GMP-ECM uses 1.646 s
 there with the same ordered starts. Whole cold wall is
 effectively level with ordinary B4c on this panel. The
+[opt-in tail policy](benchmarks/RESULTS.md#packaged-conditional-ecm-tail)
+ships these arithmetic choices after ordinary exhaustion. Committed-only
+`c9c400e2` verifies the stage-two factor, padded miss, bypass and resume.
+Lint, 328 benchmark imports and 2,191 tests pass with 41 skips.
+The first nine fresh qualifying misses fully factor with
+either policy. The extra pass finds zero factors and adds
+0.580 s to their summed cold wall. The result is within the
+measured fixed-input noise. The
 [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
