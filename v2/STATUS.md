@@ -474,7 +474,12 @@ The [28-byte transform comparison](benchmarks/RESULTS.md#shorter-transforms-on-2
 finds five profitable product shapes. Combining the short
 routes with fixed-limb CRT reduces target ECM CPU by 4.7%
 on 18 fresh original-parent calls with identical splits and
-handoffs. Whole-call timing remains uncertain.
+handoffs. A [shared-path confirmation](benchmarks/RESULTS.md#shared-siqs-path-confirmation-at-6668-digits)
+completes 24 more parents in 8.978 s, versus 9.139 s for
+current B4c and 11.877 s for pinned GMP-ECM. All three
+find the same 20 target splits at the same ranks. The
+candidate's fixed-witness profile retains 178 KB less
+native continuation storage. The selector remains isolated.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced

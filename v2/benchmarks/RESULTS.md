@@ -3768,6 +3768,61 @@ flush count. All 324 thermal reads report no warning.
 See `70-child68-packed-shapes-r1/r2` and
 `70-child68-short-rns-products-r1/replay-r1/factor-r1`.
 
+###### Shared SIQS path confirmation at 66–68 digits
+
+The same early-factor witness runs on the checked B4c
+image with identical SIQS binaries at either previously
+used or newly copied paths. Two clean whole calls on
+new paths take 0.680 and 0.921 s. The old path takes
+0.332 and 0.338 s. One traced path pair sees 151.9 ms
+versus 0.6 ms in the first native SIQS `dlopen`, and
+156.2 ms versus 157.5 ms in the common 59-digit search.
+The load is a pre-ECM fallback availability check. The
+owner closes before any search on that input. Later
+parallel SIQS splits can change descendant visits and
+their seed draws. The first measurements locate a
+path-sensitive cost without reproducing every source
+of the original whole-call variation.
+
+The new three-arm comparison uses the same selected
+SIQS paths and binaries in each fresh process. The 24
+different 70-digit parents have eight 28-byte first
+cofactors of each decimal width, 66 through 68. GMP-ECM
+uses one persistent process per reached tier, six shallow
+starts and up to 14 wide starts with the matched nominal
+bounds, ordered sigmas and its automatic continuation.
+Both native variants keep the 118,000-action cap. All
+72 calls fully factor. Each arm finds the same 20 target
+splits at the same tier and curve rank.
+
+| Target ECM policy | Factor wall | Factor CPU | Target ECM CPU | Fresh process wall |
+| --- | ---: | ---: | ---: | ---: |
+| Checked B4c | 9.139 s | 19.879 s | 3.096 s | 23.689 s |
+| Short transforms and fixed-limb CRT | 8.978 s | 19.813 s | 2.969 s | 23.561 s |
+| GMP-ECM 7.0.7 | 11.877 s | 22.700 s | 5.754 s | 26.533 s |
+
+Mean paired Factor wall saving for the trial is 6.71 ms
+against B4c (95% interval 2.28–10.83) and 120.79 ms
+against GMP-ECM (72.81–172.78). Mean target CPU saving
+against B4c is 5.29 ms (2.56–8.11). Whole Factor CPU
+direction remains uncertain. Controller cost is 75.023
+wall and 106.504 child CPU seconds with 144 clear thermal
+reads. See `70-child68-short-rns-shared-factor-r1`.
+
+The new CPU and heap capture repeats the fixed late
+factor six times with 681,090 outer actions in each
+mode. Candidate clean/profiled/allocator CPU is
+2.078/2.093/2.363 s. Native active stacks that include
+RNS rise from 75/732 to 104/742 compared with the earlier
+control capture. Retained continuation storage falls
+from 1,743,033 to 1,564,775 B. Packed storage falls by
+98,384 B and GMP allocations by 164,081 B on overlapping
+retaining paths. The tracked native storage releases at
+close. The diagnostic worker's extra imports increase
+its PyPy baseline, limiting comparison to within-worker
+retained growth. Controller cost is 12.415 wall and
+11.807 child CPU seconds. See `70-child68-short-rns-profile-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is
