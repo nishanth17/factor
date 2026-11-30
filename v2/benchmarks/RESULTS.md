@@ -2981,6 +2981,108 @@ and 484.632 child CPU seconds, peak 172,081,152 B. All 168
 thermal readings report no warnings. See
 `70-p20-hessian-third-wave-r1`.
 
+#### Mixed Hessian and ordinary Suyama at 70 digits
+
+On the third-wave panel, the first four GMP-ECM starts split
+five inputs missed by eight Hessian starts. The matched native pure Suyama search recovers nine of
+the ten GMP-ECM splits on the same curves and at the same
+ranks. The one reference-only split has an identical stage-one
+point. A linear collision uses giant 13,744,500 and baby 4,069
+in the reference's wider effective rectangle. Native linear
+and cubic miss at 13M. Native cubic recovers it at 26M.
+
+Replacing the last four of twelve Hessian starts with ordinary
+Suyama yields 10/24 splits. Four Hessian followed by eight
+Suyama also yields 10/24, compared with 9/24 for twelve
+Hessian and 9/24 for eight Suyama. Both mixed arms use the same
+number of starts and identical nominal 80K/13M bounds. The
+four-Hessian mix uses less measured CPU than the eight-Hessian
+mix and advances. All 120 ECM batches settle, with matching
+accepted work and outcomes for the native and externally
+mapped ordinary Suyama starts. Chart-only setup includes
+the first benchmark packet imports in this component screen.
+
+A fresh comparison on 24 p20 and six p25 semiprimes runs the
+selected mix through the complete Factor call. All ECM arms use
+four workers. GMP-ECM chooses its own continuation rectangle.
+The pure and mixed Suyama arms use the same eight sigmas as
+GMP-ECM. Shared SIQS handoffs match image, recipe, workers and
+seed. Every call fully factors.
+
+| ECM policy, 70-digit p20 | ECM splits | Factor wall | Factor CPU | Cold process wall |
+| --- | ---: | ---: | ---: | ---: |
+| Four Hessian and eight Suyama | 15/24 | 11.668 s | 79.522 s | 18.115 s |
+| Twelve Hessian | 12/24 | 14.267 s | 100.991 s | 20.670 s |
+| Eight native Suyama | 11/24 | 14.791 s | 108.684 s | 21.181 s |
+| Eight GMP-ECM 7.0.7 | 11/24 | 15.960 s | 113.234 s | 22.415 s |
+
+Mean per-input wall savings for the mix are 0.179 s versus
+GMP-ECM (paired 95% interval 0.050 to 0.341), 0.130 s versus
+native Suyama (0.003 to 0.291) and 0.108 s versus pure Hessian
+(-0.080 to 0.297). On the six p25 inputs the three native
+policies each split one. Pure Suyama uses 5.570 s and the mix
+5.864 s. This is evidence for the tested p20 policy, with the
+broader admission trade-off still open. All 114 calls
+reconstruct without resource stops. The screen and complete
+comparison charge 26.735/106.439 wall and 49.609/562.760
+child CPU seconds. See `70-p20-mixed-suyama-screen-r1`,
+`70-p20-mixed-suyama-rank-gap-r1` and `70-p20-mixed-suyama-factor-r1`.
+
+##### Native Suyama inputs in the mixed packet
+
+Commit `fe58ffb9` accepts ordinary Suyama parameters alongside
+mapped and translated charts. The team's existing native setup
+handles the parameters and their nonunit checks. The saved
+packet identity binds the original stream and settled prefix.
+
+The 60 complete calls on the same 30 parents preserve every
+factor, ECM rank, accepted polynomial charge and shared SIQS
+handoff. In the committed image, mapped and raw Suyama input
+use 16.875/16.801 total Factor wall seconds and 2.321/2.284 s
+inside ECM. The paired factor-wall interval spans zero.
+
+Twelve retained repeats of a fixed miss preserve all 144
+settled starts and 11,029,726,416 polynomial work units. The
+native path removes 96 paid external mapping operations.
+Packet assembly uses 10.54/4.36 CPU ms in total, against
+4.189/4.221 unobserved CPU seconds including ECM. Native lane
+retention is 6.76 MB under either packet format and releases
+at close. Sampling records stage two in about 48% of active
+lane stacks in both arms. Sampled CPU adds 1.2–2.6% and
+allocation logging adds about 49–50%.
+
+The native builds, UBSan, binding, cancellation and resume,
+lint and imports pass. The 2,178-test suite has 41 skips
+and one SIQS assertion failure. The failing assertion depends
+on worker completion order, with a controlled reproduction
+on both revisions and ten ordinary isolated passes on each.
+See `qa-native-suyama-chart-fe58ffb9-full-r1`,
+`qa-native-suyama-qs-thread-r1`,
+`qa-native-suyama-qs-thread-schedule-r1` and
+`70-p20-native-suyama-packet-r1` with its profile companion.
+
+##### Widening the third continuation block
+
+At 13M, 14M and 15M the same 6,930/720 geometry uses
+1,865, 2,009 and 2,154 giant rows over three blocks. Both
+wider bounds recover the separate reference-only witness.
+On the 24 retained p20 inputs, all bounds split 15 and
+exhaust on the same nine. One split moves from rank nine
+to rank one. On common misses the ECM CPU totals are
+3.546/3.595/3.640 s, respectively. See
+`70-p20-mixed-giant-budget-r2`.
+
+Twenty-four fresh p20 and six p25 parents compare 13M with
+14M through the full Factor call. Both bounds keep every
+factor and rank and complete all 30 inputs. On p20 they
+split 13/24, at 12.983/13.195 s total wall. The extra
+bound costs a mean 0.0089 s per p20 parent (paired 95%
+interval 0.0023 to 0.0166). On p25 both exhaust all six
+and complete in 6.375/6.491 s. Keep 13M for this policy.
+All 60 calls reconstruct without resource stops. The
+controller charges 55.911 wall and 279.353 child CPU s.
+See `70-p20-mixed-giant-factor-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

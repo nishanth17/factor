@@ -1139,6 +1139,9 @@ report coefficient-level exactness, fixed-work scalar and pthread costs, and
 separate whole Factor outcomes with actual native SIQS handoffs.
 The [compact coefficient storage comparison](RESULTS.md#compact-coefficient-views-reconstructed-at-use)
 records live ECM allocations, process peak RSS and five paired Factor calls.
+The [70-digit mixed allocation comparison](RESULTS.md#mixed-hessian-and-ordinary-suyama-at-70-digits)
+holds the SIQS handoff fixed while pricing pure native policies, mixed starts
+and GMP-ECM. It includes exact replays through the native Suyama packet.
 
 The [matched 140-start comparison](RESULTS.md#full-140-start-ecm-comparison-against-gmp-ecm)
 holds native SIQS fixed and compares complete factoring with B4c, GMP-ECM,

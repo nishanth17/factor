@@ -393,6 +393,13 @@ prices reduced continuation bounds on fixed starts and fresh portfolios.
 At 70 digits, a [third Hessian wave](benchmarks/RESULTS.md#fresh-complete-calls-with-a-third-hessian-wave)
 adds three p20 splits on the fresh panel. Whole-call ranking versus
 the eight-start Hessian and GMP-ECM policies remains uncertain.
+A disjoint [mixed Hessian and Suyama comparison](benchmarks/RESULTS.md#mixed-hessian-and-ordinary-suyama-at-70-digits)
+uses 11.668 s with 15/24 p20 splits, versus 15.960 s and 11/24
+with GMP-ECM. Pure Suyama leads the six p25 guards.
+The explicit chart API accepts raw Suyama parameters in
+`fe58ffb9`; 60 end-to-end replays preserve exact outcomes
+and handoffs. The full suite records one separately reproduced
+SIQS thread-order assertion.
 The [70-digit p30 handoff screen](benchmarks/RESULTS.md#cpu-priced-70-digit-p30-handoff-screen)
 finds immediate native SIQS ahead of all ten priced ECM recipes
 and automatic B4a on four fresh semiprimes.
