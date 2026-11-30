@@ -302,8 +302,10 @@ Pass `polynomial_options={"tree_layout": 1, "giant_reuse": 1}` to
 `NativeECM` to override F3 settings for a linear continuation. The keys
 are the fields of [f3_options](../polynomial_native/f3.h). Unspecified
 fields use the selected codec’s settings. Tree layouts are nested (0),
-flat (1) and compact (2). Use 0 or 1 for flags. Giant reuse requires the
-linear extension. A nonstandard middle cutoff requires windowed or
+flat (1) and compact (2). Compact trees store limb counts for lower
+nodes and form read-only GMP views as each node is read. The root keeps
+its views for reuse across continuation blocks. Use 0 or 1 for flags.
+Giant reuse requires the linear extension. A nonstandard middle cutoff requires windowed or
 clipped products. Explicit overrides are saved with the search identity.
 
 Set `polynomial_extension="dickson-3"` to use a cubic Dickson continuation

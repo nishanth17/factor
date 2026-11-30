@@ -572,6 +572,51 @@ panel shows serial wall times within 0.7% and three of four
 four-worker pairs within 1%, with one slower compact launch. This
 change targets retained memory in the explicit RNS codec.
 
+### Building and evaluating the baby leaves from the original roots
+
+An isolated compact-tree variant builds degree-two nodes directly
+from adjacent baby roots and uses those roots again in the final
+scaled evaluation. It omits the level of stored linear polynomials.
+Both images pass UBSan checks against direct multiplication and
+Horner evaluation. Standalone trees still own their leaf data.
+
+The 2,160-root probes retain 13.3%, 10.3% and 10.0% less
+owned tree capacity at 14, 264 and 331 bits. The sixteen
+four-lane Hessian batches at 80-digit p25 and 100-digit p30
+preserve both settled stage-two hits, both misses and accepted
+outer actions. CPU pair ratios range 0.982–1.026 and peak RSS
+rises on seven of eight pairs. The variant remains experimental.
+The timed controller uses 22.105 wall and 60.275 child CPU s,
+with no censoring and 32 clear thermal readings. See
+`f3-baby-leaf-pilot-r3`.
+
+### Compact coefficient views reconstructed at use
+
+Compact lower levels retain one limb-count byte per coefficient.
+Multiplication and evaluation reconstruct read-only GMP descriptors
+in two reusable buffers, while the root keeps a persistent view.
+Independent product and Horner checks cover cancellation, both
+remainder descents, changing tree sizes and standalone ownership.
+On four chart cases all eight measured pairs retain their exact
+settled work and outcomes. Peak process RSS falls 1.9–6.6 MB per
+pair. Median CPU ratios range from 0.998 to 1.012 by case.
+
+Five disjoint whole Factor calls use the same ECM starts, bounds
+and SIQS image, recipe and seed where reached. All four complete
+calls and the one bounded unresolved 100-digit call reproduce the
+same outcomes. Peak RSS falls by 0.85–5.34 MB across the five pairs.
+Total wall is 18.02/18.05 s and CPU 136.30/137.25 s for the
+ordinary and compact-descriptor builds. This panel prices memory
+at effectively tied whole-call time.
+
+An exact 16-curve deep miss reaches all four lanes. Allocation
+snapshots attribute 4.93 MB less native retention to the lane
+continuations, with stable GMP and transform bytes and full native
+release at owner close. Sampled CPU adds 1.7–3.7%, heap observation
+adds 19–20%, and unobserved CPU is 5.280/5.273 s. See
+`f3-compact-descriptor-pilot-r1/r2`, `f3-compact-descriptor-parent-r1`
+and `f3-compact-descriptor-profile-r1`.
+
 ## B4c smaller transforms for monic products
 
 The explicit RNS codec uses a shorter transform when the lower parts of

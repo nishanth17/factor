@@ -34,6 +34,8 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Use transposed final evaluation in the explicit direct codec.
 - Reuse integrated ARM64 products for eligible affine Dickson root generation.
 - Offer an explicit RNS codec for exact cyclic middle products.
+- Retain compact polynomial trees with byte-sized coefficient lengths
+  below the root and two reusable GMP view buffers.
 - Offer an explicit fixed-limb Montgomery CRT mode with the ordinary
   RNS transform coverage.
 - Admit narrowly padded binary transforms for eligible products in the
