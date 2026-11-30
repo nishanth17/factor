@@ -71,7 +71,11 @@ the ordinary binary passes. [Fused-codelet comparison](../../benchmarks/RESULTS.
 
 A reference-only comparison prices NTL's truncated small-prime FFT
 against Factor's packed and RNS paths on the same composite-ring
-products. [NTL polynomial timings](../../benchmarks/RESULTS.md#ntl-exact-polynomial-arithmetic-reference)
+products. A separate binary truncated-transform prototype improves
+selected full products, with mixed complete-call results. The packaged
+selector continues to use shorter cyclic periods where the output window
+permits them. [NTL polynomial timings](../../benchmarks/RESULTS.md#ntl-exact-polynomial-arithmetic-reference),
+[binary truncated-transform results](../../benchmarks/RESULTS.md#exact-truncated-transforms-for-zero-tail-products)
 
 The RNS owner also stores each retained baby-tree level in one coefficient
 buffer with read-only GMP views. The views borrow the level's fixed-width

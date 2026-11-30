@@ -6195,6 +6195,65 @@ endpoint. The controller charges 65.691 wall and 437.552
 child CPU seconds, peak 215,924,736 B, with 78 clear
 thermal queries. See `late-tail-suyama32k-fresh-factor-r1`.
 
+###### Full late ECM schedule against GMP-ECM
+
+The same 231 first late admissions replay from the first curve at
+`4149ce7f`. Both engines use the same ordered Suyama starts and
+eight-worker allowance through the 140-start prefix
+(10 at 200/7,700, 30 at 2K/81K, 100 at 10K/554K).
+Ordinary prefix misses get the same 16 additional starts at 32K/3M.
+Padded inputs end after the prefix. The native images use threads
+and GMP-ECM 7.0.7 uses drained processes. Continuation geometry
+and mathematical coverage differ at equal nominal bounds.
+
+| Admission | Targets | Shared split set | B4c ECM wall / CPU | GMP-ECM wall / CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary | 187 | 137 | 12.095 / 54.386 s | 22.312 / 100.017 s |
+| Padded | 44 | 37 | 1.656 / 6.826 s | 3.673 / 14.355 s |
+| All | 231 | 174 | 13.751 / 61.212 s | 25.985 / 114.372 s |
+
+Among the 174 shared splits, both engines return the same divisor
+on 172. Twelve same-divisor hits change rank. Across ordinary
+shared misses the B4c and GMP-ECM median CPU is 819 and 1,394 ms.
+Across padded shared misses it is 561 and 998 ms.
+
+Thirteen selected parents run end to end from the same public
+Factor configuration. The GMP-ECM arm replaces the prefix and
+eligible tail at the first late target. Other routing, subsequent
+ECM and SIQS retain Factor's policy. Selection includes both
+changed-divisor cases, five same-divisor hits and six shared
+misses. All 26 calls complete with exact reconstruction.
+
+| Policy | Whole Factor wall | Whole CPU | Target ECM wall / CPU |
+| --- | ---: | ---: | ---: |
+| Packaged B4c | 20.235 s | 143.198 s | 1.099 / 4.918 s |
+| GMP-ECM at first late target | 19.687 s | 144.306 s | 1.884 / 8.627 s |
+
+Both changed divisors arise in the 2K/81K tier with identical
+stage-one points. At rank 11 on `fresh-32k-382`, GMP-ECM's
+linear rectangle hits two prime factors on the same curve.
+The residual point orders are 19,819 and 110,711. B4c's
+continuation returns the first factor and visits a 64-digit
+native SIQS job. The composite GMP-ECM divisor resolves
+without a SIQS visit. Whole wall is 0.536 versus 0.154 s.
+On `fresh-32k-222`, GMP-ECM's rank-13 hit has residual point
+order 109,297. Native single-curve replay misses at 81,000
+and recovers the exact divisor at both 109,296 and 109,297.
+On padded shared miss `fresh-32k-226`, the same seeded
+77-digit SIQS job runs in both arms. Whole wall is 4.418
+versus 3.806 s despite lower B4c target ECM wall.
+
+The 13-parent panel deliberately includes every changed-divisor
+case. It gives an observed aggregate and leaves the population
+whole-call ranking open. The numerical census charges 48.979
+wall and 184.523 child CPU seconds. The whole-call controllers
+charge 47.076 wall and 294.382 child CPU seconds plus a stopped
+startup check. The verifier resumes from the four already
+measured calls after correcting its receipt lookup and plan-order
+check. See `suyama32k-full-reference-census-r1`,
+`suyama32k-full-reference-factor-r1`, `-r3` and
+`suyama32k-full-reference-divisors-r4`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

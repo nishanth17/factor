@@ -479,6 +479,12 @@ A [complete-factorization replay](benchmarks/RESULTS.md#complete-factoring-with-
 covers all seven fresh hits and six sampled misses. The prefix-only,
 packaged 32K and GMP-ECM tail arms finish all selected parents in
 27.518, 14.556 and 15.029 s with common SIQS on shared misses.
+The [full late ECM schedule comparison](benchmarks/RESULTS.md#full-late-ecm-schedule-against-gmp-ecm)
+replaces the 140-start prefix as well as the tail. Both engines split
+the same 174 of 231 admissions, with 61.212 versus 114.372 ECM CPU
+seconds and two different divisors. All 26 whole calls on 13 selected
+parents complete in 20.235 versus 19.687 s aggregate wall. Exact
+root collisions explain both changed divisors at the 2K/81K tier.
 A [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate
