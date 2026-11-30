@@ -413,7 +413,13 @@ identical paid work. Ordinary, padded and GMP-ECM each
 complete nine parents and find the same five target splits.
 Whole cold wall remains inconclusive. An image-copy replay
 locates first-path overhead inside dynamic loading for both
-builds. A
+builds. The [padded canonical prototype](benchmarks/RESULTS.md#padded-canonical-products-in-late-paired-ecm)
+reuses the five-limb ARM64 product through stage two.
+On six complete 80-digit parent replays, the prototype
+with wheel 630 preserves the target outcomes. It reduces
+target ECM CPU on the four misses from 3.819 to 2.346 s
+against ordinary wheel 210. Complete latency remains
+inconclusive. A
 [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate

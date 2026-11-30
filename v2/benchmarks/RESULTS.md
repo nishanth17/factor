@@ -5555,6 +5555,89 @@ further draws remain open. The controller uses 17.350
 wall and 76.580 child CPU seconds, with 24 clear thermal
 readings. See `late-child-depth-wave-boundary-r1`.
 
+###### Padded canonical products in late paired ECM
+
+The verified `f94c6346` images keep the same ordered
+10K/554K tier, testing paired wheels 210 and 630 on
+the ordinary and padded point radices. All 60 calls
+settle. The four full-tier arms preserve both hit guards
+and all eight misses, including two 252-bit controls.
+Padding preserves paid work at a fixed wheel.
+
+| Six 253–256-bit misses | Full tier wall | Full tier CPU |
+| --- | ---: | ---: |
+| Ordinary, wheel 210 | 0.956 s | 5.473 s |
+| Ordinary, wheel 630 | 0.871 s | 5.059 s |
+| Padded, wheel 210 | 0.747 s | 4.121 s |
+| Padded, wheel 630 | 0.685 s | 3.662 s |
+
+Stage-one-only CPU on the same six inputs falls from
+3.289 to 1.812 s. The remaining full-minus-stage-one
+cost at wheel 630 rises from 1.770 to 1.850 CPU s,
+including the change in plan setup. The result directs
+the next prototype at generic operations after stage
+one. See `late-paired-radix-r1`.
+
+An isolated build calls the integrated five-limb
+ARM64 product for canonical inputs in the padded
+four-word modulus domain. It reduces the result before
+returning it to the existing caller. The fifth modulus
+word is zero, so the product and reduction bound
+keeps the result below twice the modulus and within
+the five output words. A 4,608-tuple independent GMP
+oracle covers the two radix boundaries, exact canonical
+products and squares, and both aliased inputs. The
+oracle and native C arithmetic tests pass under UBSan.
+
+The six near-radix misses retain every charged action.
+The canonical prototype lowers padded wheel-630 CPU
+from 3.565 to 3.170 s and wall from 0.745 to 0.663 s
+in the new paired replays. Stage-one-only CPU is 1.764
+versus 1.809 s. Both hit guards preserve exact divisors,
+stages and ranks. The two 252-bit controls use the
+generic route and show no supported win.
+
+On a retained 256-bit miss, 13 clean repeated batches
+take 7.895 s CPU in the control and 6.940 s with
+the prototype. The sampler records 702 lane samples
+under the tracked generic GMP products in the control
+and zero in the candidate capture. Wait proportions
+differ between samples. The CPU and allocation recorders
+stay within 0.7% of their respective clean CPU totals
+and preserve every paid action. Both owners keep 640 KiB
+of paired baby points and have matching tracked plan,
+team and GMP allocations through close. Reachable PyPy
+heap grows by about 0.31 MB in each. Tagged native
+allocations release when the owner closes. See
+`late-padded-canonical-r1` and
+`late-padded-canonical-profile-r1`.
+
+The complete-factor replay runs six 80-digit parents
+with 253–256-bit target children through the shared
+short-fallback policy. These parents had no earlier
+whole-call timing in this comparison. All 24 calls
+fully factor, with identical target divisors, stages,
+curve ranks and target SIQS routing. Each entry sums
+wall or CPU seconds within the indicated outcome group.
+
+| Target ECM variant | Four misses, Factor wall | Four misses, target ECM CPU | Two hits, Factor wall | Two hits, target ECM CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary, wheel 210 | 14.295 | 3.819 | 0.584 | 1.137 |
+| Ordinary, wheel 630 | 14.167 | 3.555 | 0.568 | 1.066 |
+| Padded, wheel 630 | 14.094 | 2.663 | 0.532 | 0.816 |
+| Padded canonical, wheel 630 | 14.319 | 2.346 | 0.775 | 0.724 |
+
+The prototype saves 38.6% of target ECM CPU on the
+four misses against ordinary wheel 210. The paired
+mean fresh-process saving is −5 ms per miss, with a
+descriptive interval from −263 to 253 ms. Two longer
+prototype calls, one in each group, spend their extra
+time outside target ECM. This replay prices the
+prototype against B4c. The GMP-ECM comparison above
+uses the earlier checked image. The controller uses
+64.149 wall and 488.653 child CPU seconds, with 48
+clear thermal queries. See `late-padded-canonical-factor-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
