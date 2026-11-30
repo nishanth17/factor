@@ -360,8 +360,15 @@ no splits and uses more CPU. Exact whole-parent replays
 recover the Hessian factors after the unchanged Suyama
 tail and save 1.35 and 3.12 s by bypassing native SIQS.
 The added owner costs about 85 ms wall on two miss
-controls. Yield on disjoint inputs remains open. The
-[five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
+controls. [Fresh conditional yield](benchmarks/RESULTS.md#fresh-conditional-hessian-yield)
+on 1,280 parents finds 12 Suyama splits on 101 prefix
+survivors and three more from ten Hessian starts.
+Whole-parent replays save 2.22–3.72 s on the three Hessian
+hits. The census-weighted cold-wall estimate for the
+Hessian followup is a 42 ms saving per prefix survivor,
+with an interval spanning zero. The prefix control leaves
+one 44-digit descendant; both extended recipes finish it.
+The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
 reduces target ECM CPU from 5.185 to 3.555 s. Whole

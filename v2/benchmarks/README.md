@@ -32,6 +32,11 @@ prices the explicit late native SIQS policy on 24 unused 80-digit parent
 admissions. It completes 24 parents versus 14 under the short-descendant
 control, with matching ECM searches.
 
+The [fresh conditional-tail study](RESULTS.md#fresh-conditional-hessian-yield)
+counts 12 Suyama and three additional Hessian splits among 101 ordinary
+prefix misses. Its whole-parent sample measures both split and miss costs,
+with uncertainty spanning zero for the census-weighted Hessian wall effect.
+
 The [uniform 70-digit admission and handoff comparison](RESULTS.md#uniform-70-digit-admission-and-end-to-end-comparison)
 counts first ECM decisions on 640 draws and times all eleven eligible
 parents against matched native Suyama, mixed Hessian–Suyama, GMP-ECM

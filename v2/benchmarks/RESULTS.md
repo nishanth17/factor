@@ -5230,9 +5230,90 @@ corrects the assertion and settles all twelve. Together they
 use 57.867 wall and 453.271 child CPU seconds with 36 clear
 thermal readings. See `late-tail-hessian-whole-r1/r2`.
 These selected replays measure the value and cost of the
-observed factors. Fresh yield after the packaged tail remains
-open. The rank-ten hit offers a shorter quota to price before
-a disjoint comparison.
+observed factors.
+
+###### Shorter Hessian quota after the packaged tail
+
+Nested replays keep the exact 40K/3M charts, geometry
+and eight lanes. They include both known Hessian factors
+and four common misses, two on each point radix.
+
+| Hessian starts | Hits preserved | Median miss wall | Median miss CPU | Outer work per miss |
+| --- | ---: | ---: | ---: | ---: |
+| 8 | 1/2 | 102.6 ms | 257.0 ms | 33,672 |
+| 10 | 2/2 | 117.8 ms | 298.7 ms | 42,090 |
+| 16 | 2/2 | 129.8 ms | 444.1 ms | 67,344 |
+
+Ten starts preserve both stage-two ranks and reduce
+total miss CPU by 32.8% relative to sixteen across the
+four inputs. The 18 clean calls use 3.788 wall and
+7.540 child CPU seconds, peak 91,766,784 B, with 36 clear
+thermal readings. See `late-tail-hessian-quota-r1`.
+
+###### Fresh conditional Hessian yield
+
+A disjoint draw of 1,280 uniform 80-digit integers
+uses the committed `c9c400e2` executable. The first
+boundary census records four primes, 297 preprocessing
+completions, 503 earlier SIQS entries and 105 other ECM
+routes. The 140-start prefix splits 270 more inputs
+and exhausts on 101 first 72–77-digit cofactors. Both
+additional 40K/3M passes use eight lanes. The ten
+Hessian starts are sampled without replacement from
+the independent catalogue using the cofactor, portfolio
+seed and lineage.
+
+| Conditional pass | Splits / entries | Median miss wall / CPU |
+| --- | ---: | ---: |
+| Packaged Suyama, 16 starts | 12/101 | 49.8 / 278.6 ms |
+| Translated Hessian, 10 starts | 3/89 | 48.1 / 197.3 ms |
+
+Hessian recovers 18-, 19- and 24-digit factors at ranks
+one, two and five, respectively. The 19-digit split
+occurs in stage one. The additional split rate is 3.37%
+among Suyama-tail misses (Wilson 95% interval 1.15–9.45%).
+Direct tail batches reuse the interpreter and close the
+native owner for each pass. Total Suyama wall/CPU is
+5.437/28.403 s and Hessian wall/CPU is 4.646/19.573 s.
+The census and both tail passes use 72.677 wall and
+177.682 child CPU seconds with 106 clear thermal
+readings and peak 116,490,240 B.
+See `late-tail-hessian-fresh-census-r1`.
+
+The frozen whole-parent sample includes all three Hessian
+hits and randomly selects six of the twelve Suyama hits
+and eight of the 86 common misses. All shared target
+SIQS visits retain their recipe, seed, image and ten
+workers. The two extended policies use the same 16 Suyama
+starts. Only the conditional policy runs Hessian.
+
+| Tail census stratum | Parents | Factor wall, prefix | Factor wall, Suyama | Factor wall, Suyama + Hessian |
+| --- | ---: | ---: | ---: | ---: |
+| Suyama hit | 6 | 16.419 s | 1.777 s | 1.760 s |
+| Hessian hit | 3 | 10.276 s | 9.968 s | 1.159 s |
+| Common miss | 8 | 24.649 s | 25.118 s | 25.600 s |
+
+Totals include all paid work. Both extended policies
+fully factor 17/17. The prefix fully factors 16/17 and
+returns an unresolved 44-digit descendant after one
+target native SIQS split. All 51 results reconstruct.
+Hessian bypasses target SIQS on all three of its hits,
+saving 2.22–3.72 Factor seconds per hit versus Suyama.
+On eight shared misses it adds 60.2 ms mean Factor wall.
+Weighting the paired fresh-process wall differences by
+the census frequencies estimates 42 ms savings per
+140-start miss versus Suyama alone. A two-stage paired
+bootstrap gives a descriptive 95% interval of −47 to
+158 ms. The interval spans zero and reflects only three
+additional hits.
+
+The first controller stops on an assertion treating an
+uncensored partial result as invalid. The revised checker
+validates and retains all 15 earlier calls and runs the
+36 unmeasured cells in the frozen order. Combined
+controller charge is 126.517 wall and 937.240 child CPU
+seconds, peak 253,100,032 B, with 102 clear thermal
+readings. See `late-tail-hessian-fresh-factor-r1/r2`.
 
 #### Native SIQS score updates after late ECM
 
