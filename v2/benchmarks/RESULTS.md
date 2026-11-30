@@ -4818,6 +4818,49 @@ CPU seconds, with 250 clear thermal reads. See
 `middle-child-tail-geometry-profile-r1` and
 `middle-child-tail-gmp-r1`.
 
+##### Read-only parent slices and product sizes at 40K/3M
+
+An isolated evaluator reads the already padded parent
+coefficients in place until the active tree level swaps.
+The control and candidate each pass 1,296 independent
+Horner checks on composite moduli, all tree layouts,
+both descents, and three product strategies. Each set
+includes 27 cancellations inside descent followed by
+exact retry. The candidate passes all 13 native polynomial
+ECM tests. Two address/undefined-behavior sanitizer runs
+reach their time limits without a result. The full oracle
+and the native tests supply the independent arithmetic
+and lifecycle checks for exploratory timing.
+
+Two interleaved runs per case cover three retained
+late-80 misses, the p26 stage-two hit, and three 28-byte
+sized-child misses. On misses every run matches exact
+outer actions and F3 work. The p26 retains its factor,
+stage and rank. On the 80-digit miss group, summed CPU
+is 6.782 s with the copied slice and 6.809 s with the
+borrowed slice. The 28-byte group uses 3.592 and 3.586 s.
+Paired median CPU ratios are 0.9985 and 0.9983. This
+corroborates the earlier flat tree-view result at other
+bounds. Keep the current evaluator. The controllers
+use 104.575 wall and 114.458 child CPU seconds, including
+the two timed-out diagnostics. See
+`f3-borrow-level-parent-r1/r2/r3`.
+
+A separate recorder measures fixed 16-curve scalar misses
+on three 30-, 31- and 32-byte cofactors under the measured
+4,620/480 layout. All 14 product shapes recur at all
+three widths. A 480×480 product truncated to its first
+480 coefficients and a full 225×257 product lead the
+observed packed costs. High windows of 256×480 and
+257×480 products also recur. The same seven expensive
+shapes account for about 69% of recorded packed CPU.
+The recorder changes whole-batch CPU by +12.6%, −0.2%
+and +0.5% on the three inputs while preserving the
+outer and F3 work totals. The shape timings guide a transform
+screen. The uninstrumented cells price the full batch.
+Controller 4.809 wall and 4.000 child CPU seconds. See
+`middle-child-tail-packed-shapes-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
