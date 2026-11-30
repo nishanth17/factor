@@ -2841,6 +2841,39 @@ identities and zero resource stops. The controller takes
 43.115 wall and 232.854 child CPU seconds. See
 `70-p20-two-wave-factor-r1`.
 
+#### Fresh second-wave confirmation at 70 digits
+
+Twenty-four new 70-digit semiprimes with 20-digit smaller
+factors compare the four- and eight-curve Hessian prefixes,
+eight GMP-ECM curves, and immediate native SIQS. The
+disjoint draw balances the nonzero residues modulo three.
+B1/B2 remain 80K/13M, without a shallow tier. The Hessian
+prefix and every paired SIQS fallback are held fixed. Native
+Hessian uses four lanes and GMP-ECM 7.0.7 uses four processes.
+
+| Policy | ECM splits | Factor wall / CPU | Median / p90 wall | Cold process wall |
+| --- | ---: | ---: | ---: | ---: |
+| Eight Hessian | 10/24 | 16.754 / 115.279 s | 0.918 / 1.255 s | 23.260 s |
+| GMP-ECM eight | 9/24 | 18.903 / 130.500 s | 1.054 / 1.332 s | 25.345 s |
+| Four Hessian | 4/24 | 22.057 / 161.157 s | 1.051 / 1.262 s | 28.489 s |
+| Immediate native SIQS | 0/24 | 24.725 / 189.379 s | 1.017 / 1.240 s | 31.212 s |
+
+The second Hessian wave preserves four prefix splits and
+adds six, including two in stage one. Four Hessian splits
+overlap the nine reference splits. On nine shared misses,
+eight-curve Hessian uses 0.727 s aggregate ECM wall and
+GMP-ECM uses 1.077 s. The eight-curve policy saves a mean
+0.221 s per input versus four curves (paired 95% interval
+0.065 to 0.396 s) and 0.332 s versus immediate SIQS (0.142
+to 0.530 s). The mean saving versus GMP-ECM is 0.090 s
+with a wider interval of -0.187 to 0.367 s. The intervals
+resample matched records within each residue class. The
+second Hessian wave repays its cost on this p20 panel;
+the reference ranking remains uncertain. All 96 calls
+complete and reconstruct. The controller uses 110.144
+wall and 622.658 child CPU seconds with zero censoring.
+See `70-p20-two-wave-holdout-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

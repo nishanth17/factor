@@ -216,6 +216,10 @@ keeps immediate SIQS ahead on 60-digit wall, while all
 tested pretests improve the 70-digit totals. On a disjoint
 70-digit panel the [eight-curve Hessian policy](benchmarks/RESULTS.md#a-second-ecm-wave-at-70-digits)
 finds six splits and leads paid wall. A
+[24-input holdout](benchmarks/RESULTS.md#fresh-second-wave-confirmation-at-70-digits)
+finds six additional Hessian splits in the second wave
+and confirms lower wall than four Hessian curves. The
+lead over eight GMP-ECM curves is uncertain. A
 [60-digit miss profile](benchmarks/RESULTS.md#cpu-and-ownership-cost-of-a-four-curve-hessian-miss)
 attributes 5.6 ms per wave to measured owner reuse and
 locates the remaining cost in translated PRAC and polynomial
