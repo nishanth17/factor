@@ -8,6 +8,7 @@ from v2.ecm.reference_native.build import build_directory
 from v2.ecm.reference_native.owner import NativeECM, SearchResult
 from v2.ecm.workers import WorkerRun
 from v2.execution.allocation import (
+    LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     LATE_CHILD_REFERENCE_ECM_TAIL,
     ECMAllocation,
 )
@@ -171,3 +172,149 @@ class NativeLateECMTailTests(unittest.TestCase):
         )
         self.assertEqual(final["extension"]["factor_stage"], 2)
         self.assertEqual(final["extension"]["completed"], 10)
+
+
+class ReducedLateECMTailTests(unittest.TestCase):
+    config = PortfolioConfig(
+        allocation=ECMAllocation(
+            mode=LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
+            pretest_work=0,
+            pretest_seconds=0,
+        )
+    )
+
+    def test_incompatible_tail_versions_are_rejected_before_prefix_or_open(
+        self,
+    ):
+        for config, version in (
+            (self.config, late_child_tail.VERSION),
+            (CONFIG, late_child_tail.SUYAMA_32K_VERSION),
+        ):
+            with (
+                self.subTest(version=version),
+                Budget(seconds=2) as budget,
+                patch.object(late_child_tail.late_child, "run") as prefix,
+                patch.object(late_child_tail, "NativeECM") as build,
+                self.assertRaisesRegex(ValueError, "tail checkpoint version"),
+            ):
+                late_child_tail.run(
+                    CHILD,
+                    config=config,
+                    budget=budget,
+                    seed=SEED,
+                    lineage=LINEAGE,
+                    checkpoint={"version": version},
+                )
+            prefix.assert_not_called()
+            build.assert_not_called()
+
+    @unittest.skipUnless(
+        all(
+            (
+                build_directory(arm64_prac=True, polynomial=wide)
+                / "manifest.json"
+            ).is_file()
+            for wide in (False, True)
+        ),
+        "ordinary ARM64 reference ECM images",
+    )
+    def test_32k_portfolio_resumes_through_the_second_suyama_wave(self):
+        root = int(
+            "5250229737616921562761489941477947763634"
+            "8913956590394148572145098006639840989203"
+        )
+        child = int(
+            "1448855670076752478521099877139089429"
+            "265226205362479524041442333086688357"
+        )
+        seed = 12582928443771820470
+
+        def interrupt_tail(b1, b2, budget, **options):
+            self.assertEqual((b1, b2), (32_000, 3_000_000))
+            boundary = budget.used + 12_000
+            budget.cancelled = lambda: budget.used > boundary
+            return NativeECM(b1, b2, budget, **options)
+
+        with (
+            Budget(seconds=8, cpu_seconds=8) as budget,
+            patch.object(late_child_tail, "NativeECM", interrupt_tail),
+        ):
+            stopped = factorize_bounded(
+                root, config=self.config, budget=budget, seed=seed
+            )
+        self.assertEqual(stopped.reason, "cancelled")
+        self.assertEqual(stopped.result.reconstruct(), root)
+        payload = stopped.checkpoint["payload"]
+        current = payload["state"]["current"]
+        self.assertEqual(current["n"], child)
+        self.assertEqual(
+            payload["config"]["allocation"]["mode"],
+            LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
+        )
+        saved = current["worker_checkpoint"]
+        self.assertEqual(saved["version"], late_child_tail.SUYAMA_32K_VERSION)
+        identity = saved["payload"]["search"]["payload"]["identity"]
+        self.assertEqual((identity["b1"], identity["b2"]), (32_000, 3_000_000))
+        self.assertEqual(identity["curves"], 16)
+
+        with (
+            Budget(seconds=8, cpu_seconds=8) as budget,
+            patch.object(late_child_tail.late_child, "run") as prefix,
+        ):
+            resumed = factorize_bounded(
+                root, budget=budget, checkpoint=stopped.checkpoint
+            )
+        prefix.assert_not_called()
+        self.assertTrue(resumed.result.complete)
+        self.assertEqual(resumed.result.reconstruct(), root)
+        self.assertIn(
+            459276504951002205683, {f.value for f in resumed.result.factors}
+        )
+        job = [
+            row for row in resumed.ecm_execution["jobs"] if row["n"] == child
+        ][-1]
+        self.assertEqual(job["reason"], LATE_CHILD_REFERENCE_ECM_SUYAMA_32K)
+        self.assertTrue(
+            all(tier["progress"] == "saved" for tier in job["tier_decisions"])
+        )
+        self.assertEqual(job["extension"]["factor_stage"], 2)
+        self.assertEqual(job["extension"]["completed"], 16)
+
+    @unittest.skipUnless(
+        (
+            build_directory(
+                arm64_prac=True, padded_point_radix=True, padded_zero_word=True
+            )
+            / "manifest.json"
+        ).is_file(),
+        "padded zero-word ARM64 reference ECM image",
+    )
+    def test_32k_allocation_bypasses_extra_ecm_on_padded_child(self):
+        root = int(
+            "1823481148943794353431810668152360657145"
+            "8791310860868481656041105951953035621924"
+        )
+        child = int(
+            "1159975285587655441114383376687252326428"
+            "6762920394954504870255156457985391617"
+        )
+        with (
+            Budget(seconds=8, cpu_seconds=8) as budget,
+            patch.object(late_child_tail, "run") as tail,
+        ):
+            result = factorize_bounded(
+                root,
+                config=self.config,
+                budget=budget,
+                seed=5750890526597481972,
+            )
+        tail.assert_not_called()
+        self.assertTrue(result.result.complete)
+        self.assertEqual(result.result.reconstruct(), root)
+        job = [
+            row for row in result.ecm_execution["jobs"] if row["n"] == child
+        ][-1]
+        self.assertEqual(job["reason"], LATE_CHILD_REFERENCE_ECM_SUYAMA_32K)
+        self.assertEqual(job["stage_one"], "prac-arm64-padded-zero-word")
+        self.assertEqual(job["tier_decisions"][-1]["paired_wheel"], 630)
+        self.assertNotIn("extension", job)

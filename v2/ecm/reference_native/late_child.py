@@ -5,6 +5,7 @@ from dataclasses import replace
 from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM,
     LATE_CHILD_REFERENCE_ECM_PADDED,
+    LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
 )
 
 TIERS = ((200, 7_700, 10), (2_000, 81_000, 30), (10_000, 554_000, 100))
@@ -26,7 +27,11 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
 
     if (
         config.allocation is not None
-        and config.allocation.mode == LATE_CHILD_REFERENCE_ECM_PADDED
+        and config.allocation.mode
+        in (
+            LATE_CHILD_REFERENCE_ECM_PADDED,
+            LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
+        )
         and 253 <= n.bit_length() <= 256
     ):
         from .owner import PADDED_ZERO_WORD_PROGRAM
@@ -37,7 +42,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
             stage_one=PADDED_ZERO_WORD_PROGRAM,
             paired_tiers=((10_000, 554_000, 630),),
         )
-        reason = LATE_CHILD_REFERENCE_ECM_PADDED
+        reason = config.allocation.mode
     else:
         engine = ReferenceECMExecutor(
             seed=seed, workers=8, stage_one="prac-arm64"

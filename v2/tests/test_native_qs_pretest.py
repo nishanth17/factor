@@ -15,6 +15,7 @@ from v2.execution.allocation import (
     LATE_CHILD_REFERENCE_ECM,
     LATE_CHILD_REFERENCE_ECM_PADDED,
     LATE_CHILD_REFERENCE_ECM_SHORT,
+    LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
     ROOT_WITH_SIZED_AND_EXTENDED_SHORT_CHILD_PRETEST,
@@ -786,6 +787,12 @@ class AllocationScopeTests(unittest.TestCase):
                 (child, policy.mode, ("larger", 10)),
                 (child, LATE_CHILD_REFERENCE_ECM, ("larger", 10)),
                 (child, LATE_CHILD_REFERENCE_ECM_SHORT, ("larger", 10)),
+                (child, LATE_CHILD_REFERENCE_ECM_SUYAMA_32K, ("larger", 10)),
+                (
+                    10**41 + 3,
+                    LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
+                    ("short", 4),
+                ),
                 (10**70 + 3, policy.mode, ("larger", 4)),
                 (10**47 + 3, policy.mode, ("short", 4)),
             ):

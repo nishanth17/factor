@@ -175,6 +175,14 @@ resumes from its saved curve boundary, keeping the completed prefix paid.
 An exhausted tail hands off to the same ten-worker native SIQS recipe.
 [Build options and resume details](ecm/reference_native/README.md#late-child-ecm-tail)
 
+Use `mode="native-siqs-72-77-child-reference-ecm-suyama-32k"` with the
+padded late-child allocation's builds and short SIQS fallback. It adds
+16 ordered Suyama starts at B1=32,000 and B2=3,000,000 on admitted children
+of up to 252 bits, after the existing 140 starts exhaust. Build the
+ordinary ARM64 polynomial image for the cubic tail. The 253–256-bit
+children use the padded prefix and its usual handoff.
+[Build and checkpoint details](ecm/reference_native/README.md#32k-ordinary-width-suyama-tail)
+
 Use `mode="native-siqs-root-and-small-child-pretest"` to keep the ordinary
 native SIQS pretest on eligible roots and hand off supported 49–63-digit
 descendants immediately after child admission. The root keeps the caller's

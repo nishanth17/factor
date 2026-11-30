@@ -461,3 +461,20 @@ at the start of the tail records that the prefix is complete. After the
 tail begins, the checkpoint also records its last settled curve and the
 native build, stage-one program and codec. Already incurred work remains
 charged, including actions on an unfinished curve that must restart.
+
+### 32K ordinary-width Suyama tail
+
+Select
+`ECMAllocation(mode="native-siqs-72-77-child-reference-ecm-suyama-32k", pretest_work=0, pretest_seconds=0)`
+with the automatic whole-native owner. Build the two paired images
+for padded late-child ECM and the ordinary `--prac-arm64 --polynomial`
+image. An admitted child of up to 252 bits receives 16 ordered
+Suyama starts at B1=32,000 and B2=3,000,000 after all 140 original
+starts exhaust. The eight-worker tail keeps the 4,620/480 cubic
+geometry and `rns-late-short-montgomery-crt`. At 253–256 bits, the
+allocation uses the padded ARM64 prefix and its usual SIQS handoff.
+
+The tail has its own versioned checkpoint identity. Resume through
+the portfolio checkpoint, which records the allocation and paid
+prefix. The selected search binds its curve stream, bounds, geometry,
+codec and native image. [Measured calibration](../../benchmarks/RESULTS.md#reducing-the-stage-one-bound-of-the-cubic-tail)

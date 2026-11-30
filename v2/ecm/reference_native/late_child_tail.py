@@ -2,7 +2,10 @@
 
 from random import Random
 
-from ...execution.allocation import LATE_CHILD_REFERENCE_ECM_TAIL
+from ...execution.allocation import (
+    LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
+    LATE_CHILD_REFERENCE_ECM_TAIL,
+)
 from ...execution.budget import BudgetExhaustedError
 from ...execution.worker_contract import digest
 from ..workers import WorkerRun
@@ -10,8 +13,10 @@ from . import late_child
 from .owner import NativeECM
 
 VERSION = "reference-native-late-child-tail-v1"
+SUYAMA_32K_VERSION = "reference-native-late-child-suyama-32k-v1"
 STREAM = "middle-child-additional-suyama-v1"
 BOUNDS = (40_000, 3_000_000)
+SUYAMA_32K_BOUNDS = (32_000, 3_000_000)
 GEOMETRY = (4620, 480)
 CODEC = "rns-late-short-montgomery-crt"
 CURVES, WORKERS = 16, 8
@@ -25,9 +30,27 @@ def tail_sigmas(n, seed, lineage):
 
 def run(n, *, config, budget, seed, lineage, checkpoint):
     """Pay the fixed tail only after the existing prefix fully settles."""
-    tail_resume = (
-        isinstance(checkpoint, dict) and checkpoint.get("version") == VERSION
+    mode, version, bounds = LATE_CHILD_REFERENCE_ECM_TAIL, VERSION, BOUNDS
+    if (
+        config.allocation is not None
+        and config.allocation.mode == LATE_CHILD_REFERENCE_ECM_SUYAMA_32K
+    ):
+        if n.bit_length() > 252:
+            raise ValueError(
+                "the 32K Suyama tail requires an ordinary-width child"
+            )
+        mode, version, bounds = (
+            LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
+            SUYAMA_32K_VERSION,
+            SUYAMA_32K_BOUNDS,
+        )
+
+    saved_version = (
+        checkpoint.get("version") if isinstance(checkpoint, dict) else None
     )
+    tail_resume = saved_version in (VERSION, SUYAMA_32K_VERSION)
+    if tail_resume and saved_version != version:
+        raise ValueError("invalid late-child ECM tail checkpoint version")
     search = None
     if not tail_resume:
         prefix = late_child.run(
@@ -39,7 +62,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
             checkpoint=checkpoint,
         )
         execution = prefix.stats["ecm_execution"]
-        execution["reason"] = LATE_CHILD_REFERENCE_ECM_TAIL
+        execution["reason"] = mode
         if prefix.reason != "curves_exhausted" or prefix.resource_stop:
             return prefix
         prefix_build = execution["build"]["library_sha256"]
@@ -49,11 +72,11 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
     sigmas = tail_sigmas(n, seed, lineage)
     identity = digest(
         [
-            VERSION,
+            version,
             n,
             seed,
             lineage,
-            BOUNDS,
+            bounds,
             GEOMETRY,
             CODEC,
             stage_one,
@@ -88,7 +111,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
             discarded_actions=0,
             native_entries=0,
             build={"library_sha256": prefix_build},
-            reason=LATE_CHILD_REFERENCE_ECM_TAIL,
+            reason=mode,
             stage_one="prac-arm64",
             mathematical_stream="manifest",
             tier_decisions=[
@@ -106,8 +129,8 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
 
     before = budget.used
     extension = dict(
-        b1=BOUNDS[0],
-        b2=BOUNDS[1],
+        b1=bounds[0],
+        b2=bounds[1],
         quota=CURVES,
         stage_one=stage_one,
         polynomial=[*GEOMETRY, CODEC],
@@ -116,7 +139,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
     factor = None
     try:
         with NativeECM(
-            *BOUNDS,
+            *bounds,
             budget,
             workers=WORKERS,
             stage_one=stage_one,
@@ -155,7 +178,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         payload = dict(
             identity=identity, prefix_build=prefix_build, search=search
         )
-        saved = dict(version=VERSION, payload=payload, digest=digest(payload))
+        saved = dict(version=version, payload=payload, digest=digest(payload))
     extension["incurred_actions"] = budget.used - before
     execution["extension"] = extension
     return WorkerRun(

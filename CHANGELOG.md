@@ -26,6 +26,9 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Add an explicit zero-word ARM64 ECM image and late-child allocation mode
   for 253–256-bit cofactors, with the ordered 140-curve schedule and checked
   resume.
+- Offer an opt-in 32K cubic tail with sixteen Suyama starts on ordinary-width
+  late admissions, with a separate checkpoint identity and the existing
+  padded route for 253–256-bit cofactors.
 - Offer a separate `--packed-atoms` build of the larger native SIQS recipe
   with packed factor lists and shared blocks for retained relation payloads.
 - Offer sized reference ECM before native SIQS on 64–69-digit children of
