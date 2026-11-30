@@ -20,6 +20,7 @@ ARM64_PRAC_SOURCE = "prac_arm64.S"
 ARM64_PRAC_FIRST_ROW_SOURCE = "prac_first_row5.S"
 PADDED_PRAC_SOURCE = "prac_arm64_padded.S"
 PADDED_RESIDUE_SOURCE = "residue_arm64_padded.c"
+CANONICAL_RESIDUE_SOURCE = "residue_arm64_canonical.c"
 LIBRARY = "libfactor_ecm_reference.dylib"
 WIDE_LIBRARY = "libfactor_ecm_reference_polynomial.dylib"
 # The paired ECM image has its own C source set. A polynomial build
@@ -98,8 +99,15 @@ def build_directory(
     f2_curves=False,
     padded_point_radix=False,
     padded_zero_word=False,
+    canonical_four_limb=False,
 ):
     directory = BUILD
+    if canonical_four_limb:
+        if not arm64_prac or padded_point_radix or polynomial or f2_curves:
+            raise ValueError(
+                "canonical four-limb products require the paired ARM64 image"
+            )
+        return directory / "prac-arm64-canonical"
     if padded_zero_word and not padded_point_radix:
         raise ValueError(
             "zero-word arithmetic requires the padded point radix"
@@ -130,6 +138,7 @@ def source_hashes(
     arm64_prac=False,
     f2_curves=False,
     padded_zero_word=False,
+    canonical_four_limb=False,
 ):
     hashes = {name: sha(SOURCE / name) for name in (*C_SOURCES, *HEADERS)}
     if polynomial:
@@ -146,6 +155,10 @@ def source_hashes(
         # participate in the checked image identity.
         for name in (PADDED_PRAC_SOURCE, PADDED_RESIDUE_SOURCE):
             hashes[name] = sha(SOURCE / name)
+    if canonical_four_limb:
+        hashes[CANONICAL_RESIDUE_SOURCE] = sha(
+            SOURCE / CANONICAL_RESIDUE_SOURCE
+        )
     if f2_curves:
         hashes.update(
             (name, sha(SOURCE / name))
@@ -167,6 +180,7 @@ def main():
     parser.add_argument("--prac-arm64", dest="arm64_prac", action="store_true")
     parser.add_argument("--padded-point-radix", action="store_true")
     parser.add_argument("--padded-zero-word", action="store_true")
+    parser.add_argument("--canonical-four-limb", action="store_true")
     args = parser.parse_args()
     if args.padded_zero_word and not args.padded_point_radix:
         parser.error("--padded-zero-word requires --padded-point-radix")
@@ -188,10 +202,14 @@ def main():
         arm64_prac=args.arm64_prac,
         f2_curves=args.f2_curves,
         padded_zero_word=args.padded_zero_word,
+        canonical_four_limb=args.canonical_four_limb,
     )
-    build = build_directory(
-        **options, padded_point_radix=args.padded_point_radix
-    )
+    try:
+        build = build_directory(
+            **options, padded_point_radix=args.padded_point_radix
+        )
+    except ValueError as error:
+        parser.error(str(error))
     filename = library_name(
         polynomial=args.polynomial, f2_curves=args.f2_curves
     )
@@ -201,6 +219,11 @@ def main():
     if args.padded_zero_word:
         units = tuple(
             PADDED_RESIDUE_SOURCE if name == "residue.c" else name
+            for name in units
+        )
+    elif args.canonical_four_limb:
+        units = tuple(
+            CANONICAL_RESIDUE_SOURCE if name == "residue.c" else name
             for name in units
         )
     compiled = [SOURCE / name for name in units]
@@ -285,6 +308,8 @@ def main():
             manifest["padded_point_radix"] = True
         if args.padded_zero_word:
             manifest["padded_zero_word"] = True
+        if args.canonical_four_limb:
+            manifest["canonical_four_limb"] = True
         if args.prepared_abi:
             from cffi import FFI
 

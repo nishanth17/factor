@@ -24,8 +24,8 @@ from .ecm.programs import (
 )
 from .execution.allocation import (
     ALLOCATION_VERSION,
+    LATE_CHILD_REFERENCE_ECM_32K_MODES,
     LATE_CHILD_REFERENCE_ECM_MODES,
-    LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     LATE_CHILD_REFERENCE_ECM_TAIL,
     NATIVE_CHILD_PRETEST_MODES,
     ROOT_WITH_SIZED_CHILD_PRETEST_MODES,
@@ -703,7 +703,7 @@ def _advance(
                     selected = late_child.run
                     mode = config.allocation.mode
                     if mode == LATE_CHILD_REFERENCE_ECM_TAIL or (
-                        mode == LATE_CHILD_REFERENCE_ECM_SUYAMA_32K
+                        mode in LATE_CHILD_REFERENCE_ECM_32K_MODES
                         and n.bit_length() <= 252
                     ):
                         from .ecm.reference_native import late_child_tail

@@ -5,9 +5,14 @@ from unittest.mock import patch
 
 from v2.ecm.reference_native import late_child_tail
 from v2.ecm.reference_native.build import build_directory
-from v2.ecm.reference_native.owner import NativeECM, SearchResult
+from v2.ecm.reference_native.owner import (
+    CANONICAL_PRAC_PROGRAM,
+    NativeECM,
+    SearchResult,
+)
 from v2.ecm.workers import WorkerRun
 from v2.execution.allocation import (
+    LATE_CHILD_REFERENCE_ECM_CANONICAL,
     LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     LATE_CHILD_REFERENCE_ECM_TAIL,
     ECMAllocation,
@@ -182,6 +187,13 @@ class ReducedLateECMTailTests(unittest.TestCase):
             pretest_seconds=0,
         )
     )
+    canonical_config = PortfolioConfig(
+        allocation=ECMAllocation(
+            mode=LATE_CHILD_REFERENCE_ECM_CANONICAL,
+            pretest_work=0,
+            pretest_seconds=0,
+        )
+    )
 
     def test_incompatible_tail_versions_are_rejected_before_prefix_or_open(
         self,
@@ -189,6 +201,8 @@ class ReducedLateECMTailTests(unittest.TestCase):
         for config, version in (
             (self.config, late_child_tail.VERSION),
             (CONFIG, late_child_tail.SUYAMA_32K_VERSION),
+            (self.config, late_child_tail.CANONICAL_VERSION),
+            (self.canonical_config, late_child_tail.SUYAMA_32K_VERSION),
         ):
             with (
                 self.subTest(version=version),
@@ -219,6 +233,30 @@ class ReducedLateECMTailTests(unittest.TestCase):
         "ordinary ARM64 reference ECM images",
     )
     def test_32k_portfolio_resumes_through_the_second_suyama_wave(self):
+        self._check_tail_resume(
+            self.config, late_child_tail.SUYAMA_32K_VERSION, "prac-arm64"
+        )
+
+    @unittest.skipUnless(
+        all(
+            (
+                build_directory(arm64_prac=True, **options) / "manifest.json"
+            ).is_file()
+            for options in (
+                {"canonical_four_limb": True},
+                {"polynomial": True},
+            )
+        ),
+        "canonical paired and ordinary ARM64 polynomial ECM images",
+    )
+    def test_canonical_portfolio_resumes_through_the_same_suyama_wave(self):
+        self._check_tail_resume(
+            self.canonical_config,
+            late_child_tail.CANONICAL_VERSION,
+            CANONICAL_PRAC_PROGRAM,
+        )
+
+    def _check_tail_resume(self, config, version, prefix_program):
         root = int(
             "5250229737616921562761489941477947763634"
             "8913956590394148572145098006639840989203"
@@ -240,7 +278,7 @@ class ReducedLateECMTailTests(unittest.TestCase):
             patch.object(late_child_tail, "NativeECM", interrupt_tail),
         ):
             stopped = factorize_bounded(
-                root, config=self.config, budget=budget, seed=seed
+                root, config=config, budget=budget, seed=seed
             )
         self.assertEqual(stopped.reason, "cancelled")
         self.assertEqual(stopped.result.reconstruct(), root)
@@ -249,10 +287,14 @@ class ReducedLateECMTailTests(unittest.TestCase):
         self.assertEqual(current["n"], child)
         self.assertEqual(
             payload["config"]["allocation"]["mode"],
-            LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
+            config.allocation.mode,
         )
         saved = current["worker_checkpoint"]
-        self.assertEqual(saved["version"], late_child_tail.SUYAMA_32K_VERSION)
+        self.assertEqual(saved["version"], version)
+        stopped_job = [
+            row for row in stopped.ecm_execution["jobs"] if row["n"] == child
+        ][-1]
+        self.assertEqual(stopped_job["stage_one"], prefix_program)
         identity = saved["payload"]["search"]["payload"]["identity"]
         self.assertEqual((identity["b1"], identity["b2"]), (32_000, 3_000_000))
         self.assertEqual(identity["curves"], 16)
@@ -273,7 +315,8 @@ class ReducedLateECMTailTests(unittest.TestCase):
         job = [
             row for row in resumed.ecm_execution["jobs"] if row["n"] == child
         ][-1]
-        self.assertEqual(job["reason"], LATE_CHILD_REFERENCE_ECM_SUYAMA_32K)
+        self.assertEqual(job["reason"], config.allocation.mode)
+        self.assertEqual(job["stage_one"], prefix_program)
         self.assertTrue(
             all(tier["progress"] == "saved" for tier in job["tier_decisions"])
         )
@@ -298,23 +341,31 @@ class ReducedLateECMTailTests(unittest.TestCase):
             "1159975285587655441114383376687252326428"
             "6762920394954504870255156457985391617"
         )
-        with (
-            Budget(seconds=8, cpu_seconds=8) as budget,
-            patch.object(late_child_tail, "run") as tail,
-        ):
-            result = factorize_bounded(
-                root,
-                config=self.config,
-                budget=budget,
-                seed=5750890526597481972,
-            )
-        tail.assert_not_called()
-        self.assertTrue(result.result.complete)
-        self.assertEqual(result.result.reconstruct(), root)
-        job = [
-            row for row in result.ecm_execution["jobs"] if row["n"] == child
-        ][-1]
-        self.assertEqual(job["reason"], LATE_CHILD_REFERENCE_ECM_SUYAMA_32K)
-        self.assertEqual(job["stage_one"], "prac-arm64-padded-zero-word")
-        self.assertEqual(job["tier_decisions"][-1]["paired_wheel"], 630)
-        self.assertNotIn("extension", job)
+        for config in (self.config, self.canonical_config):
+            with (
+                self.subTest(mode=config.allocation.mode),
+                Budget(seconds=8, cpu_seconds=8) as budget,
+                patch.object(late_child_tail, "run") as tail,
+            ):
+                result = factorize_bounded(
+                    root,
+                    config=config,
+                    budget=budget,
+                    seed=5750890526597481972,
+                )
+                tail.assert_not_called()
+                self.assertTrue(result.result.complete)
+                self.assertEqual(result.result.reconstruct(), root)
+                job = [
+                    row
+                    for row in result.ecm_execution["jobs"]
+                    if row["n"] == child
+                ][-1]
+                self.assertEqual(job["reason"], config.allocation.mode)
+                self.assertEqual(
+                    job["stage_one"], "prac-arm64-padded-zero-word"
+                )
+                self.assertEqual(
+                    job["tier_decisions"][-1]["paired_wheel"], 630
+                )
+                self.assertNotIn("extension", job)

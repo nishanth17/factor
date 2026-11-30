@@ -29,6 +29,9 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Offer an opt-in 32K cubic tail with sixteen Suyama starts on ordinary-width
   late admissions, with a separate checkpoint identity and the existing
   padded route for 253–256-bit cofactors.
+- Offer an explicit ARM64 canonical four-limb image for paired Suyama ECM.
+  Its late-child allocation uses the same 32K tail and SIQS recipes and has
+  a separate resume identity.
 - Offer a separate `--packed-atoms` build of the larger native SIQS recipe
   with packed factor lists and shared blocks for retained relation payloads.
 - Offer sized reference ECM before native SIQS on 64–69-digit children of

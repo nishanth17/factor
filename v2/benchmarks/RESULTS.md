@@ -6392,6 +6392,56 @@ isolated. See `paired-stage2-current-profile-r1`,
 `paired-fixed-addend-r1`, `paired-fixed-addend-factor-r1`
 and `paired-single-baby-buffer-r1`.
 
+###### Canonical four-limb products in the current paired prefix
+
+The earlier four-limb ARM64 product is replayed with the
+current 10K/554K bounds and wheel 210 on ordinary-width
+cofactors. The integrated Montgomery product and final
+canonical reduction preserve the existing residue domain.
+The raw-word GMP oracle checks 1,440 input tuples per
+image under UBSan, with products, both alias directions
+and squares across the four-limb headroom boundary.
+Stage-two replay preserves all four guard splits and all
+paid miss work across ordinary and padded images.
+
+On three ordinary retained misses, three repeats per
+parent reduce CPU from 4.700 to 3.968 s at 10K/554K,
+with a median per-parent ratio of 0.846. Middle-tier CPU
+drops from 0.290 to 0.261 s. Padded controls continue to
+use the existing padded kernel. Their deeper CPU ratio
+has a median of 1.007.
+
+Ten ordinary parents from a separate uniform-input draw
+replay six misses and four final-tier hits through the
+public 32K policy. The timed probe substitutes the
+canonical image on the first late target's paired prefix.
+Every call completes and matches its ordered settlement
+and exact factorization. All six first-target SIQS jobs
+match. One parent takes different later SIQS routes.
+
+| Paired image | 10K tier wall / CPU | First-target ECM CPU | Whole Factor wall / CPU |
+| --- | ---: | ---: | ---: |
+| Current | 0.764 / 3.550 s | 5.472 s | 16.578 / 130.819 s |
+| Canonical four-limb | 0.662 / 3.006 s | 4.882 s | 16.528 / 130.219 s |
+
+The paired mean tier CPU saving is 54.4 ms per parent
+with a within-panel interval of 49.1–59.9 ms. Tier wall
+saves 10.2 ms per parent with an interval of 9.0–11.8 ms.
+Whole-call wall saves 5.0 ms per parent with an interval
+of −5.7 to 17.1 ms. The sample enriches cases that reach
+the 10K tier, and the whole-call difference remains
+inconclusive at this scope.
+
+A fresh fixed-work profile shows control and candidate
+clean CPU of 5.135 and 4.319 s over ten retained batches.
+Generic product and reduction functions appear on 203
+and two sampled lane stacks. Active and waiting shares
+vary across the two captures. The control and candidate
+retain the same tagged native team, plan and GMP bytes,
+which release on close. See `paired-canonical-current-r1`,
+`paired-canonical-current-factor-r1` and
+`paired-canonical-current-profile-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

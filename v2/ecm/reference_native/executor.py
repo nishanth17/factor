@@ -14,6 +14,7 @@ from ...execution.worker_contract import Manifest, digest, integer
 from ..workers import WorkerRun, arithmetic_options
 from .owner import (
     ARM64_PRAC_PROGRAMS,
+    CANONICAL_PRAC_PROGRAM,
     F2_CURVES,
     F2_MAX_BITS,
     F2_MAX_CURVES,
@@ -181,6 +182,12 @@ class ReferenceECMExecutor:
                     raise ValueError("unsupported F2 curve tier family")
                 curves[b1, b2] = family
         self.curve_tiers = tuple(sorted(curves.items()))
+        if stage_one == CANONICAL_PRAC_PROGRAM and (
+            geometry or curves or paired_in_polynomial_image
+        ):
+            raise ValueError(
+                "canonical four-limb products require paired Suyama ECM"
+            )
         self.identity = self._identity()
         self.lock = threading.Lock()
 

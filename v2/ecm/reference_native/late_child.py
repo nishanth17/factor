@@ -4,8 +4,9 @@ from dataclasses import replace
 
 from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM,
+    LATE_CHILD_REFERENCE_ECM_32K_MODES,
+    LATE_CHILD_REFERENCE_ECM_CANONICAL,
     LATE_CHILD_REFERENCE_ECM_PADDED,
-    LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
 )
 
 TIERS = ((200, 7_700, 10), (2_000, 81_000, 30), (10_000, 554_000, 100))
@@ -24,25 +25,30 @@ def matches(n, original, tiers):
 def run(n, *, config, budget, seed, lineage, checkpoint):
     """Reuse the owner's manifest seed and close each tier before returning."""
     from .executor import ReferenceECMExecutor
+    from .owner import CANONICAL_PRAC_PROGRAM, PADDED_ZERO_WORD_PROGRAM
+
+    mode = config.allocation.mode if config.allocation is not None else None
 
     if (
-        config.allocation is not None
-        and config.allocation.mode
+        mode
         in (
             LATE_CHILD_REFERENCE_ECM_PADDED,
-            LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
+            *LATE_CHILD_REFERENCE_ECM_32K_MODES,
         )
         and 253 <= n.bit_length() <= 256
     ):
-        from .owner import PADDED_ZERO_WORD_PROGRAM
-
         engine = ReferenceECMExecutor(
             seed=seed,
             workers=8,
             stage_one=PADDED_ZERO_WORD_PROGRAM,
             paired_tiers=((10_000, 554_000, 630),),
         )
-        reason = config.allocation.mode
+        reason = mode
+    elif mode == LATE_CHILD_REFERENCE_ECM_CANONICAL:
+        engine = ReferenceECMExecutor(
+            seed=seed, workers=8, stage_one=CANONICAL_PRAC_PROGRAM
+        )
+        reason = mode
     else:
         engine = ReferenceECMExecutor(
             seed=seed, workers=8, stage_one="prac-arm64"

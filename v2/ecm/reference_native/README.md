@@ -478,3 +478,19 @@ The tail has its own versioned checkpoint identity. Resume through
 the portfolio checkpoint, which records the allocation and paid
 prefix. The selected search binds its curve stream, bounds, geometry,
 codec and native image. [Measured calibration](../../benchmarks/RESULTS.md#reducing-the-stage-one-bound-of-the-cubic-tail)
+
+### Canonical four-limb paired prefix
+
+Build the paired image with `--prac-arm64 --canonical-four-limb`
+and the usual GMP prefix. `NativeECM` and `ReferenceECMExecutor` select
+it with `stage_one="prac-arm64-canonical"` for paired Suyama work.
+The integrated product applies to four-limb moduli below `2**252`.
+Other widths use the portable canonical product. The image has its
+own verified build identity.
+
+Select `ECMAllocation(mode="native-siqs-72-77-child-reference-ecm-canonical", pretest_work=0, pretest_seconds=0)`
+to use this image on the ordinary paired prefix of the 32K policy.
+Build the ordinary ARM64 polynomial image for the unchanged cubic tail
+and the zero-word padded paired image for 253–256-bit cofactors.
+The numerical schedule and downstream SIQS recipes match the 32K
+policy. Resume with this allocation's own portfolio checkpoint.

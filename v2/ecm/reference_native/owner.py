@@ -63,8 +63,13 @@ F2_MAX_CURVES = 1024
 CURVE_FAMILIES = ("suyama", "batch-square", "batch-2", *F2_CURVES)
 PADDED_PRAC_PROGRAM = "prac-arm64-padded"
 PADDED_ZERO_WORD_PROGRAM = "prac-arm64-padded-zero-word"
+CANONICAL_PRAC_PROGRAM = "prac-arm64-canonical"
 PADDED_PRAC_PROGRAMS = (PADDED_PRAC_PROGRAM, PADDED_ZERO_WORD_PROGRAM)
-ARM64_PRAC_PROGRAMS = ("prac-arm64", *PADDED_PRAC_PROGRAMS)
+ARM64_PRAC_PROGRAMS = (
+    "prac-arm64",
+    *PADDED_PRAC_PROGRAMS,
+    CANONICAL_PRAC_PROGRAM,
+)
 PRAC_PROGRAMS = ("prac", *ARM64_PRAC_PROGRAMS)
 STAGE_ONE_PROGRAMS = ("prime-powers", "batch-ladder", *PRAC_PROGRAMS)
 MAX_CURVES = 4096
@@ -132,6 +137,7 @@ def _build(
     f2_curves=False,
     padded_point_radix=False,
     padded_zero_word=False,
+    canonical_four_limb=False,
 ):
     """Fail explicitly before work if the checked build cannot be used."""
     options = dict(
@@ -139,6 +145,7 @@ def _build(
         arm64_prac=arm64_prac,
         f2_curves=f2_curves,
         padded_zero_word=padded_zero_word,
+        canonical_four_limb=canonical_four_limb,
     )
     directory = build_directory(
         **options, padded_point_radix=padded_point_radix
@@ -157,6 +164,8 @@ def _build(
             and manifest.get("f2_curves", False) is f2_curves
             and manifest.get("padded_point_radix", False) is padded_point_radix
             and manifest.get("padded_zero_word", False) is padded_zero_word
+            and manifest.get("canonical_four_limb", False)
+            is canonical_four_limb
             and manifest["sources"] == source_hashes(**options)
             and sha(gmp) == manifest["gmp_sha256"]
             and sha(library_path) == manifest["library_sha256"]
@@ -312,6 +321,14 @@ class NativeECM:
         variable_base = curve_family == "suyama" or f2_family is not None
         if stage_one not in STAGE_ONE_PROGRAMS:
             raise ValueError("unknown native ECM stage-one program")
+        if stage_one == CANONICAL_PRAC_PROGRAM and (
+            polynomial is not None
+            or paired_in_polynomial_image
+            or f2_family is not None
+        ):
+            raise ValueError(
+                "canonical four-limb products require paired Suyama ECM"
+            )
         if type(paired_in_polynomial_image) is not bool:
             raise ValueError("paired_in_polynomial_image requires a boolean")
         if paired_in_polynomial_image and (
@@ -404,6 +421,7 @@ class NativeECM:
             f2_curves=f2_family is not None,
             padded_point_radix=stage_one in PADDED_PRAC_PROGRAMS,
             padded_zero_word=stage_one == PADDED_ZERO_WORD_PROGRAM,
+            canonical_four_limb=stage_one == CANONICAL_PRAC_PROGRAM,
         )
         self.plan = self.batch = self.ffi.NULL
         self.attach_poll = self.read_wide_work = None

@@ -183,6 +183,12 @@ ordinary ARM64 polynomial image for the cubic tail. The 253–256-bit
 children use the padded prefix and its usual handoff.
 [Build and checkpoint details](ecm/reference_native/README.md#32k-ordinary-width-suyama-tail)
 
+Use `mode="native-siqs-72-77-child-reference-ecm-canonical"` to try
+integrated ARM64 canonical multiplication in the ordinary-width paired
+prefix. It uses the same ordered prefix, 32K cubic tail and SIQS handoff.
+Build the separate paired image with `--prac-arm64 --canonical-four-limb`.
+[Build and resume details](ecm/reference_native/README.md#canonical-four-limb-paired-prefix)
+
 Use `mode="native-siqs-root-and-small-child-pretest"` to keep the ordinary
 native SIQS pretest on eligible roots and hand off supported 49–63-digit
 descendants immediately after child admission. The root keeps the caller's
