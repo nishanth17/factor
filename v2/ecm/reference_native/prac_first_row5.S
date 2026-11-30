@@ -67,3 +67,46 @@ _ref_prac_first_row5_arm64:
     add     x9, x10, x13
     br      x16
     .cfi_endproc
+
+.p2align 2
+.globl _ref_prac_first_row4_arm64
+.private_extern _ref_prac_first_row4_arm64
+_ref_prac_first_row4_arm64:
+    .cfi_startproc
+    .cfi_def_cfa_offset 64
+    .cfi_offset 19, -64
+    .cfi_offset 20, -56
+    .cfi_offset 21, -48
+    .cfi_offset 22, -40
+    .cfi_offset 23, -32
+    .cfi_offset 24, -24
+    .cfi_offset 25, -16
+    .cfi_offset 26, -8
+    // The first row has no previous accumulator words.
+    ldr     x11, [x2], #8
+    mul     x5, x19, x11
+    umulh   x13, x19, x11
+    mul     x14, x20, x11
+    umulh   x15, x20, x11
+    adds    x6, x14, x13
+    adc     x13, x15, xzr
+    mul     x14, x21, x11
+    umulh   x15, x21, x11
+    adds    x7, x14, x13
+    adc     x13, x15, xzr
+    mul     x14, x22, x11
+    umulh   x15, x22, x11
+    adds    x8, x14, x13
+    adc     x13, x15, xzr
+    mov     x16, x13
+    mul     x12, x5, x4
+    umulh   x13, x23, x12
+    // The low product plus x5 is either zero or exactly 2^64.
+    cmp     x5, #1
+    adc     x13, x13, xzr
+    accumulate x24, x12, x6, x5
+    accumulate x25, x12, x7, x6
+    accumulate x26, x12, x8, x7
+    add     x8, x16, x13
+    br      x10
+    .cfi_endproc

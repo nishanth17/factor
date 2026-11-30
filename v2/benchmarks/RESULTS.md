@@ -3313,6 +3313,71 @@ guard inputs per policy. Controller cost is 33.449 wall
 and 68.154 child CPU seconds. See
 `70-child64-allowance-r1`.
 
+###### Four-limb Montgomery work on the capped wide tier
+
+Two independent 64-digit cofactors exhaust the measured
+wide allowance after five curves each. Fresh scalar owners
+replay the same wide prefix 14 times per condition. Clean,
+sampled and allocator-logged runs agree on 610,260 charged
+actions and 70 settled starts per fixture, with identical
+polynomial work within each fixture. The CPU sampler changes
+CPU by −0.4% to +0.8%. Allocator logging adds 10.9–13.9%.
+
+Across 1,420 active native-step samples, 748 include PRAC
+and 662 include stage two. The four-limb product alone
+accounts for 544 stage-one self samples (38% of all active
+native steps). Of the stage-two samples, 422 include
+polynomial packing or a transform dispatched by it.
+The RNS window accounts for 142 of those. Most sampled
+GMP add-multiply work below packing is in Toom basecases.
+Each retained wide owner holds 1.72–1.73 MB in the
+allocator call tree, including 0.87–0.88 MB through baby
+tree construction and 0.49 MB under the RNS workspace.
+These retaining paths overlap. The native wide storage
+releases on close. PyPy reachable storage rises by about
+198 KB through repeated owners, including about 40 KB
+in arrays of object references; the counted CFFI data
+objects fall from 37 to 22 on close. Controller cost
+is 19.665 wall and 18.767 child CPU seconds.
+See `70-child64-wide-profile-r1`.
+
+The candidate computes the first four-limb Montgomery row
+without adding the zero accumulator. The outlined helper
+leaves all 232 existing text symbols at the same addresses
+in the polynomial image. The UBSan/GMP probe verifies
+69,120 raw and canonical input pairs, including 23,040 at
+the changed width with redundant ranges and both aliases.
+Four matched pairs per fixed miss preserve all accepted
+and charged work. Median whole-scalar wall ratios are
+0.975 and 0.974, with essentially the same CPU ratios.
+See `prac-first-row-four-r1`.
+
+A first set of twelve disjoint complete calls keeps all
+target work and outcomes. Its wall sums are 3.110 s for
+the control and 3.569 s for the change, with similar CPU.
+Two slow launches, including the 65-digit guard, have
+identical target work. A byte-identical copy of the
+candidate at a new path reproduces added elapsed time
+during the first library binding. Paired and polynomial
+binding total 317 ms on the first launch and 4–12 ms on
+repeats; the first binding uses 13 ms CPU. The measurement
+localizes the delay to binding. The underlying host
+mechanism remains undetermined.
+
+With both original images previously loaded, twelve
+further untouched 64-digit parents run in fresh interpreters
+and fully factor on both builds. The target factor, rank
+and paid work match in all pairs. Two 65- and 69-digit
+guards also match. Whole wall is 4.537/4.501 s
+(control/candidate). The mean paired saving is 3.02 ms
+(95% bootstrap interval 0.53–6.16 ms). Target ECM saves
+2.07 ms (1.16–3.07 ms). Cold process wall, including
+interpreter startup, is 8.219/8.150 s on the prior-loaded
+images. These results support the outlined row for the
+explicit ARM64 backend. Initial library binding remains
+a separate cost. See `prac-first-row-four-factor-r1`, `-r2`
+and `prac-first-row-four-startup-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

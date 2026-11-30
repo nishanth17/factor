@@ -41,10 +41,10 @@ _ref_prac_mul4_arm64:
     ldp     x23, x24, [x3, #0]
     ldp     x25, x26, [x3, #16]
     add     x17, x2, #32
-    mov     x5, xzr
-    mov     x6, xzr
-    mov     x7, xzr
-    mov     x8, xzr
+    adr     x10, L_prac_row4
+    b       _ref_prac_first_row4_arm64
+    nop
+    nop
 
 L_prac_row4:
     ldr     x11, [x2], #8

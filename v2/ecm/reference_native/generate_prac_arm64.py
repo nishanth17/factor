@@ -5,7 +5,9 @@ from pathlib import Path
 
 ASSEMBLY = Path(__file__).with_name("prac_arm64.S")
 FIRST_ROW_ASSEMBLY = ASSEMBLY.with_name("prac_first_row5.S")
-FIVE_LIMB_FIRST_ROW = "_ref_prac_first_row5_arm64"
+# Keep the outlined startup code in the last linked assembly object.
+# The four-limb carry row uses x16, so only five limbs can return in it.
+OUTLINED_RETURN = {4: "x10", 5: "x16"}
 WIDE_FRAME_BYTES = 80
 ROWS = (
     (range(19, 23), range(23, 27), 16),
@@ -116,15 +118,12 @@ def kernel(left, modulus, high):
         yield from first_product_row(left, acc, high)
         yield ""
         yield from reduction_row(modulus, acc, high)
-    elif width == 5:
-        # The linked helper performs the first row and branches to x16.
-        # Fill the five original instruction slots to preserve later addresses.
-        yield f"    adr     x16, {row}"
-        yield f"    b       {FIVE_LIMB_FIRST_ROW}"
-        yield from ("    nop",) * 3
     else:
-        for reg in acc:
-            yield f"    mov     x{reg}, xzr"
+        # Replace the original zeroing slots without shifting the loop or
+        # any later function. The helper returns with a full reduced row.
+        yield f"    adr     {OUTLINED_RETURN[width]}, {row}"
+        yield f"    b       _ref_prac_first_row{width}_arm64"
+        yield from ("    nop",) * (width - 2)
 
     yield from (
         "",
@@ -163,24 +162,31 @@ def kernel(left, modulus, high):
     )
 
 
-def five_limb_first_row():
-    """Emit the specialized first row using the caller's live frame."""
-    left, modulus, high = ROWS[1]
-    acc = tuple(range(5, 10))
+def outlined_first_row(width):
+    """Emit the zero-accumulator row in the caller's live stack frame."""
+    left, modulus, high = ROWS[width - 4]
+    acc = tuple(range(5, 5 + width))
+    helper = f"_ref_prac_first_row{width}_arm64"
+    frame = 64 if width == 4 else WIDE_FRAME_BYTES
     yield from (
         ".p2align 2",
-        f".globl {FIVE_LIMB_FIRST_ROW}",
-        f".private_extern {FIVE_LIMB_FIRST_ROW}",
-        f"{FIVE_LIMB_FIRST_ROW}:",
+        f".globl {helper}",
+        f".private_extern {helper}",
+        f"{helper}:",
         "    .cfi_startproc",
-        "    // The caller has already saved x19 through x28.",
-        f"    .cfi_def_cfa_offset {WIDE_FRAME_BYTES}",
     )
-    for offset, reg in enumerate(range(19, 29)):
-        yield f"    .cfi_offset {reg}, {8 * offset - WIDE_FRAME_BYTES}"
+    if width == 5:
+        yield "    // The caller has already saved x19 through x28."
+    yield f"    .cfi_def_cfa_offset {frame}"
+    for offset, reg in enumerate(range(19, 19 + frame // 8)):
+        yield f"    .cfi_offset {reg}, {8 * offset - frame}"
     yield from first_product_row(left, acc, high)
     yield from reduction_row(modulus, acc, high)
-    yield from ("    br      x16", "    .cfi_endproc", "")
+    yield from (
+        f"    br      {OUTLINED_RETURN[width]}",
+        "    .cfi_endproc",
+        "",
+    )
 
 
 def addsub_kernel(width):
@@ -233,7 +239,12 @@ def main():
     sums = ("\n".join(addsub_kernel(len(row[0]))) for row in ROWS)
     sources = (
         (ASSEMBLY, "\n".join((PREAMBLE, *products, *sums))),
-        (FIRST_ROW_ASSEMBLY, "\n".join((PREAMBLE, *five_limb_first_row()))),
+        (
+            FIRST_ROW_ASSEMBLY,
+            "\n".join(
+                (PREAMBLE, *outlined_first_row(5), *outlined_first_row(4))
+            ),
+        ),
     )
     for path, source in sources:
         if args.check:

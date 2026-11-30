@@ -39,6 +39,7 @@ below record decisions in their dated scope; later entries may supersede routes.
   coefficient reductions in the explicit direct codec.
 - Use transposed final evaluation in the explicit direct codec.
 - Reuse integrated ARM64 products for eligible affine Dickson root generation.
+- Specialize the zero-accumulator first row for four-limb ARM64 PRAC.
 - Offer an explicit RNS codec for exact cyclic middle products.
 - Retain compact polynomial trees with byte-sized coefficient lengths
   below the root and two reusable GMP view buffers.
