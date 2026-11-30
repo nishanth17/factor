@@ -23,6 +23,7 @@ from v2.ecm.reference_native.owner import (
     f2_permutation,
 )
 from v2.execution.allocation import (
+    EXTENDED_RANGE_CHILD_PRETEST,
     ECMAllocation,
     HandoffRequiredError,
     PretestBudget,
@@ -72,6 +73,10 @@ class NativePretestCurveLimitTests(unittest.TestCase):
     tiers = ((200, 7700, 2), (2000, 81000, 3), (10000, 554000, 4))
     config = PortfolioConfig(ecm_kernel="python", ecm_tiers=tiers)
     policy = ECMAllocation(mode="native-siqs-pretest", pretest_work=10**8)
+    extended = ECMAllocation(
+        mode=EXTENDED_RANGE_CHILD_PRETEST, pretest_work=10**8
+    )
+    child = 10**70 + 1
 
     def record(self, calls, stopped_at=None):
         @contextmanager
@@ -188,6 +193,82 @@ class NativePretestCurveLimitTests(unittest.TestCase):
             ],
             [2, 3, 4],
         )
+
+    def test_child_cap_requires_configured_width_and_extended_admission(self):
+        executor = ReferenceECMExecutor(
+            seed=7, native_child_pretest_curve_limits={71: 3}
+        )
+        streams = {}
+        for n, policy, counts, limit in (
+            (self.child, None, [2, 3, 4], None),
+            (self.child, self.policy, [2, 3, 4], None),
+            (10**41 + 1, self.extended, [2, 3, 4], None),
+            (self.child, self.extended, [2, 1, 0], 3),
+        ):
+            with self.subTest(n=n, policy=policy):
+                calls = []
+                with (
+                    Budget(seconds=2, cpu_seconds=2) as budget,
+                    self.record(calls),
+                ):
+                    ledger = (
+                        PretestBudget(budget, policy, fallback=True)
+                        if policy is not None
+                        else budget
+                    )
+                    result = executor.run(n, config=self.config, budget=ledger)
+                execution = result.stats["ecm_execution"]
+                tiers = execution["tier_decisions"]
+                self.assertEqual([tier["completed"] for tier in tiers], counts)
+                self.assertEqual(execution.get("pretest_curve_limit"), limit)
+                streams[n, policy] = calls
+
+        full = streams[self.child, None]
+        self.assertEqual(
+            streams[self.child, self.extended],
+            [full[0], (full[1][0], full[1][1][:1])],
+        )
+
+    def test_child_resume_requires_same_curve_limits(self):
+        executor = ReferenceECMExecutor(
+            seed=7, native_child_pretest_curve_limits={71: 3}
+        )
+        initial = []
+        with (
+            Budget(seconds=2, cpu_seconds=2) as budget,
+            self.record(initial, stopped_at=2000),
+        ):
+            ledger = PretestBudget(budget, self.extended, fallback=True)
+            stopped = executor.run(
+                self.child, config=self.config, budget=ledger
+            )
+        saved = stopped.checkpoint
+        self.assertEqual(saved["payload"]["pretest_curve_limit"], 3)
+        self.assertEqual(stopped.reason, "wall_limit")
+
+        restored = []
+        with Budget(seconds=2, cpu_seconds=2) as budget, self.record(restored):
+            for changed in (
+                ReferenceECMExecutor(seed=7, native_pretest_curve_limit=3),
+                ReferenceECMExecutor(
+                    seed=7, native_child_pretest_curve_limits={42: 3, 71: 3}
+                ),
+                ReferenceECMExecutor(
+                    seed=7, native_child_pretest_curve_limits={71: 4}
+                ),
+            ):
+                with self.assertRaises(ValueError):
+                    changed.run(
+                        self.child,
+                        config=self.config,
+                        budget=budget,
+                        checkpoint=saved,
+                    )
+            resumed = executor.run(
+                self.child, config=self.config, budget=budget, checkpoint=saved
+            )
+        self.assertEqual(restored, initial[1:])
+        self.assertEqual(resumed.reason, "curves_exhausted")
 
 
 @unittest.skipUnless(

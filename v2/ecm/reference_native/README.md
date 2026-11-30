@@ -366,3 +366,13 @@ interrupted cofactor, and resume requires the same executor settings.
 The same prefix is available on the ordinary native route under
 `mode="native-siqs-root-and-small-child-pretest"`. Supported 49–63-digit
 descendants skip ECM after the checked native SIQS admission.
+
+With `ECMAllocation(mode="native-siqs-extended-range-child-pretest", ...)`,
+pass `native_child_pretest_curve_limits={71: 18}` to the reference executor.
+The mapping supplies a curve limit by decimal width. The executor applies
+the limit after native SIQS admits the descendant. Other widths and calls
+without this admission use their configured schedules. For the measured
+two-tier schedule with six shallow curves followed by 24 wide curves, 18
+permits six shallow and twelve wide starts. The existing work and time
+guards still apply. A resumed ECM batch keeps its saved prefix and requires
+the same executor options.

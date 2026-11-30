@@ -125,7 +125,9 @@ The useful allowance depends on the ECM schedule.
 The explicit reference ECM executor also accepts a
 `native_pretest_curve_limit` for `mode="native-siqs-pretest"`. On a
 cofactor admitted to native SIQS, the limit takes a prefix of the saved
-ECM schedule while preserving its curve assignments. The
+ECM schedule while preserving its curve assignments. In the extended-range
+child mode, use `native_child_pretest_curve_limits={71: 18}` to cap
+admitted 71-digit descendants at 18 scheduled starts. The
 [reference backend guide](ecm/reference_native/README.md) describes its
 checkpoint behavior.
 An explicit polynomial tier can select `rns-montgomery-crt` for fixed-limb
