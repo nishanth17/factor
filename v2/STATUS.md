@@ -470,6 +470,11 @@ The [late-factor profile](benchmarks/RESULTS.md#cpu-and-retained-storage-on-the-
 attributes the main costs to four-limb Montgomery
 arithmetic and polynomial products. Straight-line
 row trials show mixed timings.
+The [28-byte transform comparison](benchmarks/RESULTS.md#shorter-transforms-on-28-byte-ecm-moduli)
+finds five profitable product shapes. Combining the short
+routes with fixed-limb CRT reduces target ECM CPU by 4.7%
+on 18 fresh original-parent calls with identical splits and
+handoffs. Whole-call timing remains uncertain.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced

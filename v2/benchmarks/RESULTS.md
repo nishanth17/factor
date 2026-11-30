@@ -3720,6 +3720,54 @@ kernel. Controller cost is 2.943 wall and 1.632 child
 CPU seconds with 216 clear thermal reads. See
 `prac-four-row-loop-r1`.
 
+###### Shorter transforms on 28-byte ECM moduli
+
+A 68-digit miss and the stage-one curve-15 hit replay the
+same 14 polynomial continuations on checked `151385d0`.
+Five packed shapes account for 6.9–7.0% of clean target
+CPU when priced by inclusive recorder time. Two are full
+monic products. Their leading terms can be restored after
+multiplying the lower coefficients at a shorter period.
+Three coefficient windows admit exact cyclic convolution
+because wrapped terms lie outside the returned range or
+the period covers the full product. On both 223-bit moduli,
+ordinary RNS product CPU ratios range from 0.337 to 0.816
+against packing. Fixed-limb CRT gives 0.307 to 0.654. All
+five shapes match the independent schoolbook oracle,
+including the maximal-coefficient case.
+
+Four interleaved fixed-work rounds per input preserve the
+split, rank, caps and settled curves. Median CPU ratios
+are 0.964/0.971 for the five short routes, 0.988/0.988
+for fixed-limb CRT alone, and 0.944/0.955 for their
+combination, in miss/hit order. Polynomial work changes
+from 1,003,040,962 to 476,952,168 units when the selector
+changes. Outer actions match.
+
+The combined trial then uses 18 further 70-digit parents,
+six with each of 66-, 67- and 68-digit first cofactors
+and all 28 bytes wide. Both arms run the same original
+ordered Suyama assignments and charged outer actions.
+Both complete all 18 parents and find the same 11 ECM
+splits. The paired target ECM CPU saving averages 9.53 ms
+(95% interval 4.23–15.00). Fourteen calls reach F3 and
+save 5.2% target CPU in aggregate. Over all 18, control
+and trial take 3.655/3.483 target CPU seconds and
+11.288/11.784 whole Factor wall seconds. The mean whole
+wall saving is −27.57 ms (−110.27 to 18.38). The first
+trial call stops in stage one with zero F3 work and adds
+0.708 s whole wall, of which 0.688 s is outside target
+ECM. It remains included in the reported pairs. Shared
+SIQS recipe, binary, seed and worker counts match.
+
+The selector remains experimental. The census, product,
+fixed-search and complete-call controllers use 110.875
+wall and 141.572 child CPU seconds in total, including
+the first recorder check that rejected a valid per-owner
+flush count. All 324 thermal reads report no warning.
+See `70-child68-packed-shapes-r1/r2` and
+`70-child68-short-rns-products-r1/replay-r1/factor-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is
