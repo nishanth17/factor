@@ -617,6 +617,11 @@ adds 19–20%, and unobserved CPU is 5.280/5.273 s. See
 `f3-compact-descriptor-pilot-r1/r2`, `f3-compact-descriptor-parent-r1`
 and `f3-compact-descriptor-profile-r1`.
 
+Committed `ae3c901c` passes the packaged lifetime oracle, native
+UBSan arithmetic, prepared binding and CRT cancellation/resume,
+lint, 328 benchmark imports and the full 2,176-test suite with
+41 optional skips. See `qa-compact-f3-descriptors-ae3c901c-full-r1/r2`.
+
 ## B4c smaller transforms for monic products
 
 The explicit RNS codec uses a shorter transform when the lower parts of
@@ -2918,6 +2923,63 @@ the reference ranking remains uncertain. All 96 calls
 complete and reconstruct. The controller uses 110.144
 wall and 622.658 child CPU seconds with zero censoring.
 See `70-p20-two-wave-holdout-r1`.
+
+#### Hessian continuation depth and a third wave at 70 digits
+
+The `ae3c901c` build replays the 24 confirmed 70-digit p20
+inputs with their original first eight Hessian charts. The two
+larger allowances add the same four distinct starts. The four
+policies use B1=80K, four lanes and the 6,930/720 cubic RNS
+geometry. Times exclude native SIQS and include native owner
+setup and teardown.
+
+| Starts | B2 | ECM splits | ECM wall | ECM CPU |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | 13M | 10/24 | 1.646 s | 5.839 s |
+| 8 | 6.5M | 7/24 | 1.475 s | 5.225 s |
+| 12 | 13M | 12/24 | 2.090 s | 7.525 s |
+| 12 | 6.5M | 10/24 | 1.965 s | 7.054 s |
+
+At 13M the wider quota preserves all ten prefix splits and
+adds two at ranks ten and twelve. The shallower continuation
+loses three splits at eight starts and still loses two at
+twelve. The four policies run 96 validated batches and retain
+all misses. Controller cost is 22.100 wall and 39.768 child
+CPU seconds, peak 91,275,264 B. See
+`70-p20-hessian-depth-quota-r1`.
+
+##### Fresh complete calls with a third Hessian wave
+
+Twenty-four disjoint p20 semiprimes use four workers and
+80K/13M. Both Hessian policies take the same first eight
+charts. The GMP-ECM 7.0.7 policy takes eight ordinary Suyama
+starts with its automatic continuation. Shared misses use
+identical SIQS binaries, recipes, thread counts and seeds.
+
+| Policy | ECM splits | Factor wall | Factor CPU | Cold process wall |
+| --- | ---: | ---: | ---: | ---: |
+| Eight Hessian | 6/24 | 18.896 s | 141.021 s | 25.091 s |
+| Twelve Hessian | 9/24 | 16.740 s | 118.722 s | 22.941 s |
+| Eight GMP-ECM | 10/24 | 16.484 s | 117.886 s | 22.664 s |
+
+The third Hessian wave adds stage-two splits at ranks 9,
+10 and 12. The 12-start policy spends 2.484 s in ECM,
+versus 1.842 s with eight Hessian starts and 2.409 s with
+GMP-ECM. It saves a mean 0.090 s per input relative to eight
+Hessian starts (paired 95% interval -0.026 to 0.223 s).
+Its mean saving versus GMP-ECM is -0.011 s (-0.283 to
+0.258 s). Three splits overlap between twelve Hessian
+starts and GMP-ECM. Both timings remain uncertain.
+
+On six p25 guard inputs, both Hessian allowances split the
+same one at rank seven. Eight and twelve starts use
+5.503 and 5.711 s total Factor wall, respectively. The
+additional wave earns further p20 testing and remains an
+experimental policy. All 84 calls complete and reconstruct
+without resource stops. The controller charges 86.512 wall
+and 484.632 child CPU seconds, peak 172,081,152 B. All 168
+thermal readings report no warnings. See
+`70-p20-hessian-third-wave-r1`.
 
 #### CPU and ownership cost of a four-curve Hessian miss
 

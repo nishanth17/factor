@@ -1137,6 +1137,8 @@ build or persisted cache is silently created by a normal factoring call.
 The [short RNS transform results](RESULTS.md#short-exact-rns-transforms-at-wide-moduli)
 report coefficient-level exactness, fixed-work scalar and pthread costs, and
 separate whole Factor outcomes with actual native SIQS handoffs.
+The [compact coefficient storage comparison](RESULTS.md#compact-coefficient-views-reconstructed-at-use)
+records live ECM allocations, process peak RSS and five paired Factor calls.
 
 The [matched 140-start comparison](RESULTS.md#full-140-start-ecm-comparison-against-gmp-ecm)
 holds native SIQS fixed and compares complete factoring with B4c, GMP-ECM,

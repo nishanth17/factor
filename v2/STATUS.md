@@ -31,9 +31,14 @@ Polled PRAC polynomial teams use finite stage-one action
 grants. The four-worker polynomial portfolio has completed a fresh
 100-digit input with a 30-digit factor. Explicit child-routing trials
 complete two fresh 100-digit inputs that exhaust under their root policies.
-The explicit RNS codec uses exact binary and mixed-radix transforms for
-eligible symmetric and asymmetric products and shares retained baby-tree storage. It also admits narrowly
-padded binary periods at the established RNS boundaries.
+The explicit RNS codec uses exact binary and mixed-radix transforms
+for eligible symmetric and asymmetric products, including narrowly
+padded binary periods at the established RNS boundaries. Compact trees
+[reconstruct lower-level GMP views on demand](benchmarks/RESULTS.md#compact-coefficient-views-reconstructed-at-use).
+The change reduces peak RSS by 0.85–5.34 MB in five whole Factor
+replays with similar total wall time and matching outcomes.
+Committed-only `ae3c901c` passes the native arithmetic and tree
+lifetime checks, lint, runner imports and 2,176 tests with 41 skips.
 The explicit `rns-montgomery-crt` codec packages the fixed-limb
 CRT accumulator at `9d0fc474`. The committed-only package passes the
 2,160-test suite with 41 optional skips, native UBSan arithmetic,
@@ -385,6 +390,9 @@ finds useful late splits after the eighth wide curve and an off-size
 native-SIQS handoff opportunity, confirmed on independent inputs.
 The [stage-two depth comparison](benchmarks/RESULTS.md#shorter-stage-two-at-70-digits)
 prices reduced continuation bounds on fixed starts and fresh portfolios.
+At 70 digits, a [third Hessian wave](benchmarks/RESULTS.md#fresh-complete-calls-with-a-third-hessian-wave)
+adds three p20 splits on the fresh panel. Whole-call ranking versus
+the eight-start Hessian and GMP-ECM policies remains uncertain.
 The [70-digit p30 handoff screen](benchmarks/RESULTS.md#cpu-priced-70-digit-p30-handoff-screen)
 finds immediate native SIQS ahead of all ten priced ECM recipes
 and automatic B4a on four fresh semiprimes.
