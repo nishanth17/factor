@@ -5917,6 +5917,58 @@ costs on the fixed inputs. The controller spends
 clear thermal queries. See
 `packaged-padded-zero-word-factor-r1`.
 
+###### Cubic tail depth by cofactor width
+
+The checked `65a9973d` image replays the 140-start late-child prefix
+on every admission from two disjoint uniform 80-digit parent draws.
+Ordinary cofactors use the ordinary ARM64 image and the 253–256-bit
+cofactors use the padded zero-word image. Each prefix miss receives
+eight Suyama, sixteen Suyama with the same first eight starts, and
+eight translated Hessian curves from the independent chart catalogue.
+All use eight workers, 40K/3M bounds and the 4,620/480 short-transform
+cubic continuation with fixed-limb CRT.
+
+| Draw | Width | Admitted | Prefix misses | Suyama 8 splits | Suyama 16 splits | Hessian 8 splits |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 384 parents | Ordinary | 92 | 28 | 4 | 5 | 0 |
+| 384 parents | Padded | 24 | 11 | 0 | 1 | 2 |
+| 288 parents | Ordinary | 70 | 14 | 1 | 1 | 0 |
+| 288 parents | Padded | 17 | 7 | 0 | 0 | 0 |
+
+On the initial draw, median miss wall/CPU is 30.5/156.9 ms for eight
+ordinary Suyama starts and 53.4/300.2 ms for sixteen. On padded misses,
+eight Hessian starts use 41.6/224.6 ms and sixteen Suyama use
+62.0/358.6 ms. The second draw has similar miss costs. One of the two
+initial padded Hessian splits is also found by sixteen Suyama starts.
+
+Whole calls replay all seven initial tail-hit parents and four seeded
+shared misses at each width. Every arm settles its prefix with the
+same native image and uses the same ten-worker SIQS configuration on
+the common misses. All 45 calls reconstruct completely.
+
+| Target width and initial outcome | Parents | Prefix only wall | Suyama 16 wall | Width-specific 8 wall |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary, any tail hit | 5 | 14.030 s | 1.885 s | 4.651 s |
+| Ordinary, common miss | 4 | 10.625 s | 10.960 s | 10.797 s |
+| Padded, any tail hit | 2 | 9.075 s | 4.986 s | 0.747 s |
+| Padded, common miss | 4 | 17.859 s | 18.175 s | 18.132 s |
+
+The width-specific policy pays eight Suyama starts on ordinary
+cofactors and eight Hessian on padded. The ordinary split at Suyama
+rank nine accounts for most of the additional whole-call saving
+from the second wave in this replay. The padded totals show the
+value of the two observed hits. The second draw supplies one
+ordinary first-wave Suyama hit and zero padded tail hits across
+seven misses. The whole-call panel is stratified on tail outcomes.
+Its reweighted estimates condition on observed hit yield and leave
+the prospective family and depth ranking open. The allocation stays
+experimental.
+
+Controllers charge 15.272/58.122, 130.609/926.238 and 9.576/33.871
+wall/child CPU seconds, respectively, with 136 clear thermal queries.
+See `late-tail-width-frontier-r1`, `late-tail-width-factor-r1`
+and `late-tail-width-independent-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

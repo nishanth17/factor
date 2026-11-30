@@ -55,8 +55,19 @@ product. The selected high windows keep cyclic wrap below their first
 coefficient. The 129-by-129 monic product restores its leading terms
 after the shorter transform. [Matched benchmark results](../../benchmarks/RESULTS.md#short-exact-transforms-at-40k3m)
 
-Factor uses exact modular counterparts of FFTW's fixed-size codelets
-and coprime transform lengths. [FFTW transform algorithms](https://www.fftw.org/doc/Introduction.html)
+Factor applies FFTW-style fixed-size codelets with exact modular
+arithmetic. The binary Cooley–Tukey passes leave frequencies in
+bit-reversed order through pointwise multiplication. The mixed lengths
+use a Good–Thomas index mapping for the radix-three and binary passes.
+The product selector chooses supported periods from the operand shape
+and requested window. Each owner reuses the corresponding twiddle
+tables and scratch. [FFTW transform algorithms](https://www.fftw.org/doc/Introduction.html)
+
+Fusing two binary passes saves 1.1–2.4% stage-two CPU across six fresh
+balanced continuations. The same fusion on the short 40K/3M tail
+has a median CPU ratio of 0.999 and higher aggregate wall time in the
+tested eight-worker batches. The packaged short-transform codec uses
+the ordinary binary passes. [Fused-codelet comparison](../../benchmarks/RESULTS.md#fused-codelets-with-short-transforms-and-fixed-limb-crt)
 
 A reference-only comparison prices NTL's truncated small-prime FFT
 against Factor's packed and RNS paths on the same composite-ring

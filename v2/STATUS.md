@@ -446,7 +446,14 @@ and selects the new image at 253–256 bits. Committed-only
 checks reproduce twelve complete benchmark outcomes,
 verify live and recorded short SIQS handoffs and check
 paired and polynomial ECM resume. Lint, 328 imports
-and 2,195 tests pass with 41 skips. A
+and 2,195 tests pass with 41 skips. The
+[one- and two-wave cubic tail comparison](benchmarks/RESULTS.md#cubic-tail-depth-by-cofactor-width)
+replays the checked prefix on two independent 80-digit draws.
+Eight ordinary Suyama starts find five splits across 42 prefix
+misses and another eight add one. Eight padded Hessian starts
+find two splits in the first draw and zero in the second.
+All 45 selected whole calls factor completely. The width-specific
+allocation remains experimental. A
 [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate
