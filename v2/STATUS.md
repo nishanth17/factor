@@ -339,7 +339,13 @@ wall remains uncertain. The opt-in `prac-arm64-padded`
 build has a separate saved executor identity. Committed-only
 `d3e8127a` passes all ten native builds, the arithmetic
 oracle under UBSan, lint, 328 runner imports, and 2,186
-tests with 41 skips. A
+tests with 41 skips. On [nine fresh affected parents](benchmarks/RESULTS.md#packaged-radix-on-fresh-80-digit-parents),
+the packaged radix uses 23.3% less target ECM CPU at
+identical paid work. Ordinary, padded and GMP-ECM each
+complete nine parents and find the same five target splits.
+Whole cold wall remains inconclusive. An image-copy replay
+locates first-path overhead inside dynamic loading for both
+builds. A
 [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate

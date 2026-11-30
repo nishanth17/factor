@@ -4955,6 +4955,55 @@ attempt stops at lint after 18.474 s because of fixture
 formatting. The repair preserves the test AST.
 See `qa-padded-point-radix-d3e8127a-full-r2`.
 
+###### Packaged radix on fresh 80-digit parents
+
+A draw of 288 uniform 80-digit parents reaches 87 first
+late-child ECM admissions, 17 with 253–256-bit cofactors.
+The first nine affected admissions in draw order are
+selected at the pre-ECM boundary. The arms use the
+current reference route or pinned GMP-ECM 7.0.7 at
+the target, with the same 140 ordered Suyama starts,
+nominal bounds and eight workers. GMP-ECM chooses its
+own stage-two geometry. Shared target SIQS visits match
+the seed, recipe, ten-thread topology and image.
+
+| ECM policy | Complete | ECM splits | Factor wall | Factor CPU | Fresh-process wall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ordinary B4c | 9/9 | 5/9 | 19.338 s | 145.398 s | 20.835 s |
+| Padded B4c | 9/9 | 5/9 | 20.523 s | 145.987 s | 22.005 s |
+| GMP-ECM 7.0.7 | 9/9 | 5/9 | 20.068 s | 147.097 s | 21.564 s |
+
+The three arms find the same target factors. Ordinary
+and padded B4c settle the same ranks and charge 16,768,028
+target actions each. Their target ECM CPU is 4.189 and
+3.214 s, with lower padded CPU on eight parents. GMP-ECM
+uses 4.264 CPU seconds in its child processes alone and
+finds one shared split earlier. The padded/ordinary paired
+cold-wall ratio is 1.094 (98⅓% interval 0.888–1.347).
+Three ordinary replays of a fixed handoff span 2.6% in
+cold wall. The padded result includes an extra 0.299 s
+inside the first target ECM call and 0.973 s outside
+target ECM on a different parent. Whole-call speed remains
+uncertain, so the selection stays experimental.
+
+On a separate fixed replay, byte-identical copies of
+both libraries incur first-path loading delays. Clean
+target ECM time is 314/10 ms for ordinary and 166/10 ms
+for padded on first/repeat launches. In the traced first
+launches the first `dlopen` takes 278 and 154 ms, with
+about 1.5 ms of CPU each. This reproduces the mechanism
+and magnitude of a first-path delay under controlled
+copying. The original benchmark was uninstrumented.
+
+The census, whole-call panel and load diagnostic use
+93.927 wall and 568.334 child CPU seconds together. Two
+observer assertions stop on variable timed-call counts
+and unreached tiers, respectively. Revised validators
+retain all completed timings and charge both attempts.
+See `prac-padded-packaged-census-r1`,
+`prac-padded-packaged-factor-r1/r2` and
+`prac-padded-paired-binding-r1/r2`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
