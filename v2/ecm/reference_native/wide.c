@@ -10,7 +10,7 @@ unsigned ref_wide_codecs(void)
     unsigned capabilities = f3_simd_capabilities();
     unsigned rns = capabilities & 4u ?
         (1u << REF_WIDE_RNS) | (1u << REF_WIDE_RNS_RADIX4) |
-        (1u << REF_WIDE_RNS_MONTGOMERY_CRT) : 0u;
+        (1u << REF_WIDE_RNS_MONTGOMERY_CRT) | (1u << REF_WIDE_RNS_SHORT_MONTGOMERY_CRT) : 0u;
     unsigned roots_c = capabilities & 1u ? 1u << REF_WIDE_ROOTS_C : 0u;
     unsigned roots_neon = capabilities & 2u ?
         (1u << REF_WIDE_ROOTS_NEON) | (1u << REF_WIDE_CODEC_ROOTS_NEON) : 0u;
@@ -89,7 +89,7 @@ ref_status ref_wide_begin(ref_batch *batch)
         }
         static const unsigned execution[] = {
             0, 1, 2, F3_DIRECT_MODE, F3_RNS_MODE, 3, 4, 5, F3_RNS_RADIX4_MODE,
-            F3_RNS_MONTGOMERY_CRT_MODE,
+            F3_RNS_MONTGOMERY_CRT_MODE, F3_RNS_SHORT_MONTGOMERY_CRT_MODE,
         };
         if ((batch->rns_tables && f3_bind_rns_tables(batch->wide, batch->rns_tables) != F3_OK) ||
             f3_poll_mode(batch->wide, 1) != F3_OK ||

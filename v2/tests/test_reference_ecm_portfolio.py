@@ -31,6 +31,60 @@ COMPOSITE = 137 * 1_000_003
 
 
 class SizedChildReferencePortfolioTests(unittest.TestCase):
+    def test_short_transforms_select_only_the_measured_byte_width(self):
+        control = ReferenceECMExecutor(seed=17)
+        selected = ReferenceECMExecutor(
+            seed=17, sized_child_short_transforms=True
+        )
+        self.assertNotEqual(control.identity, selected.identity)
+        with self.assertRaisesRegex(ValueError, "requires a boolean"):
+            ReferenceECMExecutor(sized_child_short_transforms=1)
+
+        policy = ECMAllocation(
+            mode=ROOT_WITH_SIZED_CHILD_PRETEST, pretest_work=118_000
+        )
+        config = replace(CONFIG, allocation=policy)
+        for reference, bits, codec in (
+            (control, 217, "rns"),
+            (selected, 216, "rns"),
+            (selected, 217, "rns-short-montgomery-crt"),
+            (selected, 224, "rns-short-montgomery-crt"),
+            (selected, 225, "rns"),
+        ):
+            with (
+                self.subTest(bits=bits, codec=codec),
+                Budget(seconds=4) as budget,
+                patch.object(sized_child, "ReferenceECMExecutor") as nested,
+            ):
+                nested.return_value.run.return_value = WorkerRun(
+                    None, "work_limit", {"native_progress": 7}, {}
+                )
+                n = (1 << (bits - 1)) + 1
+                arguments = dict(
+                    config=config,
+                    budget=PretestBudget(budget, policy, fallback=True),
+                    lineage="child",
+                    allowance=118_000,
+                )
+                result = sized_child.run(
+                    n, reference=reference, checkpoint=None, **arguments
+                )
+                self.assertEqual(
+                    nested.call_args.kwargs["polynomial_tiers"],
+                    ((*sized_child.GEOMETRY[:-1], codec),),
+                )
+                if codec == "rns-short-montgomery-crt":
+                    with self.assertRaisesRegex(
+                        ValueError, "child ECM checkpoint"
+                    ):
+                        sized_child.run(
+                            n,
+                            reference=control,
+                            checkpoint=result.checkpoint,
+                            **arguments,
+                        )
+                    nested.assert_called_once()
+
     def test_resume_preserves_tiers_and_remaining_child_work(self):
         p, q = (
             1811031490973400869,

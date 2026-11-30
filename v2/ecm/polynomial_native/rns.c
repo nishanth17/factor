@@ -19,11 +19,24 @@ enum {
     RNS_SIZE_COUNT = 14,
     RNS_MIN_WIDTH = 24,
     RNS_SHORT_TRANSFORM_MIN_WIDTH = 33,
+    RNS_SHORT_CHILD_WIDTH = 28,
     RNS_MAX_WIDTH = 42,
     RNS_MAX_LIMBS = (RNS_MAX_WIDTH + 7) / 8,
 };
 
 typedef __uint128_t double_word;
+
+static bool uses_limb_crt(const f3_context *c)
+{
+    return c->execution == F3_RNS_MONTGOMERY_CRT_MODE ||
+        c->execution == F3_RNS_SHORT_MONTGOMERY_CRT_MODE;
+}
+
+static bool uses_short_child_transforms(const f3_context *c)
+{
+    return c->width == RNS_SHORT_CHILD_WIDTH &&
+        c->execution == F3_RNS_SHORT_MONTGOMERY_CRT_MODE;
+}
 
 typedef struct {
     uint64_t value, scaled;
@@ -565,7 +578,7 @@ static int prepare(f3_context *c, size_t length)
     rns->right = f3_allocate(c, length, sizeof(*rns->right));
     rns->scaled = f3_allocate(c, length, sizeof(*rns->scaled));
     if (c->error) goto done;
-    if (c->execution == F3_RNS_MONTGOMERY_CRT_MODE) {
+    if (uses_limb_crt(c)) {
         rns->crt = f3_allocate(c, 1, sizeof(*rns->crt));
         if (!rns->crt) goto done;
         size_t limbs = mpz_size(c->n);
@@ -676,10 +689,24 @@ size_t f3_rns_period(const f3_context *c, const f3_poly *a, const f3_poly *b,
      * of a 256-term cyclic convolution. This slice is common in scaled
      * tree descent, where a wide modulus makes packing more expensive. */
     if (start == 128 && stop == 256 && full == 384 &&
-        c->width >= RNS_SHORT_TRANSFORM_MIN_WIDTH &&
+        (c->width >= RNS_SHORT_TRANSFORM_MIN_WIDTH || uses_short_child_transforms(c)) &&
         ((a->length == 256 && b->length == 129) ||
          (a->length == 129 && b->length == 256))) {
         return 256;
+    }
+
+    if (uses_short_child_transforms(c)) {
+        /* The low window needs the entire 849-term product to fit without wrap. */
+        if (a->length == 425 && b->length == 425 && start == 0 && stop == 425) {
+            return 1024;
+        }
+
+        /* The 766-term product wraps only into slots 0 through 253. */
+        if (start == 255 && stop == 511 &&
+            ((a->length == 256 && b->length == 511) ||
+             (a->length == 511 && b->length == 256))) {
+            return 512;
+        }
     }
 
     if (a->length < RNS_MIN_SHORT_OPERAND || b->length < RNS_MIN_SHORT_OPERAND ||
@@ -715,9 +742,10 @@ size_t f3_rns_monic_period(const f3_context *c, const f3_poly *a,
         return 0;
     }
 
-    /* These balanced tree nodes justify smaller transforms at wide moduli. */
+    /* These balanced tree nodes justify smaller transforms at the measured widths. */
     if ((a->length <= RNS_MIN_COEFFICIENTS || b->length <= RNS_MIN_COEFFICIENTS) &&
-        (c->width < RNS_SHORT_TRANSFORM_MIN_WIDTH || a->length != b->length ||
+        ((c->width < RNS_SHORT_TRANSFORM_MIN_WIDTH && !uses_short_child_transforms(c)) ||
+         a->length != b->length ||
          (a->length != 129 && a->length != 257))) {
         return 0;
     }
@@ -794,7 +822,7 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
 {
     if (check_coefficients(c, a) || check_coefficients(c, b) ||
         f3_resize(c, out, stop - start)) return c->error;
-    bool limb_crt = c->execution == F3_RNS_MONTGOMERY_CRT_MODE;
+    bool limb_crt = uses_limb_crt(c);
     if (!c->rns || c->rns->length < length || (c->rns->crt != NULL) != limb_crt) {
         /* Reserve the continuation's enclosing binary size and grow if a
          * larger mixed period is requested. Smaller periods share tables. */

@@ -301,6 +301,11 @@ Select `polynomial_codec="rns-montgomery-crt"` to use the ordinary RNS
 transform selection with fixed-limb coefficient reconstruction. Each
 lane owns the accumulation buffer. The same option can be selected in
 the codec field of a polynomial tier.
+Use `polynomial_codec="rns-short-montgomery-crt"` to add the measured
+shorter transforms for five product shapes on 28-byte moduli. The
+two monic products restore their leading terms separately. Cyclic
+wraparound stays outside the requested coefficients in the three
+windowed products. This codec also binds a distinct saved search.
 The default `"gmp"` uses GMP's byte codec. The selected codec is bound
 to a saved search.
 
@@ -364,6 +369,12 @@ also applies to paired tiers in the sized-child allocation. Each tier
 keeps its continuation and independently owned buffers and library handles.
 The setting binds checkpoint identity. The first-load benefit was measured
 on 64–69-digit children that reach both tiers.
+
+Set `sized_child_short_transforms=True` on the reference executor to use
+the short transform codec on 28-byte cofactors in the existing sized-child
+allocations. The child curve assignments, numerical bounds and outer work
+cap are the same. The reported polynomial work reflects the selected
+products. Resume requires the same setting and native build.
 
 An explicit `ECMAllocation(mode="native-siqs-pretest", pretest_work=...,
 pretest_seconds=...)` starts its allowance at the current cofactor's ECM

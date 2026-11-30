@@ -8,6 +8,8 @@ from .executor import ReferenceECMExecutor
 
 TIERS = ((200, 7_700, 6), (80_000, 13_000_000, 24))
 GEOMETRY = (*TIERS[1][:2], 6_930, 720, "rns")
+SHORT_TRANSFORM_BYTES = 28
+SHORT_TRANSFORM_CODEC = "rns-short-montgomery-crt"
 VERSION = "reference-native-portfolio-sized-child-v1"
 
 
@@ -24,6 +26,13 @@ def run(n, *, config, budget, lineage, checkpoint, reference, allowance):
     try:
         if reference.identity != reference._identity():
             raise ValueError("reference ECM executor configuration changed")
+
+        geometry = GEOMETRY
+        if (
+            reference.sized_child_short_transforms
+            and (n.bit_length() + 7) // 8 == SHORT_TRANSFORM_BYTES
+        ):
+            geometry = (*GEOMETRY[:-1], SHORT_TRANSFORM_CODEC)
         return _run(
             n,
             config=config,
@@ -32,6 +41,7 @@ def run(n, *, config, budget, lineage, checkpoint, reference, allowance):
             checkpoint=checkpoint,
             seed=reference.seed,
             allowance=allowance,
+            geometry=geometry,
             paired_in_polynomial_image=reference.paired_in_polynomial_image,
         )
     finally:
@@ -47,12 +57,13 @@ def _run(
     checkpoint,
     seed,
     allowance,
+    geometry,
     paired_in_polynomial_image,
 ):
     """Keep the selected native stream and its remaining cofactor allowance."""
     before = budget.used
     assignment = digest(
-        [VERSION, seed, lineage, n, TIERS, GEOMETRY, allowance]
+        [VERSION, seed, lineage, n, TIERS, geometry, allowance]
     )
     if checkpoint is None:
         remaining = min(allowance, budget.policy.pretest_work - before)
@@ -86,7 +97,7 @@ def _run(
     executor = ReferenceECMExecutor(
         seed=seed,
         stage_one="prac-arm64",
-        polynomial_tiers=(GEOMETRY,),
+        polynomial_tiers=(geometry,),
         polynomial_extension="dickson-3",
         paired_in_polynomial_image=paired_in_polynomial_image,
     )

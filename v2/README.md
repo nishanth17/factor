@@ -160,6 +160,10 @@ Resume with the same config and reference executor settings. A saved child
 ECM search keeps its plan and remaining work. Resumed SIQS uses the existing
 Python resume path.
 
+Set `sized_child_short_transforms=True` on that executor to use the
+[short stage-two transforms](ecm/reference_native/README.md#portfolio-use)
+for 28-byte sized-child cofactors. The setting binds the checkpoint identity.
+
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
 the same reference executor to also hand odd 41-, 46-, 47- and 48-digit
 proper descendants of 70-digit parents directly to the four-worker short

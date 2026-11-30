@@ -99,6 +99,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   explicit RNS codec, with the same search and polynomial work receipts.
 - Use a smaller exact transform for full monic tree products at a
   transform-size boundary.
+- Offer short stage-two transforms with fixed-limb CRT as an explicit
+  reference executor option for 28-byte sized-child cofactors.
 - Spend finite stage-one action grants in polled PRAC polynomial teams,
   retaining timed admission for polynomial preparation.
 - Use the known prime base when checking coprimality during PRAC plan

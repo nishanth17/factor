@@ -60,6 +60,7 @@ class ReferenceECMExecutor:
         native_pretest_curve_limit=None,
         native_child_pretest_curve_limits=None,
         paired_in_polynomial_image=False,
+        sized_child_short_transforms=False,
     ):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
         self.workers = integer(workers, "workers", 1, MAX_WORKERS)
@@ -99,6 +100,9 @@ class ReferenceECMExecutor:
                 "paired use of the polynomial image requires ARM64 PRAC"
             )
         self.paired_in_polynomial_image = paired_in_polynomial_image
+        if type(sized_child_short_transforms) is not bool:
+            raise ValueError("sized_child_short_transforms requires a boolean")
+        self.sized_child_short_transforms = sized_child_short_transforms
         if polynomial_extension not in WIDE_EXTENSIONS:
             raise ValueError("unknown polynomial ECM extension")
         self.polynomial_extension = polynomial_extension
@@ -220,6 +224,8 @@ class ReferenceECMExecutor:
         if self.paired_in_polynomial_image:
             # Saved tiers bind the image even when their arithmetic agrees.
             identity.append({"paired_image": "polynomial"})
+        if self.sized_child_short_transforms:
+            identity.append({"sized_child_short_transforms": True})
         return digest(identity)
 
     @property

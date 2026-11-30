@@ -41,6 +41,10 @@ The [64–69-digit child study](RESULTS.md#native-fallback-on-6469-digit-childre
 compares the existing handoff, a matched ECM fallback control, immediate
 native SIQS and a sized B4c pretest on disjoint census admissions.
 
+The [shared-path transform comparison](RESULTS.md#shared-siqs-path-confirmation-at-6668-digits)
+compares the short stage-two transform option with ordinary B4c and
+pinned GMP-ECM on 24 first 28-byte admissions from 70-digit parents.
+
 ## H3 correctness and recorder boundary
 
 H3's fixed-work oracle is `infrastructure/h3_correctness.py`. Under the shared
