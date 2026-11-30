@@ -6057,6 +6057,62 @@ controllers. All 72 thermal observations are clear. See
 `padded-prac-zero-multiplier-r1` and
 `padded-prac-zero-multiplier-factor-r1/r2`.
 
+###### Reducing the stage-one bound of the cubic tail
+
+On the checked `65a9973d` code, the first comparison lowers B1 from
+40K to 32K with B2=3M, the 4,620/480 cubic geometry, eight workers and
+identical ordered starts. It replays all 60 misses of the current
+140-start prefix in the earlier two 80-digit draws. All eight distinct
+factor-bearing inputs preserve the factors, stages and ranks found
+by each family and depth. Median miss CPU falls 6.6% for eight
+ordinary Suyama starts, 8.1% for sixteen and 13.0% for eight padded
+Hessian starts.
+
+A disjoint retained draw of 1,280 uniform 80-digit parents supplies
+371 observed late admissions. All 371 replay the current prefix before
+either tail. The table counts only prefix misses and shows median paired
+32K/40K CPU ratios among misses common to both bounds.
+
+| Target and tail | Prefix misses | Splits at 40K | Splits at 32K | Miss CPU ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary, eight Suyama | 85 | 7 | 6 | 0.930 |
+| Ordinary, sixteen Suyama | 85 | 12 | 12 | 0.923 |
+| Padded, eight Hessian | 16 | 1 | 1 | 0.906 |
+| Padded, sixteen Suyama | 16 | 0 | 0 | 0.913 |
+
+The eight-curve difference is a 21-digit stage-two factor. It
+settles at Suyama rank five at 40K and reappears at rank sixteen
+at 32K. An independent finite-field replay checks the full cubic
+root sets for both starts. At rank five the 40K collision uses
+giant 702,240 and baby 541. The one additional stage-one prime
+needed for that relation is 34,253, which exceeds 32K. The
+32K rank-sixteen curve hits through a different collision.
+
+Complete Factor calls replay all six ordinary parents with a changed
+hit or rank among the finalists, one shared hit per width and two
+shared misses per width. All 45 calls reconstruct exact complete
+factorizations and preserve the checked search. Common target misses
+use the same seeded ten-worker native SIQS job.
+
+| Selected parents | Prefix only | Suyama 8 at 40K | Suyama 16 at 40K | Suyama 16 at 32K |
+| --- | ---: | ---: | ---: | ---: |
+| Six ordinary changed-hit parents | 17.442 s | 15.523 s | 2.073 s | 2.084 s |
+| Two ordinary shared misses | 4.437 s | 4.490 s | 4.488 s | 4.495 s |
+
+On the padded Hessian hit, whole wall is 4.436 s with just the
+prefix, 0.487 s with eight extra starts at 40K and 0.469 s at
+32K. On the two padded shared misses, the corresponding totals
+are 9.627, 9.826 and 9.803 s. The selected complete calls show
+why the second ordinary wave pays when it adds a split. The two
+sixteen-curve bounds have similar measured whole latency. The
+stratified panel does not estimate uniform-parent latency, and the
+padded branch has only one additional held-out hit.
+
+The controllers charge 16.458/79.056, 43.587/180.699 and
+102.702/696.714 wall/child CPU seconds with 158 clear thermal
+queries. See `late-tail-b1-width-r1`, `late-tail-b1-confirm-r1` and
+`late-tail-b1-factor-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

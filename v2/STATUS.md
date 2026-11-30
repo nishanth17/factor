@@ -461,7 +461,12 @@ formula passes exact checks and has mixed complete-wave costs.
 The current formula stays selected. An
 [isolated padded PRAC shortcut](benchmarks/RESULTS.md#skipping-the-zero-fifth-multiplier-word-in-padded-prac)
 reduces target ECM CPU by 5.5% on seven complete pairs with
-identical SIQS paths. Overall wall remains inconclusive.
+identical SIQS paths. Overall wall remains inconclusive. The
+[32K cubic-tail refinement](benchmarks/RESULTS.md#reducing-the-stage-one-bound-of-the-cubic-tail)
+retains all twelve ordinary sixteen-curve splits on a disjoint draw,
+with 7.7% lower median miss CPU. One split moves out of the first
+wave. Both bounds with sixteen ordinary starts complete the six
+selected changed-hit parents in about 2.08 seconds in aggregate.
 A [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate
