@@ -192,6 +192,11 @@ split on the separate fresh wide-tier screen. An isolated
 recovers both fixed splits, with more CPU and the same
 coverage as cubic on 24 fresh inputs. A shorter quadratic
 pass and a scoped NTT trial lower its miss cost.
+An [exact rank-gap replay](benchmarks/RESULTS.md#earlier-gmp-ecm-splits-and-a-second-cubic-geometry)
+attributes two earlier reference splits to stage-two coverage.
+An isolated two-stride cubic geometry recovers both fixed
+splits at 13M and shows the same yield at higher miss cost
+than standard cubic on six fresh inputs.
 A [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.

@@ -2593,6 +2593,49 @@ controllers use 9.818 and 9.564 wall seconds and 18.848
 and 18.968 child CPU seconds. See
 `p20-quadratic-ntt-r1/r2`.
 
+#### Earlier GMP-ECM splits and a second cubic geometry
+
+Two 80-digit p20 inputs with matched Suyama starts settle
+at wide ranks 1 and 8 in GMP-ECM, versus 2 and 13 in the
+established native cubic. An independent stage-one ladder
+agrees with the reference affine state on both earlier
+starts. The first factor occurs with reference quadratic
+and cubic continuation. Its quadratic collision uses
+giant index 13,102,320 and baby index 22,087. The second
+factor occurs even with forced linear continuation using
+14,146,440 and 46,813. Their sum is the residual prime
+point order 14,193,253. GMP-ECM rounds the continuation to
+six full blocks, reaching giant index 15,393,840 at nominal
+B2=13M. The reference linear control misses the first
+factor. The native cubic and square geometries tried before
+this replay miss both earlier starts. The first verifier
+passed a signed scalar to a nonnegative x-only ladder.
+The corrected verifier uses its absolute value and reuses
+the settled native and reference observations. The two
+controllers charge 3.954 wall and 3.856 child CPU seconds.
+See `p20-suyama-rank-gap-r1/r2`.
+
+At the same nominal 80K/13M bounds, a separate native cubic
+image uses wheel 4,620 and auxiliary stride 13. The centered
+baby representatives give collisions at giant/baby
+859,320/16,991 and 2,966,040/5,239. Both fixed starts recover
+the validated factor in stage two. Independent affine
+remainders cover 2,937 root terms across 60-, 80- and
+100-digit controls.
+
+Six fresh 80-digit p20 roots use four workers and the same
+20 ordered starts per arm. All three arms split the same
+three roots at identical ranks. The established cubic,
+two-stride cubic and GMP-ECM take 1.018, 1.140 and 1.941 s
+total ECM wall. Median CPU on the three shared misses is
+0.699, 0.792 and 1.278 s. This geometry changes both the
+wheel and the auxiliary stride. It recovers both known
+earlier starts, while the fresh panel shows unchanged
+yield and a higher miss cost than the current cubic.
+The alternate image remains isolated. The pilot charges
+14.923 wall and 23.934 child CPU seconds. All 52 thermal
+queries are clear. See `f3-cubic-two-stride-r1`.
+
 ### Broad scalar family screen at 90 digits
 
 The `2ef5d5c2` image prices eight wide attempts per recipe at
