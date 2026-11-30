@@ -385,6 +385,16 @@ CPU on common misses versus 508 ms for GMP-ECM.
 On complete replays, both Suyama arms naturally reach and
 finish the 44-digit descendant via the packaged short mode.
 The three Hessian hits still bypass target SIQS.
+[Final-tier reallocation](benchmarks/RESULTS.md#reallocating-the-last-ordinary-curve-tier)
+preserves all 74 splits with wheel 630 and lowers aggregate
+ECM CPU by 9.8% on 175 admissions. Replacing shallow
+starts after curves 96 or 120 with additional 40K/3M
+starts yields 78 splits with different losses. On selected
+whole parents, appending the deeper pass retains both
+sources of coverage. A disjoint 69-input ECM replay
+shortens only the final four shallow starts and keeps
+34 splits, with 4.08 ms mean wall savings on shared
+misses. Its whole-call effect remains open.
 [Native team reuse](benchmarks/RESULTS.md#native-team-reuse-across-the-late-tails)
 reduces exact tail costs slightly and keeps 8.46 MB
 of continuation storage alive across the boundary.

@@ -5467,6 +5467,94 @@ outcome stratum. The controller uses 65.862 wall and
 472.389 child CPU seconds, with 48 clear thermal readings.
 See `late-tail-fresh-gmp-factor-r1`.
 
+###### Reallocating the last ordinary curve tier
+
+In the 1,280-parent census, 175 children exhaust the
+first 40 ordinary starts and enter the final 10K/554K
+tier. The ordinary 140-start schedule splits 74 in this
+group, including 15 after curve 96. A six-miss price
+screen compares the 100 final-tier Suyama assignments
+across paired wheels 210 and 630 and polynomial linear
+and cubic at 2,310/240. Median miss CPU is 732, 660,
+738 and 775 ms, respectively. The two polynomial
+options preserve both checked hits but do not advance
+on CPU cost. With ordinary work through curve 96,
+eight or sixteen independent 40K/3M starts price at
+575 and 723 ms including the remaining shallow work.
+The price screen uses 6.222 wall and 30.062 child
+CPU seconds. See `late-child-depth-budget-r1`.
+
+The five-arm ECM replay keeps the actual original
+manifest and compares every final-tier admission.
+The swaps use the original shallow assignments up to
+their cutoff and the same independent stream for the
+deeper starts. The first 40 starts are already settled.
+
+| Allocation after curve 40 | Splits / 175 | Ordinary splits lost | New splits | Total ECM CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Finish 140, paired wheel 210 | 74 | 0 | 0 | 75.914 s |
+| Finish 140, paired wheel 630 | 74 | 0 | 0 | 68.460 s |
+| Finish 96, then eight deep | 73 | 8 | 7 | 64.278 s |
+| Finish 96, then sixteen deep | 78 | 8 | 12 | 79.352 s |
+| Finish 120, then eight deep | 78 | 3 | 7 | 79.578 s |
+
+Wheel 630 preserves every divisor, rank and stage. Both
+78-split arms gain and lose distinct inputs and recover
+71/151 on ordinary-width children and 7/24 near the
+point radix. The corresponding control counts are
+66/151 and 8/24. Exact matched observations include
+89 all-arm ECM misses. The cohort uses 80.312 wall and
+377.634 child CPU seconds with 70 clear thermal
+readings. See `late-child-depth-cohort-r1`.
+
+Twelve original parents undergo complete replays on the
+two 78-split recipes, the wheel-630 full prefix, and
+that same full prefix with the sixteen-start extension.
+They use the packaged short fallback and match the
+native SIQS choice when they miss on the same target.
+
+| Selected outcome stratum | Parents | 140 | 96 + 16 | 120 + 8 | 140 + 16 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Both swaps gain a hit | 2 | 3.787 s | 0.421 s | 0.465 s | 0.524 s |
+| Only the later swap retains the ordinary hit | 2 | 0.446 s | 5.392 s | 0.461 s | 0.448 s |
+| Only the deeper swap gains a hit | 2 | 4.038 s | 0.588 s | 4.103 s | 0.669 s |
+| Both swaps lose the ordinary hit | 2 | 0.427 s | 5.938 s | 5.885 s | 0.432 s |
+| All four miss | 4 | 10.479 s | 10.472 s | 10.699 s | 10.660 s |
+
+All 48 whole calls fully factor and reconstruct.
+Superset coverage in the full prefix plus extension
+avoids the large SIQS penalties from dropping an
+ordinary hit. Its ECM work on the four common misses
+costs 0.732 wall and 3.635 CPU seconds, versus 0.528 and
+2.402 seconds for the ordinary prefix alone. The
+selected strata price the consequences of the search
+changes. The controller uses 85.966 wall and 600.847
+child CPU seconds, with 96 clear thermal readings.
+See `late-child-depth-factor-r1`.
+
+The two measured streams also permit an exact coverage
+replay at intervening full-wave cutoffs. On the retained
+175 admissions, curve 136 plus sixteen deep starts
+would keep all 86 splits of curve 140 plus sixteen.
+The rank-137 ordinary factor already has a validated
+split on the first deep curve.
+
+A separate direct comparison uses all 69 last-tier
+admissions from two disjoint, previously drawn cohorts
+of 320 and 192 parents. Both arms use wheel 630 and
+the same sixteen deeper starts. Both recover the same
+34 factors. The one ordinary rank-139 factor moves
+to deep rank 13 when the four shallow starts are omitted.
+The separate rank-137 calibration guard moves to deep
+rank one. On 35 shared misses, the shortened prefix
+saves 4.08 ms mean ECM wall and 15.74 ms mean CPU.
+Median savings on the two point radices are 4.43 / 11.54
+and 6.14 / 28.01 ms wall / CPU. The result prices only
+the ECM boundary. Whole-factor latency and coverage on
+further draws remain open. The controller uses 17.350
+wall and 76.580 child CPU seconds, with 24 clear thermal
+readings. See `late-child-depth-wave-boundary-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
