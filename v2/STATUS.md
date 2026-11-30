@@ -403,6 +403,11 @@ The two native families have comparable complete-pair costs.
 The census also finds 170 first cofactors at 64–69 digits outside
 the root-plus-smaller-child handoff. Two admitted parents incur
 downstream memory stops after native SIQS splits.
+The [64–69-digit child comparison](benchmarks/RESULTS.md#native-fallback-on-6469-digit-children-of-70-digit-parents)
+raises completion from 10/18 to 17/18 by adding native SIQS
+after identical ECM work. A sized B4c pretest keeps 17/18
+and uses 4.855 s paid wall versus 8.694 s for fallback alone.
+The measured route is a benchmark prototype.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced

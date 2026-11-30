@@ -3149,6 +3149,59 @@ seconds. See `70-uniform-mixed-census-r1`, `-r2` and
 `70-uniform-mixed-factor-r1`. This census describes first
 decisions. The policy timing applies to those admissions.
 
+##### Native fallback on 64–69-digit children of 70-digit parents
+
+Use the same uniform census and select the first two previously
+untimed children per width from 64 through 69. The expanded
+policy preserves the ordinary root and immediate 49–63-digit
+decisions. At the newly admitted children, compare immediate
+four-worker numeric SIQS with bounded B4c using 48,000 work
+units at 64–65 digits and 118,000 at 66–69. The capped route
+uses a scalar B4c owner with six shallow Suyama starts at
+200/7,700 and up to 24 wide starts at 80K/13M, wheel 6,930,
+block 720 and cubic RNS. The current root-plus-smaller-child
+route uses its existing reference ECM schedule. It completes
+7/12 parents, immediate SIQS completes 10/12 and the sized
+policy completes 11/12. Aggregate paid wall is 3.900, 11.739
+and 5.079 seconds, respectively. The existing route leaves
+all five unresolved calls at the target. The candidate
+incompletions occur after native SIQS splits.
+
+A disjoint panel uses the next three admissions at each width.
+It adds a fallback-only control that keeps the existing ECM
+tiers and ledger and enables native SIQS after exhaustion.
+The existing and fallback-only arms pay identical target ECM
+work and find identical target factors on all 18 inputs.
+
+| Policy at the 64–69-digit child | Target ECM splits | Target native SIQS calls | Complete | Paid wall | Paid CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Existing route | 10/18 | 0 | 10/18 | 5.445 s | 8.691 s |
+| Existing ECM, then native SIQS | 10/18 | 8 | 17/18 | 8.694 s | 25.614 s |
+| Immediate native SIQS | 0/18 | 18 | 17/18 | 15.262 s | 51.930 s |
+| Sized B4c, then native SIQS | 16/18 | 2 | 17/18 | 4.855 s | 7.881 s |
+
+The fallback alone recovers seven completions. Sized ECM
+avoids six of its eight target SIQS calls, keeping all 17
+completions. On the 17 completed pairs, the sized policy
+saves a mean 0.179 s versus the fallback-only route (paired
+95% bootstrap interval 0.014–0.372 s), and 0.567 s versus
+immediate SIQS (0.397–0.722 s). The ten jointly completed
+pairs against the existing route show an uncertain wall
+difference. Paid totals include unfinished work. The one
+shared candidate miss leaves a 48-digit descendant after
+a split at the target.
+
+All 129 calls reconstruct, including 21 off-route controls.
+The second panel's 55-digit guard has one incomplete arm
+after native SIQS reaches a 46-digit residual with the same
+seed and recipe as the completing arms. The 64–69-digit
+policy is never reached on that guard. There are five
+RSS-limit stops in each panel, at 384 MiB. The controllers
+use 35.103/57.378 wall and 93.590/140.538 child CPU seconds.
+See `70-ranged-child-composed-r1` and `-r2`. Both panels test
+original parents conditional on first admission. The sized
+route is a benchmark prototype.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

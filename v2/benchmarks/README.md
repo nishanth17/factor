@@ -37,6 +37,10 @@ counts first ECM decisions on 640 draws and times all eleven eligible
 parents against matched native Suyama, mixed Hessian–Suyama, GMP-ECM
 and a shallow-only policy. The paid totals retain memory stops.
 
+The [64–69-digit child study](RESULTS.md#native-fallback-on-6469-digit-children-of-70-digit-parents)
+compares the existing handoff, a matched ECM fallback control, immediate
+native SIQS and a sized B4c pretest on disjoint census admissions.
+
 ## H3 correctness and recorder boundary
 
 H3's fixed-work oracle is `infrastructure/h3_correctness.py`. Under the shared
