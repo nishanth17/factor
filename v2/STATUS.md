@@ -210,6 +210,12 @@ A fixed suffix replay preserves all ten p20 splits at
 whole results with one later suffix hit. The uniform
 applicability probe finds only four
 eligible 80-digit roots among 192 draws.
+A [whole-call replay on all four uniform root admissions](benchmarks/RESULTS.md#complete-replay-of-the-four-uniform-root-admissions)
+finds three decisive descendant SIQS gaps. The existing
+ranged route closes the 59- and 64-digit gaps. The explicit
+extended-range mode admits odd 42- and 71-digit descendants
+and covers the remaining observed parent in the isolated
+route replay.
 A [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.

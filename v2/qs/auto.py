@@ -3,6 +3,7 @@
 from ..execution.allocation import (
     CHILD_61_PRETEST,
     EXPANDED_CHILD_PRETEST,
+    EXTENDED_RANGE_CHILD_PRETEST,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
     ROOT_WITH_SMALL_CHILD_PRETEST,
@@ -16,6 +17,9 @@ _EXPANDED_CHILD_RECIPES = _OFF_ANCHOR_RECIPES | {
     54: ("short", 4),
     79: ("larger", 10),
 }
+
+
+_EXTENDED_RANGE_CHILD_RECIPES = {42: ("short", 4), 71: ("larger", 4)}
 
 
 def native_input(n):
@@ -51,6 +55,10 @@ def _off_anchor_recipe(n, mode):
     if mode == ROOT_WITH_SMALL_CHILD_PRETEST:
         if not 49 <= digits <= 63:
             return None
+        mode = RANGED_CHILD_PRETEST
+    if mode == EXTENDED_RANGE_CHILD_PRETEST:
+        if digits in _EXTENDED_RANGE_CHILD_RECIPES:
+            return _EXTENDED_RANGE_CHILD_RECIPES[digits]
         mode = RANGED_CHILD_PRETEST
     if mode == RANGED_CHILD_PRETEST:
         # Keep the measured anchor recipes. The numeric image interpolates

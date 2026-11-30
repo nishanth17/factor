@@ -105,6 +105,12 @@ Use `mode="native-siqs-ranged-child-pretest"` to extend that scope to
 numeric image and its bit-length interpolation. Each admitted child gets
 the caller's ECM allowance and shares the original input's budget.
 
+Use `mode="native-siqs-extended-range-child-pretest"` to add odd 42- and
+71-digit descendants to the ranged-child policy. The 42-digit recipe
+uses the short image and the 71-digit recipe uses the larger image,
+each with four workers and bit-length interpolation. Set
+`pretest_work=0, pretest_seconds=0` for immediate handoff after admission.
+
 Use `mode="native-siqs-root-and-small-child-pretest"` to keep the ordinary
 native SIQS pretest on eligible roots and hand off supported 49–63-digit
 descendants immediately after child admission. The root keeps the caller's

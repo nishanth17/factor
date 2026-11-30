@@ -9,6 +9,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   paired and polynomial continuation, cooperative stops and checked resume.
 - Offer an explicit prepared CFFI binding to reduce cold ECM setup. The
   owner verifies the binding against the build manifest before loading it.
+- Add explicit native SIQS admission for odd 42- and 71-digit children
+  through the extended-range allocation mode.
 - Accept ordered Montgomery and translated cubic records in one explicit
   native ECM team, with checked setup outcomes and suffix resume.
 - Expose paired geometry, direct polynomial coefficient transport and

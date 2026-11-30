@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 from v2.execution.allocation import (
     CHILD_61_PRETEST,
     EXPANDED_CHILD_PRETEST,
+    EXTENDED_RANGE_CHILD_PRETEST,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
     ROOT_WITH_SMALL_CHILD_PRETEST,
@@ -371,6 +372,60 @@ class AllocationScopeTests(unittest.TestCase):
                     (selected.digits, selected.config.seed), (digits, 7)
                 )
                 check.assert_called_once_with(owner.manifest, selected.group)
+
+    def test_extended_range_adds_only_the_explicit_new_child_widths(self):
+        from v2.qs.auto import admit, off_anchor_siqs_child
+
+        policy = ECMAllocation(
+            mode=EXTENDED_RANGE_CHILD_PRETEST, pretest_work=0
+        )
+        for digits, group in ((42, "short"), (71, "larger")):
+            child = 10 ** (digits - 1) + 3
+            with (
+                self.subTest(digits=digits),
+                Budget(seconds=5, cpu_seconds=5) as budget,
+                patch("v2.qs.native_siqs.NativeSIQS.load") as load,
+                patch("v2.qs.native_siqs.recipes.validate_manifest") as check,
+            ):
+                self.assertFalse(
+                    off_anchor_siqs_child(
+                        child, 2 * child, RANGED_CHILD_PRETEST
+                    )
+                )
+                self.assertFalse(
+                    off_anchor_siqs_child(child, child, policy.mode)
+                )
+                self.assertTrue(
+                    off_anchor_siqs_child(child, 2 * child, policy.mode)
+                )
+                admitted, reason = admit(
+                    child,
+                    None,
+                    budget,
+                    seed=7,
+                    off_anchor_child=True,
+                    off_anchor_mode=policy.mode,
+                )
+                self.assertIsNone(reason)
+                owner, selected = admitted
+                self.assertIs(owner, load.return_value)
+                self.assertEqual(
+                    (selected.group, selected.config.threads), (group, 4)
+                )
+                check.assert_called_once_with(owner.manifest, group)
+
+        for digits, expected in (
+            (41, False),
+            (43, False),
+            (64, True),
+            (72, False),
+        ):
+            child = 10 ** (digits - 1) + 3
+            with self.subTest(digits=digits):
+                self.assertEqual(
+                    off_anchor_siqs_child(child, 2 * child, policy.mode),
+                    expected,
+                )
 
     def test_off_anchor_child_without_root_siqs_resumes_in_python(self):
         from v2.ecm.auto import AutomaticECMOwner

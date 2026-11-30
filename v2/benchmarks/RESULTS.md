@@ -2761,6 +2761,86 @@ latency across the uniform workload. The controller uses
 7.239 wall and 7.142 child CPU seconds. See
 `uniform-80-root-admission-r1`.
 
+#### Complete replay of the four uniform root admissions
+
+All four observed root admissions from the uniform draw run
+on the same committed image under five bounded Factor
+policies. The mixed and pure Hessian arms use the same
+low tier, and the mixed arm substitutes eight mapped Edwards
+starts at 80K/65M after the first twelve Hessian starts.
+GMP-ECM uses twenty 80K/13M starts and its automatic
+continuation. The automatic control keeps the installed
+whole portfolio. The four experimental root routes require
+actual native-SIQS admission and keep automatic descendants.
+
+| Root policy | Complete | Paid Factor wall | Paid Factor CPU |
+| --- | ---: | ---: | ---: |
+| Automatic | 1/4 | 7.270 s | 22.602 s |
+| Pure Hessian | 1/4 | 7.179 s | 22.318 s |
+| Mixed Hessian and Edwards | 1/4 | 13.915 s | 81.104 s |
+| GMP-ECM 7.0.7 | 1/4 | 7.495 s | 22.609 s |
+| Immediate native SIQS | 2/4 | 32.168 s | 259.497 s |
+
+The paid totals include incomplete outcomes. Three roots
+expose composite descendants at 59, 64 and 71 digits under
+the automatic policy. Pure Hessian and GMP-ECM recover the
+same 21-digit root factor at ranks 18 and 20. The mixed
+policy misses it and reaches native SIQS on the full root.
+The mixed policy reaches its Edwards suffix only on that
+miss. The four resource stops are RSS refusals after the
+default descendant path attempts Python SIQS. One
+immediate-SIQS call finishes a root whose ECM routes leave
+the 64-digit descendant. The first controller stops on an
+incorrect unpack of the admission receipt before any valid
+result. The corrected controller settles all 20 outcomes.
+Combined charge is 72.448 wall and 412.002 child CPU seconds.
+See `uniform-80-admitted-factor-r1/r2`.
+
+#### Native SIQS on the observed composite descendants
+
+Replaying the two parents that leave 59- and 64-digit
+composites uses the existing numeric image with immediate
+native SIQS admission at the child. All ten calls complete
+instead of one of ten at the original child settings. On the
+59-digit-child parent, automatic, Hessian and GMP-ECM finish
+in 0.564, 0.593 and 0.692 s. The mixed policy spends 7.379 s
+after missing root ECM and using the 80-digit native SIQS
+recipe first. On the 64-digit-child parent, the four ECM
+policies finish in 0.654–0.676 s. The immediate-root arm
+takes 7.777 s. Native descent can expose different valid
+intermediate factors under the same per-input budget.
+One controller rebuilt default configuration from resolved
+fields and lost automatic root admission. The corrected
+controller preserves that intent. Combined charge is
+29.003 wall and 201.177 child CPU seconds. See
+`uniform-80-ranged-child-replay-r1/r2`.
+
+On the third parent, the first ECM split leaves a 71-digit
+composite. Its nested 42-digit residual is also composite.
+Direct four-worker native SIQS replays split both at
+unchanged bit-length interpolation. At 71 digits, numeric
+and larger images take 1.869 and 1.709 s. At 42 digits, the
+short and numeric images take 0.0177 and 0.0168 s. These
+four measurements establish feasibility on the actual
+residuals. See `uniform-80-offrange-child-feasibility-r1`.
+
+An isolated routing extension adds 71 digits with the larger
+image and 42 digits with the short image, both at four
+workers. All five root policies now complete the third
+parent. Automatic, mixed, GMP-ECM and Hessian take 1.963,
+1.916, 1.949 and 1.910 s. The immediate-root path takes
+7.088 s. The automatic and mixed variants traverse both
+new child widths. GMP-ECM and Hessian traverse 71 and 50
+digits after obtaining a different intermediate split.
+Four fresh balanced children also complete, two at each new
+width, reaching the intended image. Every complete result
+reconstructs and all tracked native workers drain. The
+initial validator expected a fixed split order. A revised
+validator checks the published factors and actual widths,
+preserves the three executed calls and runs the six remaining
+calls. The two controllers use 19.851 wall and 99.894 child
+CPU seconds. See `uniform-80-offrange-child-factor-r1/r2`.
+
 ### Broad scalar family screen at 90 digits
 
 The `2ef5d5c2` image prices eight wide attempts per recipe at
