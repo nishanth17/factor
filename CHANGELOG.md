@@ -20,6 +20,9 @@ below record decisions in their dated scope; later entries may supersede routes.
   mode selects ten SIQS workers for the same handoff.
 - Offer reference-native ECM before the ten-worker handoff on 72–77-digit
   descendants of 80-digit inputs using the measured 140-curve schedule.
+- Add an opt-in composition of the 140-curve route and immediate short native
+  SIQS for proper odd descendants of 80-digit inputs from 120 bits through
+  44 decimal digits.
 - Offer a separate `--packed-atoms` build of the larger native SIQS recipe
   with packed factor lists and shared blocks for retained relation payloads.
 - Offer sized reference ECM before native SIQS on 64–69-digit children of

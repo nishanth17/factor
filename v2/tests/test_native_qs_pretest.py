@@ -13,6 +13,7 @@ from v2.execution.allocation import (
     LATE_CHILD_FALLBACK,
     LATE_CHILD_FALLBACK_10_WORKERS,
     LATE_CHILD_REFERENCE_ECM,
+    LATE_CHILD_REFERENCE_ECM_SHORT,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
     ROOT_WITH_SIZED_AND_EXTENDED_SHORT_CHILD_PRETEST,
@@ -783,6 +784,7 @@ class AllocationScopeTests(unittest.TestCase):
                 (child, LATE_CHILD_FALLBACK, ("larger", 4)),
                 (child, policy.mode, ("larger", 10)),
                 (child, LATE_CHILD_REFERENCE_ECM, ("larger", 10)),
+                (child, LATE_CHILD_REFERENCE_ECM_SHORT, ("larger", 10)),
                 (10**70 + 3, policy.mode, ("larger", 4)),
                 (10**47 + 3, policy.mode, ("short", 4)),
             ):
@@ -800,6 +802,69 @@ class AllocationScopeTests(unittest.TestCase):
                     self.assertEqual(
                         (selection.group, selection.config.threads), expected
                     )
+
+    def test_late_reference_short_scope_preserves_the_ordinary_prefix(self):
+        from v2.qs.auto import off_anchor_siqs_child
+
+        root = 10**79 + 9
+        child = 10**43 + 3
+        late = 10**75 + 7
+        mode = LATE_CHILD_REFERENCE_ECM_SHORT
+        policy = ECMAllocation(mode=mode, pretest_work=18)
+        config = PortfolioConfig(allocation=policy).for_input(root)
+        scope = NativeSIQSPretest(policy, original=root)
+
+        for candidate, expected in (
+            (2**119 - 1, False),
+            (2**119 + 1, True),
+            (child, True),
+            (10**44 - 1, True),
+            (10**44 + 1, False),
+            (child + 1, False),
+        ):
+            with self.subTest(candidate=candidate):
+                self.assertEqual(
+                    off_anchor_siqs_child(candidate, root, mode), expected
+                )
+        self.assertFalse(off_anchor_siqs_child(child, child, mode))
+        self.assertFalse(off_anchor_siqs_child(child, 10 * root, mode))
+        self.assertFalse(off_anchor_siqs_child(child, root // 10, mode))
+        self.assertFalse(
+            off_anchor_siqs_child(child, root, LATE_CHILD_REFERENCE_ECM)
+        )
+        inherited = 10**41 + 3
+        self.assertTrue(off_anchor_siqs_child(inherited, root // 10, mode))
+
+        with (
+            Budget(seconds=5) as budget,
+            patch("v2.qs.native_siqs.NativeSIQS.load") as load,
+            patch("v2.qs.native_siqs.recipes.validate_manifest"),
+        ):
+            ledger, reason = scope.for_stage(
+                "ecm", {"n": late}, config, budget
+            )
+            self.assertIs(ledger, budget)
+            self.assertIsNone(reason)
+            load.assert_not_called()
+
+            ledger, reason = scope.for_stage(
+                "ecm", {"n": child}, config, budget
+            )
+            self.assertEqual(reason, "native-siqs-ready")
+            self.assertEqual(
+                load.call_args.kwargs["build_directory"].name, "short"
+            )
+            self.assertEqual(load.call_args.args[1].threads, 4)
+            load.return_value.close.assert_called_once()
+            with self.assertRaisesRegex(HandoffRequiredError, "pretest_wall"):
+                ledger.consume(0)
+
+            load.side_effect = OSError("missing short image")
+            ledger, reason = scope.for_stage(
+                "ecm", {"n": child}, config, budget
+            )
+            self.assertIs(ledger, budget)
+            self.assertIn("native-unavailable", reason)
 
     def test_late_fallback_inherits_immediate_short_descendant_handoff(self):
         policy = ECMAllocation(mode=LATE_CHILD_FALLBACK, pretest_work=18)

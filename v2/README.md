@@ -147,6 +147,12 @@ in the [reference ECM build instructions](ecm/reference_native/README.md).
 Other inputs and schedules follow the ten-worker late handoff mode's usual
 policy. Resumed calls keep the standard Python SIQS resume path.
 
+Use `mode="native-siqs-72-77-child-reference-ecm-with-short-fallback"`
+for the same 140-start route with immediate four-worker short SIQS on
+proper odd descendants of 80-digit inputs from 120 bits through 44 decimal
+digits. The immediate handoff requires successful short-image admission.
+The late 72–77-digit handoff still uses the ten-worker larger image.
+
 Use `mode="native-siqs-72-77-child-reference-ecm-tail"` to try an extra
 16 Suyama starts at B1=40,000 and B2=3,000,000 after that same 140-start
 prefix exhausts. The eight-lane cubic tail uses wheel 4,620, block 480 and

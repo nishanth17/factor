@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from ..qs.auto import (
     admit,
+    late_reference_short_descendant,
     native_input,
     off_anchor_siqs_child,
     short_siqs_child,
@@ -11,6 +12,7 @@ from ..qs.auto import (
 from .allocation import (
     IMMEDIATE_SHORT_DESCENDANT_WIDTHS,
     LATE_CHILD_FALLBACK_MODES,
+    LATE_CHILD_REFERENCE_ECM_SHORT,
     LATE_FALLBACK_CHILD_WIDTHS,
     NATIVE_CHILD_PRETEST_MODES,
     OFF_ANCHOR_PRETEST_MODES,
@@ -100,6 +102,10 @@ class NativeSIQSPretest:
             or (
                 mode in SHORT_DESCENDANT_PRETEST_MODES
                 and selection.digits in IMMEDIATE_SHORT_DESCENDANT_WIDTHS
+            )
+            or (
+                mode == LATE_CHILD_REFERENCE_ECM_SHORT
+                and late_reference_short_descendant(n, self.original)
             )
         ):
             # A zero wall ceiling hands off before preparing an ECM plan.

@@ -4,14 +4,16 @@ from ..execution.allocation import (
     CHILD_61_PRETEST,
     EXPANDED_CHILD_PRETEST,
     EXTENDED_RANGE_CHILD_PRETEST_MODES,
+    EXTENDED_SHORT_CHILD_MODES,
     IMMEDIATE_SHORT_DESCENDANT_WIDTHS,
     LATE_CHILD_FALLBACK,
     LATE_CHILD_FALLBACK_MODES,
+    LATE_CHILD_REFERENCE_ECM,
+    LATE_CHILD_REFERENCE_ECM_SHORT,
     LATE_FALLBACK_CHILD_WIDTHS,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
     ROOT_AND_CHILD_PRETEST_MODES,
-    ROOT_WITH_SIZED_AND_EXTENDED_SHORT_CHILD_PRETEST,
     ROOT_WITH_SIZED_CHILD_PRETEST_MODES,
     SHORT_CHILD_PRETEST,
     SHORT_DESCENDANT_PRETEST_MODES,
@@ -46,6 +48,20 @@ def _siqs_61_input(n):
     return type(n) is int and n & 1 and 10**60 <= n < 10**61
 
 
+def _extended_short_siqs_input(n):
+    # The short image starts at 120 bits, partway through 36 digits.
+    return type(n) is int and n & 1 and 2**119 <= n < 10**44
+
+
+def late_reference_short_descendant(n, original):
+    """Scope the added short handoff to proper children of 80-digit inputs."""
+    return (
+        original is not None
+        and 10**79 <= abs(original) < 10**80
+        and _extended_short_siqs_input(n)
+    )
+
+
 def short_siqs_child(n, original, mode=SHORT_CHILD_PRETEST):
     """Recognize the experimental short-child scope before importing SIQS."""
     if mode == CHILD_61_PRETEST:
@@ -60,19 +76,14 @@ def short_siqs_child(n, original, mode=SHORT_CHILD_PRETEST):
 def _off_anchor_recipe(n, mode):
     if type(n) is not int or n <= 2 or not n & 1:
         return None
+    if mode in EXTENDED_SHORT_CHILD_MODES and _extended_short_siqs_input(n):
+        return "short", 4
     digits = len(str(n))
     if mode in ROOT_AND_CHILD_PRETEST_MODES:
         if (
             mode in SIZED_CHILD_SHORT_FALLBACK_MODES
             and digits in IMMEDIATE_SHORT_DESCENDANT_WIDTHS
         ):
-            return "short", 4
-        if (
-            mode == ROOT_WITH_SIZED_AND_EXTENDED_SHORT_CHILD_PRETEST
-            and n.bit_length() >= 120
-            and n < 10**44
-        ):
-            # Short SIQS starts at 120 bits, partway through 36 digits.
             return "short", 4
         maximum = 69 if mode in ROOT_WITH_SIZED_CHILD_PRETEST_MODES else 63
         if not 49 <= digits <= maximum:
@@ -118,6 +129,11 @@ def off_anchor_siqs_child(n, original, mode=OFF_ANCHOR_CHILD_PRETEST):
         and sized_root_child_work(n, original) is None
     ):
         return False
+    if (
+        mode == LATE_CHILD_REFERENCE_ECM_SHORT
+        and not late_reference_short_descendant(n, original)
+    ):
+        mode = LATE_CHILD_REFERENCE_ECM
     return n < abs(original) and _off_anchor_recipe(n, mode) is not None
 
 
