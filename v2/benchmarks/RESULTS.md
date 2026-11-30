@@ -3276,6 +3276,43 @@ The census and comparison use 33.256/18.771 wall and
 32.949/34.238 child CPU seconds, respectively. See
 `70-short-fresh-census-r1` and `70-sized-plus-short-fresh-r1`.
 
+Commit `56f10cb1` exposes the short composition as an
+explicit mode. On the committed replay, all 18 short
+arrivals use the same cofactor, recipe, seed, library and
+four workers as in confirmation. They all complete on
+replay, while one off-route control leaves a smaller
+residual after its ordinary SIQS handoff. The sized
+69-digit resume keeps its saved 91,745 work-unit remainder
+and again finds the factor on wide curve six. Lint, 328
+runner imports and the 2,181-test suite pass with 41 skips.
+See `qa-sized-short-child-56f10cb1-full-r1`.
+
+###### Lower ECM allowances at 64 digits
+
+The confirmation census exposes 43 first 64-digit cofactors.
+Take the first 15 for an exploratory comparison and reserve
+the remaining 28. All arms use the committed short composition
+and the same 64-digit Suyama schedule and SIQS seed. Compare
+the 48,000 work-unit cap with 16,000 and with immediate SIQS.
+
+| Allowance at 64 digits | ECM splits | Fully factored | Paid wall | Paid CPU |
+| --- | ---: | ---: | ---: | ---: |
+| 48,000 work units | 9/15 | 14/15 | 5.787 s | 13.148 s |
+| 16,000 work units | 5/15 | 15/15 | 6.024 s | 17.312 s |
+| Immediate native SIQS | 0/15 | 15/15 | 7.350 s | 23.931 s |
+
+The longer allowance finds two of its four additional
+factors on wide curve two and two on curve five. Its one
+memory stop occurs on a descendant after a target split,
+while both other policies complete that parent through
+native SIQS. The paired wall intervals on the 14 joint
+completions span zero for both comparisons. Keep the
+packaged allowance while the lower-cap trade-off remains
+uncertain. All 54 calls reconstruct, including three
+guard inputs per policy. Controller cost is 33.449 wall
+and 68.154 child CPU seconds. See
+`70-child64-allowance-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

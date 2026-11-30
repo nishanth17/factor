@@ -413,7 +413,11 @@ and resumes the interrupted wide tier to the same factor.
 The [short SIQS composition](benchmarks/RESULTS.md#short-siqs-after-sized-child-routing)
 completes all ten first admissions on the initial census and
 17/18 on the independent census, versus 4/10 and 12/18 under
-the sized route. It is available as an explicit mode.
+the sized route. Committed replay and resume checks validate the
+explicit mode. The full suite passes with 2,181 tests and 41 skips.
+A [lower-cap comparison](benchmarks/RESULTS.md#lower-ecm-allowances-at-64-digits)
+finds four additional ECM splits under the current 64-digit
+allowance, with uncertain paired whole-call wall direction.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced
