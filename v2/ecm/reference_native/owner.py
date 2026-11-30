@@ -23,6 +23,7 @@ PAIRED_WHEELS = (210, 630, 2310)
 WIDE_MAX_B1 = 2_000_000
 WIDE_MAX_B2 = 1_000_000_000
 WIDE_MAX_BITS = 512
+SHORT_32K_CODEC = "rns-late-short-32k"
 WIDE_CODECS = {
     "gmp": 0,
     "c": 1,
@@ -36,6 +37,8 @@ WIDE_CODECS = {
     "rns-montgomery-crt": 9,
     "rns-short-montgomery-crt": 10,
     "rns-late-short-montgomery-crt": 11,
+    # The separate image adds periods to the same native codec number.
+    SHORT_32K_CODEC: 11,
 }
 WIDE_OPTION_MAXIMUM = {
     "evaluation": 1,
@@ -138,6 +141,7 @@ def _build(
     padded_point_radix=False,
     padded_zero_word=False,
     canonical_four_limb=False,
+    short_32k_products=False,
 ):
     """Fail explicitly before work if the checked build cannot be used."""
     options = dict(
@@ -146,6 +150,7 @@ def _build(
         f2_curves=f2_curves,
         padded_zero_word=padded_zero_word,
         canonical_four_limb=canonical_four_limb,
+        short_32k_products=short_32k_products,
     )
     directory = build_directory(
         **options, padded_point_radix=padded_point_radix
@@ -166,6 +171,7 @@ def _build(
             and manifest.get("padded_zero_word", False) is padded_zero_word
             and manifest.get("canonical_four_limb", False)
             is canonical_four_limb
+            and manifest.get("short_32k_products", False) is short_32k_products
             and manifest["sources"] == source_hashes(**options)
             and sha(gmp) == manifest["gmp_sha256"]
             and sha(library_path) == manifest["library_sha256"]
@@ -373,6 +379,13 @@ class NativeECM:
             "giant_reuse"
         ):
             raise ValueError("giant reuse requires linear continuation")
+        short_32k_products = polynomial_codec == SHORT_32K_CODEC
+        if short_32k_products and (
+            stage_one != "prac-arm64" or f2_family is not None
+        ):
+            raise ValueError(
+                "32K short products require ordinary ARM64 Suyama ECM"
+            )
         codec = WIDE_CODECS[polynomial_codec]
         wheel = block = 0
         if polynomial is not None:
@@ -422,6 +435,7 @@ class NativeECM:
             padded_point_radix=stage_one in PADDED_PRAC_PROGRAMS,
             padded_zero_word=stage_one == PADDED_ZERO_WORD_PROGRAM,
             canonical_four_limb=stage_one == CANONICAL_PRAC_PROGRAM,
+            short_32k_products=short_32k_products,
         )
         self.plan = self.batch = self.ffi.NULL
         self.attach_poll = self.read_wide_work = None

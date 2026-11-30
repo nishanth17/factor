@@ -189,6 +189,13 @@ prefix. It uses the same ordered prefix, 32K cubic tail and SIQS handoff.
 Build the separate paired image with `--prac-arm64 --canonical-four-limb`.
 [Build and resume details](ecm/reference_native/README.md#canonical-four-limb-paired-prefix)
 
+Use `mode="native-siqs-72-77-child-reference-ecm-short-32k"` to select
+the canonical prefix and the five additional short transforms in the
+ordinary 32K cubic tail. Build the polynomial image with
+`--prac-arm64 --polynomial --short-32k-products`. Its direct codec
+name is `rns-late-short-32k`.
+[Build and resume details](ecm/reference_native/README.md#additional-short-transforms-at-32k)
+
 Use `mode="native-siqs-root-and-small-child-pretest"` to keep the ordinary
 native SIQS pretest on eligible roots and hand off supported 49–63-digit
 descendants immediately after child admission. The root keeps the caller's

@@ -330,6 +330,11 @@ nine short transform shapes for 30–32-byte moduli with Dickson degree
 three and `polynomial=(4620, 480)`. Other inputs use this codec's
 ordinary fixed-limb CRT selection. Pass the same codec in an explicit
 executor's `polynomial_tiers` and retain its name when resuming.
+Select `polynomial_codec="rns-late-short-32k"` with
+`stage_one="prac-arm64"` to use the five additional product periods
+measured at 32K. Build this image with
+`--prac-arm64 --polynomial --short-32k-products`. The image
+and codec are bound to its saved searches.
 The default `"gmp"` uses GMP's byte codec. The selected codec is bound
 to a saved search.
 
@@ -494,3 +499,13 @@ Build the ordinary ARM64 polynomial image for the unchanged cubic tail
 and the zero-word padded paired image for 253–256-bit cofactors.
 The numerical schedule and downstream SIQS recipes match the 32K
 policy. Resume with this allocation's own portfolio checkpoint.
+
+### Additional short transforms at 32K
+
+Select `ECMAllocation(mode="native-siqs-72-77-child-reference-ecm-short-32k", pretest_work=0, pretest_seconds=0)`
+with the canonical paired and zero-word padded paired builds. Install
+the `--prac-arm64 --polynomial --short-32k-products` image for the
+ordinary-width cubic tail. It keeps the same 16 ordered starts at
+32K/3M, wheel 4,620 and block 480. The portfolio checkpoint records
+this allocation and the new tail image.
+[Measured scope](../../benchmarks/RESULTS.md#five-more-short-transforms-at-32k3m)

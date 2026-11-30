@@ -5,7 +5,7 @@ from dataclasses import replace
 from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM,
     LATE_CHILD_REFERENCE_ECM_32K_MODES,
-    LATE_CHILD_REFERENCE_ECM_CANONICAL,
+    LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES,
     LATE_CHILD_REFERENCE_ECM_PADDED,
 )
 
@@ -44,7 +44,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
             paired_tiers=((10_000, 554_000, 630),),
         )
         reason = mode
-    elif mode == LATE_CHILD_REFERENCE_ECM_CANONICAL:
+    elif mode in LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES:
         engine = ReferenceECMExecutor(
             seed=seed, workers=8, stage_one=CANONICAL_PRAC_PROGRAM
         )

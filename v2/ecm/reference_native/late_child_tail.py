@@ -3,19 +3,27 @@
 from random import Random
 
 from ...execution.allocation import (
-    LATE_CHILD_REFERENCE_ECM_32K_MODES,
     LATE_CHILD_REFERENCE_ECM_CANONICAL,
+    LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES,
+    LATE_CHILD_REFERENCE_ECM_SHORT_32K,
+    LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     LATE_CHILD_REFERENCE_ECM_TAIL,
 )
 from ...execution.budget import BudgetExhaustedError
 from ...execution.worker_contract import digest
 from ..workers import WorkerRun
 from . import late_child
-from .owner import CANONICAL_PRAC_PROGRAM, NativeECM
+from .owner import CANONICAL_PRAC_PROGRAM, SHORT_32K_CODEC, NativeECM
 
 VERSION = "reference-native-late-child-tail-v1"
 SUYAMA_32K_VERSION = "reference-native-late-child-suyama-32k-v1"
 CANONICAL_VERSION = "reference-native-late-child-canonical-v1"
+SHORT_32K_VERSION = "reference-native-late-child-short-32k-v1"
+VERSIONS_32K = {
+    LATE_CHILD_REFERENCE_ECM_SUYAMA_32K: SUYAMA_32K_VERSION,
+    LATE_CHILD_REFERENCE_ECM_CANONICAL: CANONICAL_VERSION,
+    LATE_CHILD_REFERENCE_ECM_SHORT_32K: SHORT_32K_VERSION,
+}
 STREAM = "middle-child-additional-suyama-v1"
 BOUNDS = (40_000, 3_000_000)
 SUYAMA_32K_BOUNDS = (32_000, 3_000_000)
@@ -35,28 +43,20 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
     requested = (
         config.allocation.mode if config.allocation is not None else None
     )
-    if requested in LATE_CHILD_REFERENCE_ECM_32K_MODES:
+    if requested in VERSIONS_32K:
         if n.bit_length() > 252:
             raise ValueError(
                 "the 32K Suyama tail requires an ordinary-width child"
             )
         mode, bounds = requested, SUYAMA_32K_BOUNDS
-        version = (
-            CANONICAL_VERSION
-            if mode == LATE_CHILD_REFERENCE_ECM_CANONICAL
-            else SUYAMA_32K_VERSION
-        )
+        version = VERSIONS_32K[mode]
     else:
         mode, version, bounds = LATE_CHILD_REFERENCE_ECM_TAIL, VERSION, BOUNDS
 
     saved_version = (
         checkpoint.get("version") if isinstance(checkpoint, dict) else None
     )
-    tail_resume = saved_version in (
-        VERSION,
-        SUYAMA_32K_VERSION,
-        CANONICAL_VERSION,
-    )
+    tail_resume = saved_version in (VERSION, *VERSIONS_32K.values())
     if tail_resume and saved_version != version:
         raise ValueError("invalid late-child ECM tail checkpoint version")
     search = None
@@ -78,6 +78,11 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
     # Padding restores headroom for four-word point moduli near the radix.
     stage_one = "prac-arm64-padded" if n.bit_length() > 252 else "prac-arm64"
     sigmas = tail_sigmas(n, seed, lineage)
+    codec = (
+        SHORT_32K_CODEC
+        if mode == LATE_CHILD_REFERENCE_ECM_SHORT_32K
+        else CODEC
+    )
     identity = digest(
         [
             version,
@@ -86,7 +91,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
             lineage,
             bounds,
             GEOMETRY,
-            CODEC,
+            codec,
             stage_one,
             WORKERS,
             sigmas,
@@ -122,7 +127,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
             reason=mode,
             stage_one=(
                 CANONICAL_PRAC_PROGRAM
-                if version == CANONICAL_VERSION
+                if mode in LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES
                 else "prac-arm64"
             ),
             mathematical_stream="manifest",
@@ -145,7 +150,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         b2=bounds[1],
         quota=CURVES,
         stage_one=stage_one,
-        polynomial=[*GEOMETRY, CODEC],
+        polynomial=[*GEOMETRY, codec],
         mathematical_stream=STREAM,
     )
     factor = None
@@ -156,7 +161,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
             workers=WORKERS,
             stage_one=stage_one,
             polynomial=GEOMETRY,
-            polynomial_codec=CODEC,
+            polynomial_codec=codec,
             polynomial_extension="dickson-3",
         ) as owner:
             result = owner.run(n, sigmas, budget, checkpoint=search)

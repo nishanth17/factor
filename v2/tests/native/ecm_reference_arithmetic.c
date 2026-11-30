@@ -885,6 +885,79 @@ static void test_late_short_rns_window(void)
     }
 }
 
+#ifdef REF_SHORT_32K_PRODUCTS
+static void test_short_32k_products(void)
+{
+    static const struct {
+        size_t a, b, start, stop, period;
+    } shapes[] = {
+        {164, 480, 0, 643, 768},
+        {163, 481, 0, 480, 768},
+        {225, 225, 0, 225, 512},
+        {65, 128, 64, 128, 128},
+        {33, 64, 32, 64, 64},
+    };
+    const f3_options options = {.decode_window = 1, .middle_cutoff = 32};
+    for (size_t width = 30; width <= 32; ++width) {
+        unsigned char n[32], one[32] = {0};
+        memset(n, 255, width);
+        if (width == 32) n[0] = 15;
+        one[width - 1] = 1;
+        f3_context *context = f3_create(n, width, &options, NULL, NULL);
+        assert(context);
+        assert(f3_execution(context, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE) == F3_OK);
+        assert(f3_begin_extended(context, one, one, one, 32000, 3000000,
+                                 4620, 480, 3) == F3_OK);
+
+        f3_poly a = {0}, b = {0}, output = {0};
+        mpz_t expected;
+        mpz_init(expected);
+
+        for (size_t i = 0; i < sizeof(shapes) / sizeof(*shapes); ++i) {
+            size_t a_length = shapes[i].a, b_length = shapes[i].b;
+            size_t start = shapes[i].start, stop = shapes[i].stop;
+            size_t full = a_length + b_length - 1;
+            assert(f3_resize(context, &a, a_length) == F3_OK);
+            assert(f3_resize(context, &b, b_length) == F3_OK);
+            for (size_t j = 0; j < a_length; ++j) {
+                mpz_sub_ui(a.v[j], context->n, 1 + 17 * j);
+            }
+            for (size_t j = 0; j < b_length; ++j) {
+                mpz_sub_ui(b.v[j], context->n, 3 + 97 * j);
+            }
+
+            assert(f3_rns_period(context, &b, &a, start, stop, full) == shapes[i].period);
+            assert(f3_rns_period(context, &a, &b, start, stop - 1, full) == 0);
+            uint64_t products = f3_counter(context, C_RNS_PRODUCTS);
+            assert(f3_packed(context, &output, &a, &b, start, stop) == F3_OK);
+            assert(f3_counter(context, C_RNS_PRODUCTS) == products + 1);
+            assert(output.length == stop - start);
+
+            /* Compare each coefficient with its full integer dot product. */
+            for (size_t k = start; k < stop; ++k) {
+                size_t first = k < b_length ? 0 : k - b_length + 1;
+                size_t last = k < a_length ? k + 1 : a_length;
+                mpz_set_ui(expected, 0);
+                for (size_t j = first; j < last; ++j) {
+                    mpz_addmul(expected, a.v[j], b.v[k - j]);
+                }
+                mpz_mod(expected, expected, context->n);
+                assert(mpz_cmp(output.v[k - start], expected) == 0);
+            }
+        }
+
+        assert(f3_begin_extended(context, one, one, one, 32000, 3000000,
+                                 4620, 480, 1) == F3_OK);
+        assert(f3_rns_period(context, &a, &b, 32, 64, 96) == 0);
+        mpz_clear(expected);
+        f3_clear(&a);
+        f3_clear(&b);
+        f3_clear(&output);
+        f3_destroy(context);
+    }
+}
+#endif
+
 static void test_shared_rns_tables(void)
 {
     if (!(f3_simd_capabilities() & 4)) return;
@@ -1579,6 +1652,9 @@ int main(void)
     test_rns_polynomial_window(F3_RNS_RADIX4_MODE);
     test_rns_polynomial_window(F3_RNS_MONTGOMERY_CRT_MODE);
     test_late_short_rns_window();
+#ifdef REF_SHORT_32K_PRODUCTS
+    test_short_32k_products();
+#endif
     test_shared_rns_tables();
     test_rebound_wheel_geometry();
     test_dickson_continuation();

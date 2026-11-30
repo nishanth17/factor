@@ -3,6 +3,12 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c short transforms at 32K (30 November 2026)
+
+- Add a selectable polynomial image with five additional exact transform
+  periods for the 32K cubic continuation. The direct codec and late-child
+  portfolio mode each bind the new image to their checkpoints.
+
 ## B4c explicit reference-native ECM (25 November 2026)
 
 - Add a separate C/GMP ECM owner with exact scalar and pthread batches,

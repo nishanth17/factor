@@ -7,12 +7,14 @@ from v2.ecm.reference_native import late_child_tail
 from v2.ecm.reference_native.build import build_directory
 from v2.ecm.reference_native.owner import (
     CANONICAL_PRAC_PROGRAM,
+    SHORT_32K_CODEC,
     NativeECM,
     SearchResult,
 )
 from v2.ecm.workers import WorkerRun
 from v2.execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_CANONICAL,
+    LATE_CHILD_REFERENCE_ECM_SHORT_32K,
     LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     LATE_CHILD_REFERENCE_ECM_TAIL,
     ECMAllocation,
@@ -195,6 +197,14 @@ class ReducedLateECMTailTests(unittest.TestCase):
         )
     )
 
+    short_32k_config = PortfolioConfig(
+        allocation=ECMAllocation(
+            mode=LATE_CHILD_REFERENCE_ECM_SHORT_32K,
+            pretest_work=0,
+            pretest_seconds=0,
+        )
+    )
+
     def test_incompatible_tail_versions_are_rejected_before_prefix_or_open(
         self,
     ):
@@ -203,6 +213,8 @@ class ReducedLateECMTailTests(unittest.TestCase):
             (CONFIG, late_child_tail.SUYAMA_32K_VERSION),
             (self.config, late_child_tail.CANONICAL_VERSION),
             (self.canonical_config, late_child_tail.SUYAMA_32K_VERSION),
+            (self.canonical_config, late_child_tail.SHORT_32K_VERSION),
+            (self.short_32k_config, late_child_tail.CANONICAL_VERSION),
         ):
             with (
                 self.subTest(version=version),
@@ -256,7 +268,29 @@ class ReducedLateECMTailTests(unittest.TestCase):
             CANONICAL_PRAC_PROGRAM,
         )
 
-    def _check_tail_resume(self, config, version, prefix_program):
+    @unittest.skipUnless(
+        all(
+            (
+                build_directory(arm64_prac=True, **options) / "manifest.json"
+            ).is_file()
+            for options in (
+                {"canonical_four_limb": True},
+                {"polynomial": True, "short_32k_products": True},
+            )
+        ),
+        "canonical paired and short 32K polynomial ECM images",
+    )
+    def test_short_32k_portfolio_resumes_with_its_own_codec(self):
+        self._check_tail_resume(
+            self.short_32k_config,
+            late_child_tail.SHORT_32K_VERSION,
+            CANONICAL_PRAC_PROGRAM,
+            codec=SHORT_32K_CODEC,
+        )
+
+    def _check_tail_resume(
+        self, config, version, prefix_program, *, codec=late_child_tail.CODEC
+    ):
         root = int(
             "5250229737616921562761489941477947763634"
             "8913956590394148572145098006639840989203"
@@ -298,6 +332,11 @@ class ReducedLateECMTailTests(unittest.TestCase):
         identity = saved["payload"]["search"]["payload"]["identity"]
         self.assertEqual((identity["b1"], identity["b2"]), (32_000, 3_000_000))
         self.assertEqual(identity["curves"], 16)
+        self.assertEqual(identity["polynomial_codec"], codec)
+        self.assertEqual(
+            identity["build"],
+            stopped_job["extension"]["build"]["library_sha256"],
+        )
 
         with (
             Budget(seconds=8, cpu_seconds=8) as budget,
@@ -320,6 +359,7 @@ class ReducedLateECMTailTests(unittest.TestCase):
         self.assertTrue(
             all(tier["progress"] == "saved" for tier in job["tier_decisions"])
         )
+        self.assertEqual(job["extension"]["polynomial"], [4620, 480, codec])
         self.assertEqual(job["extension"]["factor_stage"], 2)
         self.assertEqual(job["extension"]["completed"], 16)
 

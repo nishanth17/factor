@@ -55,6 +55,13 @@ product. The selected high windows keep cyclic wrap below their first
 coefficient. The 129-by-129 monic product restores its leading terms
 after the shorter transform. [Matched benchmark results](../../benchmarks/RESULTS.md#short-exact-transforms-at-40k3m)
 
+The separate `--short-32k-products` reference image adds five
+periods in that geometry. Two longer products fit period 768 and
+the 225-by-225 low window fits period 512. The two smaller
+middle windows admit periods 64 and 128 because their wrapped
+terms land below the requested output.
+[32K comparison](../../benchmarks/RESULTS.md#five-more-short-transforms-at-32k3m)
+
 Factor applies FFTW-style fixed-size codelets with exact modular
 arithmetic. The binary Cooley–Tukey passes leave frequencies in
 bit-reversed order through pointwise multiplication. The mixed lengths

@@ -49,6 +49,7 @@ HEADERS = (
     "transport.h",
 )
 F3_SOURCE = SOURCE.parent / "polynomial_native"
+SHORT_32K_SOURCE = "rns_short_32k.c"
 F3_NAMES = (
     "api.c",
     "arithmetic.c",
@@ -100,8 +101,22 @@ def build_directory(
     padded_point_radix=False,
     padded_zero_word=False,
     canonical_four_limb=False,
+    short_32k_products=False,
 ):
     directory = BUILD
+    if short_32k_products:
+        if (
+            not polynomial
+            or not arm64_prac
+            or f2_curves
+            or padded_point_radix
+            or padded_zero_word
+            or canonical_four_limb
+        ):
+            raise ValueError(
+                "32K short products require ordinary ARM64 polynomial ECM"
+            )
+        return directory / "prac-arm64" / "polynomial-short-32k"
     if padded_zero_word and not padded_point_radix:
         raise ValueError(
             "zero-word arithmetic requires the padded point radix"
@@ -139,6 +154,7 @@ def source_hashes(
     f2_curves=False,
     padded_zero_word=False,
     canonical_four_limb=False,
+    short_32k_products=False,
 ):
     hashes = {name: sha(SOURCE / name) for name in (*C_SOURCES, *HEADERS)}
     if polynomial:
@@ -146,6 +162,10 @@ def source_hashes(
         hashes.update(
             (f"polynomial_native/{name}", sha(F3_SOURCE / name))
             for name in F3_NAMES
+        )
+    if short_32k_products:
+        hashes[f"polynomial_native/{SHORT_32K_SOURCE}"] = sha(
+            F3_SOURCE / SHORT_32K_SOURCE
         )
     if arm64_prac:
         for name in (ARM64_PRAC_SOURCE, ARM64_PRAC_FIRST_ROW_SOURCE):
@@ -181,6 +201,7 @@ def main():
     parser.add_argument("--padded-point-radix", action="store_true")
     parser.add_argument("--padded-zero-word", action="store_true")
     parser.add_argument("--canonical-four-limb", action="store_true")
+    parser.add_argument("--short-32k-products", action="store_true")
     args = parser.parse_args()
     if args.padded_zero_word and not args.padded_point_radix:
         parser.error("--padded-zero-word requires --padded-point-radix")
@@ -203,6 +224,7 @@ def main():
         f2_curves=args.f2_curves,
         padded_zero_word=args.padded_zero_word,
         canonical_four_limb=args.canonical_four_limb,
+        short_32k_products=args.short_32k_products,
     )
     try:
         build = build_directory(
@@ -255,8 +277,14 @@ def main():
             ["-DREF_WITH_POLYNOMIAL", f'-DF3_BUILD_ID="{identifier}"']
         )
         compiled.append(SOURCE / "wide.c")
+        rns_unit = "rns.c"
+        if args.short_32k_products:
+            flags.append("-DREF_SHORT_32K_PRODUCTS")
+            rns_unit = SHORT_32K_SOURCE
         compiled.extend(
-            F3_SOURCE / name for name in F3_NAMES if name.endswith(".c")
+            F3_SOURCE / (rns_unit if name == "rns.c" else name)
+            for name in F3_NAMES
+            if name.endswith(".c")
         )
 
     # Link the extra first row after the existing native code so that it
@@ -310,6 +338,8 @@ def main():
             manifest["padded_zero_word"] = True
         if args.canonical_four_limb:
             manifest["canonical_four_limb"] = True
+        if args.short_32k_products:
+            manifest["short_32k_products"] = True
         if args.prepared_abi:
             from cffi import FFI
 
