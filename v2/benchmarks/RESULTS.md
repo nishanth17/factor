@@ -3421,6 +3421,80 @@ child CPU seconds. All 224 thermal reads report no warning.
 See `70-child64-short-rns-products-r1` and
 `70-child64-short-rns-replay-r1`.
 
+A complete-call panel replays twelve untouched 64-digit and
+twelve untouched 65-digit admissions from two existing uniform
+draws, with two guards each at 63, 66 and 69 digits. The two
+images are loaded before measurement. Each call starts in a
+fresh interpreter. All 60 calls reconstruct and preserve the
+first target's divisor, settled curve count, outer work and
+SIQS handoff. F3 charges differ on 15 of the 24 sized targets.
+The six guards complete under both builds and preserve F3 work.
+
+The selector saves 0.800 ms mean target CPU per sized call
+(paired 95% interval 0.316–1.304 ms). Target wall saves
+0.544 ms (−0.321 to 1.248). The 21 joint completions show
+−3.155 ms mean whole-call wall saving (−10.381 to 2.578).
+Totals are 8.562/8.628 paid wall seconds and 21/22 of 24
+completions, control/selector. One 65-digit admission takes
+different downstream splits from the same 56-digit SIQS
+configuration and leaves a 43-digit residual in the control.
+Two matched pairs reach the same later RSS stop. The whole-call
+advantage is unresolved and the selector stays experimental.
+The controller uses 42.601 wall and 71.622 child CPU seconds,
+with 120 clear thermal reads. See
+`70-child64-short-rns-factor-r1`.
+
+###### Existing short engines on unresolved 70-digit descendants
+
+Eight unique composites of 34–44 digits were left in
+validated earlier parent results. Each divides its original.
+The checked short SIQS image finishes all six at or above
+its 120-bit admission floor. Paid wall totals are 0.247 s
+with one worker and 0.122 s with four. Four workers take
+17–25 ms per residual with 0.277 s aggregate CPU, versus
+0.248 CPU s for one worker. All searches use the existing
+interpolated parameters and identical seeds by residual.
+
+Paired B4c at 10K/554K with up to 24 starts finishes seven
+of eight, including the 110- and 116-bit residuals below
+the SIQS admission floor. Those two take 38 and 14 ms.
+The 44-digit B4c miss exhausts all 24 starts in 119 ms.
+Both engines validate every factor pair and retain the
+miss. This prices standalone residuals selected from prior
+incomplete calls. The controller uses 6.249 wall and 6.215
+child CPU seconds, with 40 clear thermal reads. See
+`70-small-residual-feasibility-r1`.
+
+A paired replay uses the eight original 70-digit parents
+with the new scope enabled only in the experimental arm.
+It admits odd 120-bit to 44-digit descendants to the
+four-worker short SIQS image, with the existing 41-digit
+route already covered. Below the SIQS floor it tries
+24 paired B4c starts at 10K/554K for 110–119-bit children
+through the normal portfolio curve stream.
+
+| Policy | Complete | Paid wall | Paid CPU |
+| --- | ---: | ---: | ---: |
+| Current sized and short route | 4/8 | 2.868 s | 4.701 s |
+| Additional short descendants | 7/8 | 2.013 s | 3.215 s |
+
+The new SIQS route finishes the retained 37-, 38-, 39-
+and 44-digit residuals, with three additional complete
+parents. On the 39-digit recovery the control takes a
+different upstream split and leaves a 36-digit residual.
+The two other recovered parents stop on RSS in the
+control. The 34-digit cofactor exhausts the bounded
+portfolio ECM stream and the same parent hits the
+384 MiB limit in both arms. The 35-digit cofactor does
+not recur. The lower-width ECM change therefore has
+standalone feasibility and no integrated gain in this
+replay. All twenty calls reconstruct, including two
+unchanged preprocessing guards. This is a mechanism
+trial on selected parents, with independent confirmation
+still open. Controller cost is 11.063 wall and 13.796
+child CPU seconds, with 40 clear thermal reads. See
+`70-small-residual-parent-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

@@ -429,7 +429,14 @@ The same profile scope identifies three GMP-packed product
 shapes that account for about half of recorded large-packing CPU.
 An isolated short-transform selector passes coefficient checks
 and saves 1.4–1.9% CPU on the same capped wide searches.
-Complete Factor timing for the selector remains open.
+Whole-call comparisons at 64 and 65 digits confirm matched ECM
+work and a mean 0.8 ms target CPU saving, with uncertain total
+wall effect. The selector remains experimental.
+The [small residual handoff feasibility](benchmarks/RESULTS.md#existing-short-engines-on-unresolved-70-digit-descendants)
+replays eight 70-digit parents selected from incomplete
+outcomes. Immediate short SIQS completes three additional
+parents. The bounded ECM recipe below the SIQS floor
+has standalone hits and no integrated gain in the replay.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced
