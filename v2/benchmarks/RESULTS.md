@@ -6665,6 +6665,23 @@ See `cubic-32k-current-profile-r1`, `cubic-fused-canonical-r1`,
 `cubic-32k-short-{products,select,factor,profile}-r1` and
 `cubic-32k-packaged-factor-r1/r2` receipts.
 
+###### Giant-root batch sizes at the packaged 32K geometry
+
+Two isolated images reduce the simultaneous affine giant-root
+progressions from 48 per block to 16/16 and 16/8. The first
+and second blocks still publish the same 480 and 163 giant
+indices. Each layout agrees with all 1,929 independently
+computed affine coordinates across three modulus widths.
+Native arithmetic passes under UBSan and both stage-two
+guards retain their exact divisor and rank.
+
+The 16/16 and 16/8 layouts save 6.3% and 5.3% CPU on one
+243-bit miss, with 4.4% and 4.0% higher wall time. CPU is
+within repeated-control spread or higher on the other two
+misses. One stage-two guard is slower with both candidates.
+The current 48-lane geometry retains its evidence lead.
+See `cubic-32k-giant-lanes-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
