@@ -5638,6 +5638,105 @@ uses the earlier checked image. The controller uses
 64.149 wall and 488.653 child CPU seconds, with 48
 clear thermal queries. See `late-padded-canonical-factor-r1`.
 
+###### Near-radix depth and a full GMP-ECM comparison
+
+The canonical padded image is also built with the
+cubic continuation. A depth screen covers all 16
+253–256-bit misses in the previous 101-survivor cohort
+and six from two disjoint draws. All 22 exhaust the
+16 Suyama starts. Eight and ten Hessian starts both
+find the previously observed rank-two split. On
+misses their median CPU costs are 207 and 245 ms,
+compared with 332 ms for the Suyama tail. All arms use
+eight lanes at 40K/3M. The ten-Hessian and sixteen-Suyama
+replays preserve the recorded exact outcomes and
+polynomial work. The eight-start Hessian arm advances
+to complete measurement.
+
+The complete replay includes all 11 near-radix
+final-tier admissions from the two disjoint earlier
+80-digit draws. The fourth arm uses GMP-ECM 7.0.7
+through all three reached tiers with the same ordered
+sigmas, nominal bounds and eight workers. GMP-ECM
+selects its own continuation. All shared target SIQS
+calls use the same seed, image, recipe and ten workers.
+
+| Target ECM policy | Target splits | Whole Factor wall | Fresh-process wall | Target ECM wall / CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary B4c, 140 | 5/11 | 26.288 s | 28.605 s | 1.546 / 7.629 s |
+| Canonical B4c, 140 | 5/11 | 25.726 s | 28.027 s | 1.041 / 4.547 s |
+| Canonical B4c, 140 then eight Hessian | 5/11 | 26.116 s | 28.449 s | 1.334 / 5.925 s |
+| GMP-ECM, 140 | 5/11 | 26.760 s | 29.103 s | 1.771 / 8.221 s |
+
+The prefix arms find the same five divisors at the same
+ranks. Canonical B4c has lower whole wall on all 11
+parents against ordinary B4c and GMP-ECM. Its mean
+paired saving against GMP-ECM is 94 ms with a
+descriptive bootstrap interval of 75–114 ms. The
+Hessian tail adds 293 ms target ECM wall across all
+six admissions in this panel and gives no new split.
+On a separate replay of the earlier rank-two Hessian
+hit, it reduces whole wall from 3.955 to 0.410 s by
+avoiding target SIQS. That case is excluded from the
+11-input totals and interval. All 48 calls fully
+factor. These results advance the 140-curve candidate
+for near-radix confirmation. The additional Hessian
+wave remains an experiment.
+
+The price and full controllers use 6.425 and 128.279
+wall seconds, 19.873 and 970.703 child CPU seconds,
+and peak RSS 105,447,424 and 242,958,336 bytes.
+Thermal queries returned unavailable readings.
+See `late-radix-depth-frontier-pilot-r1` and
+`late-radix-depth-frontier-factor-r1`.
+
+###### Omitting zero limbs in the padded canonical product
+
+A second isolated ARM64 kernel keeps the five-word
+Montgomery radix. It skips the zero fifth operand
+and modulus words, cancels the fifth digit and
+conditionally subtracts the modulus before storing
+four result words and zero padding. Five accumulator
+words and one transient carry bit cover the row bound.
+The independent GMP oracle checks 4,608 tuples with
+products, squares and aliased outputs. Two extra checks
+construct unreduced quotients of exactly `N` and
+`N + 1 = 2^256` to cover equality and the fifth-word
+carry. The native C arithmetic test and both oracles
+pass under UBSan.
+
+On the same six near-radix misses, the complete paired
+ECM tier takes 3.035 CPU seconds versus 3.157 for the
+previous canonical kernel. Wall is 0.647 versus 0.668 s.
+Four of the six misses use less CPU. Stage-one-only
+CPU is 1.798 versus 1.787 s. The two
+252-bit guards and two original hits preserve their
+outcomes. Every tested miss retains the same action
+count and both hit ranks agree. This prices the new
+kernel on fixed ECM work. The complete-factor replay
+above uses the earlier canonical kernel.
+
+The first attempt stops on an oracle compilation error
+before timing. The revised trial compiles the general
+oracle and the carry checks as separate executables.
+The two controllers together use 13.665 wall and
+23.333 child CPU seconds. The revised run records 40
+clear thermal queries. See `late-padded-zero-word-r1/r2`.
+
+On a fixed 256-bit miss, 13 clean exact batches take
+7.035 versus 6.882 CPU seconds. CPU sampling and heap
+capture stay within 2.7% of their respective clean runs
+and preserve all actions. In the candidate, packed
+stage-one PRAC appears in 1,469 lane samples and the
+new canonical product in 443. Wait proportions differ
+between builds. The allocation review finds matching
+retained owners and release of all tagged native bytes.
+The largest retained allocation is 640 KiB for paired
+baby points. Reachable PyPy heap grows by about 0.31 MB
+in each run. The profile uses 14.991 wall and 47.207
+child CPU seconds with 12 clear thermal queries. See
+`late-padded-zero-word-profile-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

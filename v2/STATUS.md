@@ -418,8 +418,13 @@ reuses the five-limb ARM64 product through stage two.
 On six complete 80-digit parent replays, the prototype
 with wheel 630 preserves the target outcomes. It reduces
 target ECM CPU on the four misses from 3.819 to 2.346 s
-against ordinary wheel 210. Complete latency remains
-inconclusive. A
+against ordinary wheel 210. A [disjoint complete replay](benchmarks/RESULTS.md#near-radix-depth-and-a-full-gmp-ecm-comparison)
+finds the same five splits at the same ranks using
+canonical B4c, ordinary B4c and GMP-ECM. Across 11
+parents, complete wall is 25.726, 26.288 and 26.760 s,
+respectively. Eight extra Hessian starts miss all six
+survivors and recover a separate known factor.
+Thermal readings are unavailable. A
 [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate
