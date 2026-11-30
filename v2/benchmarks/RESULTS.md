@@ -3844,6 +3844,44 @@ charge 383.351 wall and 565.143 child CPU seconds,
 including two corrected local verifier failures. See
 `qa-short-sized-transforms-04a2fe65-full-r1/r2/r3`.
 
+###### Curve families after the first eight wide Suyama starts
+
+Ten 28-byte cofactors from the natural
+70-digit draws survive six shallow and eight wide Suyama
+starts. Every scalar arm repeats that common prefix with
+committed `04a2fe65`. Each suffix uses 80K/13M and the
+28-byte polynomial codec under the same original
+118,000-action ceiling. Costs cover the remaining search,
+chart preparation and owner release. The split ordinary
+control exactly matches the original unsplit search's
+factors, outer actions and winning curve ranks.
+
+| Suffix recipe | Splits out of ten | Aggregate suffix CPU |
+| --- | ---: | ---: |
+| Ordinary Suyama | 3 | 1.385 s |
+| Independent translated Hessian | 4 | 1.470 s |
+| Mapped EECM 2-by-8 | 2 | 1.367 s |
+| Mapped JKL Edwards | 3 | 1.457 s |
+| Rational Montgomery 2-by-8 | 1 | 1.541 s |
+| Suyama-11 quotient | 2 | 1.682 s |
+| GKL4 quotient | 2 | 1.553 s |
+| Cd | 2 | 1.523 s |
+
+Hessian shares two Suyama hits and adds two 21-digit
+stage-two splits, both on the third suffix curve. It
+misses a 24-digit factor found by Suyama on suffix
+curve five. JKL Edwards and GKL4 also recover the
+two added splits on different starts. On the ten
+inputs, keep ordinary Suyama as the control and test
+an explicitly mixed suffix at the same outer cap.
+These are conditional ECM costs. The next comparison
+must include the original parent and actual SIQS
+handoff to establish the complete cost. All 80 cells
+settle. Controller costs for the screen and its first
+handoff-observation failure total 45.641 wall and
+44.516 child CPU seconds, with 162 clear thermal reads.
+See `child28-suffix-family-r1/r2`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

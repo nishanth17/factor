@@ -485,6 +485,10 @@ portfolio replays, both adjacent byte-width guards, the
 late curve-15 factor and an interrupted curve-six search.
 Six reference builds, native arithmetic under UBSan,
 lint, 328 runner imports and 2,184 tests pass with 41 skips.
+A [conditional curve-family screen](benchmarks/RESULTS.md#curve-families-after-the-first-eight-wide-suyama-starts)
+keeps the first eight wide Suyama starts and compares
+eight suffix recipes. Hessian finds two factors missed by
+native Suyama and misses one Suyama split on ten survivors.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced
