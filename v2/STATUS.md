@@ -467,7 +467,15 @@ retains all twelve ordinary sixteen-curve splits on a disjoint draw,
 with 7.7% lower median miss CPU. One split moves out of the first
 wave. Both bounds with sixteen ordinary starts complete the six
 selected changed-hit parents in about 2.08 seconds in aggregate.
-A [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
+The ordinary-width pass is packaged as the explicit
+`native-siqs-72-77-child-reference-ecm-suyama-32k` allocation.
+Committed-only validation at `4149ce7f` reproduces twelve whole
+factoring results and checks the separate tail resume identity.
+All 2,198 tests run with 41 optional skips, and lint and all 328 benchmark
+imports pass. On a [fresh matched ECM tail comparison](benchmarks/RESULTS.md#fresh-32k-tail-comparison-with-gmp-ecm),
+the packaged option and pinned GMP-ECM find the same seven splits in
+57 ordinary prefix misses. Total tail CPU is 13.737 against 24.146 s.
+The comparison ends at ECM settlement. A [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate
 preserves ordered relations and lowers collection CPU by

@@ -6113,6 +6113,53 @@ The controllers charge 16.458/79.056, 43.587/180.699 and
 queries. See `late-tail-b1-width-r1`, `late-tail-b1-confirm-r1` and
 `late-tail-b1-factor-r1`.
 
+Commit `4149ce7f` exposes an opt-in allocation that adds
+sixteen 32K/3M Suyama starts at ordinary widths and keeps the
+padded prefix and handoff on 253–256-bit children. The public
+entry reproduces the exact factors, accepted polynomial work
+and target SIQS identities on all twelve recorded parents. Resume
+after a cancellation reaches the recorded rank-sixteen
+stage-two hit without repeating the settled prefix. The new
+and existing 40K tail checkpoints reject cross-policy resume.
+
+Committed-only validation uses the same checked native images
+on identical arithmetic source. The 29 focused tests, full
+2,198-test suite with 41 optional skips, lint and 328 benchmark
+imports pass. The two validation controllers charge 27.722/
+146.120 and 342.177/487.993 wall/child CPU seconds. See
+`qa-suyama-32k-4149ce7f-r2` and
+`qa-suyama-32k-4149ce7f-r2-full`.
+
+###### Fresh 32K tail comparison with GMP-ECM
+
+A fresh uniform draw of 768 exact 80-digit parents checks the first
+numerical boundary under the padded and 32K allocation modes. All
+768 agree at that boundary. The common prefix runs on all 231 late
+admissions. Among 187 ordinary admissions it leaves 57 misses.
+The packaged 32K tail, native 40K control and pinned GMP-ECM 7.0.7
+run the same sixteen ordered Suyama starts. All request B2=3M.
+GMP-ECM selects its continuation and uses eight drained processes.
+The native arms use eight threads and the same cubic geometry.
+
+| Tail on 57 ordinary prefix misses | Splits | Total tail wall | Total tail CPU | Median wall / CPU on 50 shared misses |
+| --- | ---: | ---: | ---: | ---: |
+| Packaged 32K | 7 | 2.538 s | 13.737 s | 45.7 / 251.4 ms |
+| Native 40K | 7 | 2.792 s | 14.833 s | 49.4 / 272.6 ms |
+| GMP-ECM 7.0.7 at 32K | 7 | 4.253 s | 24.146 s | 76.2 / 439.4 ms |
+
+All seven divisors and curve ranks agree. Two native 40K stage-one
+hits move to stage two at 32K in both engines. The comparison uses
+the same curve starts and nominal bounds at 32K. Actual stage-two
+coverage differs by implementation. Whole-factorization timings
+are still open on this fresh panel.
+
+Among 44 padded admissions the prefix leaves seven misses. Eight
+Hessian starts at either bound find zero additional splits on
+these seven. Tail CPU is 1.325 s at 32K and 1.483 s at 40K.
+The controller charges 70.498 wall and 151.420 child CPU
+seconds with 116 clear thermal readings. See
+`late-tail-suyama32k-fresh-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
