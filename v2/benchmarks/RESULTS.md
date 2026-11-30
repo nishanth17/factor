@@ -4861,6 +4861,75 @@ screen. The uninstrumented cells price the full batch.
 Controller 4.809 wall and 4.000 child CPU seconds. See
 `middle-child-tail-packed-shapes-r1`.
 
+##### Short exact transforms at 40K/3M
+
+Nine packed product shapes from the 4,620/480 layout
+replay at 30, 31 and 32 bytes. The longer high windows
+admit period 512 because wrapped terms fall below the
+first requested coefficient. The 129-by-256 high window
+uses the same property at period 256. Low windows receive
+an unwrapped transform.
+The full 129-by-129 monic product restores its leading
+terms after period 256. The two 641-term products use
+period 768. All 27 shape/modulus cells agree with an
+independent schoolbook oracle on the maximal coefficients
+and four dense pairs. After validated warmup, measured CPU
+ratios against the packed fallback are 0.306–0.754 for
+the transform with GMP CRT and 0.272–0.616 with limb CRT.
+
+An isolated selector enables these shapes within the
+same cubic geometry at the measured widths. Its live
+dispatch passes the 27 independent oracle cells under
+UBSan. Two interleaved passes over three retained
+16-curve misses and one stage-two split preserve the
+outer actions on misses and the factor, stage and rank
+on the hit. Combined short transforms and limb CRT reduce
+aggregate scalar miss CPU from 1.818 to 1.714 s and
+eight-lane CPU from 2.294 to 2.145 s. Eight-lane wall
+falls from 0.427 to 0.398 s. Short transforms with GMP
+CRT reach 2.132 s of eight-lane CPU and 0.421 s wall.
+Limb CRT alone has little effect on the packed workload.
+
+A separate 247-bit retention replay runs 30 identical
+miss batches per observation mode. Clean CPU falls
+from 8.722 to 7.877 s. Among samples with wide work,
+packed-only stacks account for 1,624 of 2,338 samples
+in the baseline and 443 of 1,109 in the candidate.
+The candidate has 215 transform samples, including
+forward and backward passes. Sampling adds about 2%/2%
+CPU. Allocation logging adds about 83%/101% on the
+same work, so timing uses the clean cells. Live native
+storage under the wide continuation falls from 10.61
+to 8.19 MB. Packed slot stacks lose 2.47 MB and RNS
+stacks retain 1.72 MB. The categories overlap. All
+tracked native ownership releases at close.
+
+Of 78 previously untimed admitted parents from the uniform
+draw, 17 exhaust the unchanged 140-start schedule. The first
+six of those misses and two bypass controls form the whole
+call panel. All arms share the ordered Suyama prefix and
+the same 16 extra starts at 40K/3M on misses. GMP-ECM 7.0.7
+replaces only the extra pass and selects its continuation
+geometry. The six tails in every arm exhaust their starts
+and reach the same seeded, ten-thread native SIQS handoff.
+
+| Tail policy | Fully factored | Tail wall | Tail CPU | Whole Factor wall | Fresh-process wall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Packed B4c | 6/6 | 0.317 s | 1.801 s | 16.239 s | 17.438 s |
+| Short B4c with limb CRT | 6/6 | 0.292 s | 1.645 s | 16.178 s | 17.376 s |
+| GMP-ECM 7.0.7 | 6/6 | 0.501 s | 3.025 s | 16.432 s | 17.622 s |
+
+The shorter tail reduces CPU on every parent and keeps
+the same 67,328 outer actions per miss. The paired mean
+fresh-process saving versus packed B4c is 10.3 ms (95%
+interval −8.6 to +26.1). Both bypass guards fully factor
+in all arms. The candidate stays isolated while the late
+allowance is evaluated. Total charges are 117.597 wall
+and 541.180 child CPU seconds, with 200 clear thermal
+observations. See `f3-late-short-products-r1`,
+`f3-late-short-select-r1`, `f3-late-short-profile-r1`,
+`f3-late-short-factor-census-r1` and `f3-late-short-factor-r1`.
+
 ##### A five-word point radix for 253–256-bit cofactors
 
 Four-word point arithmetic loses the integrated ARM64

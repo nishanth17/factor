@@ -330,7 +330,12 @@ retains all three splits in 1.329 s of ECM wall with the
 larger wheel, versus 1.444 s for the earlier geometry
 and 1.977 s for GMP-ECM with the same ordered starts.
 The larger geometry retains about 5 MB more native
-storage until owner close. The
+storage until owner close. A [short-transform trial](benchmarks/RESULTS.md#short-exact-transforms-at-40k3m)
+reduces the extra ECM pass from 1.801 to 1.645 CPU seconds
+on six fresh ordinary misses, versus 3.025 s for the same
+assigned starts in GMP-ECM. All parents complete through the
+same native SIQS paths. The fixed profile retains 2.42 MB
+less native continuation storage, with whole wall uncertain. The
 [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
