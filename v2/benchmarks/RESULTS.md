@@ -6295,6 +6295,22 @@ cases. See `current-short32k-reference-r1`,
 `current-short32k-reference-factor-r1/r2` and
 `current-short32k-reference-witness-r1`.
 
+###### Rounded bounds on both stage-two witnesses
+
+A local whole-call prototype widens only the nominated
+native tier, holding the manifest and ordered starts fixed.
+At 10K, B2=600,000 recovers the exact rank-130 divisor and
+avoids 73-digit SIQS. That parent falls from 2.051 to
+0.250 s. At 200, B2=9,500 recovers the rank-two reference
+divisor but sends a larger child to SIQS. The earlier split
+takes 0.713 s whole, versus 0.561 s for the stock rank-24
+split. Both shared misses retain their exact SIQS jobs.
+The two widened recipes add 292,400 and 1,510 prefix actions
+on their respective miss controls. All eight calls complete
+with matching whole factorizations. This is a witness replay
+and does not establish a population-level allocation change.
+See `current-short32k-wider-parent-r1`.
+
 ###### Wider or longer 2K ECM schedules
 
 A pilot on twelve retained middle-tier misses prices
