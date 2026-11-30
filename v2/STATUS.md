@@ -485,6 +485,11 @@ the same 174 of 231 admissions, with 61.212 versus 114.372 ECM CPU
 seconds and two different divisors. All 26 whole calls on 13 selected
 parents complete in 20.235 versus 19.687 s aggregate wall. Exact
 root collisions explain both changed divisors at the 2K/81K tier.
+A [fresh 2K tier comparison](benchmarks/RESULTS.md#wider-or-longer-2k-ecm-schedules)
+finds the same 133 divisors in 194 admissions with a wider bound or
+five extra starts. Both candidates add ECM CPU. The extra starts move
+one split earlier and save 34 ms in its complete-call replay. The current
+2K tier stays selected.
 A [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate

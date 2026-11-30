@@ -6254,6 +6254,57 @@ check. See `suyama32k-full-reference-census-r1`,
 `suyama32k-full-reference-factor-r1`, `-r3` and
 `suyama32k-full-reference-divisors-r4`.
 
+###### Wider or longer 2K ECM schedules
+
+A pilot on twelve retained middle-tier misses prices
+B2=112,000 against the existing B2=81,000 and two
+longer quotas at 81,000. Eleven remain misses in all
+four arms. On the two separate coverage witnesses,
+112,000 recovers the earlier GMP-ECM split on
+`fresh-32k-222` and still returns the single native
+factor on `fresh-32k-382`. Paired stage two checks
+groups of at most 128 terms and returns the first
+proper GCD. A wider bound does not collect subsequent
+factors from that curve after a successful GCD.
+
+A disjoint draw of 640 uniform 80-digit parents has
+194 first late admissions, with 158 reaching the 2K
+tier. Both candidates preserve the original ordered
+starts and all other tiers. The wider option uses
+30 starts at 112,000. The longer option appends five
+independent starts at 81,000, pricing about the same
+per miss. All arms use eight native threads.
+
+| Middle tier at B1=2K | Middle-tier splits | Final splits | Total ECM wall / CPU | Mean CPU on 91 common middle-tier misses |
+| --- | ---: | ---: | ---: | ---: |
+| 30 starts at 81,000 | 66 | 133 | 13.631 / 60.057 s | 36.58 ms |
+| 30 starts at 112,000 | 66 | 133 | 13.937 / 60.675 s | 41.47 ms |
+| 35 starts at 81,000 | 67 | 133 | 13.832 / 60.444 s | 41.79 ms |
+
+All 133 final divisors agree. The extra starts move
+one split from start 28 of the 10K tier to start 33 of
+the 2K tier. In the complete replay, the three schedules
+take 110, 111 and 76 ms on that parent, respectively,
+with no native SIQS visits. A sampled shared miss takes
+1.510, 1.661 and 1.505 s in the same order, using the
+same seeded ten-worker 72-digit SIQS job. All six
+complete calls reconstruct and preserve the relevant
+SIQS visits.
+
+Keep the current 2K tier. The pilot verifies that search
+coverage can recover the historical witness. Neither
+candidate adds a final split on the fresh draw, and both
+increase total ECM CPU. The whole replays price one moved
+split and one miss without estimating a parent-level
+population gain. The numerical controllers charge 82.893
+wall and 221.778 child CPU seconds, including an empty
+checkpoint recorder failure. The revised controller
+preserves all 640 admissions and one complete three-arm
+case. The six whole calls charge 6.808 wall and 37.248
+child CPU seconds. See `late-middle-tier-price-r1`,
+`late-middle-tier-fresh-r1`, `late-middle-tier-fresh-r2`
+and `late-middle-tier-factor-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
