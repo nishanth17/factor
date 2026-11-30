@@ -4940,6 +4940,21 @@ CPU seconds with 136 clear thermal readings. See
 `prac-padded-five-factor-r1` and
 `prac-padded-five-handoff-r1`.
 
+The packaged selector `stage_one="prac-arm64-padded"`
+uses a separate build and saved executor identity. The
+committed-only `d3e8127a` checks reproduce a 255-bit
+stage-two factor, restore its interrupted search, and
+reject resuming that checkpoint in the ordinary image.
+The six ordinary builds have identical `__TEXT,__text`
+bytes to their checked `04a2fe65` builds. All ten native
+builds, the 3,072-product oracle and two native suites
+under UBSan, lint, 328 runner imports, and 2,186 tests
+with 41 skips pass. The verification uses 362.504 wall
+and 500.206 child CPU seconds. The first full-check
+attempt stops at lint after 18.474 s because of fixture
+formatting. The repair preserves the test AST.
+See `qa-padded-point-radix-d3e8127a-full-r2`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
