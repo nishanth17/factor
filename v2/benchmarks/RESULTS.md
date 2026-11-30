@@ -2360,6 +2360,132 @@ bounds. Controller cost is 75.031 wall and 594.369 child
 CPU seconds with peak RSS 326,139,904 B. See
 `jkl-hessian-p20-allowance-r1`.
 
+### Matched p20 bounds and GMP-ECM portfolios on the current build
+
+The explicit `786202f8` ARM64 image replays all 20 ordered
+independent Hessian starts from ten earlier 80-digit p20
+inputs. The 80K/13M control reproduces all eight splits
+and both misses. Halving B1 keeps four splits. Halving
+B2 keeps seven, including the rank-14 stage-two split.
+Halving both bounds keeps four. Both misses stay misses
+under all four bounds. The 40-call replay takes 12.904 wall
+and 24.557 child CPU seconds. See `p20-hessian-depth-r1`.
+
+Six disjoint 80-digit p20 inputs then use complete Factor
+calls. All ECM arms have six shallow starts at 200/7,700
+and up to 20 wide starts at B1=80K. Both Hessian arms use
+the same ordered charts. Native Suyama and GMP-ECM 7.0.7
+use the same ordered sigmas at the same nominal bounds.
+Native arms use four lanes with cubic RNS. GMP-ECM uses
+four processes for the wide tier and its automatic
+continuation. Misses enter the same native SIQS binary,
+recipe, worker count and per-input seed.
+
+| Policy | Wide B2 | ECM splits | Complete wall | Complete CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Independent Hessian | 13M | 6/6 | 1.040 s | 2.336 s |
+| Independent Hessian | 6.5M | 6/6 | 1.099 s | 2.483 s |
+| GMP-ECM Suyama | 13M | 5/6 | 8.389 s | 57.437 s |
+| Native Suyama | 13M | 4/6 | 16.463 s | 121.400 s |
+| Immediate native SIQS | — | 0/6 | 39.820 s | 320.374 s |
+
+Both Hessian bounds recover the same six factors. The first
+five splits settle at the same ranks. The last moves from
+rank 10 to 20 when B2 halves. The baseline remains the
+stronger Hessian control on these outcomes. Native Suyama
+and GMP-ECM settle four common splits at ranks 10, 1, 5
+and 9. Native ECM wall ranges .050–.182 s on those four
+inputs, compared with .083–.258 s for GMP-ECM. The reference's
+additional rank-15 split avoids an 8.8 s native Suyama
+plus SIQS call. All 30 calls reconstruct and complete.
+The controller takes 74.993 wall and 511.816 child CPU
+seconds with 60 clear thermal readings. Summed child wall
+including interpreter startup is 2.567 s for 13M Hessian,
+2.647 s for 6.5M Hessian, 9.918 s for GMP-ECM, 18.009 s
+for native Suyama and 41.331 s for immediate native SIQS.
+See `p20-hessian-depth-factor-r1`.
+
+#### CPU and retained allocation on an 80K/13M Hessian miss
+
+Clean and observed runs replay the same current 20-curve
+miss ten times with four lanes. All runs agree in accepted
+actions and F3 work. The clean, sampled and malloc-logged
+runs use 8.093, 8.505 and 11.388 CPU seconds, respectively.
+Of 3,065 active lane samples, 1,893 include translated
+PRAC, 1,652 include the five-limb ARM64 product and first
+row, and 1,157 include wide continuation. Tree construction
+or evaluation appears in 685 samples and NTT in 313. The
+stack counts overlap.
+
+The continuation retains 7.75 MB below the workers.
+The subproduct tree accounts for 4.50 MB inclusive, with
+2.26 MB through compact levels. Shared tables retain
+92,160 allocated bytes. The tracked native allocations
+release at owner close. Reachable PyPy heap grows by about
+53 KB through the retained snapshot. The controller takes
+11.608 wall and 31.561 child CPU seconds. See
+`p20-direct-profile-r1`.
+
+#### Quadratic stage-two coverage on the extra GMP-ECM split
+
+The independently checked stage-one affine point agrees with
+the GMP-ECM trace for the rank-15 Suyama split. At the same
+effective reference geometry, automatic and forced quadratic
+continuation split the input. Forced linear and cubic
+continuations exhaust. Native linear and cubic also exhaust
+at 13M and 16M. The point modulo the recovered factor has
+prime order 141,826,793. The squared indices 2,966,040
+and 23,413 sum to a multiple of that order, so the two
+multiples have equal x-coordinates. This explains a split
+whose residual prime is above the nominal B2.
+
+An independent quadratic prototype uses primary wheel 4,620,
+one signed baby representative per coprime residue, and
+an auxiliary stride 13. A wider giant interval covers the
+signed baby offsets. Giant lanes omit multiples of 13.
+This geometry includes the two verified indices. Exact
+affine remainders at 60, 80 and 100 digits check 1,767 root
+terms, including one-root blocks with omitted giant slots.
+The standalone two-stride quadratic arm finds the expected
+factor. A single-stride quadratic control exhausts on the
+same point. On the fixed 80-digit miss, median continuation
+CPU through owner close is 21.47 ms for the quadratic
+two-stride arm, 21.81 ms for square with one stride, and
+19.16 ms for the established cubic. The controller takes
+10.825 wall and 9.351 child CPU seconds. See
+`p20-suyama-reference-gap-r2` and
+`f3-quadratic-two-stride-r2`.
+
+The isolated native plan then runs stage one and stage two
+through the ordinary Suyama Factor path. On the fixed
+GMP-ECM witness, the two-stride quadratic plan splits at
+wide rank 15 in 0.250 s complete wall. Cubic and single-stride
+quadratic reach the same SIQS fallback and take 7.584 and
+8.396 s. The original GMP-ECM policy takes 0.368 s on that
+input.
+
+A separate eight-input ECM-only panel repeats the same
+20 ordered sigma assignments with four workers per arm,
+B1=80K and nominal B2=13M.
+
+| Continuation | ECM splits | Median miss wall | Median miss CPU |
+| --- | ---: | ---: | ---: |
+| Current native cubic | 5/8 | 0.196 s | 0.721 s |
+| Quadratic trial, cubic control | 5/8 | 0.190 s | 0.718 s |
+| Native quadratic, one stride | 4/8 | 0.211 s | 0.794 s |
+| Native quadratic, two strides | 4/8 | 0.204 s | 0.775 s |
+| GMP-ECM automatic | 4/8 | 0.340 s | 1.319 s |
+
+The four common splits settle at ranks 13, 3, 3 and 12.
+Native cubic also finds a rank-17 stage-two split. Both
+cubic images agree in outcome and accepted work. All 40
+wide-tier calls and all three complete calls settle. The
+proof supports complementary coverage on individual starts.
+Cubic remains the control for the fresh policy comparison.
+The controller takes 34.409 wall and 163.538 child CPU
+seconds with 86 clear thermal readings. See
+`f3-quadratic-curves-r1`.
+
 ### Broad scalar family screen at 90 digits
 
 The `2ef5d5c2` image prices eight wide attempts per recipe at

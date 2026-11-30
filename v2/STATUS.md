@@ -180,7 +180,14 @@ verifies 27 rational starts through both native stages on all three anchor width
 Fresh 80-digit complete calls favor the independent catalogue for p20
 and GMP-ECM at its tested p25 allowance. A
 [matched 80-digit p20 allowance comparison](benchmarks/RESULTS.md#short-and-diverse-independent-hessian-allowances-at-80-digits)
-finds an additional factor in the fourth Hessian wave. A
+finds an additional factor in the fourth Hessian wave.
+The [current matched p20 panel](benchmarks/RESULTS.md#matched-p20-bounds-and-gmp-ecm-portfolios-on-the-current-build)
+finds all six splits with Hessian at 13M versus five for
+GMP-ECM and four for cubic native Suyama. A fixed
+[quadratic two-stride replay](benchmarks/RESULTS.md#quadratic-stage-two-coverage-on-the-extra-gmp-ecm-split)
+recovers the reference-only split and finishes from the
+native Factor API in 0.250 s. Cubic finds a complementary
+split on the separate fresh wide-tier screen. A
 [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.
