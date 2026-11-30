@@ -479,7 +479,12 @@ completes 24 more parents in 8.978 s, versus 9.139 s for
 current B4c and 11.877 s for pinned GMP-ECM. All three
 find the same 20 target splits at the same ranks. The
 candidate's fixed-witness profile retains 178 KB less
-native continuation storage. The selector remains isolated.
+native continuation storage. The [opt-in sized-child setting](ecm/reference_native/README.md#portfolio-use)
+is available at `04a2fe65`. Committed QA matches all 48
+portfolio replays, both adjacent byte-width guards, the
+late curve-15 factor and an interrupted curve-six search.
+Six reference builds, native arithmetic under UBSan,
+lint, 328 runner imports and 2,184 tests pass with 41 skips.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced

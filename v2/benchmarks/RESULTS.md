@@ -3823,6 +3823,27 @@ its PyPy baseline, limiting comparison to within-worker
 retained growth. Controller cost is 12.415 wall and
 11.807 child CPU seconds. See `70-child68-short-rns-profile-r1`.
 
+Commit `04a2fe65` exposes `sized_child_short_transforms=True`
+for the measured byte width. The committed-only build
+reproduces all 48 checked native portfolio outcomes,
+target actions and polynomial work receipts. Enabled
+27- and 29-byte guards retain their ordinary RNS codec.
+The 68-digit partial curve-15 factor still settles at
+the original cap. Cancellation on a separate 28-byte
+input saves 91,745 remaining units and resumes to the
+same wide curve-six factor. The old setting rejects
+that checkpoint.
+
+The packaged selector matches independent schoolbook
+products on all five shapes at 216, 217, 224 and 225
+bits. It uses the measured short routes only inside the
+byte-width range. Six source-bound reference rebuilds,
+native arithmetic under UBSan, lint, 328 runner imports
+and all 2,184 tests pass with 41 skips. The controllers
+charge 383.351 wall and 565.143 child CPU seconds,
+including two corrected local verifier failures. See
+`qa-short-sized-transforms-04a2fe65-full-r1/r2/r3`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is
