@@ -287,7 +287,11 @@ It passes native builds, UBSan, lint, 328 benchmark imports
 and 2,171 tests with 41 optional skips. A
 [matched worker screen](benchmarks/RESULTS.md#siqs-worker-count-after-the-exhausted-7277-digit-schedule)
 finds lower wall and higher CPU with eight or ten SIQS
-workers on six retained handoffs.
+workers on six retained handoffs. The
+[fresh worker comparison](benchmarks/RESULTS.md#fresh-siqs-worker-comparison-at-7277-digits)
+confirms lower wall on all six newly observed handoffs
+with ten workers. This recipe is available explicitly as
+`native-siqs-72-77-child-fallback-10-workers`.
 A [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.

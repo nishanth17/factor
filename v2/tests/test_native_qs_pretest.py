@@ -11,6 +11,7 @@ from v2.execution.allocation import (
     EXPANDED_CHILD_PRETEST,
     EXTENDED_RANGE_CHILD_PRETEST,
     LATE_CHILD_FALLBACK,
+    LATE_CHILD_FALLBACK_10_WORKERS,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
     ROOT_WITH_SMALL_CHILD_PRETEST,
@@ -571,6 +572,52 @@ class AllocationScopeTests(unittest.TestCase):
                     (selected.digits, selected.group, selected.config.threads),
                     (digits, "larger", 4),
                 )
+
+    def test_ten_worker_late_mode_only_widens_the_added_handoff(self):
+        from v2.qs.auto import admit
+
+        policy = ECMAllocation(
+            mode=LATE_CHILD_FALLBACK_10_WORKERS,
+            pretest_work=0,
+            pretest_seconds=0,
+        )
+        config = PortfolioConfig(
+            allocation=policy, ecm_tiers=((200, 7700, 2),)
+        )
+        child = 10**74 + 3
+        scope = NativeSIQSPretest(policy, original=child * 3)
+        with (
+            Budget(seconds=5, cpu_seconds=5) as budget,
+            patch("v2.qs.native_siqs.NativeSIQS.load") as load,
+            patch("v2.qs.native_siqs.recipes.validate_manifest"),
+        ):
+            ledger, reason = scope.for_stage(
+                "ecm", {"n": child}, config, budget
+            )
+            self.assertIs(ledger, budget)
+            self.assertIsNone(reason)
+            load.assert_not_called()
+
+            for n, mode, expected in (
+                (child, LATE_CHILD_FALLBACK, ("larger", 4)),
+                (child, policy.mode, ("larger", 10)),
+                (10**70 + 3, policy.mode, ("larger", 4)),
+                (10**47 + 3, policy.mode, ("short", 4)),
+            ):
+                with self.subTest(mode=mode, n=n):
+                    admitted, refusal = admit(
+                        n,
+                        None,
+                        budget,
+                        seed=7,
+                        off_anchor_child=True,
+                        off_anchor_mode=mode,
+                    )
+                    self.assertIsNone(refusal)
+                    _, selection = admitted
+                    self.assertEqual(
+                        (selection.group, selection.config.threads), expected
+                    )
 
     def test_late_fallback_inherits_immediate_short_descendant_handoff(self):
         policy = ECMAllocation(mode=LATE_CHILD_FALLBACK, pretest_work=18)

@@ -5,7 +5,8 @@ from ..execution.allocation import (
     EXPANDED_CHILD_PRETEST,
     EXTENDED_RANGE_CHILD_PRETEST_MODES,
     IMMEDIATE_SHORT_DESCENDANT_WIDTHS,
-    LATE_CHILD_FALLBACK,
+    LATE_CHILD_FALLBACK_10_WORKERS,
+    LATE_CHILD_FALLBACK_MODES,
     LATE_FALLBACK_CHILD_WIDTHS,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
@@ -60,8 +61,11 @@ def _off_anchor_recipe(n, mode):
         if not 49 <= digits <= 63:
             return None
         mode = RANGED_CHILD_PRETEST
-    if mode == LATE_CHILD_FALLBACK and digits in LATE_FALLBACK_CHILD_WIDTHS:
-        return "larger", 4
+    if (
+        mode in LATE_CHILD_FALLBACK_MODES
+        and digits in LATE_FALLBACK_CHILD_WIDTHS
+    ):
+        return "larger", 10 if mode == LATE_CHILD_FALLBACK_10_WORKERS else 4
     if mode in EXTENDED_RANGE_CHILD_PRETEST_MODES:
         if (
             mode in SHORT_DESCENDANT_PRETEST_MODES

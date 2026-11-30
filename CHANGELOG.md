@@ -16,7 +16,8 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Add an explicit immediate short SIQS route for odd 41-, 46-, 47-, and
   48-digit descendants, alongside the existing extended-range recipes.
 - Add an explicit 72–77-digit descendant mode that uses four-worker
-  native SIQS after the configured ECM schedule exhausts.
+  native SIQS after the configured ECM schedule exhausts. A second explicit
+  mode selects ten SIQS workers for the same handoff.
 - Accept ordered Montgomery and translated cubic records in one explicit
   native ECM team, with checked setup outcomes and suffix resume.
 - Expose paired geometry, direct polynomial coefficient transport and

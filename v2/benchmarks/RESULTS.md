@@ -3370,9 +3370,63 @@ respectively, with 38% and 29% more CPU. Sieve positions
 differ by less than 0.1% per pair. All 18 calls reconstruct
 and match the reached ECM search identities. The
 controller uses 73.988 wall and 399.407 child CPU seconds
-with zero censoring. The opt-in mode uses the verified
-four-worker recipe while the wider counts await fresh
-confirmation. See `uniform-80-middle-child-worker-screen-r1`.
+with zero censoring. See
+`uniform-80-middle-child-worker-screen-r1`.
+
+#### Fresh SIQS worker comparison at 72–77 digits
+
+Twenty-four unused parents contribute four first ECM
+admissions per width. All 72 calls complete. The reached
+ECM search and per-target SIQS interpolation agree across
+arms. Six parents hand off at the measured width and
+18 split there during ECM in every arm.
+
+| SIQS workers | All-parent wall | All-parent CPU | Six handoff calls | Eighteen non-handoff calls |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 37.236 s | 132.127 s | 27.653 s | 9.583 s |
+| 8 | 30.909 s | 163.502 s | 21.308 s | 9.602 s |
+| 10 | 29.465 s | 171.037 s | 19.769 s | 9.695 s |
+
+Ten workers lead every paired handoff. Mean wall savings
+are 1.314 s against four (paired 95% interval 0.990 to
+1.643 s) and 0.256 s against eight (0.175 to 0.340 s).
+Actual held-out handoffs occur at 72, 74, 75 and 76
+digits. The retained screen covers all six widths. The
+ten-worker recipe uses a distinct explicit allocation mode.
+The controller uses 113.034 wall and 481.251 child CPU
+seconds with no resource stops. See
+`uniform-80-middle-child-worker-holdout-r1`.
+
+#### Shorter ECM prefixes before the ten-worker handoff
+
+Twelve retained parents include all six misses from the
+worker holdout and one hit per width, choosing the largest
+previously recorded completed ECM count at each width.
+All three arms use the same ten-worker SIQS policy. The
+shorter allowance retains 10 curves at 200/7,700, 30 at
+2K/81K, and the first 56 of the 100 at 10K/554K. The
+matching B4c arm uses the same ordered Suyama starts
+and bounds. Eight native lanes run ARM64 PRAC and
+paired-210 continuation in B4c. The incumbent uses its
+classical continuation.
+
+| ECM policy | Target ECM splits | Target ECM wall | Complete Factor wall | Factor CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Incumbent 140 | 6/12 | 4.892 s | 23.052 s | 155.189 s |
+| Incumbent 96 | 5/12 | 3.093 s | 22.489 s | 158.863 s |
+| B4c reference 96 | 5/12 | 0.705 s | 19.496 s | 147.460 s |
+
+Both 96-curve arms hand off one extra input after
+missing the full incumbent split at ordinal 110. B4c
+keeps the other five splits and settles three earlier
+than the incumbent at the same allowance. On the six
+common misses, B4c spends 0.475 s in ECM versus 2.275 s
+for the incumbent prefix. The two whole-call totals are
+16.565 and 18.568 s on those misses. This calibration
+supports an equal 140-start comparison for B4c. All
+36 runs reconstruct and complete. The controller uses
+74.239 wall and 470.304 child CPU seconds. See
+`uniform-80-middle-child-ecm-depth-r1`.
 
 #### Immediate short SIQS on 46–48-digit children
 

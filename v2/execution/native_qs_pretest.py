@@ -10,7 +10,7 @@ from ..qs.auto import (
 )
 from .allocation import (
     IMMEDIATE_SHORT_DESCENDANT_WIDTHS,
-    LATE_CHILD_FALLBACK,
+    LATE_CHILD_FALLBACK_MODES,
     LATE_FALLBACK_CHILD_WIDTHS,
     NATIVE_CHILD_PRETEST_MODES,
     OFF_ANCHOR_PRETEST_MODES,
@@ -47,7 +47,7 @@ class NativeSIQSPretest:
                 n, self.original, mode
             ):
                 if (
-                    mode == LATE_CHILD_FALLBACK
+                    mode in LATE_CHILD_FALLBACK_MODES
                     and len(str(n)) in LATE_FALLBACK_CHILD_WIDTHS
                 ):
                     # Preserve the full ECM schedule and probe the image

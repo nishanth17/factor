@@ -122,7 +122,9 @@ descendants to the short-descendant policy. These six widths keep the
 full configured ECM schedule under the shared factorization budget.
 After schedule exhaustion they use the larger native SIQS image with
 four workers. Other admitted child widths use the usual short-descendant
-rules and honor the caller’s pretest allowance.
+rules and honor the caller’s pretest allowance. Use
+`mode="native-siqs-72-77-child-fallback-10-workers"` to run the same late
+handoff with ten SIQS workers at those six widths.
 
 Use `mode="native-siqs-root-and-small-child-pretest"` to keep the ordinary
 native SIQS pretest on eligible roots and hand off supported 49–63-digit
