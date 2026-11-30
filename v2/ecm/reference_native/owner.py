@@ -522,7 +522,7 @@ class NativeECM:
             )
 
     def run_charts(self, n, records, budget, *, checkpoint=None):
-        """Run ordered Montgomery or translated cubic records on a team."""
+        """Run ordered Montgomery, translated cubic or Suyama records."""
         self._check_modulus(n)
         if self.workers < 2 or self.curve_family != "suyama":
             raise ValueError("chart records require a variable-base team")
@@ -539,7 +539,8 @@ class NativeECM:
             if self.lib is None:
                 raise RuntimeError("reference ECM owner is closed")
             identity = self._identity(n, count, sha256(records).hexdigest())
-            identity["chart_record_version"] = 1
+            version = 2 if 2 in records[::record_size] else 1
+            identity["chart_record_version"] = version
             completed, saturated = (0, 0)
             if checkpoint is not None:
                 completed, saturated = _restore(

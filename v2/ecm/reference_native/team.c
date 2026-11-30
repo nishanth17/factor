@@ -277,6 +277,23 @@ int ref_team_begin_translated_source_bytes(ref_team *team, const ref_plan *plan,
 }
 #endif
 
+static const unsigned char *chart_record(const ref_team *team, size_t index)
+{
+    return team->chart_records + index * (2 + 4 * team->chart_width);
+}
+
+static uint64_t chart_sigma(const unsigned char *record, size_t stride)
+{
+    uint64_t sigma = 0;
+    /* Admission has checked that any bytes above the 64-bit word are
+     * zero. Small moduli can have a payload shorter than the word. */
+    size_t first = stride > 2 + sizeof(sigma) ? stride - sizeof(sigma) : 2;
+    for (size_t i = first; i < stride; ++i) {
+        sigma = (sigma << 8) | record[i];
+    }
+    return sigma;
+}
+
 /* Import only when the owner reaches the assignment. The model has
  * already been bound to the lane, and the remaining byte selects the
  * field layout or early setup outcome. */
@@ -284,7 +301,7 @@ static ref_source_status read_chart(ref_team *team, size_t index, mpz_ptr x,
     mpz_ptr z, mpz_ptr coefficient, mpz_ptr beta, mpz_ptr factor)
 {
     const size_t width = team->chart_width;
-    const unsigned char *record = team->chart_records + index * (2 + 4 * width);
+    const unsigned char *record = chart_record(team, index);
     const unsigned char *values = record + 2;
     const ref_source_status status = record[1];
     if (status == REF_SOURCE_CURVE) {
@@ -324,8 +341,15 @@ int ref_team_begin_charts_bytes(ref_team *team, const ref_plan *plan,
     bool mapped = false, translated = false;
     for (size_t i = 0; i < count; ++i) {
         const unsigned char *header = records + stride * i;
-        if (header[0] > REF_CHART_TRANSLATED || header[1] < REF_SOURCE_CURVE ||
+        if (header[0] > REF_CHART_SUYAMA || header[1] < REF_SOURCE_CURVE ||
             header[1] > REF_SOURCE_SATURATED) return -1;
+        if (header[0] == REF_CHART_SUYAMA) {
+            if (header[1] != REF_SOURCE_CURVE ||
+                !ref_sigma_valid(plan, chart_sigma(header, stride))) return -1;
+            for (size_t j = 2; j + sizeof(uint64_t) < stride; ++j) {
+                if (header[j]) return -1;
+            }
+        }
         mapped |= header[0] == REF_CHART_MONTGOMERY;
         translated |= header[0] == REF_CHART_TRANSLATED;
     }
@@ -343,11 +367,6 @@ int ref_team_begin_charts_bytes(ref_team *team, const ref_plan *plan,
     if (mapped) team->source = mapped_chart;
 #ifdef REF_WITH_POLYNOMIAL
     if (translated) team->translated_source = translated_chart;
-    if (mapped && translated) {
-        /* Source-backed waves already reserve these slots. Copy mixed
-         * dispatch tags there without allocating a parallel array. */
-        for (size_t i = 0; i < count; ++i) team->sigmas[i] = records[stride * i];
-    }
 #endif
     return 0;
 }
@@ -420,24 +439,32 @@ static void start_wave(ref_team *team)
     for (unsigned i = 0; i < team->wave_count; ++i) {
         ref_lane *lane = &team->lanes[i];
         ref_batch *batch = lane->batch;
-        if (!supplied) batch->sigmas[0] = team->sigmas[team->wave_first + i];
+        size_t index = team->wave_first + i;
         batch->curve_count = 1;
         batch->plan = team->plan;
         batch->progress = (ref_progress){0};
         batch->source = team->source;
 #ifdef REF_WITH_POLYNOMIAL
         batch->translated_source = team->translated_source;
-        if (team->chart_records && batch->source && batch->translated_source) {
-            if (team->sigmas[team->wave_first + i] == REF_CHART_TRANSLATED) {
-                batch->source = NULL;
-            } else {
-                batch->translated_source = NULL;
-            }
-        }
 #endif
         batch->source_data = team->source_data;
-        batch->source_offset = team->wave_first + i;
+        batch->source_offset = index;
         batch->phase = supplied ? REF_SETUP_SOURCE : REF_SETUP;
+        if (team->chart_records) {
+            const unsigned char *record = chart_record(team, index);
+            if (record[0] != REF_CHART_MONTGOMERY) batch->source = NULL;
+#ifdef REF_WITH_POLYNOMIAL
+            if (record[0] != REF_CHART_TRANSLATED) batch->translated_source = NULL;
+#endif
+            if (record[0] == REF_CHART_SUYAMA) {
+                /* Run the same native setup and nonunit checks as a
+                 * sigma-only batch, then settle in packet order. */
+                batch->sigmas[0] = chart_sigma(record, 2 + 4 * team->chart_width);
+                batch->phase = REF_SETUP;
+            }
+        } else if (!supplied) {
+            batch->sigmas[0] = team->sigmas[index];
+        }
         batch->two_ready = false;
         atomic_store(&batch->cancelled, false);
         batch->status = lane->status = REF_ECM_MORE;

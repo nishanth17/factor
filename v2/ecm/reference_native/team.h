@@ -34,14 +34,16 @@ int ref_team_begin_translated_source_bytes(ref_team *team, const ref_plan *plan,
 typedef enum {
     REF_CHART_MONTGOMERY = 0,
     REF_CHART_TRANSLATED = 1,
+    REF_CHART_SUYAMA = 2,
 } ref_chart_model;
 
-/* Each record has a model byte (0 Montgomery, 1 translated cubic), a
- * terminal ref_source_status byte and four nbytes-wide big-endian fields.
+/* Each record has a model byte, a terminal ref_source_status byte and
+ * four nbytes-wide big-endian fields.
  * A curve supplies X, Z, a24 for Montgomery or X, Z, alpha, beta for cubic.
  * A factor supplies its divisor in the first field. The other fields are
- * ignored on that record. Keep the record buffer immutable through drain
- * or abandonment. The team validates the length before reading records. */
+ * ignored on that record. A Suyama record has status REF_SOURCE_CURVE and
+ * one big-endian sigma (6 through UINT64_MAX) in the entire payload.
+ * Keep the record buffer immutable through drain or abandonment. */
 int ref_team_begin_charts_bytes(ref_team *team, const ref_plan *plan,
     const unsigned char *n, size_t nbytes, const unsigned char *records,
     size_t records_bytes, size_t count);

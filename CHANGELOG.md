@@ -24,6 +24,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   with packed factor lists and shared blocks for retained relation payloads.
 - Accept ordered Montgomery and translated cubic records in one explicit
   native ECM team, with checked setup outcomes and suffix resume.
+- Accept ordinary Suyama parameters in the same ordered packets and run
+  their setup in the native team.
 - Expose paired geometry, direct polynomial coefficient transport and
   fixed-point curve families for explicit comparison. Keep the existing
   automatic ECM and SIQS policies.

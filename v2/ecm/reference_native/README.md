@@ -48,19 +48,28 @@ search makes no primality classification.
 ### Ordered chart records
 
 `NativeECM.run_charts(n, records, budget, checkpoint=...)` accepts ordered
-Montgomery and translated cubic charts through one variable-base pthread
-team. Select at least two workers. A translated record requires a
-polynomial plan with `polynomial_extension="dickson-3"`. Montgomery
-records also work with paired continuation.
+Montgomery and translated cubic charts alongside ordinary Suyama
+parameters through one variable-base pthread team. Select at least two
+workers. A translated record requires a polynomial plan with
+`polynomial_extension="dickson-3"`. Montgomery and Suyama records also
+work with paired continuation.
 
 Pass a single immutable `bytes` buffer containing between one and 4,096
-fixed-width records. Each record starts with a model byte, either zero
-for Montgomery or one for translated cubic, and a setup status byte.
-Four unsigned big-endian fields follow, each as wide as `n` in bytes.
+fixed-width records. Each record starts with a model byte and a setup
+status byte. The payload is four times the width of `n` in bytes.
 
-| Setup status | Fields |
+| Model | Setup status | Payload |
+| --- | --- | --- |
+| 0, Montgomery | 1, curve | Four big-endian fields of the modulus width. `X`, `Z`, `a24`, unused. |
+| 1, translated cubic | 1, curve | Four big-endian fields of the modulus width. `X`, `Z`, `alpha`, `beta`. |
+| 2, Suyama | 1, curve | One big-endian sigma in the full payload, between 6 and `2**64 - 1` and small enough to fit. |
+
+Montgomery and translated records also accept terminal setup statuses.
+Suyama records run the same native setup and nonunit checks as an ordinary
+sigma-only batch.
+
+| Setup status | Payload |
 | --- | --- |
-| 1, curve | `X`, `Z`, `a24`, unused for Montgomery. `X`, `Z`, `alpha`, `beta` for translated cubic. |
 | 2, setup factor | Proper divisor in the first field. Remaining fields unused. |
 | 3, skip | All fields unused. |
 | 4, saturated | All fields unused. |

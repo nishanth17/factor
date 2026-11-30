@@ -52,6 +52,11 @@ def chart_record(n, model, status, *coordinates):
     )
 
 
+def suyama_record(n, sigma, status=1):
+    width = (n.bit_length() + 7) // 8
+    return bytes((2, status)) + sigma.to_bytes(4 * width, "big")
+
+
 class NativePreparedBindingTests(unittest.TestCase):
     def test_binding_bytes_checked_again_after_replacement(self):
         with TemporaryDirectory() as temporary:
@@ -606,6 +611,18 @@ class NativeReferenceTests(unittest.TestCase):
         self.assertEqual(direct, expected)
         self.assertEqual((direct.factor, direct.factor_stage), (137, 2))
 
+    def test_suyama_records_use_native_sigma_setup(self):
+        budget = self.budget()
+        with NativeECM(11, 47, budget, workers=4) as owner:
+            # One-byte moduli have only four payload bytes. Wider records
+            # admit the full unsigned word, including a setup divisor.
+            for n, sigmas in ((101, [7, 8]), (137 * 1009, [2**63, 137])):
+                with self.subTest(n=n):
+                    ordinary = owner.run(n, sigmas, budget)
+                    packet = b"".join(suyama_record(n, s) for s in sigmas)
+                    direct = owner.run_charts(n, packet, budget)
+                    self.assertEqual(direct, ordinary)
+
     def test_chart_admission_rejects_invalid_input_and_can_rebind(self):
         n = 137 * 1009
         budget = self.budget()
@@ -617,6 +634,8 @@ class NativeReferenceTests(unittest.TestCase):
                 owner.run_charts(n, factor[:-1], budget)
             for packet in (
                 chart_record(n, 2, 2, 137),
+                suyama_record(n, 5),
+                suyama_record(n, 2**64 + 7),
                 chart_record(n, 0, 0),
                 chart_record(n, 1, 2, 137),
             ):
@@ -937,6 +956,58 @@ class NativePolynomialECMTests(unittest.TestCase):
                     n, records, second_budget, checkpoint=stopped.checkpoint
                 )
             self.assertEqual(second_budget.used, 6)
+        self.assertEqual((result.factor, result.factor_stage), (137, 0))
+        self.assertEqual((result.completed, result.saturated), (6, 1))
+
+    def test_suyama_record_resumes_inside_mixed_chart_stream(self):
+        n = 137 * 1009
+        high = 2**63
+        sigma = high + (-high % 137)
+        records = (
+            (chart_record(n, 0, 3) + chart_record(n, 1, 3)) * 2
+            + chart_record(n, 1, 4)
+            + suyama_record(n, sigma)
+            + chart_record(n, 0, 2, 1009)
+        )
+        options = dict(
+            polynomial=(210, 24), polynomial_extension="dickson-3", workers=4
+        )
+        with Budget(seconds=5, cpu_seconds=5) as first_budget:
+            publish = first_budget.publication
+
+            def stop_after_wave():
+                publish()
+                first_budget.cancelled = lambda: True
+
+            with (
+                NativeECM(2000, 81000, first_budget, **options) as owner,
+                patch.object(
+                    first_budget, "publication", side_effect=stop_after_wave
+                ),
+            ):
+                stopped = owner.run_charts(n, records, first_budget)
+            self.assertEqual(
+                (stopped.completed, stopped.reason), (4, "cancelled")
+            )
+            self.assertEqual(first_budget.used, 4)
+            identity = stopped.checkpoint["payload"]["identity"]
+            self.assertEqual(identity["chart_record_version"], 2)
+
+        with (
+            Budget(seconds=5, cpu_seconds=5) as resumed,
+            NativeECM(2000, 81000, resumed, **options) as owner,
+        ):
+            changed = records.replace(
+                suyama_record(n, sigma), suyama_record(n, sigma + 1)
+            )
+            with self.assertRaisesRegex(ValueError, "checkpoint identity"):
+                owner.run_charts(
+                    n, changed, resumed, checkpoint=stopped.checkpoint
+                )
+            result = owner.run_charts(
+                n, records, resumed, checkpoint=stopped.checkpoint
+            )
+            self.assertEqual(resumed.used, 6)
         self.assertEqual((result.factor, result.factor_stage), (137, 0))
         self.assertEqual((result.completed, result.saturated), (6, 1))
 
