@@ -505,6 +505,14 @@ the GMP oracle, 30 focused tests, ten exact public replays, lint and
 328 imports. The full suite runs 2,199 tests with 41 optional skips
 and one previously observed QS worker-retirement timeout. Isolated
 repeats pass on both checked commits.
+[Complete wheel comparisons](benchmarks/RESULTS.md#canonical-wheels-through-complete-factoring-against-gmp-ecm)
+measure 16.516 and 16.511 s for the native wheels on ten selected
+parents, versus 17.656 s for GMP-ECM. The 630 wheel lowers tier CPU
+with 640 KiB more retained native lane storage.
+[An alternative tail trial](benchmarks/RESULTS.md#cubic-paired-and-mixed-tails-after-the-canonical-wheel-630-prefix)
+finds a distinct paired split and higher common-miss costs. The
+16-curve cubic tail remains selected after complete replays of
+all changed outcomes.
 A [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate

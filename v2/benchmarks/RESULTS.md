@@ -6467,6 +6467,90 @@ whole mode uses wheel 210 at ordinary width. See
 `paired-canonical-wheel-price-r1` and
 `paired-canonical-wheel-census-r1`.
 
+###### Canonical wheels through complete factoring against GMP-ECM
+
+Ten ordinary-width parents from the separate 640-parent draw
+replay the same ordered late ECM schedule. The sample includes
+four final-tier hits and six misses through the cubic tail.
+The two canonical arms change only the 10K tier's paired wheel.
+Pinned GMP-ECM 7.0.7 replaces the first target ECM search with its
+automatic stage-two geometry at the same nominal bounds and ordered
+starts. It uses eight drained processes. The two native arms use
+eight threads. Later processing uses Factor in every arm.
+
+| ECM at first target | Whole Factor wall / CPU | First-target ECM wall / CPU | 10K tier CPU |
+| --- | ---: | ---: | ---: |
+| Canonical wheel 210 | 16.516 / 125.795 s | 1.202 / 5.450 s | 3.558 s |
+| Canonical wheel 630 | 16.511 / 126.046 s | 1.175 / 5.245 s | 3.314 s |
+| GMP-ECM 7.0.7 | 17.656 / 131.292 s | 2.286 / 10.956 s | — |
+
+All 30 calls complete and return the same exact factorizations.
+All arms recover the same four target divisors at the same ordinal
+and use identical recorded SIQS visits. Wheel 630 saves 6.9% of
+10K-tier CPU versus wheel 210. The paired whole wall difference
+between wheels is 0.5 ms per parent, with a within-panel interval
+of −93.9 to 85.0 ms. Wheel 630 is 6.5% faster in aggregate whole wall
+than GMP-ECM on this sample. The paired mean is 114.5 ms per
+parent with a within-panel interval of 52.3–154.2 ms. The sample
+conditions on admission to the 10K tier.
+
+A fresh fixed-work profile of both canonical wheels uses ten
+retained 100-curve misses per observation mode. Clean CPU drops
+from 4.290 to 3.939 s with the changed pairing. Wheel 630 retains
+eight expanded 80-KiB baby tables, adding 640 KiB to the native
+owner. Team, plan and GMP ownership otherwise match. Tracked native
+storage releases on close. PyPy reachable growth is about 0.25 MB
+for each wheel. Different portions of each run appear in the
+sampling windows, so raw stack counts do not price the difference.
+The clean 10K CPU and whole-call rankings support keeping wheel 630
+available via the explicit executor. See
+`paired-canonical-wheel-factor-r1` and
+`paired-canonical-wheel-profile-r1`.
+
+###### Cubic, paired and mixed tails after the canonical wheel-630 prefix
+
+Every one of the 51 ordinary shared 10K misses from the
+640-parent draw enters this comparison. The pure paired arm
+extends the same ordered tail stream to 64 starts at 10K/554K,
+using the canonical wheel-630 kernel. The cubic control uses
+16 starts at 32K/3M. The mixed arm takes eight cubic starts
+followed, on exhaustion, by 32 paired starts from the next
+positions in that stream. All owners use eight workers.
+
+| Tail | Splits of 51 | Aggregate tail wall / CPU | Median CPU on 45 common misses |
+| --- | ---: | ---: | ---: |
+| 16 cubic | 5 | 2.223 / 12.143 s | 246.95 ms |
+| 64 paired | 3 | 2.745 / 12.962 s | 264.67 ms |
+| 8 cubic then 32 paired | 5 | 2.699 / 12.914 s | 263.36 ms |
+
+The paired arm retains two cubic hits and adds one distinct
+19-digit split. The mixed arm retains four cubic hits and
+adds that same paired split. It loses the 22-digit split from
+the ninth cubic start. The mixed geometry is exploratory since
+the selected ordering follows the observed single-shape outcomes.
+
+All four changed parents, two common hits and two randomly
+selected common misses run end to end with the same canonical
+wheel-630 prefix. All 24 calls complete and reconstruct. Whole
+wall totals are 9.265, 11.633 and 7.941 s in the order above.
+Against 16 cubic, the mixed tail saves 2.768 s on the new
+paired hit and spends 1.357 s more on the lost cubic hit.
+Its two common misses take 5.058 s total versus 4.957 s for
+the cubic control. Shared target misses preserve the same
+ten-worker native SIQS visit and seed.
+
+Reweighting the selected timings by all 51 observed outcome
+class counts estimates that 64 paired starts and the mix
+are 122 and 17 ms slower per admitted cofactor, respectively.
+For the mix, resampling the two measured common misses while
+fixing all six measured hit or changed outcomes gives an
+interval from 1 ms faster to 35 ms slower. This estimate is
+sensitive to the two common-miss timings and describes the
+observed draw. The cubic tail stays selected.
+See `paired-canonical-tail-depth-r1`,
+`paired-canonical-mixed-tail-r1` and
+`paired-canonical-tail-factor-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
