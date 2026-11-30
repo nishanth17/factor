@@ -5169,6 +5169,71 @@ controller uses 74.484 wall and 489.024 child CPU
 seconds, with 74 clear thermal observations. See
 `late-child-tail-live-factor-r1`.
 
+###### Wider bounds and alternative curves on late misses
+
+The committed `c9c400e2` owner replays 17 archived
+72–77-digit cofactors after the 140-start prefix. The
+panel includes all nine previously unsplit cases with
+known 19–26-digit factors in two retained draws, five
+known Suyama tail hits and three larger-factor controls.
+All arms use eight workers and 16 starts at B1=40K.
+The native arms use the packaged wheel, block and short
+transform selector, with padded PRAC at 253–256 bits.
+The two native Suyama arms and GMP-ECM 7.0.7 share their
+ordered sigmas. The mapped EECM 2-by-8 and independent
+translated Hessian arms draw distinct charts within each
+of their catalogues. Each reference process uses automatic
+stage two. Costs cover the ECM tail through owner release.
+
+| Tail | B2 | Known hits recovered | New splits | Median wall / CPU on ten common misses |
+| --- | ---: | ---: | ---: | ---: |
+| Native Suyama | 3M | 5/5 | 0 | 119 / 355 ms |
+| Native Suyama | 8M | 5/5 | 0 | 143 / 497 ms |
+| Translated Hessian | 3M | 0/5 | 2 | 130 / 411 ms |
+| Mapped EECM 2-by-8 | 3M | 1/5 | 0 | 119 / 360 ms |
+| GMP-ECM Suyama | 8M | 5/5 | 0 | 169 / 777 ms |
+
+Every Suyama arm recovers the five factors in stage two
+at the same ranks. Hessian finds a 19-digit factor on
+chart ten and a 23-digit factor on chart seven, both in
+stage two. Both cofactors exhausted in all four other
+arms and previously reached native SIQS. EECM recovers
+one of the five known factors in stage one at rank five.
+All 85 calls settle and validate. The controller uses
+19.100 wall and 46.211 child CPU seconds, with a peak
+child RSS of 94,388,224 B and 170 clear thermal readings.
+These are retrospective coverage and cost measurements.
+See `late-tail-bounds-family-r1`.
+
+On the original parents of both Hessian hits and two
+common misses, a benchmark-only policy adds the same
+16-chart Hessian assignment after the packaged Suyama
+tail exhausts. All three policies replay the same ordered
+140-start prefix. The two tail policies also pay the same
+16 Suyama starts. The two common misses keep the same
+native SIQS image, numerical recipe, seed and ten workers.
+
+| Factor policy | Both Hessian-hit parents, wall / CPU | Both miss controls, wall / CPU |
+| --- | ---: | ---: |
+| 140-start prefix | 5.200 / 41.670 s | 8.410 / 71.677 s |
+| Prefix and Suyama tail | 5.321 / 42.609 s | 8.513 / 71.938 s |
+| Prefix, Suyama tail and conditional Hessian | 0.855 / 3.254 s | 8.588 / 72.333 s |
+
+Both Hessian factors recur at the recorded ranks, bypass
+target SIQS and save 1.349 s and 3.118 s versus the packaged
+tail. The additional Hessian owner costs 84.9 ms wall and
+458.5 ms CPU per common miss, including setup and drain.
+All twelve calls fully factor with the same prime
+multisets. The first controller stops at a tuple-versus-list
+assertion after six valid observed calls. A separate replay
+corrects the assertion and settles all twelve. Together they
+use 57.867 wall and 453.271 child CPU seconds with 36 clear
+thermal readings. See `late-tail-hessian-whole-r1/r2`.
+These selected replays measure the value and cost of the
+observed factors. Fresh yield after the packaged tail remains
+open. The rank-ten hit offers a shorter quota to price before
+a disjoint comparison.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

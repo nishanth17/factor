@@ -352,7 +352,15 @@ Lint, 328 benchmark imports and 2,191 tests pass with 41 skips.
 The first nine fresh qualifying misses fully factor with
 either policy. The extra pass finds zero factors and adds
 0.580 s to their summed cold wall. The result is within the
-measured fixed-input noise. The
+measured fixed-input noise. A
+[retrospective family and bounds screen](benchmarks/RESULTS.md#wider-bounds-and-alternative-curves-on-late-misses)
+finds two stage-two factors with translated Hessian on
+ordinary misses at 40K/3M. Widening Suyama to 8M adds
+no splits and uses more CPU. Exact whole-parent replays
+recover the Hessian factors after the unchanged Suyama
+tail and save 1.35 and 3.12 s by bypassing native SIQS.
+The added owner costs about 85 ms wall on two miss
+controls. Yield on disjoint inputs remains open. The
 [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
