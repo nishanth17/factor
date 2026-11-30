@@ -6311,6 +6311,36 @@ with matching whole factorizations. This is a witness replay
 and does not establish a population-level allocation change.
 See `current-short32k-wider-parent-r1`.
 
+###### The 600K bound outside the original witness sample
+
+The same installed `19d3a7cf` image replays all 275 first
+late admissions outside the earlier 96-case reference sample.
+Of these, 131 reach the 10K tier. The study changes only its
+paired B2 from 554,000 to 600,000 and holds the ordered
+starts and width-specific wheels fixed. Both arms find the
+same 66 divisors on the affected cases. One ordinary and one
+padded input split earlier, at prefix ranks 62 versus 91 and
+46 versus 65. Across 65 shared misses the median added prefix
+cost is 4.3 ms wall and 15.7 ms CPU. Aggregate target search
+wall and CPU on the affected cases rise from 13.621/61.544 s
+to 14.080/63.138 s.
+
+Both earlier splits and four fixed-seed controls replay
+through Factor. All 12 calls complete with identical prime
+factorizations and native SIQS jobs within each pair. The
+two changed parents complete without SIQS in either arm.
+Their total whole wall falls from 0.298 to 0.264 s, with
+33 ms of savings in the prefix. The four controls take
+6.052 and 6.008 s of whole wall with one pair per parent.
+Keep the installed 554K bound. The original 600K witness
+shows a possible benefit, and this independent sample
+measures a recurring miss cost without a new split.
+
+The numerical and whole stages charge 49.199/147.496
+and 20.356/98.281 wall/child CPU seconds with 50 and 24
+clear thermal checks. See `current-10k-600k-confirm-r1`
+and `current-10k-600k-factor-r1`.
+
 ###### Wider or longer 2K ECM schedules
 
 A pilot on twelve retained middle-tier misses prices
