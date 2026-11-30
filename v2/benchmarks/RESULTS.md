@@ -3882,6 +3882,76 @@ handoff-observation failure total 45.641 wall and
 44.516 child CPU seconds, with 162 clear thermal reads.
 See `child28-suffix-family-r1/r2`.
 
+###### Mixed Suyama and Hessian suffix on original parents
+
+Two schedules insert three independent translated Hessian
+starts after eight or ten wide Suyama attempts and then
+return to the next ordinary Suyama assignment. The original
+118,000-action ceiling covers all work, including chart
+setup. Every arm uses the packaged shorter-transform codec.
+On the ten exploratory suffix inputs and two prefix guards,
+all 36 original-parent calls fully factor. Ordinary Suyama,
+Hessian after eight, and Hessian after ten split 5/6/6 target
+cofactors in 11.012/9.931/9.964 s whole wall. Both mixed
+policies gain the two Hessian factors and lose the late
+24-digit Suyama hit. Take the ten-start schedule forward
+because it preserves more early Suyama assignments. Mean
+wall saving versus Suyama is 87 ms with a paired 95% interval
+of −153 to 352 ms. See `child28-mixed-suffix-factor-r1`.
+
+The disjoint confirmation includes 18 natural 28-byte
+cofactors whose common prefix survives ten wide starts. It
+also runs six earlier-hit guards, tabulated separately.
+GMP-ECM 7.0.7 uses the same ordered Suyama prefix, up to
+14 wide starts at 80K/13M, and its automatic continuation.
+All arms open the same selected SIQS paths.
+
+| Wide policy | ECM splits on 18 survivors | Complete | Factor wall | Factor CPU | Target ECM CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ordinary B4c Suyama | 2 | 18 | 19.806 s | 54.624 s | 6.526 s |
+| Three Hessian starts after ten | 0 | 18 | 21.523 s | 60.495 s | 6.805 s |
+| GMP-ECM 7.0.7 | 3 | 18 | 24.506 s | 57.050 s | 12.067 s |
+
+The mixed suffix misses both ordinary Suyama hits. It adds
+95 ms mean whole wall relative to Suyama, with a paired 95%
+interval of 15 to 214 ms. All three arms share the target
+split on every early guard. One guard then stops at the
+384 MiB memory limit in each arm, with the same unresolved
+descendants. Retain ordinary Suyama at this cap. The trial
+and confirmation use 43.933/97.488 wall and 90.741/206.799
+child CPU seconds, with 216 clear thermal reads. See
+`child28-mixed-suffix-holdout-r1`.
+
+###### Quadratic stage two on the held-out GMP-only factor
+
+The additional GMP-ECM split occurs at wide curve eight
+on a natural 67-digit cofactor. The independent x-only
+ladder agrees with its stage-one affine point. Automatic
+and forced quadratic GMP-ECM recover the same 17-digit
+factor in stage two. Forced linear and cubic miss with
+the same effective rectangle. The point has prime order
+20,873,441 modulo the factor. Squared giant and baby
+indices 7,479,780 and 47,437 sum to a multiple of that
+order. Native cubic at 13M, 14M and 16M misses. Cubic at
+26M recovers the divisor.
+
+An isolated quadratic pass selects the positive member
+of each coprime residue pair that is 1 modulo six for
+primary wheel 4,620 and auxiliary stride 13. Seeding each
+residue class separately preserves the finite differences.
+The centered quadratic geometry lacks this collision.
+The new selector verifies 480 baby and 508 giant roots
+and their polynomial remainder against exact affine
+arithmetic. It recovers the original factor at nominal
+B2=8M and 13M, charging 7,844 and 7,846 outer actions.
+One replay at each depth costs 29.49 and 32.18 ms CPU.
+The packaged cubic at 26M costs 38.15 ms on the same
+start. These fixed-witness results establish coverage
+for the proposed geometry. The effect on fresh search
+yield and complete calls remains open. See
+`child28-suffix-reference-gap-r1` and
+`child28-positive-square-r1/r2/r3/r4`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

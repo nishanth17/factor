@@ -489,6 +489,11 @@ A [conditional curve-family screen](benchmarks/RESULTS.md#curve-families-after-t
 keeps the first eight wide Suyama starts and compares
 eight suffix recipes. Hessian finds two factors missed by
 native Suyama and misses one Suyama split on ten survivors.
+The [mixed-suffix holdout](benchmarks/RESULTS.md#mixed-suyama-and-hessian-suffix-on-original-parents)
+favors ordinary Suyama on 18 survivors. GMP-ECM finds a
+third split on wide curve eight. An [exact quadratic replay](benchmarks/RESULTS.md#quadratic-stage-two-on-the-held-out-gmp-only-factor)
+matches stage one and recovers the factor in an isolated
+native quadratic pass at nominal B2=8M.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced
