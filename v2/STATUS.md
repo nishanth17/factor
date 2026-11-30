@@ -441,7 +441,14 @@ Independent first admissions finish 21/21 under immediate
 short SIQS versus 12/21 on the previous route. Joint
 completions cost a mean 11.4 ms additional wall. The
 [optional extended short fallback](README.md#algorithms-available)
-exposes the added SIQS scope for 70-digit parents.
+exposes the added SIQS scope for 70-digit parents. Committed
+`444cf4b7` reproduces all 24 results and the interrupted
+69-digit resume. Lint, 328 imports and the 2,182-test suite
+pass with 41 skips.
+A [binding replay](benchmarks/RESULTS.md#first-load-cost-for-paired-and-polynomial-ecm-images)
+locates the first-use delay inside dynamic loading. An
+isolated single-library trial preserves both native tiers
+and lowers fresh-path wall on its two fixed witnesses.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced

@@ -3521,6 +3521,46 @@ completion. The controller uses 21.709 wall and 23.289
 child CPU s with 96 clear thermal reads. See
 `70-small-siqs-first-compare-r1`.
 
+Commit `444cf4b7` exposes the extended short fallback.
+Committed-only replays preserve all 24 completed results,
+target recipes, seeds and workers. The interrupted
+69-digit ECM child retains 91,745 work units and resumes
+to the same factor at wide curve six. The compiled
+sources and recipes are unchanged from the checked
+`60773491` native build. Lint, 328 benchmark imports and
+the full 2,182-test suite pass with 41 skips. Controller
+cost is 339.095 wall and 478.439 child CPU seconds. See
+`qa-extended-short-child-444cf4b7-full-r1`.
+
+###### First-load cost for paired and polynomial ECM images
+
+A fixed 64-digit wide hit and miss replay complete
+Factor calls on copies of the checked `60773491`
+libraries. The separate-image control binds one paired
+and one polynomial library. The candidate uses the
+polynomial library in both tiers with independent
+handles and fresh search owners. Each pair uses fresh
+library paths followed by a repeated launch at those
+same paths. Clean timing and binding traces use
+separate launches.
+
+All 32 calls preserve the target curve work, F3 charges,
+divisors, SIQS choices at the target where reached, and exact
+completed factors. On first load, trace medians for the
+two library open calls total 266 ms with separate images
+and 157 ms with one image. The corresponding source hash
+checks take 4.1 and 4.7 ms. Clean first-load Factor wall
+falls by 111–262 ms across four pairs. On repeated
+paths open time is about 1 ms in both arms, and the
+clean wall differences range from 8.4 ms slower to
+5.4 ms faster. This isolates a first-use opportunity
+in dynamic loading. The comparison uses two fixed
+parents and fresh library copies, so the whole-call
+benefit remains to be priced on independent inputs.
+Controller cost is 25.406 wall and 41.131 child CPU
+seconds with 64 clear thermal reads. See
+`child64-shared-native-binding-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is
