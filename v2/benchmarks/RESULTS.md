@@ -3588,6 +3588,58 @@ controller uses 85.998 wall and 134.180 child CPU
 seconds with 208 clear thermal reads. See
 `child64-shared-native-binding-fresh-r1`.
 
+Commit `151385d0` exposes the selection on the explicit
+ARM64 executor. Committed-only validation reproduces
+all 26 complete outcomes and target receipts with the
+new option. The direct owner rejects changing images
+during resume, and the packaged 69-digit child resumes
+with 91,745 remaining work units to the same wide curve
+six. Lint, 328 benchmark imports and the 2,183-test suite
+pass with 41 skips. The controller uses 350.345 wall
+and 504.048 child CPU seconds. See
+`qa-paired-polynomial-image-151385d0-full-r1`.
+
+###### Sized B4c pretesting against pinned GMP-ECM
+
+Eighteen further previously untimed 70-digit parents
+supply three first admissions per width from 64 through
+69. The current `151385d0` executor uses its explicit
+single-image policy at previously loaded paths. All
+three arms keep the original ordered Suyama manifest,
+six shallow assignments at 200/7,700 and nominal wide
+bounds at 80K/13M. The exact B4c and GMP-ECM arms allow
+five wide curves at 64–65 digits and fourteen at 66–69.
+The capped B4c arm keeps the 48,000/118,000 work limits.
+Serial GMP-ECM 7.0.7 uses one persistent process per
+reached tier and its own continuation.
+
+| Target ECM policy | Target splits | Complete | Paid Factor wall | Factor CPU | Target ECM wall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| B4c with work cap | 12/18 | 18/18 | 9.181 s | 22.561 s | 2.553 s |
+| B4c with exact curve prefix | 12/18 | 18/18 | 9.118 s | 22.444 s | 2.510 s |
+| GMP-ECM with matched curve prefix | 12/18 | 18/18 | 11.357 s | 24.809 s | 4.637 s |
+
+All arms settle the same target factors at the same
+ranks. Their six misses reach the same accepted curve
+counts and target SIQS recipes, seeds, images and workers.
+Root wall saving for the exact-prefix B4c arm against
+GMP-ECM averages 124.4 ms (paired 95% interval 68.9–184.8).
+The matched bound and ordinal comparisons price complete
+algorithms with their respective continuation coverage
+and setup.
+
+The exact B4c prefix avoids 4,375 outer actions on the
+one 64-digit miss and 3,788 on each of the five larger
+misses. Polynomial work matches. Target ECM saves a mean
+6.462 ms per miss (paired 95% interval 5.540–7.525).
+The whole-call paired mean saving versus the packaged
+cap is 3.491 ms (0.908–6.547). The exact prefix is a
+benchmark option. Further fresh confirmation must price
+the value of the partial last curve. All 54 calls
+reconstruct without resource stops. Controller cost
+is 47.361 wall and 86.889 child CPU seconds with 108
+clear thermal readings. See `70-sized-child-gmp-prefix-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

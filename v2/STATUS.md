@@ -452,7 +452,16 @@ and lowers fresh-path wall on its two fixed witnesses.
 A disjoint 64–69-digit comparison confirms the first-use
 gain on 18 calls that reach both tiers. The
 [explicit paired image option](ecm/reference_native/README.md#portfolio-use)
-binds the selected image to the saved executor.
+binds the selected image to the saved executor. Committed
+`151385d0` reproduces the 26 measured outcomes and the
+interrupted wide child resume. Lint, imports and the
+2,183-test suite pass with 41 skips.
+A [matched GMP-ECM comparison](benchmarks/RESULTS.md#sized-b4c-pretesting-against-pinned-gmp-ecm)
+completes all 18 first admissions at 64–69 digits.
+B4c and GMP-ECM settle the same twelve splits at the
+same ranks, with 9.181 s and 11.357 s paid Factor wall.
+An exact-prefix B4c prototype removes partial-curve work
+from the six misses on that panel.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced
