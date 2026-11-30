@@ -453,7 +453,12 @@ Eight ordinary Suyama starts find five splits across 42 prefix
 misses and another eight add one. Eight padded Hessian starts
 find two splits in the first draw and zero in the second.
 All 45 selected whole calls factor completely. The width-specific
-allocation remains experimental. A
+allocation remains experimental. The
+[matched late-tail profile](benchmarks/RESULTS.md#cost-of-translated-hessian-point-arithmetic-at-the-late-tail)
+locates the Hessian cost difference in native stage-one point
+arithmetic on one padded miss. A smaller differential-addition
+formula passes exact checks and has mixed complete-wave costs.
+The current formula stays selected. A
 [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate

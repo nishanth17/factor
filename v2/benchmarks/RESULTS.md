@@ -5969,6 +5969,51 @@ wall/child CPU seconds, respectively, with 136 clear thermal queries.
 See `late-tail-width-frontier-r1`, `late-tail-width-factor-r1`
 and `late-tail-width-independent-r1`.
 
+###### Cost of translated Hessian point arithmetic at the late tail
+
+On a retained 255-bit common miss, eight Suyama and eight Hessian
+starts settle with the same inner action count and the same F3
+geometry. Across 100 clean waves per arm, ordinary and translated
+searches use 17.674 and 20.864 CPU seconds, respectively, and
+2.870 and 3.377 wall seconds. Each wave preserves its exact
+paid work and miss. Preparing the translated chart packet
+takes about 0.53 ms once before the run.
+
+After a short initial attachment missed the translated search,
+a longer capture observes all eight participating workers. PRAC
+accounts for 2,633 of 4,504 non-condition-wait worker samples for
+Suyama and 2,934 of 4,446 for Hessian. The five-word ARM64 product
+accounts for 2,153 and 2,525 of those PRAC samples. Among main-thread
+samples, most FFI calls are parked in `ref_team_step` waiting on lanes.
+Sampling adds 2.2% and 3.3% CPU in the repaired runs. These are
+stack observations on one input.
+
+The sampled native continuation owns about 8.45 MB live in either
+arm, including 4.02 MB under baby-tree construction and 1.72 MB
+under RNS window paths. These paths overlap. The eight worker
+states and shared plan also have matching allocations. All tracked
+native storage releases at close. Live PyPy heap differences stay
+below 10 KB, with module and interpreter objects retaining the
+remaining CFFI declarations. Allocation logging raises native
+search CPU by 80% and 72% in the two arms.
+
+An isolated differential addition computes the antisymmetric cross
+term from three products and uses the existing residue discipline.
+It saves one Montgomery product per translated addition and adds
+modular sums and differences. The two UBSan oracles check 28,800
+exact coordinate and alias cases across ordinary and padded builds.
+The native arithmetic suite also passes. Complete eight-worker
+waves including setup and cleanup match paid work on all six
+Hessian misses, the two accepted Hessian hits and a Suyama guard.
+Candidate/control median miss CPU ratios are 1.018 ordinary and
+0.995 padded. Wall ratios are 1.057 and 1.016. This formula stays
+experimental.
+
+Controllers use 15.714/42.170, 13.932/79.694 and 18.375/30.588
+wall/child CPU seconds, with 56 clear thermal queries. See
+`late-tail-width-profile-r1`, `late-tail-width-profile-r2` and
+`translated-cross-product-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
