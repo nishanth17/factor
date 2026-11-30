@@ -213,9 +213,13 @@ eligible 80-digit roots among 192 draws.
 A [whole-call replay on all four uniform root admissions](benchmarks/RESULTS.md#complete-replay-of-the-four-uniform-root-admissions)
 finds three decisive descendant SIQS gaps. The existing
 ranged route closes the 59- and 64-digit gaps. The explicit
-extended-range mode admits odd 42- and 71-digit descendants
-and covers the remaining observed parent in the isolated
-route replay.
+extended-range mode admits odd 42- and 71-digit descendants.
+Committed-only `40693a5c` passes 2,165 tests with 41 optional
+skips and the five real-route checks. On five previously
+untimed 71-digit admissions, immediate native SIQS completes
+all five and ordinary ECM completes four. A subsequent
+B4c allowance comparison retains the five completions with
+less paid time on those inputs.
 A [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.

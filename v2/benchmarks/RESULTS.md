@@ -2841,6 +2841,70 @@ preserves the three executed calls and runs the six remaining
 calls. The two controllers use 19.851 wall and 99.894 child
 CPU seconds. See `uniform-80-offrange-child-factor-r1/r2`.
 
+#### Committed extended-range route and first 71-digit admissions
+
+The separately selected `native-siqs-extended-range-child-pretest`
+mode packages the two added widths in `40693a5c`. The
+committed-only image passes native builds, UBSan, prepared
+bindings and resume checks, lint, 328 benchmark imports,
+and the 2,165-test suite with 41 optional skips. Five exact
+parent replays reach the intended 42- or 71-digit native
+image and verify saved configuration and cleanup. The first
+QA verifier pointed at the wrong fixture directory. The
+continuation preserves the completed builds and runs the
+corrected real-route check and untouched suite. See
+`qa-extended-range-child-40693a5c-full-r1/r2`.
+
+All five previously untimed parents whose first ECM
+cofactor is an odd 71-digit child from the same uniform
+draw compare the prior and extended range modes with the
+same zero pretest allowance. The prior mode runs ordinary
+ECM on the 71-digit child. The extended mode admits
+immediate native SIQS there. The actual first cofactor
+agrees with the frozen boundary in all ten calls.
+
+| Child policy | Complete | Paid Factor wall | Paid Factor CPU |
+| --- | ---: | ---: | ---: |
+| Prior range, automatic ECM on 71 | 4/5 | 1.961 s | 5.761 s |
+| Extended range, immediate SIQS on 71 | 5/5 | 9.558 s | 35.073 s |
+
+The prior range settles the four common completions in
+0.163–0.500 s through early ECM work and a 62-digit
+handoff on one input. Immediate SIQS completes those four
+in 1.587–2.515 s. The remaining 71-digit cofactor needs
+2.141 s with native SIQS and a subsequent 49-digit
+handoff. The prior range spends 0.754 s and reproduces
+the unresolved 71-digit cofactor. All outputs reconstruct
+and the admitted native loops drain. Controller cost is
+13.403 wall and 42.614 child CPU seconds. See
+`uniform-80-first-71-child-r1`.
+
+The same five admissions then price two automatic pretest
+caps and one explicit B4c cap. The B4c child schedule uses
+six 200/7,700 curves followed by up to 24 at 80K/13M
+with four native lanes. The 118,000-work allowance is shared
+with setup and continuation. Every noncandidate descendant
+stays under the automatic executor and configured child
+allocation.
+
+| Pretest with extended native range | Complete | Paid Factor wall | Paid Factor CPU |
+| --- | ---: | ---: | ---: |
+| Automatic ECM, 48,000 work | 4/5 | 10.187 s | 37.071 s |
+| Automatic ECM, 118,000 work | 4/5 | 10.241 s | 37.124 s |
+| B4c, 118,000 work | 5/5 | 3.292 s | 10.600 s |
+
+B4c finds the first four child factors on wide ranks 1, 12,
+6 and 1. One needs the later 62-digit SIQS handoff. The
+remaining child exhausts exactly 118,000 work and completes
+through native SIQS at 71 and 49 digits. Both capped
+automatic policies send the first child to SIQS on every
+input and leave a 46-digit descendant on the fifth.
+All 15 calls reconstruct without a resource stop.
+Controller cost is 26.743 wall and 87.671 child CPU seconds.
+This is calibration on the retained five admissions. The
+118,000-work option is a B4c policy candidate for disjoint
+confirmation. See `uniform-80-first-71-allowance-r1`.
+
 ### Broad scalar family screen at 90 digits
 
 The `2ef5d5c2` image prices eight wide attempts per recipe at
