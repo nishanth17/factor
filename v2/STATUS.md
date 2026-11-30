@@ -423,6 +423,10 @@ uses the same exact Montgomery reduction as the five- and
 six-limb startup paths. It saves 2.5% on two fixed 64-digit
 wide misses and about 3 ms per complete admitted parent after
 initial library loading. First-use binding variation is measured.
+Committed `60773491` reproduces the measured machine code and
+passes the full suite, scoped replay and resume.
+The same profile scope identifies three GMP-packed product
+shapes that account for about half of recorded large-packing CPU.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced

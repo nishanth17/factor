@@ -3352,7 +3352,7 @@ and charged work. Median whole-scalar wall ratios are
 0.975 and 0.974, with essentially the same CPU ratios.
 See `prac-first-row-four-r1`.
 
-A first set of twelve disjoint complete calls keeps all
+A first paired panel of twelve disjoint inputs keeps all
 target work and outcomes. Its wall sums are 3.110 s for
 the control and 3.569 s for the change, with similar CPU.
 Two slow launches, including the 65-digit guard, have
@@ -3377,6 +3377,28 @@ images. These results support the outlined row for the
 explicit ARM64 backend. Initial library binding remains
 a separate cost. See `prac-first-row-four-factor-r1`, `-r2`
 and `prac-first-row-four-startup-r1`.
+
+Committed `60773491` reproduces the generated assembly
+and emitted text of both measured ARM64 images. All 14
+package replays preserve target work and complete, and
+the scoped child resume retains the winning wide curve.
+The affected ARM64 builds, lint, 328 runner imports and
+the 2,181-test suite pass with 41 skips. The controller
+uses 349.027 wall and 505.280 child CPU seconds. See
+`qa-prac-first-row-four-60773491-full-r1`.
+
+A shape recorder on the rebuilt image attributes the large
+packed products on the same two 64-digit misses. Clean and
+recorded work agree. The 129×129 and 257×257 full products
+and the 129×256 middle window at [128, 256) account for
+87.4/88.4 ms across fourteen repetitions, about 53% of
+recorded large packed-product CPU and 4.5% of clean native
+replay CPU. The already selected RNS route remains active
+on the 209×513 and 720×720 products. Recorder CPU is
+0.04–1.34% above clean and the log drops zero shapes.
+This isolates three small transform crossover candidates at
+64 digits. Controller cost is 10.815 wall and 10.037 child
+CPU seconds. See `70-child64-packed-shapes-r1`.
 
 #### CPU and ownership cost of a four-curve Hessian miss
 
