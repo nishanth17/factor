@@ -291,7 +291,16 @@ workers on six retained handoffs. The
 [fresh worker comparison](benchmarks/RESULTS.md#fresh-siqs-worker-comparison-at-7277-digits)
 confirms lower wall on all six newly observed handoffs
 with ten workers. This recipe is available explicitly as
-`native-siqs-72-77-child-fallback-10-workers`.
+`native-siqs-72-77-child-fallback-10-workers`. Committed-only
+`53b2b783` verifies real handoffs at all six widths under both modes
+and passes 2,172 tests with 41 optional skips, native builds, UBSan,
+lint and 328 benchmark imports. A
+[matched 140-start comparison](benchmarks/RESULTS.md#full-140-start-ecm-comparison-against-gmp-ecm)
+finds eleven common ECM splits on 24 unused parents and
+lower B4c complete wall versus the incumbent. B4c and
+GMP-ECM match the eleven split ordinals and have an
+uncertain complete-call ranking. The retained ordinal-110
+split also completes under full B4c.
 A [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.

@@ -3428,6 +3428,45 @@ supports an equal 140-start comparison for B4c. All
 74.239 wall and 470.304 child CPU seconds. See
 `uniform-80-middle-child-ecm-depth-r1`.
 
+#### Full 140-start ECM comparison against GMP-ECM
+
+Twenty-four unused 80-digit parents contribute four
+first admissions per width at 72–77 digits. B4a, B4c and
+GMP-ECM 7.0.7 share the same ordered Suyama starts and
+three numerical tiers with 10, 30 and 100 starts. B4a
+uses eight lanes with classical continuation. B4c uses
+eight lanes with ARM64 PRAC and paired-210 continuation.
+GMP-ECM uses eight persistent processes within each tier
+and its automatic continuation. All shared handoffs use
+the packaged ten-worker native SIQS mode and match the
+numerical parameters and seed for that cofactor.
+
+| ECM policy | Target splits | Recorded target ECM wall | Complete Factor wall | Factor CPU | Cold process wall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| B4c reference | 11/24 | 2.430 s | 42.101 s | 310.209 s | 47.910 s |
+| GMP-ECM | 11/24 | 3.656 s | 43.254 s | 313.432 s | 49.107 s |
+| B4a incumbent | 11/24 | 10.330 s | 50.966 s | 348.498 s | 56.741 s |
+
+All three policies split the same eleven targets.
+B4c and GMP-ECM find those splits at identical ordinals.
+On the 13 shared misses, the recorded ECM phases take
+1.936, 2.673 and 8.572 s, respectively. B4c saves a mean
+0.369 s per parent versus B4a (paired 95% interval 0.243
+to 0.500 s), and 0.048 s versus GMP-ECM (−0.037 to 0.121 s).
+The latter complete-call ranking remains uncertain.
+The B4a phase timer begins at native whole-curve entry.
+B4c and GMP-ECM phase timers include their tier setup.
+The whole-call comparison includes every implementation’s
+preparation, handoff and cleanup.
+
+On the separate retained witness, B4a and B4c recover
+the split at ordinal 110. GMP-ECM finds it in stage two
+at ordinal 67. The complete calls take 0.734, 0.327 and
+0.342 s, respectively. All 75 calls fully factor and
+reconstruct, with no censoring. The controller uses
+157.449 wall and 994.958 child CPU seconds. See
+`uniform-80-middle-child-full-ecm-match-r1`.
+
 #### Immediate short SIQS on 46–48-digit children
 
 The committed `c512a248` executable compares the extended
