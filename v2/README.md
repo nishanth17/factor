@@ -147,6 +147,16 @@ in the [reference ECM build instructions](ecm/reference_native/README.md).
 Other inputs and schedules follow the ten-worker late handoff mode's usual
 policy. Resumed calls keep the standard Python SIQS resume path.
 
+Use `mode="native-siqs-72-77-child-reference-ecm-tail"` to try an extra
+16 Suyama starts at B1=40,000 and B2=3,000,000 after that same 140-start
+prefix exhausts. The eight-lane cubic tail uses wheel 4,620, block 480 and
+`rns-late-short-montgomery-crt`. Tail cofactors of 253–256 bits use padded
+ARM64 PRAC. Build the ordinary paired image and the ordinary and padded
+polynomial images. Both stages share the root budget. An interrupted tail
+resumes from its saved curve boundary, keeping the completed prefix paid.
+An exhausted tail hands off to the same ten-worker native SIQS recipe.
+[Build options and resume details](ecm/reference_native/README.md#late-child-ecm-tail)
+
 Use `mode="native-siqs-root-and-small-child-pretest"` to keep the ordinary
 native SIQS pretest on eligible roots and hand off supported 49–63-digit
 descendants immediately after child admission. The root keeps the caller's

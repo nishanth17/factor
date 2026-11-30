@@ -24,7 +24,8 @@ from .ecm.programs import (
 )
 from .execution.allocation import (
     ALLOCATION_VERSION,
-    LATE_CHILD_REFERENCE_ECM,
+    LATE_CHILD_REFERENCE_ECM_MODES,
+    LATE_CHILD_REFERENCE_ECM_TAIL,
     NATIVE_CHILD_PRETEST_MODES,
     ROOT_WITH_SIZED_CHILD_PRETEST_MODES,
     ECMAllocation,
@@ -691,14 +692,19 @@ def _advance(
             explicit_before = executor_entries(ecm_executor)
             if (
                 config.allocation is not None
-                and config.allocation.mode == LATE_CHILD_REFERENCE_ECM
+                and config.allocation.mode in LATE_CHILD_REFERENCE_ECM_MODES
             ):
                 from functools import partial
 
                 from .ecm.reference_native import late_child
 
                 if late_child.matches(n, state["original"], config.ecm_tiers):
-                    run = partial(late_child.run, seed=ecm_executor.seed)
+                    selected = late_child.run
+                    if config.allocation.mode == LATE_CHILD_REFERENCE_ECM_TAIL:
+                        from .ecm.reference_native import late_child_tail
+
+                        selected = late_child_tail.run
+                    run = partial(selected, seed=ecm_executor.seed)
             if (
                 config.allocation is not None
                 and config.allocation.mode
@@ -1875,7 +1881,7 @@ def _factorize_bounded(
             )
     if (
         config.allocation is not None
-        and config.allocation.mode == LATE_CHILD_REFERENCE_ECM
+        and config.allocation.mode in LATE_CHILD_REFERENCE_ECM_MODES
         and (
             not (_owned_ecm or _automatic_ecm)
             or requested_kernel != "auto-full"

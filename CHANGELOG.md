@@ -53,6 +53,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   explicit RNS codecs.
 - Offer `rns-late-short-montgomery-crt` for nine exact short transforms
   on 30–32-byte moduli in the explicit cubic 4,620/480 layout.
+- Add an opt-in 16-curve native ECM tail after the 140-curve late-child
+  prefix exhausts, with saved progress on the shared root budget.
 - Expose F3 arithmetic settings by explicit portfolio tier, with settings
   included in the saved search identity.
 - Bring in the explicit F2 native curve owners and their checked stage-one

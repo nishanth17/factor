@@ -17,10 +17,15 @@ SHORT_DESCENDANT_PRETEST = "native-siqs-short-descendant-pretest"
 LATE_CHILD_FALLBACK = "native-siqs-72-77-child-fallback"
 LATE_CHILD_FALLBACK_10_WORKERS = "native-siqs-72-77-child-fallback-10-workers"
 LATE_CHILD_REFERENCE_ECM = "native-siqs-72-77-child-reference-ecm"
+LATE_CHILD_REFERENCE_ECM_TAIL = "native-siqs-72-77-child-reference-ecm-tail"
+LATE_CHILD_REFERENCE_ECM_MODES = (
+    LATE_CHILD_REFERENCE_ECM,
+    LATE_CHILD_REFERENCE_ECM_TAIL,
+)
 LATE_CHILD_FALLBACK_MODES = (
     LATE_CHILD_FALLBACK,
     LATE_CHILD_FALLBACK_10_WORKERS,
-    LATE_CHILD_REFERENCE_ECM,
+    *LATE_CHILD_REFERENCE_ECM_MODES,
 )
 ROOT_WITH_SMALL_CHILD_PRETEST = "native-siqs-root-and-small-child-pretest"
 ROOT_WITH_SIZED_CHILD_PRETEST = "native-siqs-root-and-sized-child-pretest"

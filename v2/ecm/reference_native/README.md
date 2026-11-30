@@ -422,3 +422,23 @@ two-tier schedule with six shallow curves followed by 24 wide curves, 18
 permits six shallow and twelve wide starts. Fresh admissions also keep
 their work and time guards. A resumed ECM batch keeps its saved prefix and
 requires the same executor options.
+
+### Late-child ECM tail
+
+Select `ECMAllocation(mode="native-siqs-72-77-child-reference-ecm-tail",
+pretest_work=0, pretest_seconds=0)` with the automatic whole-native owner.
+On odd 72–77-digit descendants of 80-digit inputs, the measured 140-start
+schedule keeps its existing manifest. Only complete exhaustion admits the
+16 additional starts at B1=40,000 and B2=3,000,000.
+
+Build the paired image with `--prac-arm64`, the ordinary polynomial
+image with `--prac-arm64 --polynomial`, and the 253–256-bit variant with
+`--prac-arm64 --polynomial --padded-point-radix`. The extra pass uses the
+short-transform codec and eight workers. Both passes share the root budget.
+The tail closes before publishing a factor or handing off to SIQS.
+
+For a paused search, resume from the portfolio checkpoint. A checkpoint
+at the start of the tail records that the prefix is complete. After the
+tail begins, the checkpoint also records its last settled curve and the
+native build, stage-one program and codec. Already incurred work remains
+charged, including actions on an unfinished curve that must restart.
