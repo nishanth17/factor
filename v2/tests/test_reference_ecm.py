@@ -957,6 +957,143 @@ class NativeARM64PracTests(unittest.TestCase):
 
 
 @unittest.skipUnless(
+    all(
+        (
+            build_directory(
+                polynomial=True, arm64_prac=True, padded_point_radix=padded
+            )
+            / "manifest.json"
+        ).is_file()
+        for padded in (False, True)
+    ),
+    "the ordinary and padded ARM64 polynomial ECM images",
+)
+class NativePaddedARM64PracTests(unittest.TestCase):
+    # A stage-two witness from the 40K/3M replay with another cofactor
+    # chosen to put the modulus in the interval that requires padding.
+    modulus = int(
+        "28948022309329048855892746252171976963317496166410703364223278626714758292443"
+    )
+
+    def test_padded_cubic_keeps_the_split_and_binds_resume(self):
+        n = self.modulus
+        sigmas = (2295106815967241656, 6063828562628301635)
+        options = dict(
+            polynomial=(4620, 480),
+            polynomial_codec="rns",
+            polynomial_extension="dickson-3",
+        )
+        with (
+            Budget(seconds=5) as standard_budget,
+            NativeECM(
+                40_000,
+                3_000_000,
+                standard_budget,
+                stage_one="prac-arm64",
+                **options,
+            ) as standard,
+            Budget(seconds=5) as padded_budget,
+            NativeECM(
+                40_000,
+                3_000_000,
+                padded_budget,
+                stage_one="prac-arm64-padded",
+                **options,
+            ) as padded,
+        ):
+            self.assertNotEqual(standard.build, padded.build)
+            expected = standard.run(n, sigmas, standard_budget)
+            self.assertEqual(expected.factor, 12177314165064763271841989)
+            self.assertEqual(expected.factor_stage, 2)
+            self.assertEqual(expected.completed, 2)
+            self.assertEqual(padded.run(n, sigmas, padded_budget), expected)
+            self.assertEqual(padded_budget.used, standard_budget.used)
+            self.assertEqual(padded.polynomial_work, standard.polynomial_work)
+
+            before = padded_budget.used
+            padded_budget.cancelled = lambda: padded_budget.used > before
+            stopped = padded.run(n, sigmas, padded_budget)
+            self.assertEqual(stopped.reason, "cancelled")
+            self.assertEqual(
+                stopped.checkpoint["payload"]["identity"]["stage_one"],
+                "prac-arm64-padded",
+            )
+            with (
+                Budget(seconds=5) as resumed,
+                self.assertRaisesRegex(ValueError, "identity changed"),
+            ):
+                standard.run(n, sigmas, resumed, checkpoint=stopped.checkpoint)
+            with Budget(seconds=5) as resumed:
+                actual = padded.run(
+                    n, sigmas, resumed, checkpoint=stopped.checkpoint
+                )
+            self.assertEqual(actual, expected)
+
+    def test_padded_executor_uses_the_selected_paired_image(self):
+        config = replace(
+            PortfolioConfig(),
+            ecm_tiers=((200, 7_700, 2),),
+            ecm_kernel="python",
+        )
+        settings = dict(workers=2, paired_in_polynomial_image=True)
+        standard = ReferenceECMExecutor(stage_one="prac-arm64", **settings)
+        padded = ReferenceECMExecutor(
+            stage_one="prac-arm64-padded", **settings
+        )
+        self.assertNotEqual(standard.identity, padded.identity)
+        manifest = (
+            build_directory(
+                polynomial=True, arm64_prac=True, padded_point_radix=True
+            )
+            / "manifest.json"
+        )
+        image = json.loads(manifest.read_text())["library_sha256"]
+        with Budget(seconds=5) as ordinary_budget:
+            expected = standard.run(
+                self.modulus, config=config, budget=ordinary_budget
+            )
+        with Budget(seconds=5) as padded_budget:
+            actual = padded.run(
+                self.modulus, config=config, budget=padded_budget
+            )
+        self.assertEqual(actual.divisor, expected.divisor)
+        self.assertEqual(actual.reason, expected.reason)
+        self.assertEqual(padded_budget.used, ordinary_budget.used)
+        self.assertEqual(
+            actual.stats["ecm_execution"]["build"],
+            {
+                "library_sha256": image,
+            },
+        )
+
+        with Budget(seconds=5) as interrupted:
+            interrupted.cancelled = lambda: interrupted.used > 0
+            stopped = padded.run(
+                self.modulus, config=config, budget=interrupted
+            )
+        self.assertEqual(stopped.reason, "cancelled")
+        with (
+            Budget(seconds=5) as resumed,
+            self.assertRaisesRegex(ValueError, "build history"),
+        ):
+            standard.run(
+                self.modulus,
+                config=config,
+                budget=resumed,
+                checkpoint=stopped.checkpoint,
+            )
+        with Budget(seconds=5) as resumed:
+            resumed_run = padded.run(
+                self.modulus,
+                config=config,
+                budget=resumed,
+                checkpoint=stopped.checkpoint,
+            )
+        self.assertEqual(resumed_run.divisor, expected.divisor)
+        self.assertEqual(resumed_run.reason, expected.reason)
+
+
+@unittest.skipUnless(
     (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
 )
 class NativePolynomialECMTests(unittest.TestCase):

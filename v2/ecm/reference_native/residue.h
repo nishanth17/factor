@@ -22,6 +22,13 @@ typedef struct {
 /* Operands are below N. Arithmetic permits either input to alias the result.
  * Only the first mod->size limbs are part of a residue. */
 bool ref_modulus_init(ref_modulus *mod, mpz_srcptr n);
+/* Point callers share one radix during setup, stage one and reseeding.
+ * Polynomial CRT keeps the normalized-width initializer above. */
+#ifdef REF_PADDED_POINT_RADIX
+bool ref_point_modulus_init(ref_modulus *mod, mpz_srcptr n);
+#else
+#define ref_point_modulus_init ref_modulus_init
+#endif
 bool ref_encode(ref_residue *out, mpz_srcptr value, const ref_modulus *mod);
 void ref_decode(mpz_ptr out, const ref_residue *value, const ref_modulus *mod);
 void ref_gcd(mpz_ptr out, const ref_residue *value, mpz_srcptr n,

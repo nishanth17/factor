@@ -13,6 +13,7 @@ from ...execution.budget import BudgetExhaustedError
 from ...execution.worker_contract import Manifest, digest, integer
 from ..workers import WorkerRun, arithmetic_options
 from .owner import (
+    ARM64_PRAC_PROGRAMS,
     F2_CURVES,
     F2_MAX_BITS,
     F2_MAX_CURVES,
@@ -95,7 +96,7 @@ class ReferenceECMExecutor:
         self.stage_one = stage_one
         if type(paired_in_polynomial_image) is not bool:
             raise ValueError("paired_in_polynomial_image requires a boolean")
-        if paired_in_polynomial_image and stage_one != "prac-arm64":
+        if paired_in_polynomial_image and stage_one not in ARM64_PRAC_PROGRAMS:
             raise ValueError(
                 "paired use of the polynomial image requires ARM64 PRAC"
             )

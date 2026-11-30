@@ -89,7 +89,7 @@ static int bind_batch(ref_batch *batch, const ref_plan *plan, mpz_srcptr n,
     if (plan->wheel && mpz_sizeinbase(n, 2) > 8 * REF_WIDE_INTEGER_BYTES) {
         return -1;
     }
-    if (ref_batch_reserve_babies(batch, plan) || !ref_modulus_init(&batch->mod, n)) {
+    if (ref_batch_reserve_babies(batch, plan) || !ref_point_modulus_init(&batch->mod, n)) {
         return -1;
     }
 

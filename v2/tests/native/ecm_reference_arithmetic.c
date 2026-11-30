@@ -128,6 +128,38 @@ static void test_residues(void)
     gmp_randclear(rng);
 }
 
+static void test_point_radix(void)
+{
+    mpz_t n, operand, actual;
+    mpz_inits(n, operand, actual, NULL);
+    for (unsigned bits = 252; bits <= 257; ++bits) {
+        mpz_set_ui(n, 0);
+        mpz_setbit(n, bits);
+        mpz_sub_ui(n, n, 1);
+        ref_modulus regular, point;
+        assert(ref_modulus_init(&regular, n));
+        assert(regular.size == (mp_size_t)((bits + 63) / 64));
+        assert(ref_point_modulus_init(&point, n));
+        mp_size_t width = regular.size;
+        bool headroom = regular.prac_headroom;
+#ifdef REF_PADDED_POINT_RADIX
+        if (bits >= 253 && bits <= 256) {
+            width = 5;
+            headroom = true;
+            assert(point.n.limb[4] == 0);
+        }
+#endif
+        assert(point.size == width && point.prac_headroom == headroom);
+        mpz_sub_ui(operand, n, 1);
+        ref_residue value;
+        assert(ref_encode(&value, operand, &point));
+        ref_square(&value, &value, &point);
+        ref_decode(actual, &value, &point);
+        assert(mpz_cmp_ui(actual, 1) == 0);
+    }
+    mpz_clears(n, operand, actual, NULL);
+}
+
 static bool independent_prime(uint32_t n)
 {
     for (uint32_t divisor = 2; divisor <= n / divisor; ++divisor) {
@@ -1459,6 +1491,7 @@ static void test_wide_team_drains_a_polled_stop(bool prac)
 int main(void)
 {
     test_residues();
+    test_point_radix();
     test_last_ladder_bit();
     test_prac_programs();
     test_prac_uses_redundant_range_only_with_headroom();

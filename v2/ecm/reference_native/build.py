@@ -89,8 +89,20 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build_directory(*, polynomial=False, arm64_prac=False, f2_curves=False):
-    directory = BUILD / "prac-arm64" if arm64_prac else BUILD
+def build_directory(
+    *,
+    polynomial=False,
+    arm64_prac=False,
+    f2_curves=False,
+    padded_point_radix=False,
+):
+    directory = BUILD
+    if padded_point_radix:
+        if not arm64_prac:
+            raise ValueError("the padded point radix requires ARM64 PRAC")
+        directory /= "prac-arm64-padded"
+    elif arm64_prac:
+        directory /= "prac-arm64"
     if f2_curves:
         directory /= "f2-curves"
     return directory / "polynomial" if polynomial else directory
@@ -131,7 +143,10 @@ def main():
     parser.add_argument("--f2-curves", action="store_true")
     parser.add_argument("--prepared-abi", action="store_true")
     parser.add_argument("--prac-arm64", dest="arm64_prac", action="store_true")
+    parser.add_argument("--padded-point-radix", action="store_true")
     args = parser.parse_args()
+    if args.padded_point_radix and not args.arm64_prac:
+        parser.error("--padded-point-radix requires --prac-arm64")
     if args.arm64_prac and (
         sys.platform != "darwin" or os.uname().machine != "arm64"
     ):
@@ -148,7 +163,9 @@ def main():
         arm64_prac=args.arm64_prac,
         f2_curves=args.f2_curves,
     )
-    build = build_directory(**options)
+    build = build_directory(
+        **options, padded_point_radix=args.padded_point_radix
+    )
     filename = library_name(
         polynomial=args.polynomial, f2_curves=args.f2_curves
     )
@@ -159,13 +176,18 @@ def main():
     if args.arm64_prac:
         flags.append("-DREF_ARM64_PRAC")
         compiled.append(SOURCE / ARM64_PRAC_SOURCE)
+    if args.padded_point_radix:
+        flags.append("-DREF_PADDED_POINT_RADIX")
     if args.f2_curves:
         flags.extend(["-DB4_F2", "-I" + str(F2_SOURCE)])
         compiled.append(SOURCE / "f2_source.c")
         compiled.extend(F2_SOURCE / name for name in F2_UNITS)
     if args.polynomial:
+        identity = dict(sources)
+        if args.padded_point_radix:
+            identity["point_radix"] = "padded"
         identifier = hashlib.sha256(
-            json.dumps(sources, sort_keys=True).encode()
+            json.dumps(identity, sort_keys=True).encode()
         ).hexdigest()
         flags.extend(
             ["-DREF_WITH_POLYNOMIAL", f'-DF3_BUILD_ID="{identifier}"']
@@ -220,6 +242,8 @@ def main():
         }
         if args.f2_curves:
             manifest["f2_curves"] = True
+        if args.padded_point_radix:
+            manifest["padded_point_radix"] = True
         if args.prepared_abi:
             from cffi import FFI
 

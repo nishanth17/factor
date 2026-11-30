@@ -45,6 +45,11 @@ The [shared-path transform comparison](RESULTS.md#shared-siqs-path-confirmation-
 compares the short stage-two transform option with ordinary B4c and
 pinned GMP-ECM on 24 first 28-byte admissions from 70-digit parents.
 
+The [five-word ARM64 point-radix comparison](RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
+measures the alternate modulus radix on exact 255-bit curve replays and
+fresh 80-digit parents. Target ECM CPU falls from 5.185 to 3.555 seconds
+in the fresh panel, with uncertain whole-factorization latency.
+
 ## H3 correctness and recorder boundary
 
 H3's fixed-work oracle is `infrastructure/h3_correctness.py`. Under the shared

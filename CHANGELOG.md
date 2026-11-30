@@ -77,6 +77,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   and six-limb Montgomery multiplication and squaring for moduli with
   radix headroom.
 - Pair sum and difference in the explicit ARM64 PRAC point formulas.
+- Offer `--padded-point-radix` with `stage_one="prac-arm64-padded"` to
+  recover ARM64 PRAC headroom on 253–256-bit cofactors in a separate build.
 - Keep the portable GMP reduction stack in separate fallback functions
   so the ARM64 PRAC dispatch can tail-call the integrated kernels.
 - Specialize the zero-accumulator first row of the explicit six-limb

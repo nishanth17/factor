@@ -85,7 +85,7 @@ static int initialize(f3_context *c, cubic_curve *curve)
     mpz_t a, b, x, third, value;
     mpz_inits(a, b, x, third, value, NULL);
     int status = F3_INVALID;
-    if (!ref_modulus_init(&curve->mod, c->n)) goto done;
+    if (!ref_point_modulus_init(&curve->mod, c->n)) goto done;
 
     bool beta_saturated = false;
     if (c->curve_coefficients.length == 2) {

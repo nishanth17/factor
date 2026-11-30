@@ -124,6 +124,17 @@ the selected stage-one option and image. Verify the checked-in kernels with
 `pypy3 -B -m v2.ecm.reference_native.generate_prac_arm64 --check`.
 [Montgomery multiplication algorithms](https://www.microsoft.com/en-us/research/wp-content/uploads/1996/01/j37acmon.pdf)
 
+For the five-word point radix, build with both `--prac-arm64` and
+`--padded-point-radix`, then select `stage_one="prac-arm64-padded"` on
+`NativeECM` or `ReferenceECMExecutor`. Build the polynomial variant with
+`--polynomial` when you use polynomial tiers or bind paired tiers with
+`paired_in_polynomial_image=True`. On 253–256-bit cofactors the alternate
+image represents the modulus with a high zero word, which lets the
+five-limb ARM64 kernels retain their PRAC headroom. Scalar setup, native
+teams and affine Dickson roots use the larger point radix. Polynomial CRT
+keeps its normalized modulus width. Other widths use their ordinary point
+radix. The alternate build has its own directory and saved identity.
+
 C callers can submit one existing Montgomery curve with
 `ref_batch_begin_mapped`, supplying the canonical `(X, Z, a24)` residues.
 The call uses the ordinary ladder or PRAC plan and its selected

@@ -189,7 +189,7 @@ static int bind_team(ref_team *team, const ref_plan *plan,
 {
     mpz_import(team->modulus, nbytes, 1, 1, 1, 0, n);
     ref_modulus mod = {0};
-    if (!ref_modulus_init(&mod, team->modulus)) {
+    if (!ref_point_modulus_init(&mod, team->modulus)) {
         return -1;
     }
 #ifdef REF_WITH_POLYNOMIAL

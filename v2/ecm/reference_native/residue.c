@@ -87,9 +87,8 @@ static void store_words(mpz_ptr out, const ref_residue *value, mp_size_t k)
     mpz_import(out, (size_t)k, -1, sizeof(mp_limb_t), 0, 0, value->limb);
 }
 
-bool ref_modulus_init(ref_modulus *mod, mpz_srcptr n)
+static bool modulus_init(ref_modulus *mod, mpz_srcptr n, size_t size)
 {
-    size_t size = mpz_size(n);
     if (size > ECM_REF_MAX_LIMBS || mpz_cmp_ui(n, 3) < 0 || mpz_even_p(n)) {
         return false;
     }
@@ -121,6 +120,23 @@ bool ref_modulus_init(ref_modulus *mod, mpz_srcptr n)
     ref_mul(&mod->one, &one, &mod->r_squared, mod);
     return true;
 }
+
+bool ref_modulus_init(ref_modulus *mod, mpz_srcptr n)
+{
+    return modulus_init(mod, n, mpz_size(n));
+}
+
+#ifdef REF_PADDED_POINT_RADIX
+bool ref_point_modulus_init(ref_modulus *mod, mpz_srcptr n)
+{
+    size_t size = mpz_size(n);
+    /* A 253–256-bit modulus fits four words but has insufficient PRAC
+     * headroom at R=2^256. One zero modulus word gives the point kernels
+     * R=2^320. Recompute R^2 at that width for every curve import. */
+    if (size == 4 && mpz_limbs_read(n)[3] >= ((mp_limb_t)1 << 60)) size = 5;
+    return modulus_init(mod, n, size);
+}
+#endif
 
 bool ref_encode(ref_residue *out, mpz_srcptr value, const ref_modulus *mod)
 {

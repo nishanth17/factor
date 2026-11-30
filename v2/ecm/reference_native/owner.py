@@ -60,7 +60,9 @@ F2_CURVES = ("suyama11-quotient", "gkl4-quotient", "cd")
 F2_MAX_BITS = 384
 F2_MAX_CURVES = 1024
 CURVE_FAMILIES = ("suyama", "batch-square", "batch-2", *F2_CURVES)
-PRAC_PROGRAMS = ("prac", "prac-arm64")
+PADDED_PRAC_PROGRAM = "prac-arm64-padded"
+ARM64_PRAC_PROGRAMS = ("prac-arm64", PADDED_PRAC_PROGRAM)
+PRAC_PROGRAMS = ("prac", *ARM64_PRAC_PROGRAMS)
 STAGE_ONE_PROGRAMS = ("prime-powers", "batch-ladder", *PRAC_PROGRAMS)
 MAX_CURVES = 4096
 MAX_WORKERS = 16
@@ -120,12 +122,20 @@ def _checked_binding(directory, metadata):
     return payload
 
 
-def _build(*, polynomial=False, arm64_prac=False, f2_curves=False):
+def _build(
+    *,
+    polynomial=False,
+    arm64_prac=False,
+    f2_curves=False,
+    padded_point_radix=False,
+):
     """Fail explicitly before work if the checked build cannot be used."""
     options = dict(
         polynomial=polynomial, arm64_prac=arm64_prac, f2_curves=f2_curves
     )
-    directory = build_directory(**options)
+    directory = build_directory(
+        **options, padded_point_radix=padded_point_radix
+    )
     library_path = directory / library_name(
         polynomial=polynomial, f2_curves=f2_curves
     )
@@ -138,6 +148,7 @@ def _build(*, polynomial=False, arm64_prac=False, f2_curves=False):
             and manifest.get("polynomial", False) is polynomial
             and manifest.get("arm64_prac", False) is arm64_prac
             and manifest.get("f2_curves", False) is f2_curves
+            and manifest.get("padded_point_radix", False) is padded_point_radix
             and manifest["sources"] == source_hashes(**options)
             and sha(gmp) == manifest["gmp_sha256"]
             and sha(library_path) == manifest["library_sha256"]
@@ -297,7 +308,7 @@ class NativeECM:
             raise ValueError("paired_in_polynomial_image requires a boolean")
         if paired_in_polynomial_image and (
             polynomial is not None
-            or stage_one != "prac-arm64"
+            or stage_one not in ARM64_PRAC_PROGRAMS
             or curve_family != "suyama"
         ):
             raise ValueError(
@@ -381,8 +392,9 @@ class NativeECM:
         # determines the plan, and each owner closes its own library handle.
         self.ffi, self.lib, self.build = _build(
             polynomial=polynomial is not None or paired_in_polynomial_image,
-            arm64_prac=stage_one == "prac-arm64",
+            arm64_prac=stage_one in ARM64_PRAC_PROGRAMS,
             f2_curves=f2_family is not None,
+            padded_point_radix=stage_one == PADDED_PRAC_PROGRAM,
         )
         self.plan = self.batch = self.ffi.NULL
         self.attach_poll = self.read_wide_work = None

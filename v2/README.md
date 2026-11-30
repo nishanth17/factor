@@ -57,6 +57,11 @@ squares for eligible four-, five-, and six-limb moduli. The portfolio
 receipt records each active native build and the paid prefix at pretest
 handoff.
 
+On macOS ARM64 the explicit `stage_one="prac-arm64-padded"` option uses
+five-word point arithmetic for 253–256-bit cofactors. Build it with
+`--prac-arm64 --padded-point-radix`. Resume with that same stage-one
+selection and native build. [Reference ECM build instructions](ecm/reference_native/README.md)
+
 The explicit `--prepared-abi` build option generates the reference ECM
 CFFI declarations ahead of time to reduce first-search setup cost.
 
