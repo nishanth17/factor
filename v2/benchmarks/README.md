@@ -27,6 +27,11 @@ Runners and required numerical inputs for PyPy implementing Python 3.11.
 [Results and historical decisions](RESULTS.md) hold measurements;
 [STATUS](../STATUS.md) owns current routing and next work.
 
+The [72–77-digit child holdout](RESULTS.md#held-out-late-siqs-handoff-at-7277-digits)
+prices the explicit late native SIQS policy on 24 unused 80-digit parent
+admissions. It completes 24 parents versus 14 under the short-descendant
+control, with matching ECM searches.
+
 ## H3 correctness and recorder boundary
 
 H3's fixed-work oracle is `infrastructure/h3_correctness.py`. Under the shared

@@ -276,9 +276,11 @@ lint, 328 runner imports and the 2,169-test suite with
 [72–77-digit child feasibility study](benchmarks/RESULTS.md#native-siqs-after-ecm-exhaustion-on-7277-digit-children)
 finds that native SIQS after ordinary ECM exhaustion
 completes all twelve observed parents, versus seven on the
-current route. It preserves the fast shared ECM completions.
-The benchmark-only fallback awaits unused-admission
-confirmation.
+current route. The
+[24-parent holdout](benchmarks/RESULTS.md#held-out-late-siqs-handoff-at-7277-digits)
+confirms ten additional completions with the same settled
+ECM search. The late route is available through the explicit
+`native-siqs-72-77-child-fallback` mode.
 A [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.

@@ -10,10 +10,12 @@ from ..qs.auto import (
 )
 from .allocation import (
     IMMEDIATE_SHORT_DESCENDANT_WIDTHS,
+    LATE_CHILD_FALLBACK,
+    LATE_FALLBACK_CHILD_WIDTHS,
     NATIVE_CHILD_PRETEST_MODES,
     OFF_ANCHOR_PRETEST_MODES,
     ROOT_WITH_SMALL_CHILD_PRETEST,
-    SHORT_DESCENDANT_PRETEST,
+    SHORT_DESCENDANT_PRETEST_MODES,
     SIZED_CHILD_PRETEST,
     PretestBudget,
 )
@@ -44,6 +46,13 @@ class NativeSIQSPretest:
             if self.original is not None and off_anchor_siqs_child(
                 n, self.original, mode
             ):
+                if (
+                    mode == LATE_CHILD_FALLBACK
+                    and len(str(n)) in LATE_FALLBACK_CHILD_WIDTHS
+                ):
+                    # Preserve the full ECM schedule and probe the image
+                    # only after the child hands off to SIQS.
+                    return budget, None
                 options.update(off_anchor_child=True, off_anchor_mode=mode)
             elif mode != ROOT_WITH_SMALL_CHILD_PRETEST:
                 return budget, None
@@ -75,7 +84,7 @@ class NativeSIQSPretest:
                 and options.get("off_anchor_child")
             )
             or (
-                mode == SHORT_DESCENDANT_PRETEST
+                mode in SHORT_DESCENDANT_PRETEST_MODES
                 and selection.digits in IMMEDIATE_SHORT_DESCENDANT_WIDTHS
             )
         ):

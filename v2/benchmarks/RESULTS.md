@@ -3323,6 +3323,31 @@ The benchmark-only fallback advances to confirmation on
 unused admissions. See `uniform-80-middle-child-feasibility-r1`
 and `uniform-80-middle-child-fallback-r1`.
 
+#### Held-out late SIQS handoff at 72–77 digits
+
+The next two unused admissions at each width from each
+uniform draw yield 24 independent parents, with four per
+width. Both arms replay the same ordinary ECM search.
+The candidate invokes four-thread native SIQS only after
+the admitted child's ordinary schedule exhausts.
+
+| Policy | Complete | Paid Factor wall | Paid Factor CPU | Cold process wall |
+| --- | ---: | ---: | ---: | ---: |
+| Current short-descendant policy | 14/24 | 23.007 s | 73.415 s | 27.642 s |
+| Native SIQS after ECM exhaustion | 24/24 | 58.409 s | 213.597 s | 62.959 s |
+
+The candidate adds ten completions and loses none
+(two-sided exact paired p=0.00195). All 24 pairs match
+the reached ECM search identity. The 14 shared
+completions cost 7.395 s under the current route and
+7.470 s with late SIQS. The ten rescued parents cost
+3.028–7.171 s, with cases at all six widths. Three
+control calls hit the RSS limit in Python SIQS.
+All results reconstruct. This confirms higher
+bounded completion in the held-out admission panel.
+The controller uses 91.441 wall and 296.448 child
+CPU seconds. See `uniform-80-middle-child-holdout-r1`.
+
 #### Immediate short SIQS on 46–48-digit children
 
 The committed `c512a248` executable compares the extended
