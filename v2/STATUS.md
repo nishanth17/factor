@@ -407,7 +407,12 @@ The [64–69-digit child comparison](benchmarks/RESULTS.md#native-fallback-on-64
 raises completion from 10/18 to 17/18 by adding native SIQS
 after identical ECM work. A sized B4c pretest keeps 17/18
 and uses 4.855 s paid wall versus 8.694 s for fallback alone.
-The opt-in root-and-sized-child policy selects that measured plan.
+The [opt-in root-and-sized-child policy](benchmarks/RESULTS.md#opt-in-sized-child-policy)
+preserves the target curve sequence and work on all 18 replays
+and resumes the interrupted wide tier to the same factor.
+A [short SIQS composition trial](benchmarks/RESULTS.md#short-siqs-after-sized-child-routing)
+completes all ten relevant first admissions from the census,
+versus four under the packaged route.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced

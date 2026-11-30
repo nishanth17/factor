@@ -3202,6 +3202,52 @@ See `70-ranged-child-composed-r1` and `-r2`. Both panels test
 original parents conditional on first admission. The sized
 route is a benchmark prototype.
 
+###### Opt-in sized child policy
+
+Commit `bbf88602` exposes `native-siqs-root-and-sized-child-pretest`
+with an explicit reference executor. The packaged replay preserves
+the target curve sequence, paid ECM work and divisors on all 18
+eligible inputs, with three off-route controls. Nineteen of 21
+parents complete. The unresolved 46- and 48-digit descendants
+reconstruct with their original parents.
+
+On the retained `uniform-113` witness, interrupt the 69-digit
+child in the second tier before its sixth wide curve settles.
+Its serialized checkpoint retains 91,745 of the 118,000 work
+units. Resuming with the same executor settings finds the same
+factor on wide curve six and yields the exact complete result.
+The root pays the outer snapshot verification. The remaining
+child grant pays native search restoration and execution.
+
+Lint and 328 runner imports pass on committed files. The 2,178-test
+run has 41 skips and one fixture setup error. The fixture's copied
+native manifest embeds the earlier build's absolute compile paths.
+Both tests in the fixture pass after relinking those command paths
+to the committed checkout with identical library bytes. See
+`qa-sized-root-child-bbf88602-full-r1` and `-dlp-r2`.
+
+###### Short SIQS after sized child routing
+
+A benchmark-only composition enables the existing four-worker
+short SIQS recipe on 41-, 46-, 47- and 48-digit descendants.
+All ten original 70-digit parents in the earlier census whose
+first ECM decisions reach those widths enter the paired
+comparison. Their totals are 4/10 complete in 2.075 s paid wall
+and 2.849 CPU s under the packaged sized route, and 10/10
+in 1.144 s paid wall and 1.583 CPU s with short SIQS. Two
+control calls stop at 384 MiB. On the four jointly completed
+inputs wall goes from 0.426 to 0.475 s. The gain is in
+coverage of previously unfinished calls.
+
+A separate check of the two retained descendants completes
+both parents with the composition. One explicitly uses short
+SIQS at 48 digits. The other completes after a different split
+from the same 55-digit SIQS recipe and never enters the new
+scope. Three off-route pairs complete under both policies.
+All 30 calls reconstruct and the controller uses 14.408 wall
+and 27.490 child CPU s. See `70-sized-plus-short-r1`.
+These results apply to the admitted scope in the original draw.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is
