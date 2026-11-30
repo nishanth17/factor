@@ -496,6 +496,15 @@ PyPy ownership. Prepared addends have similar target costs in
 seven whole pairs. A single-buffer prototype saves 288 KiB of
 padded ownership and raises retained tier CPU in the measured
 panel. Both variants remain isolated.
+The [explicit canonical four-limb paired prefix](ecm/reference_native/README.md#canonical-four-limb-paired-prefix)
+uses the 32K tail and SIQS policy with an independent native build
+and resume identity. The [current-geometry comparison](benchmarks/RESULTS.md#canonical-four-limb-products-in-the-current-paired-prefix)
+reduces 10K tier CPU by 15% in ten ordinary whole pairs. Full-factor
+wall remains inconclusive. The committed-only preflight passes
+the GMP oracle, 30 focused tests, ten exact public replays, lint and
+328 imports. The full suite runs 2,199 tests with 41 optional skips
+and one previously observed QS worker-retirement timeout. Isolated
+repeats pass on both checked commits.
 A [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate

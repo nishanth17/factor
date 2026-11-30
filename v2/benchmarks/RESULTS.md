@@ -6442,6 +6442,31 @@ which release on close. See `paired-canonical-current-r1`,
 `paired-canonical-current-factor-r1` and
 `paired-canonical-current-profile-r1`.
 
+The explicit packaged mode passes the raw GMP oracle, 30
+targeted tests, lint, 328 runner imports and ten exact
+public replays. The full suite runs 2,199 tests with 41
+optional skips and one QS worker-retirement timeout. The same
+timeout appears on an earlier committed source. The isolated
+test then passes three times on each of the old and new
+checkouts.
+
+On six further ordinary misses, the packaged wheel-210
+image uses 5.222 rather than 6.323 CPU seconds over
+two repeats per parent with the same paid work. Four
+stage-result controls keep the same factor, rank and
+accepted actions. Wheel 630 uses 4.834 CPU seconds on the
+same misses. On all 69 ordinary final-tier admissions
+from the separate 640-parent draw, both wheels find the
+same 18 divisors at the same ranks and stages. The
+remaining 51 targets exhaust both. Aggregate 10K CPU
+is 25.725 s at wheel 210 and 23.766 s at wheel 630,
+with wall 5.500 s and 5.089 s, respectively. Fixed B2
+holds all nominal primes. The wheel changes pairing
+and the small reflected window beyond B2. The packaged
+whole mode uses wheel 210 at ordinary width. See
+`paired-canonical-wheel-price-r1` and
+`paired-canonical-wheel-census-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

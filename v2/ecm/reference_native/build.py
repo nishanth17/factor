@@ -102,16 +102,16 @@ def build_directory(
     canonical_four_limb=False,
 ):
     directory = BUILD
+    if padded_zero_word and not padded_point_radix:
+        raise ValueError(
+            "zero-word arithmetic requires the padded point radix"
+        )
     if canonical_four_limb:
         if not arm64_prac or padded_point_radix or polynomial or f2_curves:
             raise ValueError(
                 "canonical four-limb products require the paired ARM64 image"
             )
         return directory / "prac-arm64-canonical"
-    if padded_zero_word and not padded_point_radix:
-        raise ValueError(
-            "zero-word arithmetic requires the padded point radix"
-        )
     if padded_point_radix:
         if not arm64_prac:
             raise ValueError("the padded point radix requires ARM64 PRAC")
