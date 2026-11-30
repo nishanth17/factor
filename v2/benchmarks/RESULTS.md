@@ -6254,6 +6254,47 @@ check. See `suyama32k-full-reference-census-r1`,
 `suyama32k-full-reference-factor-r1`, `-r3` and
 `suyama32k-full-reference-divisors-r4`.
 
+###### Installed compact-cursor schedule against GMP-ECM
+
+A uniform sample of 96 first late admissions from the
+separate 1,280-parent draw replays the installed `19d3a7cf`
+canonical and padded prefixes with the compact tail and pinned
+GMP-ECM 7.0.7. Inputs are disjoint from the original 231-case
+full reference comparison. Both methods use the same ordered
+starts and nominal bounds, with eight native threads or eight
+drained reference processes. Their stage-two coverage differs.
+
+| Engine | Target splits | Total ECM wall | Total ECM CPU | Median wall / CPU on 23 shared misses |
+| --- | ---: | ---: | ---: | ---: |
+| Installed B4c | 72 | 5.107 s | 22.127 s | 147.5 / 713.6 ms |
+| GMP-ECM 7.0.7 | 73 | 10.674 s | 46.012 s | 266.9 / 1,385.7 ms |
+
+Seventy-one divisors match. One shared hit returns a different
+divisor and one ordinary admission splits only with GMP-ECM.
+The two contrasts and ten shared controls replay through full
+Factor. All 24 calls reconstruct and complete. Target ECM CPU
+is 4.929 versus 9.256 s and target wall is 1.121 versus 2.022 s
+for B4c and GMP-ECM. Whole wall on all 12 parents is 25.444
+versus 24.701 s. On the ten shared controls it is 23.003 versus
+23.625 s. The panel oversamples the two changed outcomes.
+
+On the extra GMP-ECM split, whole wall is 0.331 s against
+1.923 s when B4c invokes 73-digit SIQS. On the changed
+divisor, B4c takes 0.518 s and runs 63-digit SIQS, versus
+0.746 s with GMP-ECM and 65-digit SIQS. The shared target
+misses use identical seeded SIQS configurations.
+
+Independent arithmetic reproduces each reference stage-one
+point and the linear stage-two collision. Exact residual
+prime orders are 9,377 and 595,379, outside the requested
+7,700 and 554,000. The native single-curve replay misses one
+below either order and hits at the order. The results support
+testing stage-two depth with held starts. Equal nominal bounds
+understate the reference's effective coverage on these two
+cases. See `current-short32k-reference-r1`,
+`current-short32k-reference-factor-r1/r2` and
+`current-short32k-reference-witness-r1`.
+
 ###### Wider or longer 2K ECM schedules
 
 A pilot on twelve retained middle-tier misses prices
@@ -6788,6 +6829,33 @@ exact factors, including the second-block rank-16 split.
 One-shot hit timing savings leave the miss result unresolved.
 The installed cursor keeps the original seed arithmetic.
 See `cubic-32k-seed-batch-r1`.
+
+###### Implicit leading coefficients in packed cubic tree products
+
+This trial omits both leading monic coefficients from the
+packed operands and restores the two shifted cross terms
+before modular reduction. The shift is limb-aligned on the
+three tested balanced tree sizes. Independent dot products
+agree on 9,534 coefficients across three widths, with a
+charged cancellation and exact retry for each shape and width.
+The native fixture passes under UBSan.
+
+Median product CPU falls at every width on the 17- and
+33-coefficient nodes. The 65-coefficient node uses 0.9%
+more CPU at 251 bits, so the complete comparison uses only
+the two smaller shapes. In the eight-worker pilot, miss CPU
+changes by +1.3%, −4.4%, and −5.1% at 237, 243, and 251 bits.
+Repeated controls vary substantially on the latter two.
+All three stage-two hit guards preserve their exact rank.
+
+Across 84 independent admissions, both images preserve the
+same eleven factors and curve ranks. On 73 common misses,
+median CPU and wall fall by 0.39% and 0.82%. The three
+width-stratum CPU medians fall by 0.19%, 0.89%, and 0.16%.
+Within-draw intervals for the outer two widths span zero.
+The cost reduction is scoped to this isolated arithmetic
+trial. See `cubic-32k-monic-products-r1/r2`,
+`cubic-32k-monic-batch-r1` and `cubic-32k-monic-confirm-r1`.
 
 ###### Shorter stage-two bounds for the packaged cubic tail
 

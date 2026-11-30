@@ -431,6 +431,13 @@ replays. Whole-call differences remain uncertain. Native
 UBSan, lint, 328 runner imports and both new and previous
 checkpoint replays pass. The committed-only full suite runs
 2,201 tests with 41 optional skips.
+A [new full GMP-ECM comparison](benchmarks/RESULTS.md#installed-compact-cursor-schedule-against-gmp-ecm)
+prices the compact-cursor portfolio on 96 independent late
+admissions. B4c and GMP-ECM find 72 and 73 splits at
+22.127 and 46.012 s of target ECM CPU. Both complete
+all 12 selected parents. On the reference-only split,
+GMP-ECM bypasses 73-digit SIQS. Exact replay locates two
+reference hits beyond the nominal stage-two bounds.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
