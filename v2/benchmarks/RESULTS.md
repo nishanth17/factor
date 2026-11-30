@@ -3952,6 +3952,53 @@ yield and complete calls remains open. See
 `child28-suffix-reference-gap-r1` and
 `child28-positive-square-r1/r2/r3/r4`.
 
+###### Fresh quadratic and cubic schedules at 66–68 digits
+
+On 15 shared misses from five 28-byte cofactors, median
+retained CPU per curve is 23.709 ms for positive quadratic
+at 8M, 24.738 ms for cubic at 13M, 27.818 ms for quadratic
+at 13M and 32.867 ms for cubic at 26M. The schedules share
+80K stage one and the ordered Suyama starts. The separate
+coverage witness recovers the same factor with either the
+8M quadratic pass, 26M cubic or the mixed schedule.
+
+A new uniform draw of 640 70-digit parents yields 71
+first 28-byte ECM admissions (29, 22 and 20 at decimal
+widths 66, 67 and 68). The measured admission share is
+11.1% (95% Wilson interval 8.9%–13.8%). The first six
+admissions per width enter complete comparisons. Every
+arm keeps the selected SIQS paths, six shallow starts,
+ordered wide Suyama sigmas and the 118,000-action cap.
+The mixed arm uses 8M quadratic on wide ranks seven to
+ten and 13M cubic on the other ranks. The witness is
+measured separately from the following totals.
+
+| Wide schedule | Target splits | Complete | Factor wall | Factor CPU | Target ECM CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cubic 13M | 13 | 18/18 | 8.080 s | 19.026 s | 2.869 s |
+| Positive quadratic 8M | 12 | 18/18 | 8.909 s | 21.745 s | 3.037 s |
+| Cubic 26M | 13 | 18/18 | 8.836 s | 19.878 s | 3.618 s |
+| Mixed cubic and quadratic | 13 | 18/18 | 8.109 s | 19.116 s | 2.889 s |
+
+Full quadratic misses the 21-digit factor that cubic
+finds at wide rank three. Mixed preserves all 13 target
+factors. The paired mean wall saving for mixed versus
+cubic 13M is −1.59 ms (95% interval −3.88 to +0.57).
+A disjoint ECM-only comparison on the remaining 53
+admissions finds the same 36 factors and 17 misses in
+each arm. Cubic and mixed use 7.946 and 7.953 s CPU.
+Mean paired CPU saving for mixed is −0.13 ms (95%
+interval −1.51 to +1.02). Keep 13M cubic in the packaged
+route. The mixed schedule's coverage advantage is
+confined to the original witness in these measurements.
+
+The controllers use 118.206 wall and 164.315 child CPU
+seconds with 270 clear thermal reads, including the
+first miss-cost worker's import failure before search.
+See `child28-positive-square-cost-r1/r2`,
+`70-stage-two-census-r1`, `child28-stage-two-portfolios-r1`
+and `child28-stage-two-coverage-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

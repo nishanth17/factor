@@ -494,6 +494,10 @@ favors ordinary Suyama on 18 survivors. GMP-ECM finds a
 third split on wide curve eight. An [exact quadratic replay](benchmarks/RESULTS.md#quadratic-stage-two-on-the-held-out-gmp-only-factor)
 matches stage one and recovers the factor in an isolated
 native quadratic pass at nominal B2=8M.
+The [fresh schedule comparison](benchmarks/RESULTS.md#fresh-quadratic-and-cubic-schedules-at-6668-digits)
+keeps 13M cubic. The mixture preserves all splits on 18
+whole parents and 53 separate first cofactors, with no
+measured gain in coverage or cost on either fresh set.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced
