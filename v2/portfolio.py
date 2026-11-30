@@ -26,10 +26,12 @@ from .execution.allocation import (
     ALLOCATION_VERSION,
     LATE_CHILD_REFERENCE_ECM,
     NATIVE_CHILD_PRETEST_MODES,
+    ROOT_WITH_SIZED_CHILD_PRETEST,
     ECMAllocation,
     HandoffRequiredError,
     PretestBudget,
     fallback_refusal,
+    sized_root_child_work,
 )
 from .execution.allocation import (
     OFF_ANCHOR_PRETEST_MODES as _OFF_ANCHOR_PRETEST_MODES,
@@ -697,6 +699,26 @@ def _advance(
 
                 if late_child.matches(n, state["original"], config.ecm_tiers):
                     run = partial(late_child.run, seed=ecm_executor.seed)
+            if (
+                config.allocation is not None
+                and config.allocation.mode == ROOT_WITH_SIZED_CHILD_PRETEST
+            ):
+                allowance = sized_root_child_work(n, state["original"])
+                if allowance is not None:
+                    from functools import partial
+
+                    from .ecm.reference_native import sized_child
+
+                    if isinstance(
+                        budget, PretestBudget
+                    ) or sized_child.is_checkpoint(
+                        current.get("worker_checkpoint")
+                    ):
+                        run = partial(
+                            sized_child.run,
+                            reference=ecm_executor,
+                            allowance=allowance,
+                        )
             outcome = run(
                 int(n),
                 config=config,
@@ -1840,6 +1862,16 @@ def _factorize_bounded(
         config = replace(config, ecm_tiers=tiers)
 
     requested_kernel = config.ecm_kernel
+    if (
+        config.allocation is not None
+        and config.allocation.mode == ROOT_WITH_SIZED_CHILD_PRETEST
+    ):
+        from .ecm.reference_native.executor import ReferenceECMExecutor
+
+        if not isinstance(ecm_executor, ReferenceECMExecutor):
+            raise ValueError(
+                "sized child pretest requires a reference ECM executor"
+            )
     if (
         config.allocation is not None
         and config.allocation.mode == LATE_CHILD_REFERENCE_ECM

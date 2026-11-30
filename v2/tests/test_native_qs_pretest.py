@@ -15,6 +15,7 @@ from v2.execution.allocation import (
     LATE_CHILD_REFERENCE_ECM,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
+    ROOT_WITH_SIZED_CHILD_PRETEST,
     ROOT_WITH_SMALL_CHILD_PRETEST,
     SHORT_CHILD_PRETEST,
     SHORT_DESCENDANT_PRETEST,
@@ -84,6 +85,61 @@ class AllocationScopeTests(unittest.TestCase):
             self.assertEqual(budget.used, 118)
             self.assertEqual(load.return_value.close.call_count, 2)
         self.assertEqual(scope.policy, policy)
+
+    def test_composed_sized_scope_keeps_the_root_and_small_child_rules(self):
+        from v2.qs.auto import off_anchor_siqs_child
+
+        root = 10**69 + 3
+        policy = ECMAllocation(
+            mode=ROOT_WITH_SIZED_CHILD_PRETEST,
+            pretest_work=18,
+        )
+        config = PortfolioConfig(
+            allocation=policy,
+            ecm_tiers=((200, 7700, 1),),
+            siqs=default_siqs_config(root),
+        )
+        scope = NativeSIQSPretest(policy, original=root)
+        cases = (
+            (63, 0),
+            (64, 48_000),
+            (65, 48_000),
+            (66, 118_000),
+            (69, 118_000),
+        )
+        with (
+            Budget(seconds=5) as budget,
+            patch("v2.execution.native_qs_pretest.admit") as admit,
+        ):
+            budget.consume(100)
+            for digits, work in cases:
+                child = 10 ** (digits - 1) + 3
+                with self.subTest(digits=digits):
+                    self.assertTrue(
+                        off_anchor_siqs_child(child, root, policy.mode)
+                    )
+                    self.assertEqual(
+                        off_anchor_siqs_child(child, 10 * root, policy.mode),
+                        digits == 63,
+                    )
+                    owner = Mock()
+                    admit.return_value = (
+                        (owner, SimpleNamespace(digits=digits)),
+                        None,
+                    )
+                    ledger, route = scope.for_stage(
+                        "ecm", {"n": child}, config, budget
+                    )
+                    self.assertEqual(route, "native-siqs-ready")
+                    self.assertEqual(ledger.policy.pretest_work, 100 + work)
+                    self.assertEqual(ledger.needs_wall, not work)
+                    self.assertTrue(admit.call_args.kwargs["off_anchor_child"])
+                    owner.close.assert_called_once()
+            admit.return_value = ((Mock(), SimpleNamespace(digits=70)), None)
+            ledger, route = scope.for_stage("ecm", {"n": root}, config, budget)
+            self.assertEqual(route, "native-siqs-ready")
+            self.assertEqual(ledger.policy.pretest_work, 118)
+            self.assertFalse(admit.call_args.kwargs.get("off_anchor_child"))
 
     def test_sized_scope_applies_distinct_child_ceilings_after_admission(self):
         policy = ECMAllocation(mode=SIZED_CHILD_PRETEST, pretest_work=48_000)

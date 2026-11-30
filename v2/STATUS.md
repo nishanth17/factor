@@ -407,7 +407,7 @@ The [64–69-digit child comparison](benchmarks/RESULTS.md#native-fallback-on-64
 raises completion from 10/18 to 17/18 by adding native SIQS
 after identical ECM work. A sized B4c pretest keeps 17/18
 and uses 4.855 s paid wall versus 8.694 s for fallback alone.
-The measured route is a benchmark prototype.
+The opt-in root-and-sized-child policy selects that measured plan.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced

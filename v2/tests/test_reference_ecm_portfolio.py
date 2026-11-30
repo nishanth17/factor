@@ -2,12 +2,16 @@
 
 import unittest
 from dataclasses import replace
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
+from v2.ecm.reference_native import sized_child
 from v2.ecm.reference_native.build import BUILD, WIDE_BUILD, build_directory
 from v2.ecm.reference_native.executor import ReferenceECMExecutor
 from v2.ecm.reference_native.owner import NativeECM
+from v2.ecm.workers import WorkerRun
 from v2.execution.allocation import (
+    ROOT_WITH_SIZED_CHILD_PRETEST,
     ECMAllocation,
     HandoffRequiredError,
     PretestBudget,
@@ -24,6 +28,92 @@ CONFIG = PortfolioConfig(
     ecm_kernel="python",
 )
 COMPOSITE = 137 * 1_000_003
+
+
+class SizedChildReferencePortfolioTests(unittest.TestCase):
+    def test_resume_preserves_tiers_and_remaining_child_work(self):
+        p, q = (
+            1811031490973400869,
+            1167776011563831208913742230723098347288127547,
+        )
+        child = p * q
+        original = (2**22) * child
+        config = replace(
+            CONFIG,
+            allocation=ECMAllocation(
+                mode=ROOT_WITH_SIZED_CHILD_PRETEST,
+                pretest_work=9,
+            ),
+        )
+        native_progress = {"native_progress": 7}
+        execution = dict(
+            backend="reference-native", native_entries=1, tier_decisions=[]
+        )
+        reference = ReferenceECMExecutor(seed=17, stage_one="prac-arm64")
+        recorded = []
+
+        def attempt(value, *, config, budget, lineage, checkpoint):
+            self.assertTrue(reference.lock.locked())
+            self.assertEqual(
+                (value, config.ecm_tiers), (child, sized_child.TIERS)
+            )
+            self.assertEqual(lineage, f"{original}/{child}/1")
+            self.assertIsInstance(budget, PretestBudget)
+            before = budget.used
+            recorded.append((before, budget.policy.pretest_work - before))
+            stats = {"ecm_execution": dict(execution)}
+            if checkpoint is None:
+                budget.consume(41_000)
+                return WorkerRun(None, "work_limit", native_progress, stats)
+
+            self.assertEqual(checkpoint, native_progress)
+            budget.consume(7_000)
+            with self.assertRaisesRegex(HandoffRequiredError, "pretest_work"):
+                budget.consume(1)
+            return WorkerRun(p, "factor", {}, stats)
+
+        owner = Mock()
+        recipe = SimpleNamespace(digits=64)
+        with (
+            patch.object(sized_child, "ReferenceECMExecutor") as selected,
+            patch(
+                "v2.execution.native_qs_pretest.admit",
+                return_value=((owner, recipe), None),
+            ) as admit,
+            Budget(seconds=4) as initial,
+        ):
+            selected.return_value.run.side_effect = attempt
+            stopped = factorize_bounded(
+                original,
+                config=config,
+                budget=initial,
+                ecm_executor=reference,
+            )
+            self.assertEqual(stopped.reason, "work_limit")
+            self.assertEqual(stopped.result.reconstruct(), original)
+            saved = stopped.checkpoint["payload"]["state"]["current"][
+                "worker_checkpoint"
+            ]
+            self.assertEqual(saved["payload"]["remaining"], 7_000)
+            with Budget(seconds=4) as more:
+                resumed = factorize_bounded(
+                    original,
+                    config=config,
+                    budget=more,
+                    ecm_executor=reference,
+                    checkpoint=stopped.checkpoint,
+                )
+
+        self.assertEqual(
+            [available for _, available in recorded], [48_000, 7_000]
+        )
+        self.assertGreater(recorded[1][0], stopped.work_used)
+        self.assertEqual(admit.call_count, 1)
+        self.assertFalse(reference.lock.locked())
+        owner.close.assert_called_once()
+        self.assertTrue(resumed.result.complete)
+        self.assertEqual(resumed.result.reconstruct(), original)
+        self.assertEqual([f.value for f in resumed.result.factors], [2, p, q])
 
 
 class ReferencePortfolioAdmissionTests(unittest.TestCase):

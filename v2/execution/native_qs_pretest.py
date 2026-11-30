@@ -14,10 +14,12 @@ from .allocation import (
     LATE_FALLBACK_CHILD_WIDTHS,
     NATIVE_CHILD_PRETEST_MODES,
     OFF_ANCHOR_PRETEST_MODES,
-    ROOT_WITH_SMALL_CHILD_PRETEST,
+    ROOT_AND_CHILD_PRETEST_MODES,
+    ROOT_WITH_SIZED_CHILD_PRETEST,
     SHORT_DESCENDANT_PRETEST_MODES,
     SIZED_CHILD_PRETEST,
     PretestBudget,
+    sized_root_child_work,
 )
 
 
@@ -54,7 +56,7 @@ class NativeSIQSPretest:
                     # only after the child hands off to SIQS.
                     return budget, None
                 options.update(off_anchor_child=True, off_anchor_mode=mode)
-            elif mode != ROOT_WITH_SMALL_CHILD_PRETEST:
+            elif mode not in ROOT_AND_CHILD_PRETEST_MODES:
                 return budget, None
             elif not native_input(n):
                 return budget, "unsupported-input"
@@ -77,10 +79,22 @@ class NativeSIQSPretest:
         owner.close()
 
         policy = self.policy
-        if (
+        sized_work = (
+            sized_root_child_work(n, self.original)
+            if mode == ROOT_WITH_SIZED_CHILD_PRETEST
+            else None
+        )
+        if sized_work is not None:
+            policy = replace(
+                policy,
+                pretest_work=sized_work,
+                pretest_seconds=None,
+                pretest_cpu_seconds=None,
+            )
+        elif (
             (mode == SIZED_CHILD_PRETEST and selection.digits == 53)
             or (
-                mode == ROOT_WITH_SMALL_CHILD_PRETEST
+                mode in ROOT_AND_CHILD_PRETEST_MODES
                 and options.get("off_anchor_child")
             )
             or (

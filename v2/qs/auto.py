@@ -10,9 +10,11 @@ from ..execution.allocation import (
     LATE_FALLBACK_CHILD_WIDTHS,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
-    ROOT_WITH_SMALL_CHILD_PRETEST,
+    ROOT_AND_CHILD_PRETEST_MODES,
+    ROOT_WITH_SIZED_CHILD_PRETEST,
     SHORT_CHILD_PRETEST,
     SHORT_DESCENDANT_PRETEST_MODES,
+    sized_root_child_work,
 )
 
 # The experimental scope is based on the current cofactor's size. The
@@ -57,8 +59,9 @@ def _off_anchor_recipe(n, mode):
     if type(n) is not int or n <= 2 or not n & 1:
         return None
     digits = len(str(n))
-    if mode == ROOT_WITH_SMALL_CHILD_PRETEST:
-        if not 49 <= digits <= 63:
+    if mode in ROOT_AND_CHILD_PRETEST_MODES:
+        maximum = 69 if mode == ROOT_WITH_SIZED_CHILD_PRETEST else 63
+        if not 49 <= digits <= maximum:
             return None
         mode = RANGED_CHILD_PRETEST
     if (
@@ -89,6 +92,12 @@ def _off_anchor_recipe(n, mode):
 
 def off_anchor_siqs_child(n, original, mode=OFF_ANCHOR_CHILD_PRETEST):
     """Recognize a supported odd cofactor below the original input."""
+    if (
+        mode == ROOT_WITH_SIZED_CHILD_PRETEST
+        and n >= 10**63
+        and sized_root_child_work(n, original) is None
+    ):
+        return False
     return n < abs(original) and _off_anchor_recipe(n, mode) is not None
 
 

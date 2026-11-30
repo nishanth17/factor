@@ -23,6 +23,11 @@ LATE_CHILD_FALLBACK_MODES = (
     LATE_CHILD_REFERENCE_ECM,
 )
 ROOT_WITH_SMALL_CHILD_PRETEST = "native-siqs-root-and-small-child-pretest"
+ROOT_WITH_SIZED_CHILD_PRETEST = "native-siqs-root-and-sized-child-pretest"
+ROOT_AND_CHILD_PRETEST_MODES = (
+    ROOT_WITH_SMALL_CHILD_PRETEST,
+    ROOT_WITH_SIZED_CHILD_PRETEST,
+)
 SHORT_DESCENDANT_PRETEST_MODES = (
     SHORT_DESCENDANT_PRETEST,
     *LATE_CHILD_FALLBACK_MODES,
@@ -39,13 +44,25 @@ OFF_ANCHOR_PRETEST_MODES = (
     EXPANDED_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
     *EXTENDED_RANGE_CHILD_PRETEST_MODES,
-    ROOT_WITH_SMALL_CHILD_PRETEST,
+    *ROOT_AND_CHILD_PRETEST_MODES,
 )
 NATIVE_CHILD_PRETEST_MODES = (SHORT_CHILD_PRETEST, CHILD_61_PRETEST)
 NATIVE_ROOT_PRETEST_MODES = (
     "native-siqs-pretest",
-    ROOT_WITH_SMALL_CHILD_PRETEST,
+    *ROOT_AND_CHILD_PRETEST_MODES,
 )
+
+
+def sized_root_child_work(n, original):
+    """Return the measured reference ECM ceiling for a 70-digit descendant."""
+    if (
+        original is not None
+        and 10**69 <= abs(original) < 10**70
+        and 10**63 <= n < 10**69
+        and n & 1
+    ):
+        return 48_000 if n < 10**65 else 118_000
+    return None
 
 
 @dataclass(frozen=True)

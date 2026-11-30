@@ -22,6 +22,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   descendants of 80-digit inputs using the measured 140-curve schedule.
 - Offer a separate `--packed-atoms` build of the larger native SIQS recipe
   with packed factor lists and shared blocks for retained relation payloads.
+- Offer sized reference ECM before native SIQS on 64–69-digit children of
+  70-digit parents, with a saved child work allowance across ECM resume.
 - Accept ordered Montgomery and translated cubic records in one explicit
   native ECM team, with checked setup outcomes and suffix resume.
 - Accept ordinary Suyama parameters in the same ordered packets and run

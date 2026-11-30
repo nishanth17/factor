@@ -143,6 +143,23 @@ native SIQS pretest on eligible roots and hand off supported 49–63-digit
 descendants immediately after child admission. The root keeps the caller's
 allowance, including the reference executor's optional curve prefix.
 
+Use `mode="native-siqs-root-and-sized-child-pretest"` with an explicit
+`ReferenceECMExecutor` to extend this policy on 70-digit parents. After
+native SIQS admission, a proper 64–69-digit child uses scalar ARM64 PRAC
+and cubic RNS continuation. The schedule is six Suyama starts at
+`(200, 7700)` and up to 24 at `(80000, 13000000)`, with wheel 6,930 and
+block 720. The child ECM allowance is 48,000 work units at 64–65 digits
+and 118,000 at 66–69. The four-worker numeric SIQS image receives misses.
+The caller's pretest allowance applies to the ordinary root route.
+The child and all other stages share the original factorization budget and
+its fallback reserves. Use `ReferenceECMExecutor(seed=seed,
+stage_one="prac-arm64")` to match the executor used outside the new child
+route in the comparison.
+
+Resume with the same config and reference executor settings. A saved child
+ECM search keeps its plan and remaining work. Resumed SIQS uses the existing
+Python resume path.
+
 With `mode="native-siqs-sized-child-pretest"`, a 53-digit child goes
 directly to SIQS after admission. A 78-digit child gets the caller's
 ECM allowance. The uniform-input trial used `pretest_work=48_000`
