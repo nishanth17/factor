@@ -6305,6 +6305,29 @@ child CPU seconds. See `late-middle-tier-price-r1`,
 `late-middle-tier-fresh-r1`, `late-middle-tier-fresh-r2`
 and `late-middle-tier-factor-r1`.
 
+###### Selective baby normalization in paired stage two
+
+An isolated `4149ce7f` image skips affine X multiplications
+for baby offsets that the paired prime wheel never reads.
+Both arms retain all original Z denominators in the inversion
+and recovery path. At wheel 210 this can skip 162 modular
+multiplications per curve. At wheel 630 it can skip 486.
+The candidate adds a divisibility check to the reverse pass.
+
+Both native arithmetic fixtures pass UBSan. Three retained
+misses per width repeat both native tiers three times,
+with identical paid actions. Two stage-two guards per
+width preserve the divisor and rank. On ordinary misses
+the summed CPU at 2K/81K is 0.290 versus 0.310 s and at
+10K/554K it is 4.718 versus 4.832 s. The corresponding
+padded results are 0.315 versus 0.311 s and 4.567 versus
+4.797 s, with wheel 630 in the deeper tier. The deeper
+candidate has a per-input median CPU ratio of 1.018
+in both width groups. Wall results vary across lanes
+and launches. Keep the existing normalization for this
+implementation. The controller charges 16.523 wall and
+30.016 child CPU seconds. See `paired-baby-normalization-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
