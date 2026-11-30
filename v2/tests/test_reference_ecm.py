@@ -972,7 +972,8 @@ class NativePaddedARM64PracTests(unittest.TestCase):
     # A stage-two witness from the 40K/3M replay with another cofactor
     # chosen to put the modulus in the interval that requires padding.
     modulus = int(
-        "28948022309329048855892746252171976963317496166410703364223278626714758292443"
+        "2894802230932904885589274625217197696331"
+        "7496166410703364223278626714758292443"
     )
 
     def test_padded_cubic_keeps_the_split_and_binds_resume(self):
