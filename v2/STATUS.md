@@ -335,7 +335,16 @@ reduces the extra ECM pass from 1.801 to 1.645 CPU seconds
 on six fresh ordinary misses, versus 3.025 s for the same
 assigned starts in GMP-ECM. All parents complete through the
 same native SIQS paths. The fixed profile retains 2.42 MB
-less native continuation storage, with whole wall uncertain. The
+less native continuation storage, with whole wall uncertain.
+The opt-in `rns-late-short-montgomery-crt` codec is packaged
+at `fc322d04`. Committed-only checks cover all ten native
+builds, live transform exactness under UBSan, cancellation,
+resume, lint, 328 runner imports and 2,188 tests with 41 skips.
+On [three fresh near-radix misses](benchmarks/RESULTS.md#joint-point-radix-and-short-transform-trial),
+the combined codec and padded ARM64 arithmetic cut the extra
+pass from 1.696 to 1.113 CPU seconds. GMP-ECM uses 1.646 s
+there with the same ordered starts. Whole cold wall is
+effectively level with ordinary B4c on this panel. The
 [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

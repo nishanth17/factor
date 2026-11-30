@@ -4923,12 +4923,25 @@ The shorter tail reduces CPU on every parent and keeps
 the same 67,328 outer actions per miss. The paired mean
 fresh-process saving versus packed B4c is 10.3 ms (95%
 interval −8.6 to +26.1). Both bypass guards fully factor
-in all arms. The candidate stays isolated while the late
-allowance is evaluated. Total charges are 117.597 wall
+in all arms. The conditional late allowance is experimental.
+Total charges are 117.597 wall
 and 541.180 child CPU seconds, with 200 clear thermal
 observations. See `f3-late-short-products-r1`,
 `f3-late-short-select-r1`, `f3-late-short-profile-r1`,
 `f3-late-short-factor-census-r1` and `f3-late-short-factor-r1`.
+
+The packaged `rns-late-short-montgomery-crt` codec gives
+this choice its own saved identity. Committed `fc322d04`
+passes all ten native builds, 27 shape-and-modulus cells
+in the independent selector oracle under UBSan, and the
+native arithmetic suites with both point radices. Tests
+check 29- and 33-byte neighbors, alternate geometry and
+extension, interruption inside a short transform, exact
+output on retry, stage-two factor recovery and checkpoint
+resume through the owner and executor. Full validation passes
+lint, 328 runner imports and 2,188 tests with 41 skips.
+Controller 359.706 wall and 496.669 child CPU seconds.
+See `qa-late-short-rns-fc322d04-full-r1`.
 
 ##### A five-word point radix for 253–256-bit cofactors
 
@@ -5072,6 +5085,41 @@ retain all completed timings and charge both attempts.
 See `prac-padded-packaged-census-r1`,
 `prac-padded-packaged-factor-r1/r2` and
 `prac-padded-paired-binding-r1/r2`.
+
+###### Joint point radix and short transform trial
+
+Three unused parents from the 288-parent draw exhaust
+the ordinary 140-start prefix during the prior census.
+Two first cofactors are 254 bits and one is 256 bits.
+Every arm uses that same native prefix and the same 16
+Suyama starts at 40K/3M. The four native arms use the
+committed `fc322d04` builds, a 4,620 wheel, a block of 480,
+fixed-limb CRT and eight lanes. GMP-ECM 7.0.7 supplies the
+extra pass only and chooses its stage-two geometry.
+
+| Tail policy | Tail CPU | Tail wall | Factor wall | Fresh-process wall |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary PRAC, packed | 1.696 s | 0.267 s | 12.634 s | 13.208 s |
+| Ordinary PRAC, short transforms | 1.597 s | 0.254 s | 12.320 s | 12.893 s |
+| Padded PRAC, packed | 1.207 s | 0.201 s | 12.679 s | 13.265 s |
+| Padded PRAC, short transforms | 1.113 s | 0.188 s | 12.624 s | 13.204 s |
+| GMP-ECM 7.0.7 | 1.646 s | 0.268 s | 12.856 s | 13.466 s |
+
+All 15 calls fully factor. Each tail exhausts its 16
+starts and visits the same target SIQS image, numerical
+recipe, seed and ten-worker team. The four native arms
+each charge 67,328 outer actions per miss. Short transforms
+save a mean 33.0 ms CPU with ordinary PRAC and 31.5 ms
+with padded PRAC. Padding saves 162.9 ms with packing
+and 161.4 ms with short transforms. The per-input effect
+of padding on the short-transform savings ranges from
+−10.6 to +6.3 ms. The savings combine on this ECM work.
+Whole-call wall ranking remains uncertain. A separate
+255-bit witness recovers the same proper factor in stage
+two of curve two with every native combination. The
+controller uses 67.043 wall and 501.228 child CPU seconds
+with 38 clear thermal observations. See
+`f3-padded-late-joint-r1`.
 
 #### Native SIQS score updates after late ECM
 
