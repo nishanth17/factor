@@ -5865,6 +5865,58 @@ child CPU seconds with 96 clear thermal queries.
 See `late-prac-shared-path-census-r1` and
 `late-prac-shared-path-factor-r1`.
 
+###### Checked zero-word ARM64 allocation
+
+Commit `65a9973d` exposes the two zero-word products
+through a separate `--padded-zero-word` build and
+`prac-arm64-padded-zero-word` executor program. The
+opt-in late-child policy applies it at 253–256 bits
+with the same 140 curve assignments, wheel 630 in
+the final tier and the short-fallback SIQS recipes.
+
+Committed-only validation loads all ten prior
+reference images and four new builds, with the
+other six B4a and SIQS image hashes preserved.
+The GMP oracle verifies 6,144 redundant and
+canonical tuples, aliasing, translated-point ranges
+and the fifth-word carry. It and the native C
+arithmetic fixture pass UBSan. The public route
+reproduces the twelve complete factorizations
+and target curve ranks of the shared-path trial.
+
+A recorded partition checks the four-worker
+44-digit short handoff. A live run reaches a
+37-digit short handoff through a different proper
+SIQS partition. The wheel-630 hit resumes to its
+original rank and complete factorization. A
+resumed wheel-630 miss settles all 140 curves
+and reaches the existing Python SIQS checkpoint
+boundary. An interrupted polynomial run rejects
+the older image and resumes on the new one.
+
+Lint, 328 benchmark imports and the full suite
+pass. The suite runs 2,195 tests with 41 skips.
+The earlier checks and their two stopped
+assertions remain in the receipts. Total controller
+cost is 413.581 wall and 757.553 child CPU seconds.
+See `qa-padded-zero-word-65a9973d-r1/r2/r3` and
+`qa-padded-zero-word-65a9973d-r3-full`.
+
+Four fixed complete-call pairs compare the new
+allocation with the earlier combined prototype.
+They cover two misses including a 256-bit cofactor,
+a late ECM hit and a shallow hit with a descendant
+SIQS route. The images share the same SIQS path.
+All eight calls reconstruct with the same target
+ranks and target ECM work. The prototype and package
+use 11.082 and 11.111 s whole wall, 12.267 and 12.221 s
+fresh-process wall, and 1.709 and 1.671 target ECM CPU
+seconds, respectively. This replay verifies comparable
+costs on the fixed inputs. The controller spends
+24.648 wall and 166.081 child CPU seconds with 16
+clear thermal queries. See
+`packaged-padded-zero-word-factor-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
@@ -8740,6 +8792,30 @@ Two complete matched 80/100 calls reconstruct identically. The balanced
 of which ECM takes 9.138 versus 9.084 s. The kernel improvement supports
 the explicit `rns-radix4` experiment. The whole calls leave portfolio
 selection open.
+
+### Fused codelets with short transforms and fixed-limb CRT
+
+An isolated `65a9973d` image enables the fused binary
+codelets in the existing short-transform codec for the
+40K/3M cubic tail. Period selection, Good–Thomas indexing
+and fixed-limb coefficient CRT stay the same. The native
+C arithmetic fixture passes under UBSan with the new
+dispatch.
+
+The matched comparison repeats each ordered 16-curve
+batch six times with a retained eight-worker owner.
+Six misses cover 30-, 31- and 32-byte moduli, two per
+width. All preserve paid outer and F3 work. Both
+stage-two guards keep their factor and rank. Speculative
+work differs on the rank-ten hit. Across the six
+misses, ordinary and fused CPU are 10.724 and 10.674 s.
+The median fused-to-ordinary CPU ratio is 0.999 and
+aggregate wall is 1.964 versus 2.073 s. The fused
+codelets remain separately selectable.
+
+The controller uses 14.496 wall and 36.457 child CPU
+seconds with 32 clear thermal queries. See
+`f3-late-short-fused-r1`.
 
 ### Direct tree layouts and explicit RNS
 

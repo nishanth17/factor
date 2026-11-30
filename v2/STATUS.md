@@ -440,7 +440,13 @@ kernel and GMP-ECM complete in 22.678, 22.423,
 same eight target splits. The combined kernel saves
 46.6% of target ECM CPU against GMP-ECM. Its added
 whole-wall gain over earlier canonical B4c is
-uncertain. A
+uncertain. The [checked opt-in](benchmarks/RESULTS.md#checked-zero-word-arm64-allocation)
+is available as `native-siqs-72-77-child-reference-ecm-padded`
+and selects the new image at 253–256 bits. Committed-only
+checks reproduce twelve complete benchmark outcomes,
+verify live and recorded short SIQS handoffs and check
+paired and polynomial ECM resume. Lint, 328 imports
+and 2,195 tests pass with 41 skips. A
 [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate
