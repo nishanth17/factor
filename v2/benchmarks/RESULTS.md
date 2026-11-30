@@ -4693,6 +4693,72 @@ including the first screen's rejected polynomial geometry.
 See `middle-child-tail-screen-r1/r2` and
 `middle-child-tail-factor-r1`.
 
+##### Fresh confirmation on ordinary 140-start misses
+
+A separate uniform draw of 320 80-digit parents observes
+83 first eligible 72–77-digit cofactors. The current
+packaged prefix splits 60 and exhausts on 23. The other
+parents include 128 direct SIQS routes, 29 other ECM
+routes, 79 preprocessing completions and one prime.
+The census executes only the packaged prefix at the
+eligible targets and does no SIQS search. It retains all
+23 misses, one fewer than the planned 24, and the first
+ordinary hit at each width as six bypass controls.
+
+In fresh processes, both native policies replay the same
+prefix factors and manifests. On shared target SIQS
+visits they use the same seed, numerical recipe, image and
+ten-worker team. The unchanged 40K/3M extension engages
+only after all 140 ordinary starts exhaust.
+
+| Policy on the 23 misses | Complete | Tail splits | Factor wall | Factor CPU | Cold process wall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Packaged B4c | 23/23 | 0 | 65.145 s | 541.458 s | 68.740 s |
+| B4c plus 40K/3M tail | 23/23 | 3 | 58.144 s | 478.297 s | 61.728 s |
+
+The extension finds two 22-digit factors and one 26-digit
+factor on 74-, 75- and 76-digit cofactors. All three
+come from stage two, at extra ranks 12, 10 and 5 in
+cofactor-width order. Each avoids target SIQS and saves
+2.17–3.34 s of whole wall. Paid extension time across all
+23 misses is 1.439 wall and 8.895 CPU seconds. Mean paired
+cold wall saving is 0.305 s per ordinary miss (95%
+interval −0.043 to 0.720 s). The aggregate gain depends on
+three successes and the interval still spans zero.
+
+All six guards factor in both arms without reaching the
+extension. Whole wall is 1.940 s ordinary and 1.937 s
+with the extension enabled. The census also retains two
+ordinary factors at curve 111 and 119, beyond the earlier
+96-curve alternative. Keep the packaged policy while
+quantifying the additional stage-two search cost.
+All 58 whole calls reconstruct with no resource stops.
+The two controllers use 155.479 wall and 1,073.892 child
+CPU seconds with 156 clear thermal readings. See
+`middle-child-tail-confirm-census-r1` and
+`middle-child-tail-confirm-factor-r1`.
+
+The bounds replay keeps B2=3M, wheel 2,310, block 240,
+the eight-lane team and every recorded tail sigma. It
+uses all five verified 40K hits and one retained miss
+per width from the independent confirmation. The 40K
+control reproduces every factor and rank and the exact
+paid work on all six misses.
+
+| B1 | Retained splits out of five | Median wall on six shared misses | Median CPU on six shared misses |
+| --- | ---: | ---: | ---: |
+| 10K | 1 | 38.5 ms | 234.4 ms |
+| 25K | 3 | 48.3 ms | 277.6 ms |
+| 40K | 5 | 56.1 ms | 334.0 ms |
+
+The p26 at rank 10 survives both lower bounds. At
+25K the p22 at rank five survives and the other p22
+moves from rank 12 to 13. Neither lower bound adds a
+factor on the shared misses. Keep 40K as the extension
+control. The replay uses 6.043 wall and 13.454 child CPU
+seconds with 66 clear thermal readings. See
+`middle-child-tail-b1-replay-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

@@ -319,8 +319,12 @@ completes 18 further parents in 17.966 s for packaged
 B4c and 18.821 s for GMP-ECM, with 12 target splits
 in each arm. An isolated 16-curve extension at 40K/3M
 finds an extra 23-digit factor and completes the same
-panel in 16.813 s. Its lead versus packaged B4c needs
-further confirmation. A
+panel in 16.813 s. In [independent confirmation](benchmarks/RESULTS.md#fresh-confirmation-on-ordinary-140-start-misses),
+the same extension finds three factors on 23 ordinary
+misses and reduces their aggregate whole wall from 65.145
+to 58.144 s. Both policies complete all 23 calls and six
+bypass controls. The paired cold-wall interval still spans
+zero, so the extension stays experimental. A
 [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate
