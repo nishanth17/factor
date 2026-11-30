@@ -3511,6 +3511,45 @@ calls complete. The controller uses 135.313 wall and
 882.562 child CPU seconds. See
 `packaged-late-child-ecm-compare-r1`.
 
+#### Native SIQS score updates after late ECM
+
+On representative 72- and 77-digit late handoffs, sampled
+worker stacks concentrate in large-prime score preparation,
+medium-prime marking and recovery. Disassembly places the
+hottest large-prime addresses in the loop that updates score
+bytes from recorded hit offsets. Live allocations include
+about 15.2 and 22.9 MB under worker initialization. Of these,
+about 9.8 and 15.6 MB originate in polynomial root and
+Gray-update storage. The worker buffers release at join.
+The shared graph and published relations persist until owner
+close. The PyPy heap changes by about 0.1 MB through the
+retained-result boundary. See `siqs-late-collection-probe-r1`,
+`siqs-late-collection-profile-r2`, and
+`siqs-late-collection-active-r2`.
+
+An isolated build preloads four hit descriptors at a time
+and preserves the sequence of byte updates, including at
+repeated offsets. The pointer version uses paired AArch64
+loads. Per input, 20,480 serial polynomials preserve every
+numerical counter and the ordered hashes of all atomic and
+combined relations. The exact score, recovery and cancellation
+checks also pass.
+
+The complete Factor replay uses six additional ECM misses,
+one per width, and three early ECM hits. All 18 calls fully
+factor with the same ECM results and target SIQS recipes.
+The six handoffs use 15.087 versus 15.061 s whole wall and
+122.381 versus 120.422 s CPU. Target collection uses
+116.118 versus 114.087 CPU seconds at essentially the
+same number of marked positions. Mean paired wall saving
+is 0.004 s, with interval −0.018 to +0.021 s. The
+three early-hit calls use 1.911 versus 1.831 s wall
+with variation across later SIQS visits. The measured
+CPU decrease supports the local loop hypothesis. The whole
+wall ranking remains uncertain and the candidate stays
+isolated. See `siqs-score-preload-screen-r1/r2` and
+`siqs-score-preload-parent-r1`.
+
 #### Stage-two coverage of the earlier GMP-ECM split
 
 An exact ladder verifies the retained ordinal-67 Suyama

@@ -309,6 +309,12 @@ reuses all 24 parents. B4c has lower wall than B4a and
 GMP-ECM on every pair in that replay, with the same
 eleven target splits. The native resume check recovers
 the same late factor as the uninterrupted call. A
+[native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
+identifies large-prime score updates, medium marking and
+polynomial buffer ownership. The isolated score candidate
+preserves ordered relations and lowers collection CPU by
+1.7% across six additional late handoffs. Complete wall is
+inconclusive. A
 [stage-two trace](benchmarks/RESULTS.md#stage-two-coverage-of-the-earlier-gmp-ecm-split)
 recovers the GMP-ECM ordinal-67 split at wider B2 with
 wheel 630, preserves eleven other split ranks, and finds
