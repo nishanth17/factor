@@ -3348,6 +3348,32 @@ bounded completion in the held-out admission panel.
 The controller uses 91.441 wall and 296.448 child
 CPU seconds. See `uniform-80-middle-child-holdout-r1`.
 
+#### SIQS worker count after the exhausted 72–77-digit schedule
+
+Six retained native handoffs cover the measured child
+widths. Each parent uses committed executable `dd37979f`
+and the complete 140-curve incumbent ECM schedule. The
+three arms hold the larger SIQS image, input seed and
+interpolated numerical recipe fixed while varying workers.
+
+| SIQS workers | Complete | Paid Factor wall | Paid Factor CPU | SIQS wall |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 6/6 | 28.137 s | 107.671 s | 23.152 s |
+| 8 | 6/6 | 21.383 s | 139.229 s | 16.532 s |
+| 10 | 6/6 | 20.566 s | 148.775 s | 15.479 s |
+
+Both wider teams improve wall on every paired call.
+Ten workers lead on five cases, with eight ahead by
+0.527 s on the 75-digit child. Their aggregate Factor
+wall is 27% and 24% lower than with four workers,
+respectively, with 38% and 29% more CPU. Sieve positions
+differ by less than 0.1% per pair. All 18 calls reconstruct
+and match the reached ECM search identities. The
+controller uses 73.988 wall and 399.407 child CPU seconds
+with zero censoring. The opt-in mode uses the verified
+four-worker recipe while the wider counts await fresh
+confirmation. See `uniform-80-middle-child-worker-screen-r1`.
+
 #### Immediate short SIQS on 46–48-digit children
 
 The committed `c512a248` executable compares the extended
