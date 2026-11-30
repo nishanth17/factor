@@ -3936,6 +3936,68 @@ packet still reachable. Controller cost is 26.745 wall and
 68.120 child CPU seconds, peak RSS 440,139,776 B in the
 instrumented campaign. See `hessian-p30-short-profile-r1`.
 
+### Three coordinate products in Hessian differential addition
+
+In the translated Hessian chart, compute the direct products
+`U = X1 * X2` and `V = Z1 * Z2`. The cross difference
+`X1 * Z2 - Z1 * X2` equals `(X1 + Z1) * (Z2 - X2) + (U - V)`.
+An isolated ARM64 image evaluates these terms with three
+general products. The last sum is below `4N`, within the
+input bound of the redundant Montgomery square.
+
+An independent GMP integer oracle checks both coordinates
+on 6,144 calls at four, five and six limbs, including
+redundant inputs near the headroom limit and every aliased
+output. The extended native arithmetic suite passes under
+UBSan. Sixteen four-lane ECM calls reproduce the same
+settled factors, ranks, outer actions and polynomial work.
+
+| Fixed replay | Median wall ratio | Median CPU ratio |
+| --- | ---: | ---: |
+| 80-digit p20 miss, 80K/13M | 1.333 | 0.994 |
+| 80-digit p25 miss, 250K/65M | 0.960 | 0.985 |
+| 100-digit p30 miss, 500K/400M | 1.021 | 0.974 |
+| 100-digit p30 hit at rank 14, 500K/400M | 0.890 | 0.957 |
+
+Ratios are candidate/current from two interleaved pairs per
+fixture. The p20 wall pairs are 1.666 and 1.001. The replay
+controller uses 24.125 wall and 64.983 child CPU seconds.
+See `hessian-three-products-r1`.
+
+Four independently drawn 100-digit p30 roots then get the
+same six shallow and 16 wide starts in each complete Factor
+call. Every call reconstructs and returns the unresolved
+root after the full allowance. The rewrite uses 21.943 s
+CPU versus 22.122 s for the current build. Total wall rises
+from 5.885 to 6.018 s. Per-input wall ratios range from
+0.964 to 1.088. The fixed 80-digit hit remains at rank 15
+with effectively the same CPU and higher wall in one pair.
+The fixed 80-digit miss reaches the identical SIQS fallback
+and has ECM wall of 0.496 s versus 0.544 s. Its complete
+wall is 7.485 s versus 7.773 s. The first controller's
+historical bridge could not extend the prepared FFI object
+on the 100-digit path. The second controller retains the
+four completed 80-digit calls and uses the direct chart
+API to settle the frozen 100-digit cells. Together they
+use 32.550 wall and 172.249 child CPU seconds. The rewrite
+remains isolated. See `hessian-three-products-factor-r1/r2`.
+
+Paired fresh CPU and heap captures on the fixed 100-digit
+miss each execute 32 curves. Clean CPU is 11.638 s current
+and 11.344 s with the rewrite. Profiling moves CPU by
+−0.8% and +3.8%. Allocation logging adds 16.3% and 19.6%.
+Within translated PRAC, sampled six-limb multiplication
+frames fall from 3,611 to 3,509, while GMP add/subtract
+frames rise from 90 to 164. These counts are inclusive and
+the windows cover different amounts of waiting. Both
+images retain 56.73 MB below the continuation, with
+37.33 MB through the baby tree and 14.89 MB through
+the transform owners. Those retaining paths overlap.
+Tracked native owners release after close and reachable
+PyPy heap stays near 22.9 MB. The capture uses 27.910
+wall and 80.996 child CPU seconds. See
+`hessian-three-products-profile-r1`.
+
 ### Same-curve Edwards coordinate comparison
 
 `same-edwards-r2` uses the same published JKL rows, exact prime powers

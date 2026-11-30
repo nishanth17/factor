@@ -175,6 +175,10 @@ active samples and verifies that retained native storage releases.
 A [dedicated six-limb square](benchmarks/RESULTS.md#register-resident-six-limb-square-with-row-reduction)
 lowers CPU on fixed native replays. Gains are smaller and mixed on
 four fresh bounded portfolios, so the kernel remains isolated.
+An [isolated three-product Hessian addition](benchmarks/RESULTS.md#three-coordinate-products-in-hessian-differential-addition)
+preserves ordered work and lowers CPU on the deep fixed
+replays. Four fresh bounded 100-digit Factor calls show a
+smaller CPU gain and mixed wall, so the rewrite stays isolated.
 The [independent Hessian chart check](benchmarks/RESULTS.md#independently-generated-jkl-hessian-charts)
 verifies 27 rational starts through both native stages on all three anchor widths.
 Fresh 80-digit complete calls favor the independent catalogue for p20
