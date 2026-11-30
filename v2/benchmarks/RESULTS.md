@@ -6595,6 +6595,64 @@ queries with no warnings. See `paired-canonical-tail-b1-screen-r1`,
 13.762/42.308, 15.426/47.285 and 63.647/325.961 s, respectively,
 for the three timed stages.
 
+###### Five more short transforms at 32K/3M
+
+A current eight-worker 32K/3M cubic profile on one 247-bit
+miss records 2,576 continuation samples, including 1,596
+under packed-product dispatch. The dispatch includes 333 RNS
+samples. Cubic root generation accounts for 565 samples and
+132 reach the integrated-product entry. A separate ARM64
+prototype canonicalizes four-limb products before storing the
+result. All 4,608 raw GMP cases and the existing native UBSan
+fixture pass. It retains both stage-two hit ranks. Matched
+median wall is higher on each of three ordinary miss batches.
+CPU ratios range from 0.989 to 1.086. Keep the original point
+kernel for this geometry.
+
+A scalar shape trace on three 30–32-byte misses isolates
+five recurring packed products. The two giant windows have
+larger operands at 32K than at 40K. Their products still fit
+a 768-term Good–Thomas transform. The 225-by-225 low
+window fits a 512-term unwrapped convolution. The 128-by-65
+and 64-by-33 middle windows start above their wrapped terms.
+At all three widths the fixed-limb transforms use 39–56%
+of packed CPU in the independent product tests. The live
+selector passes all 15 product-and-modulus oracle cells under
+UBSan with maximum and dense residues.
+
+At fixed 16 starts and eight workers, three complete misses
+reduce median tail CPU by 1.7%, 4.6% and 4.9% at 237, 243
+and 251 bits. The repeated controls vary by 0.6–1.4% in
+median CPU. Both stage-two guards retain divisor and rank.
+All misses retain the same 54,992 outer actions. Shorter
+products change the recorded F3 operation counts.
+
+Two hits and four misses from the separate 768-parent draw
+then run through the public canonical mode, with only the
+target's polynomial image substituted in the candidate arm.
+All 12 calls complete and reconstruct identically, with the
+same prefix, factor ranks and complete native SIQS job list.
+Tail CPU falls from 1.443 to 1.347 s and tail wall from 0.269
+to 0.247 s. Whole Factor wall totals are 12.721 and 12.218 s.
+The tail explains 22 ms of the observed 503 ms whole-call
+difference. The six outcome-stratified replays establish a
+tail cost saving on this panel.
+
+On 34 repeats of the same diagnostic miss, clean retained
+CPU falls from 8.138 to 7.887 s. After removing condition-wait
+samples, non-RNS packed-dispatch exposure falls from
+1,263/4,995 to 422/2,627. Track aggregate CPU via the matched
+clean runs because the samples have different wait fractions.
+The heap observer locates 1.18 MB less live ownership under
+the continuation. Packed slots shrink by 1.01 MB and RNS
+allocations grow by 0.39 MB. The categories overlap, and
+tracked native owners release in both builds. The selector
+is an isolated prototype.
+
+See `cubic-32k-current-profile-r1`, `cubic-fused-canonical-r1`,
+`cubic-32k-pack-shapes-r1` and `-r2`, and the
+`cubic-32k-short-{products,select,factor,profile}-r1` receipts.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
