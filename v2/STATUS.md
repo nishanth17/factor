@@ -423,8 +423,14 @@ shorter bounds lose one or two of 12 splits in the fresh
 A [retained giant recurrence](benchmarks/RESULTS.md#reused-giant-recurrence-across-the-32k-cubic-blocks)
 preserves 11 splits in 84 disjoint admissions and saves
 2.8% median CPU on their common tail misses. Across six
-complete Factor parents, tail CPU falls by 4.5% with
-similar whole wall. The recurrence remains experimental.
+complete Factor parents, prototype tail CPU falls by 4.5%
+with similar whole wall. The explicit `rns-late-short-32k-cursor`
+image at `19d3a7cf` reduces cursor payload to 10,448 bytes
+per worker and saves 2.0% tail CPU on six other whole
+replays. Whole-call differences remain uncertain. Native
+UBSan, lint, 328 runner imports and both new and previous
+checkpoint replays pass. The committed-only full suite runs
+2,201 tests with 41 optional skips.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

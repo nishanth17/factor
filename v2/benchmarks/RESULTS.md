@@ -6744,6 +6744,51 @@ image pending compact ownership and explicit packaging.
 See `cubic-32k-cursor-r1`, `cubic-32k-cursor-confirm-r1/r2`,
 and `cubic-32k-cursor-factor-r1`.
 
+The explicit `rns-late-short-32k-cursor` image at `19d3a7cf`
+stores 10,448 bytes of cursor payload per worker, down from
+51,072 bytes in the prototype. The existing owner releases
+the storage and accounts for its GMP capacity. Its separate
+allocation mode binds its own checkpoint. The committed
+preflight verifies both block retries and resumes a real
+checkpoint from the older short-32K image.
+
+Both installed modes fully factor six further parents with
+matching splits and SIQS jobs. The compact cursor uses
+1.252 versus 1.278 s of total tail CPU, with savings on
+five of six parents. Whole wall is 10.454 versus 10.673 s,
+with less than 3 ms of that difference in the tail and
+opposing whole-call differences above 250 ms. The saving
+is supported for the tail. See
+`cubic-32k-cursor-packaged-factor-r1`.
+
+On 34 matched repetitions of a 247-bit miss, installed
+clean CPU falls from 7.749 to 7.513 s. Among lane stacks
+outside condition waits, cubic root work appears in 599
+of 4,839 control samples and 210 of 2,209 cursor samples.
+The cursor allocation retains eight 12 KiB allocator
+blocks and releases all eight on close. Total live tracked
+continuation bytes increase by 94,372. Sampling adds about
+3% CPU and heap observation roughly doubles it. See
+`cubic-32k-cursor-profile-r1`.
+
+###### Shared affine inversions within the cubic seed
+
+A separate prototype batches the ten seed scalar products
+at each bit, including the next shared doubling. The model
+counts 80 to 26 baby and 228 to 57 first-giant inversions on
+the ordinary finite path. Every nonunit replays the ordinary
+seed order. UBSan verifies five such recoveries and the
+installed cursor's native tests. All 1,929 independent
+ordered giant roots agree.
+
+On three matched eight-worker misses at 237, 243 and 251 bits,
+CPU changes by −0.94%, +5.02% and −1.79%. Wall changes
+by −2.47%, +8.49% and −1.58%. All three hit guards keep their
+exact factors, including the second-block rank-16 split.
+One-shot hit timing savings leave the miss result unresolved.
+The installed cursor keeps the original seed arithmetic.
+See `cubic-32k-seed-batch-r1`.
+
 ###### Shorter stage-two bounds for the packaged cubic tail
 
 Independent arithmetic places all 11 observed stage-two
