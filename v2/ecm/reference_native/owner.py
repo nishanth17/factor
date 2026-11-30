@@ -24,6 +24,7 @@ WIDE_MAX_B1 = 2_000_000
 WIDE_MAX_B2 = 1_000_000_000
 WIDE_MAX_BITS = 512
 SHORT_32K_CODEC = "rns-late-short-32k"
+CURSOR_32K_CODEC = "rns-late-short-32k-cursor"
 WIDE_CODECS = {
     "gmp": 0,
     "c": 1,
@@ -38,7 +39,7 @@ WIDE_CODECS = {
     "rns-short-montgomery-crt": 10,
     "rns-late-short-montgomery-crt": 11,
 }
-POLYNOMIAL_CODECS = (*WIDE_CODECS, SHORT_32K_CODEC)
+POLYNOMIAL_CODECS = (*WIDE_CODECS, SHORT_32K_CODEC, CURSOR_32K_CODEC)
 WIDE_OPTION_MAXIMUM = {
     "evaluation": 1,
     "products": 2,
@@ -141,6 +142,7 @@ def _build(
     padded_zero_word=False,
     canonical_four_limb=False,
     short_32k_products=False,
+    cubic_cursor_32k=False,
 ):
     """Fail explicitly before work if the checked build cannot be used."""
     options = dict(
@@ -150,6 +152,7 @@ def _build(
         padded_zero_word=padded_zero_word,
         canonical_four_limb=canonical_four_limb,
         short_32k_products=short_32k_products,
+        cubic_cursor_32k=cubic_cursor_32k,
     )
     directory = build_directory(
         **options, padded_point_radix=padded_point_radix
@@ -171,6 +174,7 @@ def _build(
             and manifest.get("canonical_four_limb", False)
             is canonical_four_limb
             and manifest.get("short_32k_products", False) is short_32k_products
+            and manifest.get("cubic_cursor_32k", False) is cubic_cursor_32k
             and manifest["sources"] == source_hashes(**options)
             and sha(gmp) == manifest["gmp_sha256"]
             and sha(library_path) == manifest["library_sha256"]
@@ -378,7 +382,10 @@ class NativeECM:
             "giant_reuse"
         ):
             raise ValueError("giant reuse requires linear continuation")
-        short_32k_products = polynomial_codec == SHORT_32K_CODEC
+        cubic_cursor_32k = polynomial_codec == CURSOR_32K_CODEC
+        short_32k_products = (
+            cubic_cursor_32k or polynomial_codec == SHORT_32K_CODEC
+        )
         if short_32k_products and (
             stage_one != "prac-arm64" or f2_family is not None
         ):
@@ -405,6 +412,13 @@ class NativeECM:
             if polynomial_extension != "linear" and wheel % 210:
                 raise ValueError(
                     "Dickson cubics require a wheel multiple of 210"
+                )
+            if cubic_cursor_32k and (
+                (b1, b2, wheel, block) != (32_000, 3_000_000, 4620, 480)
+                or polynomial_extension != "dickson-3"
+            ):
+                raise ValueError(
+                    "32K giant reuse requires the measured cubic geometry"
                 )
         elif b2 > MAX_B2:
             raise ValueError(f"reference ECM supports B2 up to {MAX_B2}")
@@ -440,6 +454,7 @@ class NativeECM:
             padded_zero_word=stage_one == PADDED_ZERO_WORD_PROGRAM,
             canonical_four_limb=stage_one == CANONICAL_PRAC_PROGRAM,
             short_32k_products=short_32k_products,
+            cubic_cursor_32k=cubic_cursor_32k,
         )
         self.plan = self.batch = self.ffi.NULL
         self.attach_poll = self.read_wide_work = None

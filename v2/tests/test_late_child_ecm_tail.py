@@ -7,6 +7,7 @@ from v2.ecm.reference_native import late_child_tail
 from v2.ecm.reference_native.build import build_directory
 from v2.ecm.reference_native.owner import (
     CANONICAL_PRAC_PROGRAM,
+    CURSOR_32K_CODEC,
     SHORT_32K_CODEC,
     NativeECM,
     SearchResult,
@@ -14,6 +15,7 @@ from v2.ecm.reference_native.owner import (
 from v2.ecm.workers import WorkerRun
 from v2.execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_CANONICAL,
+    LATE_CHILD_REFERENCE_ECM_CURSOR_32K,
     LATE_CHILD_REFERENCE_ECM_SHORT_32K,
     LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     LATE_CHILD_REFERENCE_ECM_TAIL,
@@ -205,6 +207,14 @@ class ReducedLateECMTailTests(unittest.TestCase):
         )
     )
 
+    cursor_32k_config = PortfolioConfig(
+        allocation=ECMAllocation(
+            mode=LATE_CHILD_REFERENCE_ECM_CURSOR_32K,
+            pretest_work=0,
+            pretest_seconds=0,
+        )
+    )
+
     def test_incompatible_tail_versions_are_rejected_before_prefix_or_open(
         self,
     ):
@@ -215,6 +225,8 @@ class ReducedLateECMTailTests(unittest.TestCase):
             (self.canonical_config, late_child_tail.SUYAMA_32K_VERSION),
             (self.canonical_config, late_child_tail.SHORT_32K_VERSION),
             (self.short_32k_config, late_child_tail.CANONICAL_VERSION),
+            (self.short_32k_config, late_child_tail.CURSOR_32K_VERSION),
+            (self.cursor_32k_config, late_child_tail.SHORT_32K_VERSION),
         ):
             with (
                 self.subTest(version=version),
@@ -286,6 +298,30 @@ class ReducedLateECMTailTests(unittest.TestCase):
             late_child_tail.SHORT_32K_VERSION,
             CANONICAL_PRAC_PROGRAM,
             codec=SHORT_32K_CODEC,
+        )
+
+    @unittest.skipUnless(
+        all(
+            (
+                build_directory(arm64_prac=True, **options) / "manifest.json"
+            ).is_file()
+            for options in (
+                {"canonical_four_limb": True},
+                {
+                    "polynomial": True,
+                    "short_32k_products": True,
+                    "cubic_cursor_32k": True,
+                },
+            )
+        ),
+        "canonical paired and compact cubic cursor ECM images",
+    )
+    def test_cursor_32k_portfolio_resumes_with_its_own_codec(self):
+        self._check_tail_resume(
+            self.cursor_32k_config,
+            late_child_tail.CURSOR_32K_VERSION,
+            CANONICAL_PRAC_PROGRAM,
+            codec=CURSOR_32K_CODEC,
         )
 
     def _check_tail_resume(

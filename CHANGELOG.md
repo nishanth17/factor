@@ -3,6 +3,12 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c retained cubic giant roots (30 November 2026)
+
+- Offer a separate 32K cubic image that retains compact finite differences
+  between giant-root blocks. The direct codec and late-child allocation
+  have their own build and resume identities.
+
 ## B4c short transforms at 32K (30 November 2026)
 
 - Add a selectable polynomial image with five additional exact transform

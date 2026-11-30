@@ -958,6 +958,102 @@ static void test_short_32k_products(void)
 }
 #endif
 
+#ifdef REF_CUBIC_CURSOR_32K
+typedef struct {
+    f3_context *context;
+    uint64_t points;
+} cursor_cancellation;
+
+static int cancel_first_cubic_block(void *argument)
+{
+    f3_context *context = argument;
+    return context->giant_cursor.length == 1 && context->next == 7;
+}
+
+static int cancel_second_cubic_block(void *argument)
+{
+    cursor_cancellation *state = argument;
+    return state->context->next == 487 &&
+        state->context->counts[C_POINT] > state->points;
+}
+
+static f3_context *create_cursor_context(const unsigned char *n, size_t width)
+{
+    unsigned char x[32] = {0}, z[32] = {0}, a24[32] = {0};
+    x[width - 1] = 5;
+    z[width - 1] = 1;
+    a24[width - 1] = 9;
+    const f3_options options = {
+        .tree_layout = F3_TREE_COMPACT, .middle_cutoff = 32, .decode_window = 1,
+        .small_kernels = 1, .target_inverse = 1, .tight_inverse = 1,
+    };
+    f3_context *c = f3_create(n, width, &options, NULL, NULL);
+    assert(c);
+    assert(f3_execution(c, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE) == F3_OK);
+    assert(f3_begin_extended(c, x, z, a24, 32000, 3000000, 4620, 480, 3) == F3_OK);
+    return c;
+}
+
+static void same_cubic_polynomial(const f3_poly *left, const f3_poly *right)
+{
+    assert(left->length == right->length);
+    for (size_t i = 0; i < left->length; ++i) {
+        assert(mpz_cmp(left->v[i], right->v[i]) == 0);
+    }
+}
+
+static void test_cubic_cursor(size_t width)
+{
+    mpz_t n;
+    mpz_init_set_ui(n, 1);
+    mpz_mul_2exp(n, n, 8 * width - 5);
+    mpz_add_ui(n, n, 19139);
+    mpz_nextprime(n, n);
+    unsigned char bytes[32] = {0};
+    size_t written;
+    mpz_export(bytes, &written, 1, 1, 0, 0, n);
+    assert(written == width);
+
+    f3_context *c = create_cursor_context(bytes, width);
+    f3_context *reference = create_cursor_context(bytes, width);
+    c->poll = cancel_first_cubic_block;
+    c->opaque = c;
+    assert(f3_advance(c, 1, 0) == F3_CANCELLED);
+    assert(c->next == 7 && c->giant_cursor.length == 1 && c->counts[C_BLOCKS] == 0);
+    c->poll = NULL;
+    assert(f3_advance(c, 1, 0) == F3_OK);
+    assert(f3_advance(reference, 1, 0) == F3_OK);
+    assert(c->next == 487 && c->giant_cursor.length == 1);
+    assert(mpz_size(c->giant_cursor.v[0]) * sizeof(mp_limb_t) == 10448);
+    same_cubic_polynomial(&c->h, &reference->h);
+
+    cursor_cancellation state = {c, c->counts[C_POINT]};
+    c->poll = cancel_second_cubic_block;
+    c->opaque = &state;
+    assert(f3_advance(c, 1, 1) == F3_CANCELLED);
+    assert(c->next == 487 && c->giant_cursor.length == 1 && c->counts[C_BLOCKS] == 1);
+    same_cubic_polynomial(&c->h, &reference->h);
+    c->poll = NULL;
+
+    reference->giant_cursor.length = 0;
+    unsigned baseline = f3_advance(reference, 1, 1);
+    assert(baseline == F3_COMPLETE);
+    assert(f3_advance(c, 1, 1) == (int)baseline);
+    assert(c->next == 650 && c->counts[C_BLOCKS] == 2);
+    same_cubic_polynomial(&c->h, &reference->h);
+
+    unsigned char x[32] = {0}, z[32] = {0}, a24[32] = {0};
+    x[width - 1] = 13;
+    z[width - 1] = 1;
+    a24[width - 1] = 11;
+    assert(f3_begin_extended(c, x, z, a24, 32000, 3000000, 4620, 480, 3) == F3_OK);
+    assert(c->giant_cursor.length == 0 && c->next == 7);
+    f3_destroy(reference);
+    f3_destroy(c);
+    mpz_clear(n);
+}
+#endif
+
 static void test_shared_rns_tables(void)
 {
     if (!(f3_simd_capabilities() & 4)) return;
@@ -1654,6 +1750,9 @@ int main(void)
     test_late_short_rns_window();
 #ifdef REF_SHORT_32K_PRODUCTS
     test_short_32k_products();
+#endif
+#ifdef REF_CUBIC_CURSOR_32K
+    for (size_t width = 30; width <= 32; ++width) test_cubic_cursor(width);
 #endif
     test_shared_rns_tables();
     test_rebound_wheel_geometry();

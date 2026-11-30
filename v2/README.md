@@ -194,6 +194,11 @@ the canonical prefix and the five additional short transforms in the
 ordinary 32K cubic tail. Build the polynomial image with
 `--prac-arm64 --polynomial --short-32k-products`. Its direct codec
 name is `rns-late-short-32k`.
+
+Append `--cubic-cursor-32k` to the build command to select the separate
+`rns-late-short-32k-cursor` codec. The corresponding allocation is
+`native-siqs-72-77-child-reference-ecm-short-32k-cursor`. It uses the same
+bounds and persists its own checkpoint identity.
 [Build and resume details](ecm/reference_native/README.md#additional-short-transforms-at-32k)
 
 Use `mode="native-siqs-root-and-small-child-pretest"` to keep the ordinary

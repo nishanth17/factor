@@ -13,6 +13,7 @@ from v2.execution.allocation import (
     LATE_CHILD_FALLBACK,
     LATE_CHILD_FALLBACK_10_WORKERS,
     LATE_CHILD_REFERENCE_ECM,
+    LATE_CHILD_REFERENCE_ECM_CURSOR_32K,
     LATE_CHILD_REFERENCE_ECM_PADDED,
     LATE_CHILD_REFERENCE_ECM_SHORT,
     LATE_CHILD_REFERENCE_ECM_SHORT_32K,
@@ -790,6 +791,7 @@ class AllocationScopeTests(unittest.TestCase):
                 (child, LATE_CHILD_REFERENCE_ECM_SHORT, ("larger", 10)),
                 (child, LATE_CHILD_REFERENCE_ECM_SUYAMA_32K, ("larger", 10)),
                 (child, LATE_CHILD_REFERENCE_ECM_SHORT_32K, ("larger", 10)),
+                (child, LATE_CHILD_REFERENCE_ECM_CURSOR_32K, ("larger", 10)),
                 (10**41 + 3, LATE_CHILD_REFERENCE_ECM_SHORT_32K, ("short", 4)),
                 (
                     10**41 + 3,

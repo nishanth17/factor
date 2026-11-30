@@ -5,6 +5,7 @@ from random import Random
 from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_CANONICAL,
     LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES,
+    LATE_CHILD_REFERENCE_ECM_CURSOR_32K,
     LATE_CHILD_REFERENCE_ECM_SHORT_32K,
     LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     LATE_CHILD_REFERENCE_ECM_TAIL,
@@ -13,16 +14,23 @@ from ...execution.budget import BudgetExhaustedError
 from ...execution.worker_contract import digest
 from ..workers import WorkerRun
 from . import late_child
-from .owner import CANONICAL_PRAC_PROGRAM, SHORT_32K_CODEC, NativeECM
+from .owner import (
+    CANONICAL_PRAC_PROGRAM,
+    CURSOR_32K_CODEC,
+    SHORT_32K_CODEC,
+    NativeECM,
+)
 
 VERSION = "reference-native-late-child-tail-v1"
 SUYAMA_32K_VERSION = "reference-native-late-child-suyama-32k-v1"
 CANONICAL_VERSION = "reference-native-late-child-canonical-v1"
 SHORT_32K_VERSION = "reference-native-late-child-short-32k-v1"
+CURSOR_32K_VERSION = "reference-native-late-child-cursor-32k-v1"
 VERSIONS_32K = {
     LATE_CHILD_REFERENCE_ECM_SUYAMA_32K: SUYAMA_32K_VERSION,
     LATE_CHILD_REFERENCE_ECM_CANONICAL: CANONICAL_VERSION,
     LATE_CHILD_REFERENCE_ECM_SHORT_32K: SHORT_32K_VERSION,
+    LATE_CHILD_REFERENCE_ECM_CURSOR_32K: CURSOR_32K_VERSION,
 }
 STREAM = "middle-child-additional-suyama-v1"
 BOUNDS = (40_000, 3_000_000)
@@ -78,11 +86,11 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
     # Padding restores headroom for four-word point moduli near the radix.
     stage_one = "prac-arm64-padded" if n.bit_length() > 252 else "prac-arm64"
     sigmas = tail_sigmas(n, seed, lineage)
-    codec = (
-        SHORT_32K_CODEC
-        if mode == LATE_CHILD_REFERENCE_ECM_SHORT_32K
-        else CODEC
-    )
+    codec = CODEC
+    if mode == LATE_CHILD_REFERENCE_ECM_SHORT_32K:
+        codec = SHORT_32K_CODEC
+    elif mode == LATE_CHILD_REFERENCE_ECM_CURSOR_32K:
+        codec = CURSOR_32K_CODEC
     identity = digest(
         [
             version,

@@ -509,3 +509,11 @@ ordinary-width cubic tail. It keeps the same 16 ordered starts at
 32K/3M, wheel 4,620 and block 480. The portfolio checkpoint records
 this allocation and the new tail image.
 [Measured scope](../../benchmarks/RESULTS.md#five-more-short-transforms-at-32k3m)
+
+For the compact giant recurrence, build with
+`--prac-arm64 --polynomial --short-32k-products --cubic-cursor-32k`.
+Select `polynomial_codec="rns-late-short-32k-cursor"` with Dickson degree
+three at B1=32,000, B2=3,000,000, wheel 4,620 and block 480. The allocation
+mode `native-siqs-72-77-child-reference-ecm-short-32k-cursor` pairs that
+codec with the same 140-start prefix and SIQS handoff. It has a separate
+checkpoint identity. The compact cursor is local to the active curve.

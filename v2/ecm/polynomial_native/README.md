@@ -62,6 +62,12 @@ middle windows admit periods 64 and 128 because their wrapped
 terms land below the requested output.
 [32K comparison](../../benchmarks/RESULTS.md#five-more-short-transforms-at-32k3m)
 
+The optional `--cubic-cursor-32k` image starts the second giant block
+from the first block's last 48 lanes. It retains only the four active
+Montgomery limbs per coordinate and shares the constant third
+difference across lanes. A canceled block can retry from the
+committed predecessor without mutating it.
+
 Factor applies FFTW-style fixed-size codelets with exact modular
 arithmetic. The binary Cooley–Tukey passes leave frequencies in
 bit-reversed order through pointwise multiplication. The mixed lengths
