@@ -12,6 +12,7 @@ from v2.execution.allocation import (
     EXTENDED_RANGE_CHILD_PRETEST,
     LATE_CHILD_FALLBACK,
     LATE_CHILD_FALLBACK_10_WORKERS,
+    LATE_CHILD_REFERENCE_ECM,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
     ROOT_WITH_SMALL_CHILD_PRETEST,
@@ -601,6 +602,7 @@ class AllocationScopeTests(unittest.TestCase):
             for n, mode, expected in (
                 (child, LATE_CHILD_FALLBACK, ("larger", 4)),
                 (child, policy.mode, ("larger", 10)),
+                (child, LATE_CHILD_REFERENCE_ECM, ("larger", 10)),
                 (10**70 + 3, policy.mode, ("larger", 4)),
                 (10**47 + 3, policy.mode, ("short", 4)),
             ):

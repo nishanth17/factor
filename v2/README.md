@@ -126,6 +126,17 @@ rules and honor the caller’s pretest allowance. Use
 `mode="native-siqs-72-77-child-fallback-10-workers"` to run the same late
 handoff with ten SIQS workers at those six widths.
 
+Use `mode="native-siqs-72-77-child-reference-ecm"` with automatic
+whole-native ECM to try the B4c reference engine on odd 72–77-digit
+descendants of 80-digit inputs. It uses eight workers, ARM64 PRAC and
+paired continuation with wheel 210 on the 140-start schedule
+`((200, 7700, 10), (2000, 81000, 30), (10000, 554000, 100))`, using the
+same curve assignments as the matched incumbent run. Build the ARM64
+paired image with `v2.ecm.reference_native.build --prac-arm64` as described
+in the [reference ECM build instructions](ecm/reference_native/README.md).
+Other inputs and schedules follow the ten-worker late handoff mode's usual
+policy. Resumed calls keep the standard Python SIQS resume path.
+
 Use `mode="native-siqs-root-and-small-child-pretest"` to keep the ordinary
 native SIQS pretest on eligible roots and hand off supported 49–63-digit
 descendants immediately after child admission. The root keeps the caller's

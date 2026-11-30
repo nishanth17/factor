@@ -5,6 +5,7 @@ import json
 import random
 import unittest
 from contextlib import contextmanager
+from dataclasses import replace
 from hashlib import sha256
 from math import gcd, lcm
 from pathlib import Path
@@ -13,6 +14,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from v2.ecm.core import scalar_multiply, setup_curve
+from v2.ecm.reference_native import late_child
 from v2.ecm.reference_native.abi import BINDING_FILE, CDEF_SHA256
 from v2.ecm.reference_native.build import BUILD, WIDE_BUILD, build_directory
 from v2.ecm.reference_native.executor import ReferenceECMExecutor
@@ -22,15 +24,18 @@ from v2.ecm.reference_native.owner import (
     _checked_binding,
     f2_permutation,
 )
+from v2.ecm.workers import arithmetic_options
 from v2.execution.allocation import (
     EXTENDED_RANGE_CHILD_PRETEST,
+    LATE_CHILD_REFERENCE_ECM,
     SHORT_DESCENDANT_PRETEST,
     ECMAllocation,
     HandoffRequiredError,
     PretestBudget,
 )
 from v2.execution.budget import Budget, BudgetExhaustedError
-from v2.portfolio import PortfolioConfig
+from v2.execution.worker_contract import Manifest
+from v2.portfolio import PortfolioConfig, factorize_bounded
 
 FIXTURES = (
     Path(__file__).resolve().parents[1]
@@ -68,6 +73,78 @@ class NativePreparedBindingTests(unittest.TestCase):
             path.write_bytes(b"different declarations")
             with self.assertRaisesRegex(ValueError, "content changed"):
                 _checked_binding(directory, metadata)
+
+
+class LateChildReferenceTests(unittest.TestCase):
+    root = 10**79 + 9
+    policy = ECMAllocation(mode=LATE_CHILD_REFERENCE_ECM, pretest_work=0)
+
+    def test_route_is_scoped_to_the_measured_inputs_and_schedule(self):
+        for width in range(71, 79):
+            n = 10 ** (width - 1) + 1
+            with self.subTest(width=width):
+                self.assertEqual(
+                    late_child.matches(n, self.root, late_child.TIERS),
+                    72 <= width <= 77,
+                )
+        n = 10**71 + 1
+        self.assertFalse(
+            late_child.matches(n - 1, self.root, late_child.TIERS)
+        )
+        self.assertFalse(late_child.matches(n, n, late_child.TIERS))
+        self.assertFalse(
+            late_child.matches(n, self.root, late_child.TIERS[:2])
+        )
+
+    def test_scope_requires_an_automatic_whole_native_owner(self):
+        config = PortfolioConfig(allocation=self.policy)
+        with self.assertRaisesRegex(ValueError, "automatic whole-native"):
+            factorize_bounded(self.root, config=config, ecm_executor=None)
+        with self.assertRaisesRegex(ValueError, "automatic whole-native"):
+            factorize_bounded(
+                self.root, config=replace(config, ecm_kernel="python")
+            )
+
+    def test_selected_route_inherits_the_exact_incumbent_assignments(self):
+        n = 10**75 + 7
+        lineage, seed = f"{self.root}/{n}/1", 7
+        config = PortfolioConfig(allocation=self.policy).for_input(self.root)
+        self.assertEqual(config.ecm_tiers, late_child.TIERS)
+        incumbent = Manifest(
+            n,
+            seed,
+            lineage,
+            arithmetic_options(replace(config, ecm_kernel="c-gmp-full"), None),
+        )
+        saved = {"native": "checkpoint"}
+
+        with (
+            Budget(seconds=2, cpu_seconds=2) as budget,
+            patch.object(
+                ReferenceECMExecutor, "_run", autospec=True
+            ) as execute,
+        ):
+            execute.return_value = SimpleNamespace(stats={"ecm_execution": {}})
+            result = late_child.run(
+                n,
+                config=config,
+                budget=budget,
+                seed=seed,
+                lineage=lineage,
+                checkpoint=saved,
+            )
+
+        engine, manifest, _, checkpoint, _ = execute.call_args.args
+        self.assertEqual((engine.workers, engine.stage_one), (8, "prac-arm64"))
+        self.assertIs(checkpoint, saved)
+        self.assertEqual(manifest.identity, incumbent.identity)
+        for position in (0, 109, 139):
+            self.assertEqual(
+                manifest.assignment(position), incumbent.assignment(position)
+            )
+        self.assertEqual(
+            result.stats["ecm_execution"]["reason"], LATE_CHILD_REFERENCE_ECM
+        )
 
 
 class NativePretestCurveLimitTests(unittest.TestCase):

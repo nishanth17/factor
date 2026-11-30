@@ -24,6 +24,7 @@ from .ecm.programs import (
 )
 from .execution.allocation import (
     ALLOCATION_VERSION,
+    LATE_CHILD_REFERENCE_ECM,
     NATIVE_CHILD_PRETEST_MODES,
     ECMAllocation,
     HandoffRequiredError,
@@ -686,6 +687,16 @@ def _advance(
             from .ecm.execution_identity import executor_entries
 
             explicit_before = executor_entries(ecm_executor)
+            if (
+                config.allocation is not None
+                and config.allocation.mode == LATE_CHILD_REFERENCE_ECM
+            ):
+                from functools import partial
+
+                from .ecm.reference_native import late_child
+
+                if late_child.matches(n, state["original"], config.ecm_tiers):
+                    run = partial(late_child.run, seed=ecm_executor.seed)
             outcome = run(
                 int(n),
                 config=config,
@@ -1829,6 +1840,21 @@ def _factorize_bounded(
         config = replace(config, ecm_tiers=tiers)
 
     requested_kernel = config.ecm_kernel
+    if (
+        config.allocation is not None
+        and config.allocation.mode == LATE_CHILD_REFERENCE_ECM
+        and (
+            not (_owned_ecm or _automatic_ecm)
+            or requested_kernel != "auto-full"
+            or config.ecm_pair_distance is not None
+            or config.ecm_pair_wheel is not None
+            or config.ecm_chain_family != "auto"
+        )
+    ):
+        raise ValueError(
+            "late child reference ECM requires the automatic whole-native "
+            "owner and its standard ECM geometry"
+        )
     if (
         config.ecm_kernel == "auto-full"
         and ecm_executor is not None
