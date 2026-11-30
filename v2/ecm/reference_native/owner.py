@@ -37,9 +37,8 @@ WIDE_CODECS = {
     "rns-montgomery-crt": 9,
     "rns-short-montgomery-crt": 10,
     "rns-late-short-montgomery-crt": 11,
-    # The separate image adds periods to the same native codec number.
-    SHORT_32K_CODEC: 11,
 }
+POLYNOMIAL_CODECS = (*WIDE_CODECS, SHORT_32K_CODEC)
 WIDE_OPTION_MAXIMUM = {
     "evaluation": 1,
     "products": 2,
@@ -361,7 +360,7 @@ class NativeECM:
             )
         if (
             not isinstance(polynomial_codec, str)
-            or polynomial_codec not in WIDE_CODECS
+            or polynomial_codec not in POLYNOMIAL_CODECS
         ):
             raise ValueError("unknown polynomial ECM codec")
         if polynomial is None and polynomial_codec != "gmp":
@@ -386,7 +385,12 @@ class NativeECM:
             raise ValueError(
                 "32K short products require ordinary ARM64 Suyama ECM"
             )
-        codec = WIDE_CODECS[polynomial_codec]
+        # The optional image adds periods to the existing native codec.
+        codec = WIDE_CODECS[
+            "rns-late-short-montgomery-crt"
+            if short_32k_products
+            else polynomial_codec
+        ]
         wheel = block = 0
         if polynomial is not None:
             if b1 > WIDE_MAX_B1 or b2 > WIDE_MAX_B2:

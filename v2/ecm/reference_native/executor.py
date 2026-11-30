@@ -22,8 +22,8 @@ from .owner import (
     MAX_CURVES,
     MAX_WORKERS,
     PAIRED_WHEELS,
+    POLYNOMIAL_CODECS,
     PRAC_PROGRAMS,
-    WIDE_CODECS,
     WIDE_EXTENSIONS,
     WIDE_MAX_B1,
     WIDE_MAX_B2,
@@ -117,7 +117,7 @@ class ReferenceECMExecutor:
             if (
                 wheel & 1
                 or not isinstance(codec, str)
-                or codec not in WIDE_CODECS
+                or codec not in POLYNOMIAL_CODECS
             ):
                 raise ValueError("invalid polynomial tier geometry or codec")
             if polynomial_extension != "linear" and wheel % 210:
