@@ -6646,12 +6646,24 @@ clean runs because the samples have different wait fractions.
 The heap observer locates 1.18 MB less live ownership under
 the continuation. Packed slots shrink by 1.01 MB and RNS
 allocations grow by 0.39 MB. The categories overlap, and
-tracked native owners release in both builds. The selector
-is an isolated prototype.
+tracked native owners release in both builds.
+
+The explicit `rns-late-short-32k` codec and
+`native-siqs-72-77-child-reference-ecm-short-32k` mode now
+select a separate image. The installed package and canonical
+control complete six more parents after excluding the prototype
+replay. Their target factors, ranks, and first SIQS job agree.
+One parent reaches a different later SIQS descendant after
+the same initial SIQS job. All 12 final factorizations agree.
+Tail CPU falls from 1.325 to 1.230 s, with savings on every
+parent. Whole wall is 11.340/11.901 s. The tail wall drops
+from 0.249 to 0.237 s. The two whole-call panels give
+different wall rankings. Scope the gain to the tail.
 
 See `cubic-32k-current-profile-r1`, `cubic-fused-canonical-r1`,
 `cubic-32k-pack-shapes-r1` and `-r2`, and the
-`cubic-32k-short-{products,select,factor,profile}-r1` receipts.
+`cubic-32k-short-{products,select,factor,profile}-r1` and
+`cubic-32k-packaged-factor-r1/r2` receipts.
 
 #### Native SIQS score updates after late ECM
 

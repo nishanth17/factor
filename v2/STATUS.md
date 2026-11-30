@@ -405,11 +405,16 @@ prefix misses, with about 2% less tail CPU and no whole-call
 gain in the measured panel. At 24K two lost splits add
 3.1 seconds of whole wall time on their two parents.
 The packaged mode keeps 32K.
-A [five-shape short-transform prototype](benchmarks/RESULTS.md#five-more-short-transforms-at-32k3m)
-cuts cubic-tail CPU by 6.7% on six disjoint complete calls with
-matching factors and SIQS jobs. Its whole-call effect is
-uncertain. A matched capture locates 1.18 MB less retained
+The [five-shape short-transform image](benchmarks/RESULTS.md#five-more-short-transforms-at-32k3m)
+is selectable through `rns-late-short-32k` and the explicit
+late-child short-32K allocation. It cuts tail CPU by 7.2% on
+six additional complete calls with matching factors and first
+SIQS jobs. Whole-call wall rankings differ between panels.
+A matched prototype capture locates 1.18 MB less retained
 native continuation storage.
+Committed-only `8c71aae8` passes the full 2,200-test suite
+with 41 skips, native UBSan, lint, 328 benchmark imports,
+and a real checkpoint replay from the previous build.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
