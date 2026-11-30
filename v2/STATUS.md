@@ -424,7 +424,23 @@ canonical B4c, ordinary B4c and GMP-ECM. Across 11
 parents, complete wall is 25.726, 26.288 and 26.760 s,
 respectively. Eight extra Hessian starts miss all six
 survivors and recover a separate known factor.
-Thermal readings are unavailable. A
+Thermal readings are unavailable. A separate
+[padded PRAC trial](benchmarks/RESULTS.md#skipping-the-zero-modulus-word-in-relaxed-prac)
+passes the independent raw GMP arithmetic checks
+and uses 1.707 rather than 1.802 CPU seconds for
+stage one on six fixed misses. On eight additional
+parents, it uses 1.922 target ECM CPU seconds
+versus 3.654 for GMP-ECM. Whole latency remains
+inconclusive. A targeted same-image comparison
+reproduces first-path SIQS loading delays of
+144–194 ms. On [12 fresh parents with a common SIQS path](benchmarks/RESULTS.md#fresh-whole-calls-with-one-siqs-library-path),
+ordinary B4c, earlier canonical B4c, the combined
+kernel and GMP-ECM complete in 22.678, 22.423,
+22.311 and 22.915 s, respectively. All find the
+same eight target splits. The combined kernel saves
+46.6% of target ECM CPU against GMP-ECM. Its added
+whole-wall gain over earlier canonical B4c is
+uncertain. A
 [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate

@@ -5737,6 +5737,134 @@ in each run. The profile uses 14.991 wall and 47.207
 child CPU seconds with 12 clear thermal queries. See
 `late-padded-zero-word-profile-r1`.
 
+###### Skipping the zero modulus word in relaxed PRAC
+
+The new five-word ARM64 routine handles a zero fifth
+modulus word. Its operands still use all five words.
+Each of the five product rows and cancellations keeps
+both incoming carries. The arithmetic has the same
+redundant output as the previous routine. A GMP oracle
+reconstructs the unreduced Montgomery result, including
+translated-point inputs below eight and six times the
+modulus. It passes all 6,144 product and square tuples,
+including both alias directions, 251–252-bit controls
+and true five-word 257–258-bit controls. The 4,608
+canonical tuples, raw carry guards and native arithmetic
+suite also pass under UBSan.
+
+On six retained 253–256-bit misses, stage-one-only CPU
+is 1.707 versus 1.802 s, with savings on five of six.
+The complete paired tier takes 3.043 versus 3.085
+CPU seconds and 0.632 versus 0.639 wall seconds.
+The two hits and four width guards preserve their exact
+outcomes. The width controls give no supported gain.
+The controller spends 14.067 wall and 26.765 child CPU
+seconds with 48 clear thermal queries.
+
+On 13 exact repeated batches of a 256-bit miss, clean
+CPU falls from 6.725 to 6.612 s. The CPU and heap
+recorders stay within 1.2% of the clean timings and
+preserve all paid work. The new routine appears in
+1,082 sampled lane stacks. Wait proportions differ.
+Each image retains 640 KiB of baby points, 560 KiB
+of worker allocation and 175 KiB of plan data. Tagged
+allocations release on close. Reachable PyPy storage
+grows by about 0.31 MB in both. The profile spends
+15.017 wall and 46.356 child CPU seconds with 12 clear
+thermal queries. See `late-prac-zero-modulus-r1` and
+`late-prac-zero-modulus-profile-r1`.
+
+The complete comparison selects all eight unused
+near-radix admissions from an earlier 288-parent
+boundary census. All arms use the same 140 ordered
+Suyama assignments and nominal bounds. GMP-ECM 7.0.7
+uses automatic continuation and eight processes per tier.
+The combined image includes both zero-word experiments.
+All 32 calls fully factor. Native arms agree on every
+target factor and rank. GMP-ECM finds the same factors
+and wins one curve earlier on a shallow hit. The three
+shared misses use the same target SIQS recipe, image,
+seed and worker count.
+
+| ECM policy | Target splits | Whole Factor wall | Fresh-process wall | Target ECM wall / CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary B4c | 5/8 | 13.825 s | 15.516 s | 0.690 / 3.277 s |
+| Earlier canonical B4c | 5/8 | 13.970 s | 15.675 s | 0.504 / 1.998 s |
+| Combined zero-word B4c | 5/8 | 14.466 s | 16.168 s | 0.529 / 1.922 s |
+| GMP-ECM | 5/8 | 13.960 s | 15.651 s | 0.854 / 3.654 s |
+
+The combined image uses 47% less target ECM CPU than
+GMP-ECM. Whole wall is inconclusive. Relative to earlier
+canonical B4c, 0.471 s of the 0.495 s whole-wall gap
+occurs outside target ECM. The first attempt rejected the
+observed libraries before any valid four-arm pair. The
+revision fixes the timed subprocess archive, verifies its
+loaded image and reruns every arm under the remaining
+grant. The controllers together spend 71.846 wall and
+438.600 child CPU seconds. The revised run has 64 clear
+thermal queries. See `late-prac-zero-modulus-factor-r1/r2`.
+
+A targeted diagnostic checks two of the higher outside-ECM
+timings with byte-identical SIQS libraries. The same
+combined ECM image uses a checked shared SIQS path, its
+already used local path and new copied paths. On the
+two new paths the first native SIQS dynamic loads cost
+194 and 144 ms wall, against about 1 ms or less on
+existing paths. Both delayed loads use under 2 ms CPU.
+On the smaller SIQS job the traced combined shared
+call is 1.204 s and the untraced call is 1.192 s.
+On the larger job the traced shared call is 4.338 s
+and the untraced call is 4.224 s, with variable time
+inside the search. Both witnesses preserve complete
+factors and the shared SIQS call. The diagnostic
+distinguishes a cold-library cost from variability in
+the search. It leaves the eight-parent whole comparison
+as reported and motivates a common SIQS path for the
+next independent comparison. It uses 30.668 wall
+and 204.049 child CPU seconds with 20 clear thermal
+queries. See `late-prac-siqs-path-r1`.
+
+###### Fresh whole calls with one SIQS library path
+
+A disjoint draw of 384 uniform 80-digit integers stops
+at the first numerical boundary. Of the 116 late-child
+ECM admissions, 24 have 253–256-bit cofactors. The first
+12, at 253–255 bits, are frozen in draw order before
+any curve work. Every Factor arm uses the same checked
+SIQS library paths, identical fallback recipes on shared
+targets and the same ordered ECM assignments and nominal
+bounds. Each call uses a fresh PyPy process. The reference
+uses eight GMP-ECM 7.0.7 processes per tier.
+
+| ECM policy | Target splits | Whole Factor wall | Fresh-process wall | Target ECM wall / CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary B4c | 8/12 | 22.678 s | 25.780 s | 1.013 / 4.833 s |
+| Earlier canonical B4c | 8/12 | 22.423 s | 25.554 s | 0.704 / 3.019 s |
+| Combined zero-word B4c | 8/12 | 22.311 s | 25.415 s | 0.679 / 2.872 s |
+| GMP-ECM | 8/12 | 22.915 s | 26.023 s | 1.241 / 5.376 s |
+
+All 48 calls complete and reconstruct. The native
+arms preserve the same divisors and ranks. GMP-ECM
+finds the same divisors and splits one input at curve
+three where the native arms split at curve eleven.
+All four shared misses use the same target SIQS
+recipe, seed and worker count. The combined image
+lowers complete wall on all twelve comparisons with
+GMP-ECM. The paired mean saving is 50 ms per parent
+with a descriptive bootstrap interval of 24–82 ms.
+Against earlier canonical B4c the mean saving is 9 ms,
+with an interval from −4 to 27 ms. The comparison
+supports the scoped arithmetic gain against GMP-ECM
+and leaves the additional whole-wall gain over the
+earlier canonical image uncertain.
+
+The census spends 12.704 wall and 12.559 child CPU
+seconds with 32 clear thermal queries. The separate
+whole comparison spends 103.596 wall and 652.993
+child CPU seconds with 96 clear thermal queries.
+See `late-prac-shared-path-census-r1` and
+`late-prac-shared-path-factor-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
