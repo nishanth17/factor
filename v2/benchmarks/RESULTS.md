@@ -3550,6 +3550,97 @@ wall ranking remains uncertain and the candidate stays
 isolated. See `siqs-score-preload-screen-r1/r2` and
 `siqs-score-preload-parent-r1`.
 
+#### Gray-update table capacity in native SIQS
+
+Two isolated builds size each worker's table to the
+largest polynomial family it has accepted. The second
+also omits the highest CRT sign from the root increments,
+since that sign stays fixed through the reflected Gray
+sequence. Three 20,480-polynomial serial prefixes preserve
+the ordered atoms, combined rows and numerical counts.
+An independent GMP check agrees on the highest changed
+sign and last valid step (2,047) of a 90-digit family.
+
+At the parked ten-worker boundary, inclusive polynomial
+storage is about 9.8/15.6 MB on the 72-/77-digit inputs.
+The two smaller tables bring this to about 5.1/8.7 MB and
+4.6/7.9 MB. Parked RSS falls by up to 1.1 MB and the
+complete-call peak varies by several MB in either
+direction. On three matched native SIQS inputs the
+original and repeat use 7.668 and 7.711 s wall.
+The sized and pruned builds use 7.669 and 7.677 s.
+All complete calls return the same verified factors.
+The results show a smaller reservation with uncertain
+peak-resident and complete-time effects. See
+`siqs-gray-capacity-screen-r1` and
+`siqs-gray-capacity-lifetime-r1`.
+
+#### Packed atomic relation payloads in native SIQS
+
+The wide slab prototype gives the graph stable 64 KiB
+blocks for its retained factor lists and canonical GMP limbs.
+The packed version also stores each eligible factor index
+and exponent in one word. Combined rows and exported
+relations keep their exact wide format. The candidates
+preserve ordered atom and row digests on three identical
+20,480-polynomial prefixes. Native recovery and cancellation
+checks pass. ASan and UBSan confirm that atom export and
+graph release work after repeated block and index growth.
+
+Live allocations attributed to relation publication fall
+from 118,030 to 13,971 at a 72-digit retained boundary
+and from 38,824 to 1,783 at 77 digits. The groups include
+other graph and row allocations. The packed allocations
+release at owner close. On three complete native calls the
+packed build reduces process peak RSS by 12.1–25.3 MB.
+
+The whole-Factor replay evaluates six additional parents,
+one handoff at each 72–77-digit width, and three early
+ECM hits. All 18 calls per comparison fully factor with
+the same ECM decisions, target SIQS seeds and factors.
+
+| Prototype | Peak RSS saving on six late handoffs | Baseline wall | Candidate wall | Baseline CPU | Candidate CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Wide slabs | 5.8–7.3 MB | 15.820 s | 15.913 s | 125.772 s | 126.703 s |
+| Packed slabs | 11.8–26.8 MB | 15.799 s | 15.888 s | 128.243 s | 128.421 s |
+
+These are paired comparisons with separate baseline runs.
+The packed variant reduces peak RSS on every late handoff
+with about 0.6% additional total wall on this panel. The
+experimental builds also changed the smaller SIQS recipes.
+On the three early-hit guards, baseline versus packed totals
+are 1.436 and 2.058 s wall. Most of the spread is in later
+62- and 63-digit SIQS calls. The scoped `--packed-atoms`
+build option applies the memory layout to the larger recipe
+and creates a separate build root. See
+`siqs-atom-slab-parent-r1`, `siqs-packed-slab-parent-r1`,
+and `siqs-packed-slab-lifetime-r1`.
+
+Committed-only `d0f3e952` builds both selections. The
+ordinary short, numeric and larger recipes emit the same
+instruction bytes as their validated predecessors under
+the same linker identity. The alternate root passes the
+explicit native API and targeted relation checks. Lint,
+328 benchmark imports and the full 2,176-test suite pass
+with 41 optional skips. See
+`qa-packed-siqs-atoms-d0f3e952-r1/r2`.
+
+The committed build completes 26 parent calls in its
+package replay. On the six reused 72–77-digit handoffs,
+peak RSS falls on every pair and wall totals are
+17.757/16.977 s for the ordinary/packed builds. Four
+additional handoffs also use less peak RSS, by
+13.9–29.8 MB, at matched complete wall of 14.599/14.622 s
+and CPU of 111.210/109.806 s. Their cold process wall is
+15.046/15.069 s. The three early guards finish with the
+same exact factor multisets. All 26 calls reconstruct.
+The packaged short and numeric recipes emit matching
+instruction bytes under a common linker identity. Three
+ordinary-build repeats on each of two early guards also
+show variation in elapsed time and later SIQS visits.
+See `siqs-packed-atom-package-parent-r1` and
+`siqs-packed-atoms-early-control-r1`.
+
 #### Stage-two coverage of the earlier GMP-ECM split
 
 An exact ladder verifies the retained ordinal-67 Suyama

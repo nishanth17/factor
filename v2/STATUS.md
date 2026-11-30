@@ -314,7 +314,12 @@ identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate
 preserves ordered relations and lowers collection CPU by
 1.7% across six additional late handoffs. Complete wall is
-inconclusive. A
+inconclusive. The
+[packed atom layout](benchmarks/RESULTS.md#packed-atomic-relation-payloads-in-native-siqs)
+reduces peak RSS by 13.9–29.8 MB on four additional
+whole-parent late handoffs, with similar total wall time.
+The larger native recipe exposes it through a separate
+`--packed-atoms` build. A
 [stage-two trace](benchmarks/RESULTS.md#stage-two-coverage-of-the-earlier-gmp-ecm-split)
 recovers the GMP-ECM ordinal-67 split at wider B2 with
 wheel 630, preserves eleven other split ranks, and finds

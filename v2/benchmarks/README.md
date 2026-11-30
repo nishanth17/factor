@@ -1154,5 +1154,7 @@ interface, records actual backend/build/recipe, and fails when unavailable.
 Its `call_wall`/`call_cpu` exclude interpreter imports; use a parent whole-process
 measurement for end-to-end costs. Shipped 60/70/80/90 recipes and their finite
 whole-call integration panel are described in [RESULTS.md](RESULTS.md).
+The [packed atom comparison](RESULTS.md#packed-atomic-relation-payloads-in-native-siqs)
+measures peak RSS and complete parent latency with the larger recipe.
 Historical matched source1668 timings are scoped to the exposed inputs and
 three brackets, with startup/A/A qualifications; no population claim follows.

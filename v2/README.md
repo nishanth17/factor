@@ -278,7 +278,8 @@ for compatible configurations and checkpoints.
 <a id="explicit-native-siqs"></a>
 
 - [Native SIQS](qs/native_siqs/README.md): build commands, packaged recipes,
-  automatic admission, explicit selection, Python fallback and resume limits.
+  the opt-in packed atom build, automatic admission, explicit selection,
+  Python fallback and resume limits.
 
 ## Methods and packages
 
