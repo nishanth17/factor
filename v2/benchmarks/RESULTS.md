@@ -2906,6 +2906,54 @@ Factor calls settle with no resource stops. The
 controller uses 33.488 wall and 142.550 child CPU
 seconds. See `prebuilt-prac-plan-r1`.
 
+#### Four-limb Hessian PRAC dispatch and coefficient reuse
+
+Two isolated images from `223c7f1b` each select the
+control and candidate in the same binary. The first
+selects the existing ARM64 four-limb product once per
+PRAC program. The second retains the general product
+dispatch and reuses the translated coefficient times
+the projective Z coordinate across ordinary differential
+additions that share an input. Its first addition computes
+the cached product, and other PRAC rules invalidate it.
+Both candidates use the existing relaxed residue range
+for moduli below 2^250 and retain the ordinary path elsewhere.
+
+Each candidate passes 2,048 exact packed, in-place PRAC
+comparisons under UBSan, including inputs on both sides
+of the headroom guard. A stopped four-curve run resumes
+under the ordinary arithmetic. Two blocks per arm each
+replay the same four-curve 60-digit miss 36 times with
+fresh owners in a retained interpreter. All waves use
+31,372 native actions and 230,164,210 polynomial work.
+
+| Candidate | Fixed replay wall, control / candidate | Fixed replay CPU, control / candidate |
+| --- | ---: | ---: |
+| Four-limb dispatch | 1.318 / 1.306 s | 4.637 / 4.608 s |
+| Coefficient reuse | 1.340 / 1.340 s | 4.676 / 4.575 s |
+
+Each image then replays the eight 60-digit four-curve,
+eight 70-digit four-curve, and eight disjoint 70-digit
+eight-curve inputs from the earlier p20 comparisons.
+All runs preserve factors, accepted ranks and polynomial
+search work. Shared misses retain the same SIQS routing,
+recipe, seed and worker count.
+
+| Candidate | 60 digits, four curves | 70 digits, four curves | 70 digits, eight curves |
+| --- | ---: | ---: | ---: |
+| Four-limb dispatch | 1.787 / 1.769 s | 6.629 / 6.635 s | 2.606 / 2.591 s |
+| Coefficient reuse | 1.782 / 1.803 s | 6.740 / 6.780 s | 2.646 / 2.656 s |
+
+Times are aggregate Factor wall, control then candidate.
+Coefficient reuse lowers fixed-work CPU by 2.2% and
+lowers ECM wall by a paired median of 1.06 ms on the
+eight-curve inputs. Whole-call differences are mixed per
+input. Both candidates stay isolated. The two controllers
+settle 96 full calls with no censoring and use 94.699
+wall and 361.875 child CPU seconds. See
+`translated-prac4-dispatch-r1` and
+`translated-prac-beta-anchor-r1`.
+
 #### Applicability on uniform 80-digit inputs
 
 A separate draw of 192 exact-width integers uses the current
