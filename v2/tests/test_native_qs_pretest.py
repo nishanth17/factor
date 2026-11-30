@@ -15,6 +15,7 @@ from v2.execution.allocation import (
     LATE_CHILD_REFERENCE_ECM,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
+    ROOT_WITH_SIZED_AND_SHORT_CHILD_PRETEST,
     ROOT_WITH_SIZED_CHILD_PRETEST,
     ROOT_WITH_SMALL_CHILD_PRETEST,
     SHORT_CHILD_PRETEST,
@@ -140,6 +141,67 @@ class AllocationScopeTests(unittest.TestCase):
             self.assertEqual(route, "native-siqs-ready")
             self.assertEqual(ledger.policy.pretest_work, 118)
             self.assertFalse(admit.call_args.kwargs.get("off_anchor_child"))
+
+    def test_short_composition_preserves_sized_children_and_parent_scope(self):
+        from v2.qs.auto import off_anchor_siqs_child
+
+        root = 10**69 + 3
+        policy = ECMAllocation(
+            mode=ROOT_WITH_SIZED_AND_SHORT_CHILD_PRETEST,
+            pretest_work=18,
+        )
+        config = PortfolioConfig(
+            allocation=policy,
+            ecm_tiers=((200, 7700, 1),),
+            siqs=default_siqs_config(root),
+        )
+        scope = NativeSIQSPretest(policy, original=root)
+
+        with (
+            Budget(seconds=5) as budget,
+            patch("v2.qs.native_siqs.NativeSIQS.load") as load,
+            patch("v2.qs.native_siqs.recipes.validate_manifest"),
+        ):
+            budget.consume(100)
+            for digits in (41, 46, 47, 48):
+                child = 10 ** (digits - 1) + 3
+                with self.subTest(digits=digits):
+                    self.assertFalse(
+                        off_anchor_siqs_child(
+                            child, root, ROOT_WITH_SIZED_CHILD_PRETEST
+                        )
+                    )
+                    self.assertFalse(
+                        off_anchor_siqs_child(child, 10 * root, policy.mode)
+                    )
+                    self.assertFalse(
+                        off_anchor_siqs_child(child + 1, root, policy.mode)
+                    )
+                    ledger, reason = scope.for_stage(
+                        "ecm", {"n": child}, config, budget
+                    )
+                    self.assertEqual(reason, "native-siqs-ready")
+                    self.assertEqual(
+                        load.call_args.kwargs["build_directory"].name, "short"
+                    )
+                    self.assertEqual(load.call_args.args[1].threads, 4)
+                    with self.assertRaisesRegex(
+                        HandoffRequiredError, "pretest_wall"
+                    ):
+                        ledger.consume(0)
+
+            self.assertFalse(
+                off_anchor_siqs_child(10**41 + 3, root, policy.mode)
+            )
+            ledger, reason = scope.for_stage(
+                "ecm", {"n": 10**67 + 3}, config, budget
+            )
+            self.assertEqual(reason, "native-siqs-ready")
+            self.assertEqual(ledger.policy.pretest_work, 118_100)
+            self.assertEqual(
+                load.call_args.kwargs["build_directory"].name, "numeric"
+            )
+            self.assertEqual(budget.used, 100)
 
     def test_sized_scope_applies_distinct_child_ceilings_after_admission(self):
         policy = ECMAllocation(mode=SIZED_CHILD_PRETEST, pretest_work=48_000)

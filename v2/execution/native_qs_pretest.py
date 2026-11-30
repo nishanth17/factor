@@ -15,7 +15,7 @@ from .allocation import (
     NATIVE_CHILD_PRETEST_MODES,
     OFF_ANCHOR_PRETEST_MODES,
     ROOT_AND_CHILD_PRETEST_MODES,
-    ROOT_WITH_SIZED_CHILD_PRETEST,
+    ROOT_WITH_SIZED_CHILD_PRETEST_MODES,
     SHORT_DESCENDANT_PRETEST_MODES,
     SIZED_CHILD_PRETEST,
     PretestBudget,
@@ -81,7 +81,7 @@ class NativeSIQSPretest:
         policy = self.policy
         sized_work = (
             sized_root_child_work(n, self.original)
-            if mode == ROOT_WITH_SIZED_CHILD_PRETEST
+            if mode in ROOT_WITH_SIZED_CHILD_PRETEST_MODES
             else None
         )
         if sized_work is not None:

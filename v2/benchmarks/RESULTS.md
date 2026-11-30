@@ -3248,6 +3248,34 @@ All 30 calls reconstruct and the controller uses 14.408 wall
 and 27.490 child CPU s. See `70-sized-plus-short-r1`.
 These results apply to the admitted scope in the original draw.
 
+The same composition is tested on 1,024 disjoint uniform
+70-digit draws under the committed sized policy. The first
+ECM decision reaches a short cofactor on 18 parents
+(1.76%, Wilson 95% interval 1.11–2.76%). The four eligible
+widths 41, 46, 47 and 48 occur 3, 4, 6 and 5 times.
+The remaining draw includes three primes, 252 other
+preprocessing completions, 390 ready immediate smaller
+cofactors, 302 other native admissions, 27 ready 70-digit
+cofactors and 32 other unavailable cofactors.
+
+| Policy at the new short handoff | Fully factored | Paid wall | Paid CPU |
+| --- | ---: | ---: | ---: |
+| Existing sized route | 12/18 | 2.487 s | 2.800 s |
+| Sized route with short SIQS | 17/18 | 2.177 s | 3.164 s |
+
+Five pairs complete only with the short composition.
+The exact two-sided paired completion test gives 0.0625.
+On the twelve joint completions, short SIQS adds a mean
+11.9 ms (paired 95% bootstrap interval 2.8–20.3 ms).
+The common incomplete parent retains a 35-digit
+descendant under both policies. Control incurs one 384 MiB
+stop. One of the five off-route guards takes a different
+split after its shared 57-digit SIQS recipe and completes
+without visiting short SIQS. All 46 calls reconstruct.
+The census and comparison use 33.256/18.771 wall and
+32.949/34.238 child CPU seconds, respectively. See
+`70-short-fresh-census-r1` and `70-sized-plus-short-fresh-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

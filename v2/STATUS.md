@@ -410,9 +410,10 @@ and uses 4.855 s paid wall versus 8.694 s for fallback alone.
 The [opt-in root-and-sized-child policy](benchmarks/RESULTS.md#opt-in-sized-child-policy)
 preserves the target curve sequence and work on all 18 replays
 and resumes the interrupted wide tier to the same factor.
-A [short SIQS composition trial](benchmarks/RESULTS.md#short-siqs-after-sized-child-routing)
-completes all ten relevant first admissions from the census,
-versus four under the packaged route.
+The [short SIQS composition](benchmarks/RESULTS.md#short-siqs-after-sized-child-routing)
+completes all ten first admissions on the initial census and
+17/18 on the independent census, versus 4/10 and 12/18 under
+the sized route. It is available as an explicit mode.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced

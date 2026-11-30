@@ -24,6 +24,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   with packed factor lists and shared blocks for retained relation payloads.
 - Offer sized reference ECM before native SIQS on 64–69-digit children of
   70-digit parents, with a saved child work allowance across ECM resume.
+- Offer a separate composition that also admits 41-, 46-, 47- and 48-digit
+  descendants of 70-digit parents to immediate short native SIQS.
 - Accept ordered Montgomery and translated cubic records in one explicit
   native ECM team, with checked setup outcomes and suffix resume.
 - Accept ordinary Suyama parameters in the same ordered packets and run

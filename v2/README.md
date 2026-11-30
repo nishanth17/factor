@@ -160,6 +160,12 @@ Resume with the same config and reference executor settings. A saved child
 ECM search keeps its plan and remaining work. Resumed SIQS uses the existing
 Python resume path.
 
+Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
+the same reference executor to also hand odd 41-, 46-, 47- and 48-digit
+proper descendants of 70-digit parents directly to the four-worker short
+SIQS image after admission. The 64–69-digit ECM plan and child allowance
+are the same as in the sized policy.
+
 With `mode="native-siqs-sized-child-pretest"`, a 53-digit child goes
 directly to SIQS after admission. A 78-digit child gets the caller's
 ECM allowance. The uniform-input trial used `pretest_work=48_000`

@@ -26,7 +26,7 @@ from .execution.allocation import (
     ALLOCATION_VERSION,
     LATE_CHILD_REFERENCE_ECM,
     NATIVE_CHILD_PRETEST_MODES,
-    ROOT_WITH_SIZED_CHILD_PRETEST,
+    ROOT_WITH_SIZED_CHILD_PRETEST_MODES,
     ECMAllocation,
     HandoffRequiredError,
     PretestBudget,
@@ -701,7 +701,8 @@ def _advance(
                     run = partial(late_child.run, seed=ecm_executor.seed)
             if (
                 config.allocation is not None
-                and config.allocation.mode == ROOT_WITH_SIZED_CHILD_PRETEST
+                and config.allocation.mode
+                in ROOT_WITH_SIZED_CHILD_PRETEST_MODES
             ):
                 allowance = sized_root_child_work(n, state["original"])
                 if allowance is not None:
@@ -1864,7 +1865,7 @@ def _factorize_bounded(
     requested_kernel = config.ecm_kernel
     if (
         config.allocation is not None
-        and config.allocation.mode == ROOT_WITH_SIZED_CHILD_PRETEST
+        and config.allocation.mode in ROOT_WITH_SIZED_CHILD_PRETEST_MODES
     ):
         from .ecm.reference_native.executor import ReferenceECMExecutor
 
