@@ -373,6 +373,6 @@ The mapping supplies a curve limit by decimal width. The executor applies
 the limit after native SIQS admits the descendant. Other widths and calls
 without this admission use their configured schedules. For the measured
 two-tier schedule with six shallow curves followed by 24 wide curves, 18
-permits six shallow and twelve wide starts. The existing work and time
-guards still apply. A resumed ECM batch keeps its saved prefix and requires
-the same executor options.
+permits six shallow and twelve wide starts. Fresh admissions also keep
+their work and time guards. A resumed ECM batch keeps its saved prefix and
+requires the same executor options.

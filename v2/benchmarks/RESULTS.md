@@ -3017,6 +3017,18 @@ census and comparison use 21.612 and 52.324 controller
 wall seconds, respectively. See
 `uniform-80-71-prefix-confirm-r1`.
 
+Committed `c512a248` exposes the prefix through the explicit
+reference executor. A native Factor replay preserves the
+rank-10 hit and hands a shared miss to the four-worker SIQS
+image after six shallow and twelve wide starts. An interrupted
+native batch resumes to the same prefix. The committed
+builds, UBSan, lint, 328 imports and 2,167-test suite pass with
+41 optional skips. The original QA controller loses access to
+a transient process during the suite. A separate bounded
+continuation preserves the completed checks and runs the
+untouched suite from the same archive. See
+`qa-extended-child-prefix-c512a248-full-r1` and `-full-r2`.
+
 #### Short SIQS on the observed 48-digit descendant
 
 The exact unresolved 48-digit descendant is embedded in
@@ -3031,6 +3043,37 @@ uses 0.028 wall seconds and fully drains. Both calls
 verify the same factors. The embedding changes the
 ancestor history and permits a controlled replay of the
 48-digit child. See `48-after-71-handoff-r1`.
+
+#### Immediate short SIQS on 46–48-digit children
+
+The committed `c512a248` executable compares the extended
+route with an isolated 46–48-digit short-image handoff.
+The panel includes every first child in that width band
+from two retained uniform-input censuses, ten from
+60-digit parents and two from 80-digit parents. The
+candidate uses immediate short SIQS with four workers.
+Both arms observe the same first ECM cofactor on every
+parent. Every other admission uses the existing policy.
+
+| Policy | Fully factored | Paid Factor wall | Paid Factor CPU |
+| --- | ---: | ---: | ---: |
+| Extended range | 10/12 | 7.659 s | 18.772 s |
+| Immediate short SIQS at 46–48 digits | 11/12 | 4.724 s | 10.027 s |
+
+The short route completes one additional 60-digit parent
+with a 46-digit child. Both 80-digit parents complete
+under both policies, in 1.058 s for the extended route and
+0.511 s for the short route. All ten common completions
+are faster with short SIQS. Paired wall savings range
+from 25 to 714 ms, with a median of 67 ms. The two arms
+leave the same 41-digit descendant on the remaining
+parent. All 24 calls reconstruct without resource stops.
+
+A direct replay splits that 41-digit descendant into
+20- and 21-digit probable primes in 0.015 wall seconds with the
+same short build. The direct replay establishes feasibility
+at that boundary. See `short-46-48-native-handoff-r1`
+and `41-after-short-native-handoff-r1`.
 
 ### Broad scalar family screen at 90 digits
 

@@ -232,9 +232,18 @@ removes 19,474 paid actions on each of the six retained
 misses and preserves both retained late hits.
 [Fresh confirmation on 22 admissions](benchmarks/RESULTS.md#fresh-comparison-of-the-twelve-wide-curve-cutoff)
 preserves all 14 ECM splits and removes the same work on
-all eight misses. A parallel SIQS split exposes a 48-digit
+all eight misses. The explicit reference executor exposes the cutoff with
+[`native_child_pretest_curve_limits={71: 18}`](ecm/reference_native/README.md).
+Committed-only `c512a248` passes the real Factor hit and handoff,
+native cancel/resume, native builds, UBSan, lint, 328 runner imports
+and the 2,167-test suite with 41 optional skips.
+A parallel SIQS split exposes a 48-digit
 descendant outside the extended range. An isolated short
 image replay completes the same descendant in 0.078 s.
+The [46–48-digit short-image comparison](benchmarks/RESULTS.md#immediate-short-siqs-on-4648-digit-children)
+completes 11 of 12 observed parents versus 10 on the
+extended route. A direct short replay also splits the
+shared unresolved 41-digit descendant.
 A [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.
