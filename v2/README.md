@@ -62,6 +62,10 @@ five-word point arithmetic for 253–256-bit cofactors. Build it with
 `--prac-arm64 --padded-point-radix`. Resume with that same stage-one
 selection and native build. [Reference ECM build instructions](ecm/reference_native/README.md)
 
+The explicit polynomial codec `rns-late-short-montgomery-crt` enables
+shorter transforms for 30–32-byte moduli in the cubic 4,620-wheel,
+480-block layout. [Reference ECM polynomial options](ecm/reference_native/README.md#polynomial-continuation)
+
 The explicit `--prepared-abi` build option generates the reference ECM
 CFFI declarations ahead of time to reduce first-search setup cost.
 

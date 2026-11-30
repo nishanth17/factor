@@ -48,6 +48,13 @@ It accumulates CRT terms in a reusable fixed-limb buffer and uses one
 Montgomery reduction per output coefficient. Transform and settlement
 charges follow the ordinary RNS path.
 
+The explicit `F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE` enables nine
+additional transform shapes on 30–32-byte moduli with a cubic 4,620
+wheel and 480-term block. Low windows use a period containing the full
+product. The selected high windows keep cyclic wrap below their first
+coefficient. The 129-by-129 monic product restores its leading terms
+after the shorter transform. [Matched benchmark results](../../benchmarks/RESULTS.md#short-exact-transforms-at-40k3m)
+
 Factor uses exact modular counterparts of FFTW's fixed-size codelets
 and coprime transform lengths. [FFTW transform algorithms](https://www.fftw.org/doc/Introduction.html)
 

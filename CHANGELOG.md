@@ -51,6 +51,8 @@ below record decisions in their dated scope; later entries may supersede routes.
   RNS transform coverage.
 - Admit narrowly padded binary transforms for eligible products in the
   explicit RNS codecs.
+- Offer `rns-late-short-montgomery-crt` for nine exact short transforms
+  on 30–32-byte moduli in the explicit cubic 4,620/480 layout.
 - Expose F3 arithmetic settings by explicit portfolio tier, with settings
   included in the saved search identity.
 - Bring in the explicit F2 native curve owners and their checked stage-one

@@ -317,6 +317,11 @@ shorter transforms for five product shapes on 28-byte moduli. The
 two monic products restore their leading terms separately. Cyclic
 wraparound stays outside the requested coefficients in the three
 windowed products. This codec also binds a distinct saved search.
+Use `polynomial_codec="rns-late-short-montgomery-crt"` to select the
+nine short transform shapes for 30–32-byte moduli with Dickson degree
+three and `polynomial=(4620, 480)`. Other inputs use this codec's
+ordinary fixed-limb CRT selection. Pass the same codec in an explicit
+executor's `polynomial_tiers` and retain its name when resuming.
 The default `"gmp"` uses GMP's byte codec. The selected codec is bound
 to a saved search.
 

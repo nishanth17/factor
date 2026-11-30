@@ -821,6 +821,70 @@ static int poll_rns(void *opaque)
            f3_counter(stop->context, C_RNS_BUTTERFLIES) > stop->after;
 }
 
+static void test_late_short_rns_window(void)
+{
+    if (!(f3_simd_capabilities() & 4)) return;
+
+    enum { LEFT = 480, RIGHT = 257, START = 256, MAX_WIDTH = 33 };
+    unsigned char n[MAX_WIDTH], one[MAX_WIDTH];
+    unsigned char left[LEFT * MAX_WIDTH], right[RIGHT * MAX_WIDTH];
+    unsigned char expected[(LEFT - START) * MAX_WIDTH], actual[sizeof(expected)];
+    memset(n, 255, sizeof(n));
+    for (size_t i = 0; i < sizeof(left); ++i) left[i] = (19 * i + 3) % 255;
+    for (size_t i = 0; i < sizeof(right); ++i) right[i] = (27 * i + 2) % 255;
+
+    const struct {
+        size_t width;
+        uint32_t block;
+        unsigned extension, mode;
+        bool uses_rns;
+    } cases[] = {
+        {29, 480, 3, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, false},
+        {30, 480, 3, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, true},
+        {31, 240, 3, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, false},
+        {31, 480, 1, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, false},
+        {31, 480, 3, F3_RNS_MONTGOMERY_CRT_MODE, false},
+        {31, 480, 3, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, true},
+        {32, 480, 3, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, true},
+        {33, 480, 3, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, false},
+    };
+    const f3_options options = {.decode_window = 1, .middle_cutoff = 32};
+    for (size_t i = 0; i < sizeof(cases) / sizeof(*cases); ++i) {
+        size_t width = cases[i].width, bytes = (LEFT - START) * width;
+        rns_stop stop = {0};
+        f3_context *direct = f3_create(n, width, &options, NULL, NULL);
+        f3_context *rns = f3_create(n, width, &options, poll_rns, &stop);
+        assert(direct && rns);
+        stop.context = rns;
+        memset(one, 0, sizeof(one));
+        one[width - 1] = 1;
+        assert(f3_execution(direct, F3_DIRECT_MODE) == F3_OK);
+        assert(f3_execution(rns, cases[i].mode) == F3_OK);
+        assert(f3_begin_extended(rns, one, one, one, 40000, 3000000,
+                                 4620, cases[i].block, cases[i].extension) == F3_OK);
+        assert(f3_polynomial(direct, F3_WINDOW, left, LEFT, right, RIGHT,
+                             START, LEFT) == F3_OK);
+        assert(f3_output(direct, expected, bytes) == F3_OK);
+
+        /* Interrupt a selected short transform before it publishes output. */
+        if (width == 31 && cases[i].uses_rns) {
+            stop.enabled = true;
+            assert(f3_polynomial(rns, F3_WINDOW, left, LEFT, right, RIGHT,
+                                 START, LEFT) == F3_CANCELLED);
+            assert(f3_output_count(rns) == 0 && f3_counter(rns, C_RNS_PRODUCTS) == 0);
+            assert(f3_counter(rns, C_RNS_BUTTERFLIES) > 0);
+            stop.enabled = false;
+        }
+        assert(f3_polynomial(rns, F3_WINDOW, left, LEFT, right, RIGHT,
+                             START, LEFT) == F3_OK);
+        assert(f3_output(rns, actual, bytes) == F3_OK);
+        assert(memcmp(actual, expected, bytes) == 0);
+        assert(f3_counter(rns, C_RNS_PRODUCTS) == cases[i].uses_rns);
+        f3_destroy(direct);
+        f3_destroy(rns);
+    }
+}
+
 static void test_shared_rns_tables(void)
 {
     if (!(f3_simd_capabilities() & 4)) return;
@@ -1514,6 +1578,7 @@ int main(void)
     test_rns_polynomial_window(F3_RNS_MODE);
     test_rns_polynomial_window(F3_RNS_RADIX4_MODE);
     test_rns_polynomial_window(F3_RNS_MONTGOMERY_CRT_MODE);
+    test_late_short_rns_window();
     test_shared_rns_tables();
     test_rebound_wheel_geometry();
     test_dickson_continuation();

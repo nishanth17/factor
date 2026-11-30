@@ -29,13 +29,42 @@ typedef __uint128_t double_word;
 static bool uses_limb_crt(const f3_context *c)
 {
     return c->execution == F3_RNS_MONTGOMERY_CRT_MODE ||
-        c->execution == F3_RNS_SHORT_MONTGOMERY_CRT_MODE;
+        c->execution == F3_RNS_SHORT_MONTGOMERY_CRT_MODE ||
+        c->execution == F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE;
 }
 
 static bool uses_short_child_transforms(const f3_context *c)
 {
     return c->width == RNS_SHORT_CHILD_WIDTH &&
         c->execution == F3_RNS_SHORT_MONTGOMERY_CRT_MODE;
+}
+
+/* This cubic geometry generates the measured small product shapes. */
+static bool uses_late_child_transforms(const f3_context *c)
+{
+    return c->execution == F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE &&
+        c->width >= 30 && c->width <= 32 && c->extension == 3 &&
+        c->wheel == 4620 && c->block == 480;
+}
+
+static size_t late_child_period(size_t left, size_t right, size_t start, size_t stop)
+{
+    size_t longer = left > right ? left : right;
+    size_t shorter = left > right ? right : left;
+    if (start == 0) {
+        /* A low window needs the whole linear product to avoid wrap. */
+        if (longer == 480 && shorter == 480 && stop == 480) return 1024;
+        if (longer == 257 && shorter == 225 && stop == 481) return 512;
+        if ((longer == 480 && shorter == 162 && stop == 641) ||
+            (longer == 481 && shorter == 161 && stop == 480)) return 768;
+    }
+
+    /* The last term wraps to shorter - 34 at period 512.
+     * These high windows begin at shorter - 1. */
+    if (longer == 480 && stop == 480 &&
+        (shorter == 225 || shorter == 256 || shorter == 257) &&
+        start == shorter - 1) return 512;
+    return 0;
 }
 
 typedef struct {
@@ -689,7 +718,8 @@ size_t f3_rns_period(const f3_context *c, const f3_poly *a, const f3_poly *b,
      * of a 256-term cyclic convolution. This slice is common in scaled
      * tree descent, where a wide modulus makes packing more expensive. */
     if (start == 128 && stop == 256 && full == 384 &&
-        (c->width >= RNS_SHORT_TRANSFORM_MIN_WIDTH || uses_short_child_transforms(c)) &&
+        (c->width >= RNS_SHORT_TRANSFORM_MIN_WIDTH || uses_short_child_transforms(c) ||
+         uses_late_child_transforms(c)) &&
         ((a->length == 256 && b->length == 129) ||
          (a->length == 129 && b->length == 256))) {
         return 256;
@@ -707,6 +737,11 @@ size_t f3_rns_period(const f3_context *c, const f3_poly *a, const f3_poly *b,
              (a->length == 511 && b->length == 256))) {
             return 512;
         }
+    }
+
+    if (uses_late_child_transforms(c)) {
+        size_t period = late_child_period(a->length, b->length, start, stop);
+        if (period) return period;
     }
 
     if (a->length < RNS_MIN_SHORT_OPERAND || b->length < RNS_MIN_SHORT_OPERAND ||
@@ -744,7 +779,8 @@ size_t f3_rns_monic_period(const f3_context *c, const f3_poly *a,
 
     /* These balanced tree nodes justify smaller transforms at the measured widths. */
     if ((a->length <= RNS_MIN_COEFFICIENTS || b->length <= RNS_MIN_COEFFICIENTS) &&
-        ((c->width < RNS_SHORT_TRANSFORM_MIN_WIDTH && !uses_short_child_transforms(c)) ||
+        ((c->width < RNS_SHORT_TRANSFORM_MIN_WIDTH && !uses_short_child_transforms(c) &&
+          !(a->length == 129 && uses_late_child_transforms(c))) ||
          a->length != b->length ||
          (a->length != 129 && a->length != 257))) {
         return 0;

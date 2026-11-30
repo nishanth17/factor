@@ -1097,6 +1097,128 @@ class NativePaddedARM64PracTests(unittest.TestCase):
 @unittest.skipUnless(
     (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
 )
+class NativeLateShortRnsTests(unittest.TestCase):
+    # The 248-bit witness yields a 26-digit factor during the cubic tail.
+    modulus = int(
+        "2719460308510469880236583080549946016481"
+        "21228925828661538966770073525548681"
+    )
+    codec = "rns-late-short-montgomery-crt"
+
+    def setUp(self):
+        with (
+            Budget(seconds=5) as budget,
+            NativeECM(11, 47, budget, polynomial=(6, 1)) as probe,
+        ):
+            if not probe.lib.ref_wide_codecs() & (
+                1 << WIDE_CODECS[self.codec]
+            ):
+                self.skipTest("RNS packed convolution unavailable")
+
+    def test_late_short_codec_recovers_and_resumes_the_stage_two_factor(self):
+        n = self.modulus
+        sigmas = (2809367524859050855, 6063828562628301635)
+
+        def direct(budget, codec):
+            return NativeECM(
+                40_000,
+                3_000_000,
+                budget,
+                polynomial=(4620, 480),
+                polynomial_extension="dickson-3",
+                stage_one="prac",
+                polynomial_codec=codec,
+            )
+
+        with (
+            Budget(seconds=5) as budget,
+            direct(budget, "rns-montgomery-crt") as baseline,
+        ):
+            expected = baseline.run(n, sigmas, budget)
+            self.assertEqual(expected.factor, 12177314165064763271841989)
+            self.assertEqual(expected.factor_stage, 2)
+            self.assertEqual(expected.completed, 2)
+            paid, polynomial = budget.used, baseline.polynomial_work
+
+        with (
+            Budget(seconds=5) as budget,
+            direct(budget, self.codec) as tuned,
+        ):
+            self.assertEqual(tuned.run(n, sigmas, budget), expected)
+            self.assertEqual(budget.used, paid)
+            self.assertLess(tuned.polynomial_work, polynomial)
+
+        with (
+            Budget(seconds=5) as first,
+            direct(first, self.codec) as tuned,
+        ):
+            first.cancelled = lambda: tuned.read_wide_work(tuned.batch) > 100
+            stopped = tuned.run(n, sigmas, first)
+            self.assertEqual(stopped.reason, "cancelled")
+            self.assertGreater(first.used, 0)
+
+        with (
+            Budget(seconds=5) as fresh,
+            direct(fresh, "rns-montgomery-crt") as baseline,
+        ):
+            with self.assertRaisesRegex(ValueError, "checkpoint identity"):
+                baseline.run(n, sigmas, fresh, checkpoint=stopped.checkpoint)
+
+        with (
+            Budget(seconds=5) as fresh,
+            direct(fresh, self.codec) as tuned,
+        ):
+            self.assertEqual(
+                tuned.run(n, sigmas, fresh, checkpoint=stopped.checkpoint),
+                expected,
+            )
+
+    def test_late_short_tier_selects_a_distinct_executor_identity(self):
+        n = self.modulus
+        tier = (40_000, 3_000_000)
+        geometry = (*tier, 4620, 480)
+        settings = dict(polynomial_extension="dickson-3", polynomial_workers=2)
+        baseline = ReferenceECMExecutor(
+            polynomial_tiers=((*geometry, "rns-montgomery-crt"),), **settings
+        )
+        tuned = ReferenceECMExecutor(
+            polynomial_tiers=((*geometry, self.codec),), **settings
+        )
+        self.assertNotEqual(tuned.identity, baseline.identity)
+        config = replace(
+            PortfolioConfig(), ecm_tiers=((*tier, 2),), ecm_kernel="python"
+        )
+        with Budget(seconds=5) as first:
+            first.cancelled = lambda: first.used > 0
+            stopped = tuned.run(n, config=config, budget=first)
+        self.assertEqual(stopped.reason, "cancelled")
+        with (
+            Budget(seconds=5) as fresh,
+            self.assertRaisesRegex(ValueError, "build history"),
+        ):
+            baseline.run(
+                n, config=config, budget=fresh, checkpoint=stopped.checkpoint
+            )
+        with Budget(seconds=5) as fresh:
+            actual = tuned.run(
+                n, config=config, budget=fresh, checkpoint=stopped.checkpoint
+            )
+        with Budget(seconds=5) as fresh:
+            expected = baseline.run(n, config=config, budget=fresh)
+        self.assertEqual(actual.divisor, expected.divisor)
+        self.assertEqual(actual.reason, expected.reason)
+        actual_stats = actual.stats["ecm_execution"]
+        expected_stats = expected.stats["ecm_execution"]
+        self.assertEqual(actual_stats["actual_workers"], 2)
+        self.assertGreater(actual_stats["polynomial_work"], 0)
+        self.assertLess(
+            actual_stats["polynomial_work"], expected_stats["polynomial_work"]
+        )
+
+
+@unittest.skipUnless(
+    (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
+)
 class NativePolynomialECMTests(unittest.TestCase):
     def test_mixed_charts_resume_only_the_unsettled_records(self):
         n = 137 * 1009

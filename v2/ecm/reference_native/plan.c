@@ -173,7 +173,7 @@ ref_plan *ref_plan_create_wide_codec(uint32_t b1, uint32_t b2,
                                     uint32_t wheel, uint32_t block,
                                     unsigned codec)
 {
-    if (ref_wide_geometry(b1, b2, wheel, block) || codec > REF_WIDE_RNS_SHORT_MONTGOMERY_CRT ||
+    if (ref_wide_geometry(b1, b2, wheel, block) || codec > REF_WIDE_RNS_LATE_SHORT_MONTGOMERY_CRT ||
         !(ref_wide_codecs() & (1u << codec))) {
         return NULL;
     }

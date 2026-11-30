@@ -35,6 +35,7 @@ WIDE_CODECS = {
     "rns-radix4": 8,
     "rns-montgomery-crt": 9,
     "rns-short-montgomery-crt": 10,
+    "rns-late-short-montgomery-crt": 11,
 }
 WIDE_OPTION_MAXIMUM = {
     "evaluation": 1,
