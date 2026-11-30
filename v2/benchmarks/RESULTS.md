@@ -4759,6 +4759,65 @@ control. The replay uses 6.043 wall and 13.454 child CPU
 seconds with 66 clear thermal readings. See
 `middle-child-tail-b1-replay-r1`.
 
+##### Stage-two layout and matched GMP-ECM tail
+
+At 40K/3M, all four tested wheel/block layouts preserve
+five retained factors and their curve ranks. Each of six
+retained misses remains a miss under all four geometries.
+The group uses the same 16 ordered starts and eight native
+lanes. Median paid miss costs include setup and release.
+
+| Wheel / block | Median miss wall | Median miss CPU |
+| --- | ---: | ---: |
+| 2,310 / 240 | 57.1 ms | 340.1 ms |
+| 2,310 / 120 | 62.7 ms | 366.2 ms |
+| 4,620 / 240 | 53.7 ms | 304.9 ms |
+| 4,620 / 480 | 52.6 ms | 301.0 ms |
+
+A matched replay uses all 23 ordinary misses from the
+fresh confirmation and the same tail assignments. Native
+cubic and pinned GMP-ECM 7.0.7 use the same nominal bounds.
+GMP-ECM selects its continuation automatically and runs
+eight persistent reference processes per reached batch.
+Each arm recovers the same three stage-two factors at
+ranks 5, 10 and 12. The two separate older witnesses also
+agree by factor and rank. No SIQS runs in this comparison.
+
+| Tail implementation | Splits on 23 | Tail wall | Tail CPU | Wall on 20 common misses |
+| --- | ---: | ---: | ---: | ---: |
+| B4c 2,310 / 240 | 3 | 1.444 s | 8.632 s | 1.296 s |
+| B4c 4,620 / 480 | 3 | 1.329 s | 7.893 s | 1.195 s |
+| GMP-ECM 7.0.7 | 3 | 1.977 s | 11.979 s | 1.747 s |
+
+A fixed 76-digit miss repeats 22 batches per mode. Clean
+retained CPU falls from 7.316 to 6.453 s. With the larger
+wheel, the baby degree doubles and giant blocks fall from
+six to two. The sampled active share under cubic roots
+falls from 410/1,922 to 332/3,235 lane samples. The packed
+product share rises from 598/1,922 to 1,124/3,235. The
+sample coverage and wait mix differ, so the stack shares
+guide attribution without pricing isolated functions.
+Sampling adds 1.0%/2.2% CPU. Allocation logging on the
+same exact work adds 198%/82% CPU.
+
+The larger layout retains about 10.84 MB below stage
+two versus 5.84 MB for the control. Inclusive bytes
+under product trees rise from 2.39 to 4.94 MB and packed
+storage rises from 1.82 to 3.44 MB. These ownership paths
+can overlap. Both profiles release tracked native plan,
+continuation and team storage at close. The retained
+PyPy heap grows by 44.2/33.2 KB from the ready snapshots.
+Use 4,620/480 as the faster experimental layout, with
+its larger working set. The matched replay establishes
+ECM cost and same-panel coverage. The extra pass itself
+remains experimental at the portfolio level.
+
+The three controllers use 42.266 wall and 128.336 child
+CPU seconds, with 250 clear thermal reads. See
+`middle-child-tail-geometry-r1`,
+`middle-child-tail-geometry-profile-r1` and
+`middle-child-tail-gmp-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

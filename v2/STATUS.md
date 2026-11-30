@@ -325,6 +325,12 @@ misses and reduces their aggregate whole wall from 65.145
 to 58.144 s. Both policies complete all 23 calls and six
 bypass controls. The paired cold-wall interval still spans
 zero, so the extension stays experimental. A
+[matched extension replay](benchmarks/RESULTS.md#stage-two-layout-and-matched-gmp-ecm-tail)
+retains all three splits in 1.329 s of ECM wall with the
+larger wheel, versus 1.444 s for the earlier geometry
+and 1.977 s for GMP-ECM with the same ordered starts.
+The larger geometry retains about 5 MB more native
+storage until owner close. A
 [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate
