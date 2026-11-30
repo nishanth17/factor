@@ -6328,6 +6328,70 @@ and launches. Keep the existing normalization for this
 implementation. The controller charges 16.523 wall and
 30.016 child CPU seconds. See `paired-baby-normalization-r1`.
 
+###### Fixed addends and retained paired baby tables
+
+Fresh CPU and heap captures use the checked `4149ce7f`
+image on fixed ordinary and padded 10K/554K misses.
+Ten repeated 100-curve batches preserve the paid actions
+in clean, sampled and heap-observed runs. The observations
+change CPU by less than 1% in these cells. Stage-one PRAC
+appears on 408 of 932 ordinary and 1,713 of 2,781 padded
+active curve samples. Differential addition appears on
+133 and 120. Disassembly attributes most of those stacks
+to the recurring giant step. Eight samples at each width
+land on the two fixed-addend sum and difference calls.
+These are counts in one sampling window per width.
+
+The ordinary team and paired plan retain 560 and 175 KiB.
+The padded wheel-630 team retains those amounts plus
+640 KiB in eight expanded baby tables. Tagged GMP
+reallocations add 2,224 bytes at each width. The tagged
+native allocations release on owner close. PyPy reachability
+grows by about 0.25 MB during the first exercise of each
+image, with library and interpreter state still reachable
+after the native owner closes.
+
+An isolated prepared-addend kernel computes the fixed
+point's X+Z and X-Z once per curve for both recurrences.
+At each width, 720 exact coordinate tuples and an aliased
+destination check pass under UBSan. The matched tier
+replay preserves paid miss work and four stage-two split
+ranks. The deeper ordinary candidate has a per-input
+median CPU ratio of 0.985, and the padded ratio is 1.010.
+
+Seven independent ordinary-width parents then run from
+the public allocation with the checked paired image
+substituted only at the first late target. All 14 calls
+complete and match final factors, ECM ranks and SIQS
+visit identities. The two arms use the same cubic tail
+and native SIQS images.
+
+| Image | Whole Factor wall | Whole CPU | 10K tier wall / CPU |
+| --- | ---: | ---: | ---: |
+| Current | 9.171 s | 68.730 s | 0.636 / 2.996 s |
+| Prepared addend | 9.086 s | 68.461 s | 0.636 / 3.007 s |
+
+The 10K tier CPU benefit from retained isolated batches
+does not reproduce inside the seven whole calls. The
+observed whole-call difference occurs outside that tier.
+The current recurrence remains selected.
+
+A separate storage prototype replaces the inline and
+expanded baby tables with one growable table per lane.
+It allocates before dispatch of the first paired plan,
+keeps capacity across smaller plans and skips allocation
+for direct-only plans.
+Both UBSan fixtures and all matched miss work and split
+ranks pass. On the fixed padded heap replay, team and
+baby storage together decrease from 1,200 to 912 KiB.
+Both layouts release the entire measured native ownership
+on close. The wider retained comparison costs 4.606 versus
+4.723 CPU seconds on ordinary misses and 4.451 versus
+4.569 on padded misses. The smaller buffer layout stays
+isolated. See `paired-stage2-current-profile-r1`,
+`paired-fixed-addend-r1`, `paired-fixed-addend-factor-r1`
+and `paired-single-baby-buffer-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

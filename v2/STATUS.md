@@ -490,6 +490,12 @@ finds the same 133 divisors in 194 admissions with a wider bound or
 five extra starts. Both candidates add ECM CPU. The extra starts move
 one split earlier and save 34 ms in its complete-call replay. The current
 2K tier stays selected.
+[Current 10K tier profiles and paired trials](benchmarks/RESULTS.md#fixed-addends-and-retained-paired-baby-tables)
+trace recurring giant-step arithmetic, native lane storage and
+PyPy ownership. Prepared addends have similar target costs in
+seven whole pairs. A single-buffer prototype saves 288 KiB of
+padded ownership and raises retained tier CPU in the measured
+panel. Both variants remain isolated.
 A [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate
