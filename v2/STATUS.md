@@ -475,7 +475,11 @@ All 2,198 tests run with 41 optional skips, and lint and all 328 benchmark
 imports pass. On a [fresh matched ECM tail comparison](benchmarks/RESULTS.md#fresh-32k-tail-comparison-with-gmp-ecm),
 the packaged option and pinned GMP-ECM find the same seven splits in
 57 ordinary prefix misses. Total tail CPU is 13.737 against 24.146 s.
-The comparison ends at ECM settlement. A [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
+A [complete-factorization replay](benchmarks/RESULTS.md#complete-factoring-with-matched-b4c-and-gmp-ecm-tails)
+covers all seven fresh hits and six sampled misses. The prefix-only,
+packaged 32K and GMP-ECM tail arms finish all selected parents in
+27.518, 14.556 and 15.029 s with common SIQS on shared misses.
+A [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate
 preserves ordered relations and lowers collection CPU by

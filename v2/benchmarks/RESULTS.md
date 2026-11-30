@@ -6150,8 +6150,7 @@ The native arms use eight threads and the same cubic geometry.
 All seven divisors and curve ranks agree. Two native 40K stage-one
 hits move to stage two at 32K in both engines. The comparison uses
 the same curve starts and nominal bounds at 32K. Actual stage-two
-coverage differs by implementation. Whole-factorization timings
-are still open on this fresh panel.
+coverage differs by implementation.
 
 Among 44 padded admissions the prefix leaves seven misses. Eight
 Hessian starts at either bound find zero additional splits on
@@ -6159,6 +6158,42 @@ these seven. Tail CPU is 1.325 s at 32K and 1.483 s at 40K.
 The controller charges 70.498 wall and 151.420 child CPU
 seconds with 116 clear thermal readings. See
 `late-tail-suyama32k-fresh-r1`.
+
+###### Complete factoring with matched B4c and GMP-ECM tails
+
+All seven fresh ordinary tail hits and six randomly selected
+shared misses run through complete Factor calls with the same
+140 starts and native SIQS. The GMP-ECM arm replaces only the
+added 32K tail, using the same Suyama assignments, bounds and
+eight-worker quota. All 39 calls fully reconstruct their input.
+The two tails recover the same seven factors at the same ranks
+and match all native SIQS visit configurations. The common
+target misses use the same seeded ten-worker SIQS job in
+all three arms.
+
+| Policy on the 13 selected parents | Whole wall | Cold-process wall | Whole CPU | Tail CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Prefix and SIQS | 27.518 s | 30.139 s | 216.084 s | 0 |
+| Packaged 32K | 14.556 s | 17.192 s | 105.664 s | 2.731 s |
+| GMP-ECM 32K tail | 15.029 s | 17.677 s | 107.667 s | 4.899 s |
+
+On the seven tail hits, whole wall is 15.077, 1.962 and
+2.169 s in the same order. On six common misses it is
+12.441, 12.593 and 12.860 s. The packaged tail is faster
+than the GMP-ECM tail in complete Factor wall on all 13
+pairs. It saves 0.379 s of tail wall and 0.474 s of whole
+wall in aggregate. Selection enriches the hit stratum.
+
+Reweighting to the observed 57-prefix-miss draw gives
+a saving of 208 ms per ordinary miss against immediate
+SIQS after the prefix, and 43 ms against the GMP-ECM tail.
+Resampling the six shared misses while fixing all seven
+observed hits gives within-draw intervals of 197–223 ms
+and 23–62 ms, respectively. These intervals condition on
+the observed hit yield and estimate an affected-child
+endpoint. The controller charges 65.691 wall and 437.552
+child CPU seconds, peak 215,924,736 B, with 78 clear
+thermal queries. See `late-tail-suyama32k-fresh-factor-r1`.
 
 #### Native SIQS score updates after late ECM
 
