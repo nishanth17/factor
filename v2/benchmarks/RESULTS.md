@@ -3400,6 +3400,27 @@ This isolates three small transform crossover candidates at
 64 digits. Controller cost is 10.815 wall and 10.037 child
 CPU seconds. See `70-child64-packed-shapes-r1`.
 
+On those two moduli, an independent GMP schoolbook product
+verifies all three shapes with maximal canonical coefficients
+and four seeded dense pairs. Four counterbalanced timings
+per mode find the current radix-2 transform uses 82–85% of
+packed CPU on the 129×129 node, 73–75% on the 257×257 node
+and 42–43% on the middle window. The alternate fixed-limb
+CRT mode uses 68–69%, 61–62% and 38–39%, respectively.
+
+An isolated selector enables only those short products for
+27-byte moduli and keeps the ordinary radix-2 codec. Four
+matched pairs per fixture preserve all 610,260 outer actions,
+70 settled starts and both misses. Median candidate/control
+CPU ratios are 0.986 and 0.981. F3 accounting falls from
+4.517/4.509 billion to 3.139/3.130 billion units with the
+different product algorithms. The complete-call effect and
+neighboring admissions at the same byte width remain open.
+The two controllers use 5.730/36.645 wall and 4.525/35.782
+child CPU seconds. All 224 thermal reads report no warning.
+See `70-child64-short-rns-products-r1` and
+`70-child64-short-rns-replay-r1`.
+
 #### CPU and ownership cost of a four-curve Hessian miss
 
 The first settled 60-digit four-curve Hessian miss is

@@ -427,6 +427,9 @@ Committed `60773491` reproduces the measured machine code and
 passes the full suite, scoped replay and resume.
 The same profile scope identifies three GMP-packed product
 shapes that account for about half of recorded large-packing CPU.
+An isolated short-transform selector passes coefficient checks
+and saves 1.4–1.9% CPU on the same capped wide searches.
+Complete Factor timing for the selector remains open.
 The explicit chart API accepts raw Suyama parameters in
 `fe58ffb9`; 60 end-to-end replays preserve exact outcomes
 and handoffs. The full suite records one separately reproduced
