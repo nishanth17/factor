@@ -5402,6 +5402,71 @@ experiments are clear. See
 `late-child-small-descendant-factor-r1` and
 `late-child-small-descendant-replay-r1`.
 
+Commit `f94c6346` exposes this short fallback as its own
+allocation mode. The checked replay exercises the real
+mode with nonzero pretest work and verifies an immediate
+44-digit short handoff after the recorded partition. A
+separate live interruption resumes the original reference
+prefix to its recorded rank-12 factor. The committed
+checkout reuses 16 verified native images by digest.
+Lint, 328 benchmark imports and 2,192 tests pass with
+41 skips. The controller uses 344.338 wall and 486.735
+child CPU seconds. See
+`qa-late-short-fallback-f94c6346-full-r1`.
+
+###### Pinned GMP-ECM on the fresh late-tail cohort
+
+At verified `f94c6346`, all 101 survivors of the
+1,280-input census replay the 16 ordered Suyama starts
+at 40K/3M. Native cubic, native linear and GMP-ECM 7.0.7
+each use eight workers. The native modes keep the
+4,620/480 layout and fixed-limb CRT. The cubic mode
+enables the packaged short transforms. GMP-ECM chooses
+its continuation and geometry. Native and reference
+costs include team or process creation and release.
+
+| 16 Suyama starts | Splits | Median wall / CPU on 89 common misses | Total wall / CPU on 101 |
+| --- | ---: | ---: | ---: |
+| B4c cubic | 12/101 | 50.5 / 280.8 ms | 5.077 / 28.032 s |
+| B4c linear | 12/101 | 53.8 / 312.6 ms | 5.342 / 30.740 s |
+| GMP-ECM 7.0.7 | 12/101 | 82.0 / 508.0 ms | 8.118 / 50.040 s |
+
+All three Suyama arms recover the same factors, ranks and
+stages. The native cubic median CPU leads at both point
+radices. Its paired mean wall saving against GMP-ECM on
+common misses is 30.5 ms (descriptive interval 29.5–31.5 ms).
+The ten-start Hessian followup repeats the three extra
+splits on the common Suyama misses for 4.750 wall and
+19.854 CPU seconds across those 89 calls. The direct
+controller uses 26.748 wall and 131.971 child CPU seconds,
+with 34 clear thermal readings. See `late-tail-fresh-gmp-r1`.
+
+The whole-parent comparison retains the 140-curve B4c
+prefix and new short fallback in all arms. The reference
+arm uses GMP-ECM for the 16-start tail. The mixed arm adds
+ten Hessian starts after cubic Suyama exhaustion. The sample
+includes the three Hessian hits, one newly timed Suyama hit
+and four newly timed common misses spanning both radices.
+
+| Original parents | B4c Suyama Factor wall | GMP-ECM Suyama Factor wall | B4c Suyama + Hessian Factor wall |
+| --- | ---: | ---: | ---: |
+| Four common misses | 12.964 s | 12.864 s | 13.094 s |
+| Three Hessian hits | 10.103 s | 10.441 s | 1.243 s |
+| One common Suyama hit | 0.313 s | 0.331 s | 0.312 s |
+
+All 24 calls fully factor and reconstruct. The pure
+native and reference tails spend 0.263 and 0.367 wall
+seconds on the four common misses. Whole wall stays
+close despite the native tail's lower cost. Both pure
+Suyama arms naturally reproduce the 44-digit descendant
+on one Hessian-hit parent and finish it through the
+packaged four-worker short SIQS route. The mixed arm
+bypasses target SIQS on all three Hessian hits. This
+selected sample measures complete costs within each
+outcome stratum. The controller uses 65.862 wall and
+472.389 child CPU seconds, with 48 clear thermal readings.
+See `late-tail-fresh-gmp-factor-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

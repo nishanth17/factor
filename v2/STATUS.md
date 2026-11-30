@@ -372,6 +372,19 @@ A [recorded-partition replay](benchmarks/RESULTS.md#short-siqs-after-an-observed
 closes that descendant with the existing four-worker
 short SIQS image. A live replay exposes a different
 descendant under the same target SIQS recipe.
+The opt-in `native-siqs-72-77-child-reference-ecm-with-short-fallback`
+mode packages that short admission for proper descendants
+of 80-digit parents. Committed-only `f94c6346` reproduces
+the 44-digit closure with a nonzero caller allowance and
+resumes the native prefix to the same winning rank.
+Lint, 328 imports and 2,192 tests pass with 41 skips.
+[Matched GMP-ECM tails](benchmarks/RESULTS.md#pinned-gmp-ecm-on-the-fresh-late-tail-cohort)
+recover the same 12 splits as native Suyama at 40K/3M
+on 101 prefix survivors. Native cubic costs 281 ms median
+CPU on common misses versus 508 ms for GMP-ECM.
+On complete replays, both Suyama arms naturally reach and
+finish the 44-digit descendant via the packaged short mode.
+The three Hessian hits still bypass target SIQS.
 [Native team reuse](benchmarks/RESULTS.md#native-team-reuse-across-the-late-tails)
 reduces exact tail costs slightly and keeps 8.46 MB
 of continuation storage alive across the boundary.

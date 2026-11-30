@@ -36,6 +36,9 @@ The [fresh conditional-tail study](RESULTS.md#fresh-conditional-hessian-yield)
 counts 12 Suyama and three additional Hessian splits among 101 ordinary
 prefix misses. Its whole-parent sample measures both split and miss costs,
 with uncertainty spanning zero for the census-weighted Hessian wall effect.
+The [GMP-ECM replay](RESULTS.md#pinned-gmp-ecm-on-the-fresh-late-tail-cohort)
+uses the same Suyama starts across all 101 survivors and measures complete
+factoring through the same ordinary prefix and short SIQS fallback.
 
 The [uniform 70-digit admission and handoff comparison](RESULTS.md#uniform-70-digit-admission-and-end-to-end-comparison)
 counts first ECM decisions on 640 draws and times all eleven eligible
