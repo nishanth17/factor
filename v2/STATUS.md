@@ -219,7 +219,9 @@ finds six splits and leads paid wall. A
 [60-digit miss profile](benchmarks/RESULTS.md#cpu-and-ownership-cost-of-a-four-curve-hessian-miss)
 attributes 5.6 ms per wave to measured owner reuse and
 locates the remaining cost in translated PRAC and polynomial
-continuation. The uniform
+continuation. [Prebuilt PRAC programs](benchmarks/RESULTS.md#prebuilt-prac-programs-for-the-80k-one-wave-plan)
+save 1.4 ms in setup, with small whole-call differences.
+The prototype stays isolated. The uniform
 applicability probe finds only four
 eligible 80-digit roots among 192 draws.
 A [whole-call replay on all four uniform root admissions](benchmarks/RESULTS.md#complete-replay-of-the-four-uniform-root-admissions)

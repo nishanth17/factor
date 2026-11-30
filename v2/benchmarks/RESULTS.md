@@ -2869,6 +2869,43 @@ object population is unchanged across the snapshots.
 The controller uses 10.198 wall and 25.190 child CPU
 seconds. See `60-p20-wave-owner-profile-r1`.
 
+#### Prebuilt PRAC programs for the 80K one-wave plan
+
+An isolated build generates the 80K stage-one table
+using Factor's current compiler. Both timing arms run
+in the same experimental library and differ only in
+whether plan construction compiles or copies the
+stage-one arrays. The verifier compares 7,837 prime
+powers and 145,710 opcodes byte for byte, plus
+continuation fields at two geometries and two codecs.
+It also checks alternate bounds, the ladder path and
+invalid geometries. A four-lane miss interrupted with
+a prebuilt plan resumes and exactly completes under
+the compiled-plan arm.
+
+Two interleaved blocks per arm each replay the same
+60-digit miss 36 times. Mean setup per wave falls
+from 4.55 to 3.16 ms. Mean complete wave wall falls
+from 36.95 to 35.95 ms with identical paid work.
+The paired Factor replay uses all 16 prior 60- and
+70-digit Hessian inputs. Both arms fully factor every
+input, preserving all four hit ranks, accepted
+continuation work and matched SIQS identities.
+
+| Width | Compiled Factor wall | Prebuilt Factor wall | Recorded ECM wall, compiled / prebuilt |
+| --- | ---: | ---: | ---: |
+| 60 digits | 1.767 s | 1.761 s | 0.350 / 0.338 s |
+| 70 digits | 6.603 s | 6.590 s | 0.381 / 0.371 s |
+
+The ECM stage is cheaper on all 16 paired replays.
+Whole-call savings are small and mixed per input.
+The isolated library grows from 197,480 to 362,792
+bytes relative to the committed build. The prototype
+stays isolated at this measured tradeoff. All 32
+Factor calls settle with no resource stops. The
+controller uses 33.488 wall and 142.550 child CPU
+seconds. See `prebuilt-prac-plan-r1`.
+
 #### Applicability on uniform 80-digit inputs
 
 A separate draw of 192 exact-width integers uses the current
