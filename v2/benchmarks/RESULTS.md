@@ -2982,6 +2982,56 @@ The controller settles all 16 calls in 27.306 wall and
 replays. Fresh coverage and saved-policy integration
 remain open. See `uniform-80-71-exact-prefix-factor-r1`.
 
+#### Fresh comparison of the twelve-wide-curve cutoff
+
+An independent draw of 576 uniform 80-digit integers yields
+22 odd 71-digit first ECM children. All 22 enter the paired
+Factor comparison in draw order on committed executable
+`40693a5c`. Both arms keep the same ordered starts, bounds
+and 118,000-work guard. The cutoff stops after at most six
+shallow and twelve wide starts.
+
+| 71-digit ECM pretest | ECM splits | Complete | Paid Factor wall | Paid Factor CPU |
+| --- | ---: | ---: | ---: | ---: |
+| 118,000 work | 14/22 | 21/22 | 21.554 s | 71.571 s |
+| Exact curve cutoff and 118,000-work guard | 14/22 | 22/22 | 19.895 s | 66.025 s |
+
+The 14 splits agree in divisor and rank. One hit has the
+same accepted continuation work with different discarded
+work. Each of the eight misses saves 19,474 charged actions
+and preserves the same twelve settled wide starts and
+continuation work. Among the 21 common completions, paid
+Factor wall falls from 18.841 to 17.597 s. Recorded ECM wall
+falls from 2.403 to 2.294 s and SIQS wall falls from 14.603
+to 13.485 s. The downstream variance limits attribution of
+the whole-call difference to ECM.
+
+On the additional completion, both ECM arms miss and hand
+the same cofactor and seed to native SIQS. The parallel
+SIQS runs expose different proper divisors. The cutoff
+run reaches the supported 42-digit child, and the work-cap
+run exhausts the unresolved 48-digit child outside this
+mode's range. This case establishes a downstream routing gap.
+All 44 calls reconstruct with zero resource stops. The
+census and comparison use 21.612 and 52.324 controller
+wall seconds, respectively. See
+`uniform-80-71-prefix-confirm-r1`.
+
+#### Short SIQS on the observed 48-digit descendant
+
+The exact unresolved 48-digit descendant is embedded in
+an 80-digit parent with a known power of two, so actual
+Factor calls reach the same cofactor boundary. The
+extended route uses automatic ECM and completes in
+0.574 wall and 2.193 CPU seconds. An isolated extension
+of its admission predicate hands off immediately to the
+existing four-worker short SIQS image and completes in
+0.078 wall and 0.136 CPU seconds. The native SIQS stage
+uses 0.028 wall seconds and fully drains. Both calls
+verify the same factors. The embedding changes the
+ancestor history and permits a controlled replay of the
+48-digit child. See `48-after-71-handoff-r1`.
+
 ### Broad scalar family screen at 90 digits
 
 The `2ef5d5c2` image prices eight wide attempts per recipe at
