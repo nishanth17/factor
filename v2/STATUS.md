@@ -207,7 +207,10 @@ prefix. It finds complementary p20 splits through full
 Factor calls and loses the p25 four-input confirmation.
 A fixed suffix replay preserves all ten p20 splits at
 80K/65M. A fresh four-root comparison preserves all four
-whole results with one later suffix hit. The uniform
+whole results with one later suffix hit. At 60 digits,
+[eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
+favor immediate native SIQS on total wall, with five
+mixed and five GMP-ECM splits. The uniform
 applicability probe finds only four
 eligible 80-digit roots among 192 draws.
 A [whole-call replay on all four uniform root admissions](benchmarks/RESULTS.md#complete-replay-of-the-four-uniform-root-admissions)
@@ -244,6 +247,13 @@ The [46–48-digit short-image comparison](benchmarks/RESULTS.md#immediate-short
 completes 11 of 12 observed parents versus 10 on the
 extended route. A direct short replay also splits the
 shared unresolved 41-digit descendant.
+The [explicit short-descendant policy](benchmarks/RESULTS.md#the-48-to-41-short-siqs-chain)
+adds immediate 41- and 46–48-digit handoffs. Its native
+replay completes the original 48-to-41 chain and
+retains the inherited 71-digit curve cutoff.
+Committed-only `223c7f1b` passes native builds, UBSan,
+lint, 328 runner imports and the 2,169-test suite with
+41 optional skips.
 A [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.

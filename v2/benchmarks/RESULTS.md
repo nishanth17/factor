@@ -2747,6 +2747,41 @@ bound with a changed hit rank. The eight settled calls use
 3.470 controller wall and 5.515 child CPU seconds. See
 `80-eecm-lower-b1-factor-r1`.
 
+#### The mixed recipe at 60 digits with p20 factors
+
+Eight fresh 60-digit semiprimes with 20-digit smaller
+factors test the 80K/65M Edwards suffix through the
+complete Factor call. The smaller primes cover both
+nonzero residues modulo three. ECM policies share six
+shallow Suyama starts. The native arms share twelve
+80K/13M Hessian starts. The pure arm continues with
+eight more Hessian starts at those bounds. The mixed arm
+uses eight mapped Edwards starts at 80K/65M. GMP-ECM
+7.0.7 uses twenty ordinary Suyama starts at 80K/13M and
+its automatic continuation. Each wide policy uses four
+workers. Shared misses use the same ten-worker native
+SIQS image, recipe and per-input seed.
+
+| Policy | ECM splits | Paid Factor wall | Paid Factor CPU |
+| --- | ---: | ---: | ---: |
+| Immediate native SIQS | 0/8 | 1.654 s | 8.863 s |
+| Pure Hessian | 4/8 | 2.224 s | 8.569 s |
+| Hessian then mapped Edwards | 5/8 | 2.405 s | 8.646 s |
+| GMP-ECM 7.0.7 | 5/8 | 2.522 s | 9.596 s |
+
+All four policies complete every input. Pure Hessian and
+the mixed arm share two hits in the twelve-start prefix.
+The mixed arm splits three more in its suffix. It shares
+three of five total ECM hits with GMP-ECM. The mixed arm
+has one more split in total than pure Hessian and spends
+0.181 s more in total wall time. Immediate SIQS has the lowest
+aggregate wall, including fresh-process totals of 3.534 s
+versus 4.162, 4.291 and 4.438 s respectively. The
+comparison leaves shorter pretests open at this width.
+All 32 calls validate, with no resource stops. The
+controller uses 16.911 wall and 43.486 child CPU seconds.
+See `60-p20-mixed-family-factor-r1`.
+
 #### Applicability on uniform 80-digit inputs
 
 A separate draw of 192 exact-width integers uses the current
@@ -3074,6 +3109,36 @@ A direct replay splits that 41-digit descendant into
 same short build. The direct replay establishes feasibility
 at that boundary. See `short-46-48-native-handoff-r1`
 and `41-after-short-native-handoff-r1`.
+
+#### The 48-to-41 short SIQS chain
+
+The isolated 46–48-digit handoff and an arm adding 41
+digits complete all five parents. Two independently
+observed first 41-digit children reach four-worker short
+SIQS with the additional scope. The 60-digit parent
+moves from 0.237 to 0.158 s and the 80-digit parent from
+0.190 to 0.107 s. Two 42-digit guards retain the same
+short recipe, with paired wall differences below 4 ms.
+Both runs of the original 48-digit witness now complete
+with a single 48-digit SIQS visit. All ten calls
+validate and the controller uses 3.406 wall and 3.714
+CPU seconds.
+See `short-41-descendant-factor-r1`.
+
+Committed `223c7f1b` adds an opt-in immediate handoff for
+41-, 46-, 47- and 48-digit descendants after checked
+native admission. Its real Factor replay completes the
+original parent through the 48-to-41 chain, using the
+short image for both calls. Separate first-child guards
+cover 41, 46 and 47 digits. The 71-digit miss still
+settles six shallow and twelve wide curves with the
+configured prefix, and the interrupted batch resumes to
+the same cutoff. These checks use a nonzero caller
+pretest allowance and verify the local zero-work
+handoff and drain at the new short sizes. The committed
+builds, UBSan, lint, 328 runner imports and full suite pass
+with 2,169 tests and 41 optional skips. See
+`qa-short-descendant-223c7f1b-full-r1`.
 
 ### Broad scalar family screen at 90 digits
 
