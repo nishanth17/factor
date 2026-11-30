@@ -330,7 +330,12 @@ retains all three splits in 1.329 s of ECM wall with the
 larger wheel, versus 1.444 s for the earlier geometry
 and 1.977 s for GMP-ECM with the same ordered starts.
 The larger geometry retains about 5 MB more native
-storage until owner close. A
+storage until owner close. The
+[five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
+restores ARM64 PRAC at 253–256 bits. On eight fresh
+80-digit parents it preserves all complete outcomes and
+reduces target ECM CPU from 5.185 to 3.555 s. Whole
+wall remains uncertain. A
 [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate

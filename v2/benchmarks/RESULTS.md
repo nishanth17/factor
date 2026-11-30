@@ -4861,6 +4861,85 @@ screen. The uninstrumented cells price the full batch.
 Controller 4.809 wall and 4.000 child CPU seconds. See
 `middle-child-tail-packed-shapes-r1`.
 
+##### A five-word point radix for 253–256-bit cofactors
+
+Four-word point arithmetic loses the integrated ARM64
+PRAC path when the modulus is at least 2^252. A private
+build uses one extra zero modulus word for 253–256-bit
+values, changing the point radix from 2^256 to 2^320.
+The initializer recomputes the residue constants, and
+scalar setup, team setup and cubic root generation use
+that point radix. Polynomial CRT uses its existing
+normalized-width initializer.
+
+An independent GMP oracle checks 3,072 products at
+251–258 bits, including redundant operands near 4N,
+aliased multiplication, squares and canonical encoding.
+It and the native C arithmetic suite pass under UBSan.
+On four retained 255-bit misses, both images settle the
+same 16 ordered starts and identical work in all modes.
+Two 247- and 252-bit controls take the ordinary radix
+and preserve their results. Their first padded-image
+launch has a wall outlier in stage-one setup.
+
+| Four 255-bit replays | Control wall | Padded wall | Control CPU | Padded CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Scalar stage one at 40K | 1.207 s | 0.599 s | 1.173 s | 0.599 s |
+| Scalar 40K/3M | 1.707 s | 1.108 s | 1.707 s | 1.108 s |
+| Eight-lane 40K/3M | 0.371 s | 0.257 s | 2.135 s | 1.425 s |
+
+A clean retained profile on one 255-bit miss repeats
+16 eight-lane batches. CPU falls from 8.655 to 5.635 s
+with the same 1,077,248 outer actions and 22,765,616,384
+F3 units. Samples under GMP addmul fall from 827 of
+2,731 active lane samples to 273 of 2,866. The padded
+image has 1,336 active samples under ARM64 products.
+Sampling adds 1.3%/2.4% CPU. Allocation logging adds
+40%/60%. Native bytes below the wide owner stay near
+10.84 MB in both variants and release on close.
+
+Eight previously untimed 80-digit parents reach exact
+254–256-bit first children. Both arms keep the same
+ordinary ECM prefix and, on exhaustion, the same
+conditional 40K/3M pass with wheel 4,620 and block 480.
+Five parents split during ECM under both arms. All 16
+calls fully factor and share the selected SIQS images,
+recipes, seeds and ten-worker geometry on target misses.
+
+| Eight fresh parents | Control | Padded radix |
+| --- | ---: | ---: |
+| Target ECM wall | 0.990 s | 0.754 s |
+| Target ECM CPU | 5.185 s | 3.555 s |
+| Whole Factor wall | 17.234 s | 17.757 s |
+| Whole Factor CPU | 120.662 s | 119.134 s |
+
+One parent adds 0.812 s outside its measured target
+ECM phases. Its full result and numerical prefix match.
+The sum includes this observation, and the paired mean
+whole-wall saving is −0.065 s (95% interval −0.270 to
+0.051). A narrower diagnostic on that parent replays
+three pairs with the SIQS collection counters enabled.
+The original 0.812 s residual spread does not recur.
+Target SIQS wall ranges from 3.523 to 3.681 s across
+both variants with less than 0.06% difference in marked
+positions. All three diagnostic pairs have lower ECM
+and whole wall with the padded arithmetic. Keep these
+replays separate from the fresh cohort.
+
+The separate 253- and 256-bit hit guards preserve their
+factor and curve rank. The first invocation with the
+new paired image on the 253-bit guard pays 0.300 s extra
+wall inside the prefix, with 0.012 s additional CPU.
+This measurement bounds the location of the delay. Its
+source within that phase remains unverified. The
+evidence supports the explicit arithmetic candidate for
+this width, with whole-factor latency still uncertain.
+The four controllers use 101.237 wall and 529.163 child
+CPU seconds with 136 clear thermal readings. See
+`prac-padded-five-r1`, `prac-padded-five-profile-r1`,
+`prac-padded-five-factor-r1` and
+`prac-padded-five-handoff-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled
