@@ -3467,6 +3467,93 @@ reconstruct, with no censoring. The controller uses
 157.449 wall and 994.958 child CPU seconds. See
 `uniform-80-middle-child-full-ecm-match-r1`.
 
+#### Stage-two coverage of the earlier GMP-ECM split
+
+An exact ladder verifies the retained ordinal-67 Suyama
+curve's affine stage-one point against GMP-ECM. The
+reference splits at nominal 10K/554K with its default
+linear continuation and when forced to degree two or
+three. Its linear root layout uses four blocks of 128
+giants. The last giant index is 610,980. The unique
+linear collision modulo the recovered 18-digit factor is
+between giant 582,420 and baby 5,719. Their difference,
+576,701, is the prime order of the nonidentity stage-one
+point. Native paired continuation first recovers the
+factor at exactly that upper bound.
+
+Thirteen common misses replay the 100 late starts with
+eight lanes. Expanded paired coverage at B2=611,000
+recovers the known split with all three wheels. Every
+other replay remains a miss. Times include plan setup
+and release.
+
+| B2 / wheel | ECM wall | ECM CPU |
+| --- | ---: | ---: |
+| 554,000 / 210 | 1.536 s | 7.737 s |
+| 611,000 / 210 | 1.636 s | 8.114 s |
+| 611,000 / 630 | 1.511 s | 7.262 s |
+| 611,000 / 2,310 | 1.469 s | 7.310 s |
+
+The full-parent replay compares the first and third rows'
+settings with unchanged earlier tiers and identical
+Suyama streams. All 50 calls complete. On the retained
+witness, the wider continuation moves the split from
+ordinal 110 to 67, and reduces parent wall from 0.324
+to 0.283 s. On the other 24 parents it preserves all
+eleven successes at the same ordinals. Whole wall is
+36.367 versus 36.206 s. The mean paired difference is
+0.007 s per parent (95% interval −0.018 to 0.032 s).
+The complete-call ranking remains uncertain. See
+`middle-child-rank67-trace-r1`,
+`middle-child-rank67-wheel-screen-r1`, and
+`middle-child-rank67-portfolio-r1`.
+
+At the wider bound, CPU and heap profiles repeat a
+fixed 100-curve miss twelve times per mode. Paid actions
+agree between clean and observed calls at each wheel.
+Clean CPU falls from 6.572 to 5.869 s at wheel 630.
+Generic modular multiplication or squaring appears on
+1,132 of 3,773 active curve samples in the wheel-630
+capture, outside packed PRAC. The wheel retains eight
+expanded baby buffers, 640 KiB total, until owner close.
+Both wheels retain 560 KiB below native team creation
+and 191 KiB for the numerical plan. Tracked native
+storage is released on close. The allocation capture
+adds about 2.3% CPU at wheel 630. See
+`middle-child-wheel-profile-r1`.
+
+#### Canonical four-limb ARM64 products in the wider plan
+
+An isolated image reuses the integrated ARM64 PRAC
+multiply with canonical inputs when N is below one
+sixteenth of the radix. The existing final reduction
+restores the canonical residue. The native arithmetic
+suite passes under UBSan, including independent GMP
+products, squares and in-place output checks.
+
+All 26 retained batch calls match outcome and paid
+actions at 611,000 with wheel 630. The eleven eligible
+inputs use 5.403 versus 4.847 CPU seconds, and the two
+out-of-range inputs take 1.767 versus 1.764 s. The first
+candidate launch has about 0.24 s extra setup wall.
+Execution wall summed over all thirteen calls falls
+from 1.454 to 1.364 s.
+
+All 50 complete parent calls reproduce their split
+ranks and factor multisets. Across the 24 parents
+outside the retained ordinal-67 witness, target ECM
+wall is 2.234 versus 2.064 s and complete parent wall
+is 35.912 versus 36.489 s. Several later SIQS paths
+vary even though the target work, result and shared
+handoff parameters agree. Two targeted controls
+repeat the complete widened route in the unchanged
+binary and reproduce downstream timing or visit
+variation. The candidate remains isolated pending
+complete-wall evidence. See
+`middle-child-arm64-residue-screen-r1`,
+`middle-child-arm64-residue-whole-r1`, and
+`paired-wheel-downstream-repeat-r1/r2`.
+
 #### Immediate short SIQS on 46–48-digit children
 
 The committed `c512a248` executable compares the extended

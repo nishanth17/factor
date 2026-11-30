@@ -300,7 +300,14 @@ finds eleven common ECM splits on 24 unused parents and
 lower B4c complete wall versus the incumbent. B4c and
 GMP-ECM match the eleven split ordinals and have an
 uncertain complete-call ranking. The retained ordinal-110
-split also completes under full B4c.
+split also completes under full B4c. A
+[stage-two trace](benchmarks/RESULTS.md#stage-two-coverage-of-the-earlier-gmp-ecm-split)
+recovers the GMP-ECM ordinal-67 split at wider B2 with
+wheel 630, preserves eleven other split ranks, and finds
+mixed whole-parent timing on the retained panel. The
+[canonical ARM64 product trial](benchmarks/RESULTS.md#canonical-four-limb-arm64-products-in-the-wider-plan)
+reduces fixed-work CPU for eligible four-limb inputs.
+The complete-parent ranking remains uncertain.
 A [native catalogue prototype](benchmarks/RESULTS.md#native-source-for-the-independent-hessian-catalogue)
 preserves its curve order, denominator cases and accepted work.
 The paired forward transform prototype improves scalar CPU slightly and has mixed whole-call results.
