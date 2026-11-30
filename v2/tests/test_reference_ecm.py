@@ -24,6 +24,7 @@ from v2.ecm.reference_native.owner import (
 )
 from v2.execution.allocation import (
     EXTENDED_RANGE_CHILD_PRETEST,
+    SHORT_DESCENDANT_PRETEST,
     ECMAllocation,
     HandoffRequiredError,
     PretestBudget,
@@ -75,6 +76,9 @@ class NativePretestCurveLimitTests(unittest.TestCase):
     policy = ECMAllocation(mode="native-siqs-pretest", pretest_work=10**8)
     extended = ECMAllocation(
         mode=EXTENDED_RANGE_CHILD_PRETEST, pretest_work=10**8
+    )
+    short_descendant = ECMAllocation(
+        mode=SHORT_DESCENDANT_PRETEST, pretest_work=10**8
     )
     child = 10**70 + 1
 
@@ -204,6 +208,7 @@ class NativePretestCurveLimitTests(unittest.TestCase):
             (self.child, self.policy, [2, 3, 4], None),
             (10**41 + 1, self.extended, [2, 3, 4], None),
             (self.child, self.extended, [2, 1, 0], 3),
+            (self.child, self.short_descendant, [2, 1, 0], 3),
         ):
             with self.subTest(n=n, policy=policy):
                 calls = []
@@ -227,6 +232,10 @@ class NativePretestCurveLimitTests(unittest.TestCase):
         self.assertEqual(
             streams[self.child, self.extended],
             [full[0], (full[1][0], full[1][1][:1])],
+        )
+        self.assertEqual(
+            streams[self.child, self.short_descendant],
+            streams[self.child, self.extended],
         )
 
     def test_child_resume_requires_same_curve_limits(self):

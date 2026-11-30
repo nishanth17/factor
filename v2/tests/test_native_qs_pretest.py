@@ -14,6 +14,7 @@ from v2.execution.allocation import (
     RANGED_CHILD_PRETEST,
     ROOT_WITH_SMALL_CHILD_PRETEST,
     SHORT_CHILD_PRETEST,
+    SHORT_DESCENDANT_PRETEST,
     SIZED_CHILD_PRETEST,
     ECMAllocation,
     HandoffRequiredError,
@@ -426,6 +427,91 @@ class AllocationScopeTests(unittest.TestCase):
                     off_anchor_siqs_child(child, 2 * child, policy.mode),
                     expected,
                 )
+
+    def test_short_descendant_uses_local_zero_allowance_after_admission(self):
+        from v2.qs.auto import off_anchor_siqs_child
+
+        policy = ECMAllocation(mode=SHORT_DESCENDANT_PRETEST, pretest_work=18)
+        config = PortfolioConfig(
+            allocation=policy, ecm_tiers=((200, 7700, 2),)
+        )
+        cases = (
+            (40, None, False),
+            (41, "short", True),
+            (42, "short", False),
+            (43, None, False),
+            (45, None, False),
+            (46, "short", True),
+            (47, "short", True),
+            (48, "short", True),
+            (49, "numeric", False),
+            (71, "larger", False),
+        )
+        for digits, image, immediate in cases:
+            child = 10 ** (digits - 1) + 3
+            with (
+                self.subTest(digits=digits),
+                Budget(seconds=5, cpu_seconds=5) as budget,
+                patch("v2.qs.native_siqs.NativeSIQS.load") as load,
+                patch("v2.qs.native_siqs.recipes.validate_manifest"),
+            ):
+                self.assertFalse(
+                    off_anchor_siqs_child(child, child, policy.mode)
+                )
+                self.assertEqual(
+                    off_anchor_siqs_child(
+                        child, child * 3, EXTENDED_RANGE_CHILD_PRETEST
+                    ),
+                    image is not None and not immediate,
+                )
+                scope = NativeSIQSPretest(policy, original=child * 3)
+                budget.consume(100)
+                ledger, route = scope.for_stage(
+                    "ecm", {"n": child}, config, budget
+                )
+                if image is None:
+                    self.assertIs(ledger, budget)
+                    self.assertIsNone(route)
+                    load.assert_not_called()
+                    continue
+
+                self.assertEqual(route, "native-siqs-ready")
+                self.assertEqual(
+                    load.call_args.kwargs["build_directory"].name, image
+                )
+                self.assertEqual(load.call_args.args[1].threads, 4)
+                load.return_value.close.assert_called_once()
+                if immediate:
+                    with self.assertRaisesRegex(
+                        HandoffRequiredError, "pretest_wall"
+                    ):
+                        ledger.consume(0)
+                    self.assertEqual(budget.used, 100)
+                else:
+                    ledger.consume(18)
+                    with self.assertRaisesRegex(
+                        HandoffRequiredError, "pretest_work"
+                    ):
+                        ledger.consume(1)
+                self.assertEqual(scope.policy, policy)
+
+    def test_short_descendant_keeps_ecm_when_short_image_is_unavailable(self):
+        policy = ECMAllocation(mode=SHORT_DESCENDANT_PRETEST, pretest_work=18)
+        child = 10**40 + 3
+        scope = NativeSIQSPretest(policy, original=child * 3)
+        config = PortfolioConfig(allocation=policy)
+        with (
+            Budget(seconds=5, cpu_seconds=5) as budget,
+            patch(
+                "v2.execution.native_qs_pretest.admit",
+                return_value=(None, "native-unavailable"),
+            ),
+        ):
+            ledger, outcome = scope.for_stage(
+                "ecm", {"n": child}, config, budget
+            )
+        self.assertIs(ledger, budget)
+        self.assertEqual(outcome, "native-unavailable")
 
     def test_off_anchor_child_without_root_siqs_resumes_in_python(self):
         from v2.ecm.auto import AutomaticECMOwner

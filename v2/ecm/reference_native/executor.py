@@ -4,7 +4,7 @@ import threading
 from collections.abc import Mapping
 
 from ...execution.allocation import (
-    EXTENDED_RANGE_CHILD_PRETEST,
+    EXTENDED_RANGE_CHILD_PRETEST_MODES,
     NATIVE_ROOT_PRETEST_MODES,
     HandoffRequiredError,
     PretestBudget,
@@ -330,7 +330,7 @@ class ReferenceECMExecutor:
                 mode = budget.policy.mode
                 if mode in NATIVE_ROOT_PRETEST_MODES:
                     pretest_limit = self.native_pretest_curve_limit
-                elif mode == EXTENDED_RANGE_CHILD_PRETEST:
+                elif mode in EXTENDED_RANGE_CHILD_PRETEST_MODES:
                     pretest_limit = self._child_pretest_curve_limit(manifest.n)
         paired = dict(self.paired_tiers)
         decisions = []

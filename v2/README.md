@@ -111,6 +111,12 @@ uses the short image and the 71-digit recipe uses the larger image,
 each with four workers and bit-length interpolation. Set
 `pretest_work=0, pretest_seconds=0` for immediate handoff after admission.
 
+Use `mode="native-siqs-short-descendant-pretest"` to add odd 41-, 46-,
+47-, and 48-digit proper descendants to the extended range. Once admitted,
+these four sizes go straight to the four-worker short image. Other admitted
+sizes keep the extended range's recipes and the caller's ECM allowance,
+including any configured reference ECM curve limit.
+
 Use `mode="native-siqs-root-and-small-child-pretest"` to keep the ordinary
 native SIQS pretest on eligible roots and hand off supported 49–63-digit
 descendants immediately after child admission. The root keeps the caller's

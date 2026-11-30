@@ -9,9 +9,11 @@ from ..qs.auto import (
     short_siqs_child,
 )
 from .allocation import (
+    IMMEDIATE_SHORT_DESCENDANT_WIDTHS,
     NATIVE_CHILD_PRETEST_MODES,
     OFF_ANCHOR_PRETEST_MODES,
     ROOT_WITH_SMALL_CHILD_PRETEST,
+    SHORT_DESCENDANT_PRETEST,
     SIZED_CHILD_PRETEST,
     PretestBudget,
 )
@@ -66,9 +68,16 @@ class NativeSIQSPretest:
         owner.close()
 
         policy = self.policy
-        if (mode == SIZED_CHILD_PRETEST and selection.digits == 53) or (
-            mode == ROOT_WITH_SMALL_CHILD_PRETEST
-            and options.get("off_anchor_child")
+        if (
+            (mode == SIZED_CHILD_PRETEST and selection.digits == 53)
+            or (
+                mode == ROOT_WITH_SMALL_CHILD_PRETEST
+                and options.get("off_anchor_child")
+            )
+            or (
+                mode == SHORT_DESCENDANT_PRETEST
+                and selection.digits in IMMEDIATE_SHORT_DESCENDANT_WIDTHS
+            )
         ):
             # A zero wall ceiling hands off before preparing an ECM plan.
             policy = replace(policy, pretest_work=0, pretest_seconds=0)

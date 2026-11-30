@@ -3,11 +3,13 @@
 from ..execution.allocation import (
     CHILD_61_PRETEST,
     EXPANDED_CHILD_PRETEST,
-    EXTENDED_RANGE_CHILD_PRETEST,
+    EXTENDED_RANGE_CHILD_PRETEST_MODES,
+    IMMEDIATE_SHORT_DESCENDANT_WIDTHS,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
     ROOT_WITH_SMALL_CHILD_PRETEST,
     SHORT_CHILD_PRETEST,
+    SHORT_DESCENDANT_PRETEST,
 )
 
 # The experimental scope is based on the current cofactor's size. The
@@ -56,7 +58,12 @@ def _off_anchor_recipe(n, mode):
         if not 49 <= digits <= 63:
             return None
         mode = RANGED_CHILD_PRETEST
-    if mode == EXTENDED_RANGE_CHILD_PRETEST:
+    if mode in EXTENDED_RANGE_CHILD_PRETEST_MODES:
+        if (
+            mode == SHORT_DESCENDANT_PRETEST
+            and digits in IMMEDIATE_SHORT_DESCENDANT_WIDTHS
+        ):
+            return "short", 4
         if digits in _EXTENDED_RANGE_CHILD_RECIPES:
             return _EXTENDED_RANGE_CHILD_RECIPES[digits]
         mode = RANGED_CHILD_PRETEST

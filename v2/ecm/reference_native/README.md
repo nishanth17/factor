@@ -369,9 +369,10 @@ descendants skip ECM after the checked native SIQS admission.
 
 With `ECMAllocation(mode="native-siqs-extended-range-child-pretest", ...)`,
 pass `native_child_pretest_curve_limits={71: 18}` to the reference executor.
-The mapping supplies a curve limit by decimal width. The executor applies
-the limit after native SIQS admits the descendant. Other widths and calls
-without this admission use their configured schedules. For the measured
+The same option works with `mode="native-siqs-short-descendant-pretest"`.
+The mapping supplies a curve limit by decimal width after native SIQS admits
+the descendant. Calls without a matching limit use their configured schedules.
+For the measured
 two-tier schedule with six shallow curves followed by 24 wide curves, 18
 permits six shallow and twelve wide starts. Fresh admissions also keep
 their work and time guards. A resumed ECM batch keeps its saved prefix and
