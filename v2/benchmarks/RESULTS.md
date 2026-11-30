@@ -5315,6 +5315,93 @@ controller charge is 126.517 wall and 937.240 child CPU
 seconds, peak 253,100,032 B, with 102 clear thermal
 readings. See `late-tail-hessian-fresh-factor-r1/r2`.
 
+###### Native team reuse across the late tails
+
+Three execution modes replay the 16 Suyama starts followed
+by ten Hessian starts on the committed `c9c400e2` image.
+Separate owners represent the preceding trial. A retained
+owner keeps the plan and threads, and prepares Hessian
+after Suyama exhaustion. One combined chart packet
+prepares both families before entering native work.
+Its first 16 records fill two eight-lane waves, so either
+Suyama wave can settle a hit before native Hessian work.
+All modes reproduce six known factors at the same ranks
+and stages, and settle the same six misses. The misses
+agree in outer actions and F3 transform work.
+
+| Direct tail mode | Median miss wall / CPU | Mean miss-wall saving vs separate | Mean wall on three early Suyama hits |
+| --- | ---: | ---: | ---: |
+| Separate owners | 157 / 635 ms | — | 43.4 ms |
+| Retained owner | 144 / 609 ms | 9.9 ms | 41.9 ms |
+| Combined packet | 146 / 621 ms | 10.3 ms | 74.0 ms |
+
+The combined packet pays for eager chart preparation on
+early hits. The retained owner preserves the conditional
+setup and advances to complete-factor replays. Six newly
+timed common-miss parents span both point radices. A
+Suyama hit and a retained Hessian hit check both factor
+paths. All 16 calls fully factor. Shared SIQS uses the
+same recipe, seed, image and ten workers.
+
+| Six common-miss parents | Tail wall | Tail CPU | Factor wall | Process wall |
+| --- | ---: | ---: | ---: | ---: |
+| Separate owners | 0.717 s | 3.404 s | 18.098 s | 19.164 s |
+| Retained owner | 0.684 s | 3.368 s | 18.144 s | 19.244 s |
+
+The small tail saving does not establish a complete-wall
+gain. The direct and whole controllers use 50.254 wall
+and 317.978 child CPU seconds, with 104 clear thermal
+observations. See `late-tail-team-reuse-r1` and
+`late-tail-team-reuse-factor-r1`.
+
+Clean profiles repeat 14 exact 256-bit misses. Separate
+and retained ownership use 8.142 and 8.014 CPU seconds.
+Sampling adds about 2% CPU in each mode. Allocation
+logging adds 128% and 88%. Lane samples still concentrate
+in PRAC and stage-two polynomial work. Allocation
+snapshots show 8.46 MB beneath the continuation after
+Suyama in the retained team, with 4.04 MB under the baby
+tree. Separate ownership releases this storage at the
+boundary and creates it again for Hessian. The final
+continuation size is about 8.47 MB in either arm, and
+tagged native storage releases on close. The inclusive
+allocation groups overlap. The two PyPy heap graphs grow
+by about 45 KB at the boundary and retain under 32 KB of
+growth after close. The diagnostic uses 22.393 wall and
+77.309 child CPU seconds. See
+`late-tail-team-reuse-profile-r1`.
+
+###### Short SIQS after an observed 77-digit split
+
+A live replay revisits the original parent whose ordinary
+prefix and 77-digit SIQS left a 44-digit composite.
+Both arms keep the same target SIQS seed, recipe, image
+and ten workers. On this replay the original route again
+leaves that composite. The comparison with the additional
+short route instead exposes a 58-digit descendant, which
+the existing 58-digit SIQS recipe completes. The checker
+stops on the changed intermediate split. Those two calls
+cost 8.707 wall and 67.705 child CPU seconds. Their
+different descendants leave the live comparison
+unattributed to the short route.
+
+A separate replay reaches the original 77-digit SIQS
+boundary and supplies the recorded proper split in both
+arms. Its measured endpoint covers actual descendant
+processing after that split. The original policy remains
+unresolved after 0.696 wall and 2.786 CPU seconds. The
+experimental path uses the existing four-worker short
+image on the 44-digit composite and completes after
+0.061 wall and 0.101 CPU seconds. Both exact outcomes
+reconstruct their original parent. This establishes
+closure on the recorded descendant, with independent
+late-route frequency and whole-factor improvement open.
+The partition replay costs 1.594 wall and 5.250 child
+CPU seconds. Eight thermal readings across both
+experiments are clear. See
+`late-child-small-descendant-factor-r1` and
+`late-child-small-descendant-replay-r1`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

@@ -368,6 +368,14 @@ hits. The census-weighted cold-wall estimate for the
 Hessian followup is a 42 ms saving per prefix survivor,
 with an interval spanning zero. The prefix control leaves
 one 44-digit descendant; both extended recipes finish it.
+A [recorded-partition replay](benchmarks/RESULTS.md#short-siqs-after-an-observed-77-digit-split)
+closes that descendant with the existing four-worker
+short SIQS image. A live replay exposes a different
+descendant under the same target SIQS recipe.
+[Native team reuse](benchmarks/RESULTS.md#native-team-reuse-across-the-late-tails)
+reduces exact tail costs slightly and keeps 8.46 MB
+of continuation storage alive across the boundary.
+Whole-factor latency gives no supported gain.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
