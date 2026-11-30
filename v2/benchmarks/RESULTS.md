@@ -6014,6 +6014,49 @@ wall/child CPU seconds, with 56 clear thermal queries. See
 `late-tail-width-profile-r1`, `late-tail-width-profile-r2` and
 `translated-cross-product-r1`.
 
+###### Skipping the zero fifth multiplier word in padded PRAC
+
+An isolated `65a9973d` image omits the final multiplication
+row when the multiplier's fifth word is zero. The final
+Montgomery correction still executes and the radix and
+unreduced representative stay the same. The independent
+GMP oracle passes 6,144 product and square tuples with alias
+checks, including 2,209 padded tuples with a zero high
+multiplier word and 863 with a nonzero one. The neighboring
+ordinary and true five-word cases and the native arithmetic
+fixture pass under UBSan.
+
+Matched 40K/3M cubic waves cover a Suyama miss and a Hessian
+miss at each width from 253 through 256 bits, plus both
+previous Hessian hits. Five waves per cell include owner
+setup, chart preparation and cleanup. All runs preserve the
+accepted search, including factors and hit ranks. Miss CPU
+falls from 8.169 to 7.834 s in aggregate, with each of the
+eight paired CPU ratios between 0.938 and 0.979. Median wall
+ratio is 0.942. Aggregate wall rises from 1.756 to 1.868 s
+with an extended candidate launch on one Hessian miss.
+
+Eight other parents run through the explicit padded
+allocation and a common native SIQS build. Two are first
+whole-call measurements. All 16 calls fully factor, with
+the same four target ECM splits, curve ranks and accepted
+target work. On seven pairs with identical SIQS paths,
+target ECM CPU falls from 3.080 to 2.911 s and its wall falls
+from 0.749 to 0.738 s. Whole wall is 16.938 and 17.087 s,
+respectively. Across all eight pairs whole wall is 17.949
+and 18.461 s. The first pair has different valid descendants
+after a common SIQS job and a 354 ms longer target ECM
+interval in the candidate. The revised runner carries
+both first-pair calls forward. The exact shortcut lowers
+target CPU and stays experimental pending whole-call evidence.
+
+The stage controller uses 15.126 wall and 29.626 child CPU
+seconds. The complete comparison uses 40.206 wall and
+269.563 child CPU seconds across the original and revised
+controllers. All 72 thermal observations are clear. See
+`padded-prac-zero-multiplier-r1` and
+`padded-prac-zero-multiplier-factor-r1/r2`.
+
 #### Native SIQS score updates after late ECM
 
 On representative 72- and 77-digit late handoffs, sampled

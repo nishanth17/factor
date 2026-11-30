@@ -458,8 +458,11 @@ allocation remains experimental. The
 locates the Hessian cost difference in native stage-one point
 arithmetic on one padded miss. A smaller differential-addition
 formula passes exact checks and has mixed complete-wave costs.
-The current formula stays selected. A
-[native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
+The current formula stays selected. An
+[isolated padded PRAC shortcut](benchmarks/RESULTS.md#skipping-the-zero-fifth-multiplier-word-in-padded-prac)
+reduces target ECM CPU by 5.5% on seven complete pairs with
+identical SIQS paths. Overall wall remains inconclusive.
+A [native SIQS profile and score loop trial](benchmarks/RESULTS.md#native-siqs-score-updates-after-late-ecm)
 identifies large-prime score updates, medium marking and
 polynomial buffer ownership. The isolated score candidate
 preserves ordered relations and lowers collection CPU by
