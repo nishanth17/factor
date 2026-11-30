@@ -12,7 +12,7 @@ from ..qs.auto import (
 from .allocation import (
     IMMEDIATE_SHORT_DESCENDANT_WIDTHS,
     LATE_CHILD_FALLBACK_MODES,
-    LATE_CHILD_REFERENCE_ECM_SHORT,
+    LATE_CHILD_REFERENCE_ECM_SHORT_MODES,
     LATE_FALLBACK_CHILD_WIDTHS,
     NATIVE_CHILD_PRETEST_MODES,
     OFF_ANCHOR_PRETEST_MODES,
@@ -104,7 +104,7 @@ class NativeSIQSPretest:
                 and selection.digits in IMMEDIATE_SHORT_DESCENDANT_WIDTHS
             )
             or (
-                mode == LATE_CHILD_REFERENCE_ECM_SHORT
+                mode in LATE_CHILD_REFERENCE_ECM_SHORT_MODES
                 and late_reference_short_descendant(n, self.original)
             )
         ):

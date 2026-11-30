@@ -9,7 +9,7 @@ from ..execution.allocation import (
     LATE_CHILD_FALLBACK,
     LATE_CHILD_FALLBACK_MODES,
     LATE_CHILD_REFERENCE_ECM,
-    LATE_CHILD_REFERENCE_ECM_SHORT,
+    LATE_CHILD_REFERENCE_ECM_SHORT_MODES,
     LATE_FALLBACK_CHILD_WIDTHS,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
@@ -130,7 +130,7 @@ def off_anchor_siqs_child(n, original, mode=OFF_ANCHOR_CHILD_PRETEST):
     ):
         return False
     if (
-        mode == LATE_CHILD_REFERENCE_ECM_SHORT
+        mode in LATE_CHILD_REFERENCE_ECM_SHORT_MODES
         and not late_reference_short_descendant(n, original)
     ):
         mode = LATE_CHILD_REFERENCE_ECM

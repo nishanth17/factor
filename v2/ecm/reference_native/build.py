@@ -18,6 +18,8 @@ BUILD = SOURCE / "build"
 WIDE_BUILD = BUILD / "polynomial"
 ARM64_PRAC_SOURCE = "prac_arm64.S"
 ARM64_PRAC_FIRST_ROW_SOURCE = "prac_first_row5.S"
+PADDED_PRAC_SOURCE = "prac_arm64_padded.S"
+PADDED_RESIDUE_SOURCE = "residue_arm64_padded.c"
 LIBRARY = "libfactor_ecm_reference.dylib"
 WIDE_LIBRARY = "libfactor_ecm_reference_polynomial.dylib"
 # The paired ECM image has its own C source set. A polynomial build
@@ -95,12 +97,21 @@ def build_directory(
     arm64_prac=False,
     f2_curves=False,
     padded_point_radix=False,
+    padded_zero_word=False,
 ):
     directory = BUILD
+    if padded_zero_word and not padded_point_radix:
+        raise ValueError(
+            "zero-word arithmetic requires the padded point radix"
+        )
     if padded_point_radix:
         if not arm64_prac:
             raise ValueError("the padded point radix requires ARM64 PRAC")
-        directory /= "prac-arm64-padded"
+        directory /= (
+            "prac-arm64-padded-zero-word"
+            if padded_zero_word
+            else "prac-arm64-padded"
+        )
     elif arm64_prac:
         directory /= "prac-arm64"
     if f2_curves:
@@ -113,7 +124,13 @@ def library_name(*, polynomial=False, f2_curves=False):
     return base.replace(".dylib", "_f2.dylib") if f2_curves else base
 
 
-def source_hashes(*, polynomial=False, arm64_prac=False, f2_curves=False):
+def source_hashes(
+    *,
+    polynomial=False,
+    arm64_prac=False,
+    f2_curves=False,
+    padded_zero_word=False,
+):
     hashes = {name: sha(SOURCE / name) for name in (*C_SOURCES, *HEADERS)}
     if polynomial:
         hashes["wide.c"] = sha(SOURCE / "wide.c")
@@ -123,6 +140,11 @@ def source_hashes(*, polynomial=False, arm64_prac=False, f2_curves=False):
         )
     if arm64_prac:
         for name in (ARM64_PRAC_SOURCE, ARM64_PRAC_FIRST_ROW_SOURCE):
+            hashes[name] = sha(SOURCE / name)
+    if padded_zero_word:
+        # The two opt-in units include the ordinary sources. Both sets
+        # participate in the checked image identity.
+        for name in (PADDED_PRAC_SOURCE, PADDED_RESIDUE_SOURCE):
             hashes[name] = sha(SOURCE / name)
     if f2_curves:
         hashes.update(
@@ -144,7 +166,10 @@ def main():
     parser.add_argument("--prepared-abi", action="store_true")
     parser.add_argument("--prac-arm64", dest="arm64_prac", action="store_true")
     parser.add_argument("--padded-point-radix", action="store_true")
+    parser.add_argument("--padded-zero-word", action="store_true")
     args = parser.parse_args()
+    if args.padded_zero_word and not args.padded_point_radix:
+        parser.error("--padded-zero-word requires --padded-point-radix")
     if args.padded_point_radix and not args.arm64_prac:
         parser.error("--padded-point-radix requires --prac-arm64")
     if args.arm64_prac and (
@@ -162,6 +187,7 @@ def main():
         polynomial=args.polynomial,
         arm64_prac=args.arm64_prac,
         f2_curves=args.f2_curves,
+        padded_zero_word=args.padded_zero_word,
     )
     build = build_directory(
         **options, padded_point_radix=args.padded_point_radix
@@ -171,11 +197,24 @@ def main():
     )
     build.mkdir(parents=True, exist_ok=True)
     sources = source_hashes(**options)
-    compiled = [SOURCE / name for name in C_SOURCES]
+    units = C_SOURCES
+    if args.padded_zero_word:
+        units = tuple(
+            PADDED_RESIDUE_SOURCE if name == "residue.c" else name
+            for name in units
+        )
+    compiled = [SOURCE / name for name in units]
     flags = []
     if args.arm64_prac:
         flags.append("-DREF_ARM64_PRAC")
-        compiled.append(SOURCE / ARM64_PRAC_SOURCE)
+        compiled.append(
+            SOURCE
+            / (
+                PADDED_PRAC_SOURCE
+                if args.padded_zero_word
+                else ARM64_PRAC_SOURCE
+            )
+        )
     if args.padded_point_radix:
         flags.append("-DREF_PADDED_POINT_RADIX")
     if args.f2_curves:
@@ -244,6 +283,8 @@ def main():
             manifest["f2_curves"] = True
         if args.padded_point_radix:
             manifest["padded_point_radix"] = True
+        if args.padded_zero_word:
+            manifest["padded_zero_word"] = True
         if args.prepared_abi:
             from cffi import FFI
 

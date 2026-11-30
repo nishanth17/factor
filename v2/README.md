@@ -62,6 +62,11 @@ five-word point arithmetic for 253–256-bit cofactors. Build it with
 `--prac-arm64 --padded-point-radix`. Resume with that same stage-one
 selection and native build. [Reference ECM build instructions](ecm/reference_native/README.md)
 
+Add `--padded-zero-word` to that build and select
+`stage_one="prac-arm64-padded-zero-word"` to specialize arithmetic for the
+zero modulus word. This choice has a separate checked image and checkpoint
+identity.
+
 The explicit polynomial codec `rns-late-short-montgomery-crt` enables
 shorter transforms for 30–32-byte moduli in the cubic 4,620-wheel,
 480-block layout. [Reference ECM polynomial options](ecm/reference_native/README.md#polynomial-continuation)
@@ -152,6 +157,13 @@ for the same 140-start route with immediate four-worker short SIQS on
 proper odd descendants of 80-digit inputs from 120 bits through 44 decimal
 digits. The immediate handoff requires successful short-image admission.
 The late 72–77-digit handoff still uses the ten-worker larger image.
+
+Use `mode="native-siqs-72-77-child-reference-ecm-padded"` to try the
+zero-word ARM64 image on 253–256-bit cofactors admitted by that same
+policy. It retains the 140 ordered curve assignments and uses paired
+wheel 630 for the final tier. Build both the ordinary ARM64 paired
+image and the zero-word padded paired image when using this mode.
+[Build and resume details](ecm/reference_native/README.md#portfolio-use)
 
 Use `mode="native-siqs-72-77-child-reference-ecm-tail"` to try an extra
 16 Suyama starts at B1=40,000 and B2=3,000,000 after that same 140-start

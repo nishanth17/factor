@@ -62,7 +62,9 @@ F2_MAX_BITS = 384
 F2_MAX_CURVES = 1024
 CURVE_FAMILIES = ("suyama", "batch-square", "batch-2", *F2_CURVES)
 PADDED_PRAC_PROGRAM = "prac-arm64-padded"
-ARM64_PRAC_PROGRAMS = ("prac-arm64", PADDED_PRAC_PROGRAM)
+PADDED_ZERO_WORD_PROGRAM = "prac-arm64-padded-zero-word"
+PADDED_PRAC_PROGRAMS = (PADDED_PRAC_PROGRAM, PADDED_ZERO_WORD_PROGRAM)
+ARM64_PRAC_PROGRAMS = ("prac-arm64", *PADDED_PRAC_PROGRAMS)
 PRAC_PROGRAMS = ("prac", *ARM64_PRAC_PROGRAMS)
 STAGE_ONE_PROGRAMS = ("prime-powers", "batch-ladder", *PRAC_PROGRAMS)
 MAX_CURVES = 4096
@@ -129,10 +131,14 @@ def _build(
     arm64_prac=False,
     f2_curves=False,
     padded_point_radix=False,
+    padded_zero_word=False,
 ):
     """Fail explicitly before work if the checked build cannot be used."""
     options = dict(
-        polynomial=polynomial, arm64_prac=arm64_prac, f2_curves=f2_curves
+        polynomial=polynomial,
+        arm64_prac=arm64_prac,
+        f2_curves=f2_curves,
+        padded_zero_word=padded_zero_word,
     )
     directory = build_directory(
         **options, padded_point_radix=padded_point_radix
@@ -150,6 +156,7 @@ def _build(
             and manifest.get("arm64_prac", False) is arm64_prac
             and manifest.get("f2_curves", False) is f2_curves
             and manifest.get("padded_point_radix", False) is padded_point_radix
+            and manifest.get("padded_zero_word", False) is padded_zero_word
             and manifest["sources"] == source_hashes(**options)
             and sha(gmp) == manifest["gmp_sha256"]
             and sha(library_path) == manifest["library_sha256"]
@@ -395,7 +402,8 @@ class NativeECM:
             polynomial=polynomial is not None or paired_in_polynomial_image,
             arm64_prac=stage_one in ARM64_PRAC_PROGRAMS,
             f2_curves=f2_family is not None,
-            padded_point_radix=stage_one == PADDED_PRAC_PROGRAM,
+            padded_point_radix=stage_one in PADDED_PRAC_PROGRAMS,
+            padded_zero_word=stage_one == PADDED_ZERO_WORD_PROGRAM,
         )
         self.plan = self.batch = self.ffi.NULL
         self.attach_poll = self.read_wide_work = None

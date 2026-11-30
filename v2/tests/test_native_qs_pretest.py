@@ -13,6 +13,7 @@ from v2.execution.allocation import (
     LATE_CHILD_FALLBACK,
     LATE_CHILD_FALLBACK_10_WORKERS,
     LATE_CHILD_REFERENCE_ECM,
+    LATE_CHILD_REFERENCE_ECM_PADDED,
     LATE_CHILD_REFERENCE_ECM_SHORT,
     OFF_ANCHOR_CHILD_PRETEST,
     RANGED_CHILD_PRETEST,
@@ -865,6 +866,30 @@ class AllocationScopeTests(unittest.TestCase):
             )
             self.assertIs(ledger, budget)
             self.assertIn("native-unavailable", reason)
+
+    def test_padded_policy_retains_the_short_admission(self):
+        policy = ECMAllocation(
+            mode=LATE_CHILD_REFERENCE_ECM_PADDED, pretest_work=18
+        )
+        root = 10**79 + 9
+        config = PortfolioConfig(allocation=policy).for_input(root)
+        scope = NativeSIQSPretest(policy, original=root)
+        with (
+            Budget(seconds=5) as budget,
+            patch("v2.qs.native_siqs.NativeSIQS.load") as load,
+            patch("v2.qs.native_siqs.recipes.validate_manifest"),
+        ):
+            ledger, reason = scope.for_stage(
+                "ecm", {"n": 10**43 + 3}, config, budget
+            )
+            self.assertEqual(reason, "native-siqs-ready")
+            self.assertEqual(
+                load.call_args.kwargs["build_directory"].name, "short"
+            )
+            self.assertEqual(load.call_args.args[1].threads, 4)
+            load.return_value.close.assert_called_once()
+            with self.assertRaisesRegex(HandoffRequiredError, "pretest_wall"):
+                ledger.consume(0)
 
     def test_late_fallback_inherits_immediate_short_descendant_handoff(self):
         policy = ECMAllocation(mode=LATE_CHILD_FALLBACK, pretest_work=18)

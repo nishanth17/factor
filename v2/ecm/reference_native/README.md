@@ -135,6 +135,14 @@ teams and affine Dickson roots use the larger point radix. Polynomial CRT
 keeps its normalized modulus width. Other widths use their ordinary point
 radix. The alternate build has its own directory and saved identity.
 
+Add `--padded-zero-word` to the padded build to select the specialized
+ARM64 products with `stage_one="prac-arm64-padded-zero-word"`.
+The five-word Montgomery radix is the same. Relaxed PRAC omits the
+known zero word of the modulus. The canonical product also omits the
+zero input words and reduces its result before returning. Use the same
+stage-one option and native image when resuming. The build supports
+paired, polynomial and F2 images.
+
 C callers can submit one existing Montgomery curve with
 `ref_batch_begin_mapped`, supplying the canonical `(X, Z, a24)` residues.
 The call uses the ordinary ladder or PRAC plan and its selected
@@ -422,6 +430,17 @@ two-tier schedule with six shallow curves followed by 24 wide curves, 18
 permits six shallow and twelve wide starts. Fresh admissions also keep
 their work and time guards. A resumed ECM batch keeps its saved prefix and
 requires the same executor options.
+
+### Padded late-child ECM
+
+Select `ECMAllocation(mode="native-siqs-72-77-child-reference-ecm-padded",
+pretest_work=0, pretest_seconds=0)` with the automatic whole-native owner.
+Build both the ordinary `--prac-arm64` paired image and the image with
+`--prac-arm64 --padded-point-radix --padded-zero-word`. The latter is used
+only on admitted 253–256-bit cofactors. In that range the final tier uses
+paired wheel 630. The ordered 140 assignments and the late and short
+SIQS recipes are the same as in the short-fallback mode. Resume using
+the portfolio checkpoint and its recorded ECM image.
 
 ### Late-child ECM tail
 

@@ -19,6 +19,7 @@ from v2.ecm.reference_native.abi import BINDING_FILE, CDEF_SHA256
 from v2.ecm.reference_native.build import BUILD, WIDE_BUILD, build_directory
 from v2.ecm.reference_native.executor import ReferenceECMExecutor
 from v2.ecm.reference_native.owner import (
+    PADDED_ZERO_WORD_PROGRAM,
     WIDE_CODECS,
     NativeECM,
     _checked_binding,
@@ -28,6 +29,7 @@ from v2.ecm.workers import arithmetic_options
 from v2.execution.allocation import (
     EXTENDED_RANGE_CHILD_PRETEST,
     LATE_CHILD_REFERENCE_ECM,
+    LATE_CHILD_REFERENCE_ECM_PADDED,
     SHORT_DESCENDANT_PRETEST,
     ECMAllocation,
     HandoffRequiredError,
@@ -150,6 +152,60 @@ class LateChildReferenceTests(unittest.TestCase):
         self.assertEqual(
             result.stats["ecm_execution"]["reason"], LATE_CHILD_REFERENCE_ECM
         )
+
+    def test_padded_route_keeps_the_manifest_at_both_width_boundaries(self):
+        padded = ECMAllocation(
+            mode=LATE_CHILD_REFERENCE_ECM_PADDED, pretest_work=0
+        )
+        ordinary = PortfolioConfig(allocation=self.policy).for_input(self.root)
+        config = replace(ordinary, allocation=padded)
+        for bits in range(252, 258):
+            with self.subTest(bits=bits):
+                n = (1 << (bits - 1)) + 1
+                lineage = f"{self.root}/{n}/1"
+                manifest = Manifest(
+                    n,
+                    7,
+                    lineage,
+                    arithmetic_options(
+                        replace(ordinary, ecm_kernel="python"), None
+                    ),
+                )
+                with (
+                    Budget(seconds=2) as budget,
+                    patch.object(
+                        ReferenceECMExecutor, "_run", autospec=True
+                    ) as execute,
+                ):
+                    execute.return_value = SimpleNamespace(
+                        stats={"ecm_execution": {}}
+                    )
+                    result = late_child.run(
+                        n,
+                        config=config,
+                        budget=budget,
+                        seed=7,
+                        lineage=lineage,
+                        checkpoint=None,
+                    )
+                executor, actual, *_ = execute.call_args.args
+                self.assertEqual(actual.identity, manifest.identity)
+                self.assertEqual(
+                    actual.assignment(139), manifest.assignment(139)
+                )
+                if 253 <= bits <= 256:
+                    self.assertEqual(
+                        executor.stage_one, PADDED_ZERO_WORD_PROGRAM
+                    )
+                    self.assertEqual(
+                        executor.paired_tiers, (((10_000, 554_000), 630),)
+                    )
+                    self.assertEqual(
+                        result.stats["ecm_execution"]["reason"], padded.mode
+                    )
+                else:
+                    self.assertEqual(executor.stage_one, "prac-arm64")
+                    self.assertFalse(executor.paired_tiers)
 
 
 class NativePretestCurveLimitTests(unittest.TestCase):
@@ -975,6 +1031,73 @@ class NativePaddedARM64PracTests(unittest.TestCase):
         "2894802230932904885589274625217197696331"
         "7496166410703364223278626714758292443"
     )
+
+    @unittest.skipUnless(
+        (
+            build_directory(
+                polynomial=True,
+                arm64_prac=True,
+                padded_point_radix=True,
+                padded_zero_word=True,
+            )
+            / "manifest.json"
+        ).is_file(),
+        "the zero-word padded ARM64 polynomial ECM image",
+    )
+    def test_zero_word_polynomial_keeps_exact_work_and_binds_resume(self):
+        n = self.modulus
+        sigmas = (2295106815967241656, 6063828562628301635)
+        options = dict(
+            polynomial=(4620, 480),
+            polynomial_codec="rns",
+            polynomial_extension="dickson-3",
+        )
+        with (
+            Budget(seconds=5) as control_budget,
+            NativeECM(
+                40_000,
+                3_000_000,
+                control_budget,
+                stage_one="prac-arm64-padded",
+                **options,
+            ) as control,
+            Budget(seconds=5) as new_budget,
+            NativeECM(
+                40_000,
+                3_000_000,
+                new_budget,
+                stage_one=PADDED_ZERO_WORD_PROGRAM,
+                **options,
+            ) as padded,
+        ):
+            expected = control.run(n, sigmas, control_budget)
+            self.assertEqual(
+                (expected.factor, expected.factor_stage, expected.completed),
+                (12177314165064763271841989, 2, 2),
+            )
+            self.assertNotEqual(control.build, padded.build)
+            self.assertEqual(padded.run(n, sigmas, new_budget), expected)
+            self.assertEqual(padded.polynomial_work, control.polynomial_work)
+            self.assertEqual(new_budget.used, control_budget.used)
+
+            with Budget(seconds=5) as interrupted:
+                interrupted.cancelled = lambda: interrupted.used > 0
+                stopped = padded.run(n, sigmas, interrupted)
+            self.assertEqual(stopped.reason, "cancelled")
+            self.assertEqual(
+                stopped.checkpoint["payload"]["identity"]["stage_one"],
+                PADDED_ZERO_WORD_PROGRAM,
+            )
+            with (
+                Budget(seconds=5) as resumed,
+                self.assertRaisesRegex(ValueError, "identity changed"),
+            ):
+                control.run(n, sigmas, resumed, checkpoint=stopped.checkpoint)
+            with Budget(seconds=5) as resumed:
+                actual = padded.run(
+                    n, sigmas, resumed, checkpoint=stopped.checkpoint
+                )
+            self.assertEqual(actual, expected)
 
     def test_padded_cubic_keeps_the_split_and_binds_resume(self):
         n = self.modulus

@@ -23,6 +23,9 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Add an opt-in composition of the 140-curve route and immediate short native
   SIQS for proper odd descendants of 80-digit inputs from 120 bits through
   44 decimal digits.
+- Add an explicit zero-word ARM64 ECM image and late-child allocation mode
+  for 253–256-bit cofactors, with the ordered 140-curve schedule and checked
+  resume.
 - Offer a separate `--packed-atoms` build of the larger native SIQS recipe
   with packed factor lists and shared blocks for retained relation payloads.
 - Offer sized reference ECM before native SIQS on 64–69-digit children of
