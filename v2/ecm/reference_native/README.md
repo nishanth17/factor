@@ -567,4 +567,6 @@ the paired pass retains the paid prefix and cubic phase along with the
 completed paired waves. The Factor execution record reports the cubic
 phase under `extension` and the paired pass under `paired_suffix`.
 Use the same allocation to resume a saved Factor job.
+Resumed calls use Factor's Python SIQS fallback when a remaining
+cofactor reaches SIQS.
 [Measurements](../../benchmarks/RESULTS.md#packed-paired-work-after-the-compact-cubic-tail)

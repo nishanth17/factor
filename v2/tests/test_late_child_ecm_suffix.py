@@ -14,16 +14,16 @@ from v2.execution.allocation import (
 from v2.execution.budget import Budget, BudgetExhaustedError
 from v2.portfolio import PortfolioConfig, factorize_bounded
 
-# A confirmed third-wave split after the original prefix and cubic pass.
+# A confirmed second-wave split with a prime cofactor after resume.
 ROOT = int(
-    "5887213470717097238734175679358643648256"
-    "6093229296996013446661741129209954550379"
+    "6209752572509681791940311655296479361028"
+    "1715721467583625638441591156294961254360"
 )
-CHILD = (
-    118434267456543768771546543751066586900413998413350170118000796120456197717
+CHILD = int(
+    "171299871145080214896949274771209820332327586627582948097321738668506963"
 )
-FACTOR = 2692566639296546849
-SEED = 17264781532319094239
+FACTOR = 101822143947629843569373
+SEED = 5104991251714110985
 LINEAGE = f"{ROOT}/{CHILD}/1"
 CONFIG = PortfolioConfig(
     allocation=ECMAllocation(
@@ -162,7 +162,7 @@ class LateECMSuffixTests(unittest.TestCase):
             all(t["progress"] == "saved" for t in job["tier_decisions"])
         )
         suffix = job["paired_suffix"]
-        self.assertEqual((suffix["offset"], suffix["completed"]), (16, 23))
+        self.assertEqual((suffix["offset"], suffix["completed"]), (16, 12))
         self.assertEqual(suffix["factor_stage"], 2)
         self.assertEqual(
             suffix["build"]["library_sha256"], saved["prefix_build"]
