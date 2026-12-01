@@ -375,12 +375,15 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
 
         def interrupt(owner, n, sigmas, budget, **kwargs):
             if n == COVERAGE_CHILD and owner.b1 == 32_000:
-                step, cancelled = owner.step, False
+                step, armed, cancelled = owner.step, False, False
 
                 def cancel_after_prefix(*args):
-                    nonlocal cancelled
+                    nonlocal armed, cancelled
                     status = step(*args)
-                    cancelled = bool(args[-1].completed)
+                    if armed:
+                        cancelled = True
+                    if args[-1].completed:
+                        armed = True
                     return status
 
                 owner.step = cancel_after_prefix
