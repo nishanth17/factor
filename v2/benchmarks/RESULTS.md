@@ -6988,6 +6988,155 @@ are clear. See `packed24-reference-numeric-r1`,
 `packed24-reference-factor-r1/r2` and
 `packed24-reference-divisor-r1/r2`.
 
+###### One extra ECM curve on the first quotient
+
+The checked `849d5be5` recipe has 272 first splits in
+369 observed ordinary-width admissions. A primality check
+leaves 159 composite quotients. Every quotient tries its
+winning Suyama start and one independent start under the
+same stage bounds and continuation. The original curve
+is identified by its paid manifest rank. Each arm uses
+one fresh scalar owner. The known GMP-ECM witness is
+included as a positive control.
+
+On the other 158 cases, the same curve splits two and a
+new start splits three. The successful sets are disjoint.
+All five hits are among the 121 quotients of at least 60
+digits. The two curves cost 3.64 and 3.68 ms mean CPU,
+respectively, across all 158. At 60 or more digits
+those costs are 2.82 and 2.86 ms. The 10K and cubic
+replays represent more of the smaller-quotient stratum.
+
+All five new hits, the known case and four seeded
+shared misses run through complete Factor. The
+challengers classify the quotient and derive the
+assignment from the live Factor result. A second
+proper factor changes the returned divisor to the
+exact product of the two factors. All 30 runs
+complete with matching prime factorizations.
+
+| Extra curve on ten selected parents | Whole wall / CPU | Target quotient SIQS jobs on six hit parents |
+| --- | ---: | ---: |
+| Installed | 8.046 / 25.029 s | 6 |
+| Replay winning curve | 7.202 / 21.956 s | 3 |
+| Independent curve | 6.755 / 19.729 s | 3 |
+
+The two new same-curve hits avoid their quotient SIQS
+jobs and save 0.631 wall and 2.555 CPU seconds in
+total. The three new independent-curve hits also
+avoid those jobs, saving 0.842 wall and 3.142 CPU
+seconds. On four shared misses the extra curve and
+dispatch cost roughly 3.6 ms per call. The common
+quotient jobs match. Parallel SIQS can choose a
+different valid first divisor and change work on
+its descendants. The miss timing varies enough to
+obscure a difference of this size.
+
+A fixed-work trial reuses the same eight-thread
+native owner for the winning curve and its quotient.
+Each of eight cases at each of the three prefix
+bounds runs four paired repetitions. Both ownership
+approaches reproduce each original and replay factor
+and charge the same work. The extra curve uses one
+active lane in the retained team.
+
+| Prefix B1/B2 | Fresh replay wall / CPU | Retained replay wall / CPU |
+| --- | ---: | ---: |
+| 200/7,700 | 2.30 / 2.30 ms | 0.28 / 0.33 ms |
+| 2K/81K | 3.05 / 3.05 ms | 0.73 / 0.80 ms |
+| 10K/600K | 7.56 / 7.56 ms | 3.91 / 4.23 ms |
+
+The mean paired replay saving is 2.66 ms wall
+(within-panel 95% interval 2.37–2.96) and 2.51 ms
+CPU (2.27–2.78). Including the initial owner and
+teardown gives similar savings. These data price
+plan and team reuse on the winning modulus and
+its quotient with matched work. The full timings
+above use fresh scalar owners.
+
+The census, whole comparison and ownership replay
+charge 15.141/14.910, 52.245/96.432 and 7.300/7.106
+wall/child CPU seconds, with 100 clear thermal
+readings in total. The first complete-call harness
+rejects checked short and numeric SIQS images and
+expects all descendant jobs to agree. The corrected
+controller preserves the three completed calls
+and validates the common quotient job. See
+`post-hit-curve-census-r1`,
+`post-hit-curve-factor-r1/r2` and
+`post-hit-curve-owner-r1`.
+
+###### Held-out retained replay on composite quotients
+
+The existing disjoint 1,536-parent draw supplies
+344 ordinary late targets. Replaying the checked
+paired24 route on them preserves all 253 original
+hits and 91 misses. After a proper divisor, the
+experiment admits a composite quotient of 60 or
+more digits. Both arms test the quotient inside
+the winning team, with sequential modulus resets.
+The first divisor remains the published result
+in this numerical comparison.
+
+Of the 103 eligible quotients, each extra curve
+splits two (95% Wilson interval 0.5–6.8%). The sets
+are disjoint. All four splits occur after the
+2K/81K tier, which accounts for 51 of the eligible
+quotients. The 200 and 10K tiers account for 45
+and seven. Across 103 replays, retained same and
+independent curves use 0.071/0.079 and 0.072/0.080
+wall/CPU seconds, respectively. Eligibility and
+assignment preparation add 0.119 wall and 0.118
+CPU seconds across 253 first splits. The observed
+concentration at 2K motivates a new scoped trial.
+
+The four additional hits and four seeded misses
+then run through complete Factor. The experiment
+publishes the product of the two valid divisors
+after resetting the retained owner. All 24 calls
+complete with matching prime factorizations.
+
+| Policy on eight selected parents | Complete wall / CPU |
+| --- | ---: |
+| Installed | 3.978 / 11.303 s |
+| Retained winning curve | 3.313 / 8.890 s |
+| Retained independent curve | 3.307 / 9.176 s |
+
+On its two held-out hits, reusing the winning
+start avoids both quotient SIQS jobs and saves
+0.740 wall and 2.470 CPU seconds. The independent
+start avoids two other quotient jobs, saving
+0.555 wall and 2.151 CPU seconds. All four shared
+misses keep their quotient jobs. Mean measured
+added cost on these misses is 0.71 and 0.70 ms
+wall, including the live eligibility check.
+Complete miss times vary more than the measured
+replay cost. The deliberately hit-enriched panel
+does not establish an overall choice between
+the two starts.
+
+A single strong compositeness witness at base two
+admits the same 103 quotients among all 151 odd
+quotients of 60 or more digits. Across twelve
+alternating rounds its mean CPU price is 33 µs
+per check, versus 580 µs for the full classifier.
+A failed strong probable-prime test certifies
+compositeness. A passing test leaves the quotient
+with the ordinary portfolio, which assigns its
+certainty separately. The measured match applies
+to this sample. The first timing attempt stops at
+import because this PyPy lacks gmpy2. The corrected
+comparison uses project integer operations.
+
+The held-out census and full comparisons charge
+61.395/123.805 and 34.478/52.880 wall/child CPU
+seconds. The gate comparison charges 2.102/2.080
+controller seconds plus 0.991/0.973 in the first
+recorded cells. All 130 thermal readings are clear.
+See `post-hit-curve-retained-confirm-r1`,
+`post-hit-curve-retained-factor-r1` and
+`post-hit-witness-gate-r1/r2`.
+
 ###### Wider or longer 2K ECM schedules
 
 A pilot on twelve retained middle-tier misses prices

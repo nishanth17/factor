@@ -524,6 +524,13 @@ uses 23.788 versus 58.223 s of ECM CPU. Both complete
 all seven selected whole calls. On the one different
 divisor, GMP-ECM returns two primes in one result.
 Exact replay finds that Factor's bounds cover both.
+A [held-out quotient replay](benchmarks/RESULTS.md#held-out-retained-replay-on-composite-quotients)
+finds two additional splits with the winning curve
+and two with an independent curve on 103 composite
+quotients. All four avoid quotient SIQS in complete
+replays. Retaining the winning team brings the
+measured added cost near 0.7 ms on four full misses.
+Both follow-up choices remain experimental.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
