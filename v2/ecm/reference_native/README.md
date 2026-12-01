@@ -589,3 +589,19 @@ starts with its two pending cofactors and the charged history. The prefix,
 cubic tail and paired suffix have checkpoint versions specific to this
 ordinary-width mode.
 [Prototype measurements](../../benchmarks/RESULTS.md#held-out-retained-replay-on-composite-quotients)
+
+#### Direct handoff of both divisors
+
+The `native-siqs-72-77-child-reference-ecm-packed-600k-32k-paired24-followup-parts`
+mode uses the same 2K rule and also tries one deterministic independent
+start after a 10K/600K split leaves a 55–59-digit quotient with a base-two
+compositeness witness. It reuses the retained 10K plan for that attempt.
+
+When either rule finds a second proper divisor, Factor validates the
+parent split and the known component of its divisor. It queues the two
+divisors and the remaining cofactor separately, with the remaining
+cofactor first in execution order. Each piece passes through ordinary
+classification and keeps the original multiplicity. An interruption
+during an extra curve preserves the primary two-way split. The optional
+mode has separate prefix, cubic and paired-suffix checkpoint versions.
+[Measured 10K quotient cases](../../benchmarks/RESULTS.md#replaying-the-10k-tier-and-handing-off-both-divisors)

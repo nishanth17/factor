@@ -3,6 +3,12 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c direct quotient split handoff
+
+- Add an explicit paired24 follow-up option that hands two validated ECM
+  divisors to the portfolio separately. After a 10K/600K split it can
+  also try one independent start on a 55–59-digit composite quotient.
+
 ## B4c retained quotient follow-up (30 November 2026)
 
 - Add an explicit paired24 allocation that reuses the winning 2K/81K

@@ -559,6 +559,14 @@ A smaller first divisor on a second parent increases
 SIQS work. On 266 separate affected targets, both recipes
 split 184 and 116K uses slightly more CPU. Keep the
 existing 2K schedule.
+A [10K quotient replay](benchmarks/RESULTS.md#replaying-the-10k-tier-and-handing-off-both-divisors)
+reproduces the known GMP-ECM combined divisor with the
+winning curve. A fresh start finds three additional splits
+on 37 previously unprobed composite 55–59-digit quotients.
+Queuing both validated divisors independently avoids
+refactoring their product and lowers time in all ten
+matched replays on five selected hits. The separate
+handoff and scoped 10K probe have their own opt-in mode.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

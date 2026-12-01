@@ -12,6 +12,9 @@ from .executor import ReferenceECMExecutor
 VERSION = "reference-native-portfolio-quotient-followup-v1"
 BOUNDS = (2_000, 81_000)
 MIN_QUOTIENT = 10**59
+SHORT_QUOTIENT_MIN = 10**54
+SHORT_QUOTIENT_BOUNDS = (10_000, 600_000)
+SPLIT_VERSION = "reference-native-portfolio-quotient-split-followup-v1"
 
 
 def _composite_witness(quotient):
@@ -75,13 +78,33 @@ class QuotientFollowupExecutor(ReferenceECMExecutor):
         ):
             return first, None
 
+        return self._try_quotient(
+            owner, first, manifest, offset, budget, decision
+        )
+
+    def _try_quotient(
+        self,
+        owner,
+        first,
+        manifest,
+        offset,
+        budget,
+        decision,
+        *,
+        independent_only=False,
+    ):
+        quotient = first.cofactor
         ordinal = offset + first.completed
         winning = manifest.assignment(ordinal - 1)["sigma"]
         records = []
         decision["quotient_followup"] = dict(
             initial_divisor=first.factor, quotient=quotient, attempts=records
         )
-        for source, sigma in _starts(manifest, ordinal, winning):
+        starts = _starts(manifest, ordinal, winning)
+        if independent_only:
+            # Skip the winning start while keeping the same seed derivation.
+            next(starts)
+        for source, sigma in starts:
             before = budget.used
             attempt = dict(source=source, sigma=sigma)
             records.append(attempt)
@@ -114,3 +137,33 @@ class QuotientFollowupExecutor(ReferenceECMExecutor):
                 first, factor=combined, cofactor=manifest.n // combined
             ), None
         return first, None
+
+
+class SplitQuotientFollowupExecutor(QuotientFollowupExecutor):
+    """Also try one independent start on a 55–59 digit 10K quotient."""
+
+    @property
+    def _version(self):
+        return SPLIT_VERSION
+
+    def _after_factor(self, owner, first, manifest, offset, budget, decision):
+        if (owner.b1, owner.b2) != SHORT_QUOTIENT_BOUNDS:
+            return super()._after_factor(
+                owner, first, manifest, offset, budget, decision
+            )
+
+        quotient = first.cofactor
+        if not (
+            SHORT_QUOTIENT_MIN <= quotient < MIN_QUOTIENT
+            and _composite_witness(quotient)
+        ):
+            return first, None
+        return self._try_quotient(
+            owner,
+            first,
+            manifest,
+            offset,
+            budget,
+            decision,
+            independent_only=True,
+        )

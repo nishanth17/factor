@@ -3,6 +3,7 @@
 from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP,
     LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
+    LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP,
 )
 from ...execution.budget import BudgetExhaustedError
 from ...execution.worker_contract import digest
@@ -15,6 +16,9 @@ VERSIONS = {
     LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24: VERSION,
     LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP: (
         "reference-native-late-child-followup-suffix-v1"
+    ),
+    LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP: (
+        "reference-native-late-child-split-followup-suffix-v1"
     ),
 }
 BOUNDS = (10_000, 600_000)

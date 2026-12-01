@@ -8,6 +8,7 @@ from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES,
     LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP,
     LATE_CHILD_REFERENCE_ECM_PACKED_MODES,
+    LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP,
     LATE_CHILD_REFERENCE_ECM_PADDED,
     LATE_CHILD_REFERENCE_ECM_VECTOR_32K,
 )
@@ -63,6 +64,10 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
             from .quotient_followup import QuotientFollowupExecutor
 
             executor = QuotientFollowupExecutor
+        elif mode == LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP:
+            from .quotient_followup import SplitQuotientFollowupExecutor
+
+            executor = SplitQuotientFollowupExecutor
         engine = executor(
             seed=seed,
             workers=8,
@@ -95,4 +100,13 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         reason=reason,
         mathematical_stream="manifest",
     )
+    if mode == LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP:
+        # The executor still returns one proper divisor. Carry its known
+        # component to the portfolio so it can classify both pieces directly.
+        for tier in outcome.stats["ecm_execution"]["tier_decisions"]:
+            if probe := tier.get("quotient_followup"):
+                extra = probe["attempts"][-1].get("divisor")
+                if extra is not None:
+                    outcome.stats["settled_split_component"] = extra
+                break
     return outcome

@@ -4,17 +4,21 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+from v2 import portfolio
 from v2.ecm.reference_native import late_child_suffix, late_child_tail
 from v2.ecm.reference_native.build import build_directory
 from v2.ecm.reference_native.owner import NativeECM, SearchResult
 from v2.ecm.reference_native.quotient_followup import (
     BOUNDS,
+    SHORT_QUOTIENT_BOUNDS,
     QuotientFollowupExecutor,
+    SplitQuotientFollowupExecutor,
 )
 from v2.ecm.workers import WorkerRun
 from v2.execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP,
     LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
+    LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP,
     ECMAllocation,
     HandoffRequiredError,
 )
@@ -123,6 +127,66 @@ class QuotientFollowupTests(unittest.TestCase):
         self.assertEqual(len(attempts), 1)
         self.assertEqual(attempts[0]["progress"], "cancelled")
 
+    def test_10k_followup_tries_only_the_independent_start(self):
+        short = 15 * (10**55 + 1)
+        self.engine = SplitQuotientFollowupExecutor()
+        self.first = SearchResult(FIRST, short, 4, 0, 2, "factor")
+        self.owner.b1, self.owner.b2 = SHORT_QUOTIENT_BOUNDS
+        self.manifest.n = FIRST * short
+        self.owner.run.return_value = SearchResult(
+            3, short // 3, 1, 0, 2, "factor"
+        )
+        decision = {}
+        with Budget(seconds=2) as budget:
+            result, stop = self._search(budget, decision)
+        self.assertIsNone(stop)
+        self.assertEqual(result.factor, FIRST * 3)
+        self.assertEqual(result.factor * result.cofactor, self.manifest.n)
+        (attempt,) = decision["quotient_followup"]["attempts"]
+        self.assertEqual(attempt["source"], "independent")
+        self.assertNotEqual(attempt["sigma"], 11)
+        self.owner.run.assert_called_once()
+
+    def test_10k_followup_leaves_large_quotient_unprobed(self):
+        self.engine = SplitQuotientFollowupExecutor()
+        self.owner.b1, self.owner.b2 = SHORT_QUOTIENT_BOUNDS
+        decision = {}
+        with Budget(seconds=2) as budget:
+            result, stop = self._search(budget, decision)
+        self.assertIs(result, self.first)
+        self.assertIsNone(stop)
+        self.assertEqual(decision, {})
+        self.owner.run.assert_not_called()
+
+    def test_10k_cancelled_probe_keeps_the_primary_divisor(self):
+        short = 15 * (10**55 + 1)
+        self.engine = SplitQuotientFollowupExecutor()
+        self.first = SearchResult(FIRST, short, 4, 0, 2, "factor")
+        self.owner.b1, self.owner.b2 = SHORT_QUOTIENT_BOUNDS
+        self.manifest.n = FIRST * short
+        self.owner.run.return_value = SearchResult(
+            None, short, 0, 0, None, "cancelled", {"payload": {}}
+        )
+        decision = {}
+        with Budget(seconds=2) as budget:
+            result, stop = self._search(budget, decision)
+        self.assertIs(result, self.first)
+        self.assertEqual(stop, "cancelled")
+        (attempt,) = decision["quotient_followup"]["attempts"]
+        self.assertEqual(attempt["source"], "independent")
+        self.assertNotIn("divisor", attempt)
+
+    def test_known_component_queues_repetitions_and_rejects_invalid_part(self):
+        state = {"current": {"n": 13 * 13 * 17, "mult": 2}, "pending": []}
+        with self.assertRaisesRegex(ValueError, "settled component"):
+            portfolio._split(state, 13 * 13, component=17)
+        self.assertEqual(state["pending"], [])
+        self.assertIsNotNone(state["current"])
+
+        portfolio._split(state, 13 * 13, component=13)
+        self.assertEqual(state["pending"], [[13, 2], [13, 2], [17, 2]])
+        self.assertIsNone(state["current"])
+
     def test_suffix_checkpoint_rejects_cross_policy_resume(self):
         cubic = WorkerRun(
             None,
@@ -145,6 +209,10 @@ class QuotientFollowupTests(unittest.TestCase):
             ),
             (
                 LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
+                LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP,
+            ),
+            (
+                LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP,
                 LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP,
             ),
         ):
@@ -217,6 +285,47 @@ class NativeQuotientFollowupTests(unittest.TestCase):
                 for e in result.events
             )
         )
+
+    def test_public_10k_followup_queues_both_pieces_directly(self):
+        root = int(
+            "2710676052397452191436982358231377644693"
+            "7835214879223092309257675004411005247971"
+        )
+        child = int(
+            "241879368739637557998600515407520647"
+            "6158278435343274007862354251603024773"
+        )
+        first, extra = 118524092878514933, 2826881292414161
+        mode = LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP
+        original = portfolio._split
+        pending = []
+
+        def split(state, divisor, **kwargs):
+            n = state["current"]["n"]
+            original(state, divisor, **kwargs)
+            if n == child:
+                pending.extend(state["pending"][-3:])
+
+        with (
+            Budget(seconds=9, cpu_seconds=18) as budget,
+            patch.object(portfolio, "_split", split),
+        ):
+            result = factorize_bounded(
+                root,
+                seed=14027978278938303735,
+                config=_config(mode),
+                budget=budget,
+            )
+        self.assertTrue(result.result.complete)
+        self.assertEqual(result.result.reconstruct(), root)
+        self.assertEqual(
+            pending, [[first, 1], [extra, 1], [child // (first * extra), 1]]
+        )
+        job = next(j for j in result.ecm_execution["jobs"] if j["n"] == child)
+        trial = job["tier_decisions"][2]["quotient_followup"]
+        (attempt,) = trial["attempts"]
+        self.assertEqual(attempt["source"], "independent")
+        self.assertEqual(attempt["divisor"], extra)
 
     def test_cancelled_probe_checkpoint_preserves_the_published_split(self):
         original = NativeECM.run

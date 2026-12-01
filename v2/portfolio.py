@@ -185,18 +185,33 @@ def _event(state, config, **record):
         state["dropped_events"] += 1
 
 
-def _split(state, divisor):
-    """Replace a parent only after validating its exact divisor."""
+def _split(state, divisor, *, component=None):
+    """Queue a proper split and an optional known part of the divisor."""
     current = state["current"]
     n, multiplicity = current["n"], current["mult"]
     if not utils.valid_divisor(divisor, n):
         raise ValueError("portfolio split is not a proper divisor")
-    state["pending"].extend(
-        (
-            [arithmetic.backend_for(n).integer(divisor), multiplicity],
-            [arithmetic.divexact(n, divisor), multiplicity],
+    backend = arithmetic.backend_for(n)
+    remaining = arithmetic.divexact(n, divisor)
+    if component is None:
+        state["pending"].extend(
+            (
+                [backend.integer(divisor), multiplicity],
+                [remaining, multiplicity],
+            )
         )
-    )
+    else:
+        if not utils.valid_divisor(component, divisor):
+            raise ValueError("settled component is not a proper divisor")
+        first = arithmetic.divexact(divisor, component)
+        # Keep the remaining cofactor at the top of the stack.
+        state["pending"].extend(
+            (
+                [backend.integer(first), multiplicity],
+                [backend.integer(component), multiplicity],
+                [remaining, multiplicity],
+            )
+        )
     state["current"] = None
 
 
@@ -850,7 +865,11 @@ def _advance(
                 stats=outcome.stats,
             )
             if outcome.divisor is not None:
-                _split(state, outcome.divisor)
+                component = outcome.stats.get("settled_split_component")
+                if component is None:
+                    _split(state, outcome.divisor)
+                else:
+                    _split(state, outcome.divisor, component=component)
                 if split_stop := outcome.stats.get("settled_split_stop"):
                     # A paid optional probe can stop after the first split
                     # has passed its native publication boundary.

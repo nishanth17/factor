@@ -7557,6 +7557,68 @@ See `quotient-middle-budget-confirm-r1`,
 `quotient-middle-budget-confirm-whole-r1` and
 `quotient-middle-budget-orders-r1`.
 
+###### Replaying the 10K tier and handing off both divisors
+
+Four archived draws supply 178 ordinary 10K prefix splits.
+All 178 reproduce with the current packed paired24
+follow-up build from `941db519`. The 10K stage uses
+10K/600K and the original 554K curve identities. A
+base-two compositeness witness selects 65 quotients of
+55 digits or more. The other recorded primary splits
+include prime and shorter quotients. The screen runs
+the existing policy, one replay of the winning start,
+and one independent start in rotated order. The
+extra arms retain the winning plan and owner.
+
+| Composite quotient | Eligible | Winning hits | Independent hits | Mean replay CPU, winning / independent |
+| --- | ---: | ---: | ---: | ---: |
+| 55–59 digits | 51 | 0 | 3 | 4.60 / 4.59 ms |
+| 60 or more digits | 14 | 1 | 1 | 3.05 / 3.00 ms |
+
+The 60-digit and larger hits both reproduce earlier
+checks, including the combined GMP-ECM divisor on
+`paired-bounds-fresh-1226`. Only two eligible quotients
+in this band are new to follow-up. In the shorter band,
+37 have no earlier follow-up and all three independent
+hits are in those 37. None of the 178 targets are censored.
+
+All five hits and four seeded shared misses run under
+all three policies through complete Factor. All 27
+calls reconstruct matching exact factor lists. Each
+additional divisor bypasses the original quotient's
+SIQS job. One such parent still slows down. Its
+56-digit SIQS case is replaced by more downstream
+work, including splitting the product of the
+already-known ECM divisors. On the GMP-ECM witness,
+the winning replay removes a 61-digit SIQS job and
+lowers CPU from 1.005 to 0.400 s with similar wall.
+
+An isolated handoff queues the two known divisors
+and the remaining cofactor as three ordinary pieces.
+Both orders are tested twice on each successful
+parent, always with the same paid ECM probe and
+verified SIQS images. All twenty calls complete and
+agree on the exact factorizations. The combined arm
+splits the divisor product again in every pair.
+
+| Handoff on the five successful parents, two calls each | Whole Factor wall / CPU | Fresh process wall | Refactored products |
+| --- | ---: | ---: | ---: |
+| Combined divisor | 5.974 / 7.482 s | 12.685 s | 10 |
+| Separate known parts | 2.254 / 3.817 s | 8.880 s | 0 |
+
+The biggest paired effect is on `packed-depth-fresh-0223`.
+Factor repeats ECM on the 33-digit product in both
+combined runs. The separate queue lowers the mean
+whole Factor time from 1.038 to 0.197 s on that parent.
+This panel isolates the handoff on selected hits.
+A routine 10K probe still needs a fresh yield and
+whole-portfolio comparison.
+
+The three controllers charge 82.539 wall and 148.358
+child CPU seconds, with 134 thermal readings. See
+`quotient-10k-followup-r1`, `quotient-10k-followup-whole-r1`
+and `quotient-10k-split-parts-r1`.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
