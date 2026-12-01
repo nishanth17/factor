@@ -452,6 +452,12 @@ An [independent 600K bound replay](benchmarks/RESULTS.md#the-600k-bound-outside-
 finds the same 66 divisors on 131 reached 10K tiers, with
 two earlier splits and 15.7 ms of median added prefix CPU on
 65 shared misses. The installed 554K bound stays selected.
+A [fused ARM64 stage-two term](benchmarks/RESULTS.md#fused-paired-term-accumulation-in-the-canonical-prefix)
+saves 3.7% mean paired CPU on 45 exact 10K/554K misses
+and preserves all 16 stage-two hits. Six whole Factor
+replays confirm a 3.3% 10K-tier CPU saving with matching
+factorizations and SIQS jobs. Whole elapsed time is similar.
+The candidate stays isolated.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

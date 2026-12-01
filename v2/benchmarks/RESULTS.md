@@ -6554,6 +6554,78 @@ whole mode uses wheel 210 at ordinary width. See
 `paired-canonical-wheel-price-r1` and
 `paired-canonical-wheel-census-r1`.
 
+###### Fused paired term accumulation in the canonical prefix
+
+On the packaged ARM64 canonical wheel-210 tier at 10K/554K,
+the first prototype pairs the two relaxed PRAC squares. A
+second prototype produces both canonical point-formula squares
+with register-resident reductions. Both preserve the six
+100-curve misses and the early and late stage-two guards.
+The relaxed pair uses 7.800 versus 7.815 CPU seconds and 1.705
+versus 1.665 wall seconds. The canonical pair uses 7.886
+versus 7.804 CPU seconds. Its 14,400 canonical square outputs
+match the independent GMP oracle, including borrow and full
+headroom cases. Both square-pair variants stay isolated.
+
+A separate candidate fuses a normalized stage-two difference
+with the running Montgomery product. The leaf stores the same
+canonical recovery term and uses its registers directly for
+multiplication. The final correction occurs before the product
+is stored. An independent GMP test checks 12,000 tuples against
+both saved outputs under UBSan. The native arithmetic fixture
+also passes. All six pilot misses use less tier CPU with the
+same numerical work. Aggregate CPU is 8.060 versus 7.732 s.
+Both stage-two guards keep their exact divisor, stage and rank.
+
+On the 61 remaining admissions of the separate wheel cohort,
+the same 16 stage-two splits retain their divisors and ranks.
+All 45 common 100-curve misses pay identical actions. Mean
+paired CPU ratio is 0.963 (95% bootstrap interval 0.949–0.972)
+and wall is 0.966 (0.947–0.981). Aggregate miss CPU is 19.999
+versus 19.216 s and aggregate wall is 4.126 versus 3.970 s.
+The CPU interval lies below one at each of the three widths.
+
+Six parents, one tier hit and one tier miss per width, replay
+through the public compact-cursor portfolio. All twelve calls
+complete with identical factorizations and SIQS job lists.
+All three paired tiers at the first target share one checked
+build per arm. The downstream compact cubic image is the
+same. The stock and fused 10K tier spends 1.934 versus
+1.871 CPU s and 0.424 versus 0.412 elapsed s. Whole Factor wall
+is 7.935 versus 7.937 s, with a paired interval of −9.2 to
+12.9 ms per parent. The confirmed tier improvement supports
+testing combinations. Keep the installed portfolio selection.
+
+The two square-pair stages charge 9.420/21.220 and 10.432/21.997
+seconds of controller wall/child CPU. The term pilot and
+confirmation charge 10.369/22.005 and 15.687/50.426 s.
+The initial public runner stops at the paired-prefix build
+identity check at 1.761/1.996 s and settles no pair. The
+corrected all-tier binding charges 23.932/130.282 s. All 168
+thermal queries are clear. See `prac-square-pair4-prefix-r1`,
+`prac-square-pair4-prefix-canonical-r1`, `paired-term-arm64-r1`,
+`paired-term-arm64-confirm-r1` and `paired-term-arm64-factor-r1/r2`.
+
+A fixed 245-bit miss repeats 16 complete tier runs per
+observation. Clean CPU is 6.885 versus 6.561 s. Sampled CPU is
+6.856 versus 6.802 s and allocation-observed CPU is 6.833
+versus 6.583 s. The sampler adds about 13–19% elapsed time.
+The explicit subtraction appears on 263 versus 31 lane
+samples and the fused leaf appears on 585 candidate samples.
+The shared first Montgomery row also occurs under the new
+call site. Stack offsets place the hot leaf samples within
+the carry and multiply rows. Both compute profiles still
+show about 2,100 lane samples under packed PRAC.
+
+Both owners retain 754,864 tagged native bytes, including
+team, plan and live GMP storage. All tagged native ownership
+releases on close. The PyPy reachable increase is about
+0.315 MB in both images, primarily interpreter state that
+remains reachable after close. The CFFI CData count falls
+from 35 to 22 on close in both images. The diagnostic charges
+15.252 wall and 46.601 child CPU seconds, with 12 clear
+thermal queries. See `paired-term-arm64-profile-r1`.
+
 ###### Canonical wheels through complete factoring against GMP-ECM
 
 Ten ordinary-width parents from the separate 640-parent draw
