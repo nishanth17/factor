@@ -662,6 +662,13 @@ only the first 64 starts has no confirmed cost advantage
 over the wider search on 175 separate targets. Strict
 600K covers the three added splits verified through
 complete Factor.
+The [isolated prepared 600K plan](benchmarks/RESULTS.md#prepared-strict-600k-continuation)
+matches the wider plan on 174 separate late targets.
+It uses about 1% less CPU on shared misses, with an
+uncertain wall difference. Relative to prepared 554K,
+it uses about 3.5% more CPU on those misses. It
+preserves all three avoided SIQS jobs through
+complete Factor.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

@@ -8835,8 +8835,8 @@ time. Both allocation rules remain experimental.
 The same checked term generator gives strict 600K
 32,624 terms, compared with 30,227 at 554K and
 33,307 at the reference extension. This is a
-descriptor count. Prepared strict 600K execution
-cost and independent prospective yield remain open.
+descriptor count. The prepared strict 600K replay
+below measures its execution cost.
 
 See `paired-repacking-width-allocation-r1`,
 `paired-repacking-width-whole-r1/r2`,
@@ -8845,6 +8845,76 @@ See `paired-repacking-width-allocation-r1`,
 charge 247.920 controller wall and 815.011 child CPU
 seconds, including the first whole recorder's early
 stop before native work.
+
+###### Prepared strict 600K continuation
+
+An isolated image adds strict 600K to the prepared
+plans. The same image runs all three bounds. The
+independent native oracle under UBSan enumerates
+47,869 strict 600K orders, checks all 32,624 affine
+terms and verifies the stage-one programs and
+saturated recovery.
+
+The 32-target feasibility panel has 24 common
+misses and eight known numerical contrasts. Strict
+600K keeps every wider factor, stage and rank. Its
+mean paired CPU ratio against the reference extension
+is 0.954 (95% interval 0.942–0.967). It also times
+ahead of 554K while charging more work. The first
+554K block runs markedly slower than its repeat, so
+this screen does not settle the cost ordering.
+
+A new measurement on the other 174 archived late
+targets uses all six arm orders equally. Each arm
+finds 59 splits. Every 600K factor, stage and rank
+agrees with the reference extension.
+
+| Prepared bound | Late-tier wall | Late-tier CPU |
+| --- | ---: | ---: |
+| Strict 554K | 13.879 s | 74.103 s |
+| Strict 600K | 14.363 s | 76.539 s |
+| Reference extension | 14.486 s | 77.339 s |
+
+On 115 shared misses, 600K versus the extension
+has a mean paired CPU ratio of 0.991 (0.981–0.999)
+and a wall ratio of 0.996 (0.983–1.009). CPU
+changes with measurement order. Equal weighting by
+which arm runs first gives 0.991 CPU (0.983–0.999)
+in a post hoc check. Against 554K, 600K costs
+about 3.5% more CPU and 4.0% more wall. Native
+temperature and performance-warning readings are
+unavailable in these runs.
+
+See `paired-repacking-strict600-r1` and
+`paired-repacking-strict600-confirm-r1`. Pricing and
+the arithmetic check charge 97.348 wall and 372.449
+child CPU seconds. This measurement estimates the
+price of the middle bound and validates its observed
+coverage. It does not estimate the benefit of the
+879 additional extended orders on fresh parents.
+
+All 15 complete Factor replays settle with verified
+prime factors. Prepared 600K and the extension agree
+on split ranks, follow-up ECM and SIQS jobs. Prepared
+600K preserves the three previously observed avoided
+SIQS jobs.
+
+| Avoided SIQS job | 554K Factor wall | 600K Factor wall | Extended Factor wall |
+| --- | ---: | ---: | ---: |
+| 72 digits | 2.844 s | 0.191 s | 0.184 s |
+| 74 digits | 4.294 s | 0.140 s | 0.133 s |
+| 76 digits | 6.143 s | 0.200 s | 0.213 s |
+
+The two shared controls preserve downstream work.
+Their whole times vary by more than the late-tier
+cost difference. The three rows above are selected
+coverage witnesses. The plan stays isolated.
+See `paired-repacking-strict600-whole-r1/r2/r3`.
+The first two attempts stop before a complete result
+because the isolated checkout needs the checked
+downstream library paths. With those charges included,
+the whole replay uses 38.150 wall and 157.785 child
+CPU seconds.
 
 ###### Selective baby normalization in paired stage two
 
