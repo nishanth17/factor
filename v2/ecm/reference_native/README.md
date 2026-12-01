@@ -611,6 +611,13 @@ and `paired_stage_two_bounds=((10000, 554000, 600000),)` to preserve the
 original curve assignments. The strict image has its own saved progress
 identity. [Matched 600K measurements](../../benchmarks/RESULTS.md#prepared-versus-ordinary-strict-600k)
 
+Select `mode="native-siqs-72-77-child-reference-ecm-prepared-600k-32k"`
+to use this image for the ordinary-width late-child prefix in Factor.
+The route shares one checked image across the three paired tiers.
+After 140 exhausted prefix starts, the existing cursor build runs the
+16-start 32K/3M cubic tail before native SIQS. The cubic tail has a
+separate resume identity for this route.
+
 ### Paired suffix after the compact tail
 
 Select `mode="native-siqs-72-77-child-reference-ecm-packed-600k-32k-paired24"`

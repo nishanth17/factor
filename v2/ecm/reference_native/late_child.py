@@ -10,6 +10,7 @@ from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_PACKED_MODES,
     LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP,
     LATE_CHILD_REFERENCE_ECM_PADDED,
+    LATE_CHILD_REFERENCE_ECM_PREPARED_600K_32K,
     LATE_CHILD_REFERENCE_ECM_VECTOR_32K,
 )
 
@@ -34,6 +35,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         CANONICAL_PRAC_PROGRAM,
         PACKED4_PRAC_PROGRAM,
         PADDED_ZERO_WORD_PROGRAM,
+        STRICT600_PRAC_PROGRAM,
         VECTOR4_PRAC_PROGRAM,
     )
 
@@ -59,6 +61,10 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         *LATE_CHILD_REFERENCE_ECM_PACKED_MODES,
     ):
         packed = mode in LATE_CHILD_REFERENCE_ECM_PACKED_MODES
+        prepared = mode == LATE_CHILD_REFERENCE_ECM_PREPARED_600K_32K
+        stage_one = PACKED4_PRAC_PROGRAM if packed else VECTOR4_PRAC_PROGRAM
+        if prepared:
+            stage_one = STRICT600_PRAC_PROGRAM
         executor = ReferenceECMExecutor
         if mode == LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP:
             from .quotient_followup import QuotientFollowupExecutor
@@ -71,9 +77,10 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         engine = executor(
             seed=seed,
             workers=8,
-            stage_one=PACKED4_PRAC_PROGRAM if packed else VECTOR4_PRAC_PROGRAM,
+            stage_one=stage_one,
             paired_tiers=((10_000, 554_000, 630),),
             paired_stage_two_bounds=PACKED_STAGE_TWO_BOUNDS if packed else (),
+            reuse_checked_image=prepared,
         )
         reason = mode
     elif mode in LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES:

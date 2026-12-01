@@ -10,6 +10,7 @@ from v2.ecm.reference_native.owner import (
     CURSOR_32K_CODEC,
     PACKED4_PRAC_PROGRAM,
     SHORT_32K_CODEC,
+    STRICT600_PRAC_PROGRAM,
     VECTOR4_PRAC_PROGRAM,
     NativeECM,
     SearchResult,
@@ -20,6 +21,7 @@ from v2.execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_CURSOR_32K,
     LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K,
     LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
+    LATE_CHILD_REFERENCE_ECM_PREPARED_600K_32K,
     LATE_CHILD_REFERENCE_ECM_SHORT_32K,
     LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     LATE_CHILD_REFERENCE_ECM_TAIL,
@@ -236,6 +238,14 @@ class ReducedLateECMTailTests(unittest.TestCase):
         )
     )
 
+    prepared_600k_config = PortfolioConfig(
+        allocation=ECMAllocation(
+            mode=LATE_CHILD_REFERENCE_ECM_PREPARED_600K_32K,
+            pretest_work=0,
+            pretest_seconds=0,
+        )
+    )
+
     paired24_config = PortfolioConfig(
         allocation=ECMAllocation(
             mode=LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
@@ -288,6 +298,14 @@ class ReducedLateECMTailTests(unittest.TestCase):
             (self.vector_32k_config, late_child_tail.PACKED_600K_32K_VERSION),
             (self.packed_600k_config, late_child_tail.VECTOR_32K_VERSION),
             (self.packed_600k_config, late_child_tail.PAIRED24_CUBIC_VERSION),
+            (
+                self.packed_600k_config,
+                late_child_tail.PREPARED_600K_32K_VERSION,
+            ),
+            (
+                self.prepared_600k_config,
+                late_child_tail.PACKED_600K_32K_VERSION,
+            ),
             (self.paired24_config, late_child_tail.PACKED_600K_32K_VERSION),
         ):
             with (
@@ -445,6 +463,38 @@ class ReducedLateECMTailTests(unittest.TestCase):
                     paired_wheel=630,
                     paired_bounds=(554_000, 600_000),
                 )
+
+    @unittest.skipUnless(
+        all(
+            (
+                build_directory(arm64_prac=True, **options) / "manifest.json"
+            ).is_file()
+            for options in (
+                {
+                    "canonical_four_limb": True,
+                    "vector_row4": True,
+                    "packed_paired4": True,
+                    "repacked_wheel630": True,
+                    "strict_repacked600": True,
+                },
+                {
+                    "polynomial": True,
+                    "short_32k_products": True,
+                    "cubic_cursor_32k": True,
+                },
+            )
+        ),
+        "prepared strict 600K and compact cubic cursor ECM images",
+    )
+    def test_prepared_portfolio_records_both_bounds_and_resumes(self):
+        self._check_tail_resume(
+            self.prepared_600k_config,
+            late_child_tail.PREPARED_600K_32K_VERSION,
+            STRICT600_PRAC_PROGRAM,
+            codec=CURSOR_32K_CODEC,
+            paired_wheel=630,
+            paired_bounds=(554_000, 600_000),
+        )
 
     @unittest.skipUnless(
         all(
