@@ -7137,6 +7137,104 @@ See `post-hit-curve-retained-confirm-r1`,
 `post-hit-curve-retained-factor-r1` and
 `post-hit-witness-gate-r1/r2`.
 
+###### Packaged two-start follow-up after a 2K split
+
+The explicit paired24 follow-up on `941db519` uses a
+base-two strong compositeness witness on quotients of
+at least 60 digits after a 2K/81K split. The existing
+retained owner first replays the winning start, then
+one deterministic independent start if needed. The
+prefix, cubic tail and paired suffix have separate
+resume identities. A stop during optional work saves
+the already published first split, its two children
+and the actual charges. Resume abandons the optional
+curve and advances the children.
+
+A separate 768-parent draw supplies 186 ordinary
+late targets. The packaged mode keeps the original
+first splits, tier bounds, match order and image
+identities. It admits 28 quotients and recovers three
+extra divisors. One comes from the winning start
+and two come from the independent start. All three
+quotients have 62 digits. The 25 shared probe misses
+add a paired mean 1.70 ms elapsed and 1.84 ms CPU.
+Total target ECM elapsed/CPU for 186 cases is
+9.852/41.592 s for paired24 and 9.987/41.745 s
+with the follow-up.
+
+| Complete calls | Paired24 wall / CPU | With follow-up wall / CPU |
+| --- | ---: | ---: |
+| Three added splits | 1.590 / 3.667 s | 0.974 / 1.215 s |
+| Four shared probe misses | 1.470 / 3.885 s | 1.500 / 3.911 s |
+| Two ineligible controls | 3.292 / 24.097 s | 3.222 / 24.054 s |
+| Nine selected parents | 6.353 / 31.649 s | 5.697 / 29.180 s |
+
+All 18 calls complete with matching prime
+factorizations. Every added split avoids its
+quotient SIQS job, saving a combined 0.616 wall
+and 2.452 CPU seconds. Common probe misses keep
+their exact quotient SIQS jobs. The full panel
+is deliberately enriched for the changed
+outcomes. The recorded payoff and numerical
+admission share give separate evidence.
+
+On 160 fixed target replays, clean, phase-timed,
+sampled and allocation-logged runs each charge
+115,456 actions including 6,326 in each optional
+curve. The phase-timed run places both optional
+curves at 1.44 ms elapsed and 1.56 ms CPU per
+warm target. Across the 159 measured repetitions
+the four modes use 3.550, 3.464, 3.595 and 3.627
+CPU seconds. Sampling raises traced elapsed from
+1.708 to 2.447 s. It includes 427 PRAC stacks
+among 731 native lane samples outside condition
+waits, with additional paired products and GCD
+work. These stacks describe the complete fixed
+target search. The phase timer prices the extra
+curves.
+
+Allocation stacks attribute 573,440 bytes to
+the native team, 30,566 to its plan and 2,224 to
+GMP reallocation. The three tracked totals agree
+before and after each quotient reset and disappear
+after close. Reachable PyPy bytes grow by 20,896
+between the first and last live snapshot, while
+the live CFFI object counts agree. Thirteen fewer
+CData objects are reachable after release. The
+traversed heap also includes interpreter storage.
+
+The numerical, whole and profile controllers use
+34.730/97.957, 22.082/70.658 and 12.996/19.473
+wall/child CPU seconds, with 92 clear thermal
+readings. See `quotient-followup-package-study-r1`,
+`quotient-followup-package-whole-r1` and
+`quotient-followup-profile-r1`.
+
+Committed-only lint, 328 benchmark imports and the
+corrected 42-test native preflight pass. The first
+preflight had an incorrectly transcribed parent. The
+first full suite rejects an automatic ECM file
+fingerprint during the cancelled test's descendant
+resume. The focused rerun in the same environment
+passes. The repeated full suite uses a freshly
+extracted copy of the same commit and passes 2,214
+tests with 41 optional skips. It checks the original
+and new native resume paths.
+
+Across the repeat, file change times move on 189
+of 190 recorded paths. Device, inode, size and
+modification time agree at the two checkpoints.
+Post-suite comparison verifies all 25 native binary
+hashes and byte equality for the 114 tracked source
+files in that set. These observations record the
+metadata changes. The exact trigger of the initial
+rejection remains unconfirmed. The two full attempts
+cost 342.468/491.582 and 351.946/498.886 wall/child
+CPU seconds. See `qa-quotient-followup-941db519-r1`,
+`qa-quotient-followup-941db519-r1-full`,
+`qa-quotient-followup-identity-r1` and
+`qa-quotient-followup-941db519-r2-full`.
+
 ###### Wider or longer 2K ECM schedules
 
 A pilot on twelve retained middle-tier misses prices

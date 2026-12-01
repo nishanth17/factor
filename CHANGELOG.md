@@ -3,6 +3,13 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c retained quotient follow-up (30 November 2026)
+
+- Add an explicit paired24 allocation that reuses the winning 2K/81K
+  plan for up to two starts on a composite quotient of at least 60
+  digits. An interrupted follow-up saves the validated first split
+  and the paid work in the outer Factor checkpoint.
+
 ## B4c packed paired suffix (30 November 2026)
 
 - Add an explicit late-child mode with 24 packed paired

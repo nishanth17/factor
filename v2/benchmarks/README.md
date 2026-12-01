@@ -71,6 +71,12 @@ and compares the matched mixed tail with pinned GMP-ECM on four parents.
 The separate 1,536-parent confirmation prices each additional paired
 wave. Both changes in the 24-start route avoid target SIQS.
 
+The [packaged 2K quotient follow-up](RESULTS.md#packaged-two-start-follow-up-after-a-2k-split)
+finds three additional divisors among 28 eligible quotients in a
+disjoint 186-target replay. Each added split avoids 62-digit SIQS.
+The matched report includes shared misses, exact resume checks and
+allocation measurements across the retained team's modulus resets.
+
 ## H3 correctness and recorder boundary
 
 H3's fixed-work oracle is `infrastructure/h3_correctness.py`. Under the shared

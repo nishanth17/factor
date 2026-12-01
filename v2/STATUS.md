@@ -531,6 +531,16 @@ quotients. All four avoid quotient SIQS in complete
 replays. Retaining the winning team brings the
 measured added cost near 0.7 ms on four full misses.
 Both follow-up choices remain experimental.
+An explicit [paired24 follow-up allocation](ecm/reference_native/README.md#optional-follow-up-on-a-composite-quotient)
+tests the winning curve and then one independent
+start after a 2K/81K split. It recovers three extra
+divisors on 28 eligible quotients in a disjoint
+186-target replay. All three complete calls avoid
+quotient SIQS. A cancellation during paid follow-up
+preserves the first split and resumes on its cofactors.
+Committed-only `941db519` passes 2,214 tests with 41
+optional skips, lint and 328 benchmark imports.
+[Packaged comparison and profile](benchmarks/RESULTS.md#packaged-two-start-follow-up-after-a-2k-split)
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
