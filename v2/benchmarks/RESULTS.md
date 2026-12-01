@@ -9016,6 +9016,93 @@ The successful rerun preserves its charges and
 the same frozen case. Both diagnostics together
 charge 30.303 wall and 66.662 child CPU seconds.
 
+###### Worker width through the SIQS handoff
+
+Twelve additional archived parents replay through
+complete Factor with four or eight workers on the
+100-start prepared 600K tier. The sample has four
+deep hits and four misses in each of the 72–73 and
+74–76 child bands. Width changes only on the deep
+tier. All 24 calls complete with matched exact
+factorizations, accepted ECM actions, curve
+identities and ordered results. The original
+follow-up ECM and first native SIQS job agree
+within each pair. The deep owner drains and frees
+its native plan and team before any subsequent
+SIQS collection. One pair has different later
+SIQS inputs after different valid first SIQS splits.
+
+| Endpoint on 12 pairs | Four workers | Eight workers |
+| --- | ---: | ---: |
+| Deep tier wall | 0.898 s | 0.725 s |
+| Deep tier CPU | 2.724 s | 3.364 s |
+| Complete Factor wall | 32.283 s | 31.142 s |
+| Complete Factor CPU | 206.808 s | 205.418 s |
+
+The mean paired deep-tier CPU saving is 53.36 ms
+(95% interval 35.60–70.78 ms) at four workers.
+Mean whole elapsed increases by 95.03 ms
+(12.12–194.20 ms). The mean whole CPU difference
+has an interval of −49.47 to +309.42 ms. Most
+of the elapsed difference lies outside the deep
+tier, with phase variation in native SIQS. The
+panel establishes the target CPU saving within
+the full caller and supports eight as the latency
+anchor. It provides no established whole CPU
+advantage for four workers in serial parent calls.
+
+See `paired-strict600-team-whole-r1/r2`. The first
+controller stops at an overly strict comparison of
+later SIQS jobs. The corrected controller carries
+both paid arms of that pair and preserves the sample
+and charges. The total is 85.717 controller wall and
+434.174 child CPU seconds. Thermal readings are
+unavailable.
+
+###### Prepared versus ordinary strict 600K
+
+Both arms use the same checked image, eight workers,
+strict 600K prime coverage and 100 ordered starts.
+The alternate plan factory selects the ordinary
+wheel-630 pairing or the prepared packing. All
+32 fixed-tier calls per arm agree on factors,
+stages and ranks. One paired timing cell includes
+all owner setup and drain after the common FFI
+library bridge is open.
+
+| On 24 shared misses | Ordinary plan | Prepared plan |
+| --- | ---: | ---: |
+| Mean charged actions | 4,058,600 | 3,392,000 |
+| Mean owner setup wall | 5.58 ms | 3.58 ms |
+| Mean deep-tier wall | 114.61 ms | 102.11 ms |
+| Mean deep-tier CPU | 610.06 ms | 552.59 ms |
+
+The mean paired prepared/ordinary ratios are
+0.892 wall (95% interval 0.876–0.909) and 0.907
+CPU (0.891–0.922). The action count reflects the
+packing of the same prime orders. Both constructors
+execute through the same native binary.
+
+Sixteen complete calls on eight disjoint archived
+parents preserve every ordered split, exact final
+factorization and SIQS job. Only the targeted 10K
+plan factory changes. The layout is compared after
+the benchmark bridge loads the image in both arms.
+Deep-tier elapsed falls from 0.444 to 0.404 s.
+The mean paired saving is 5.02 ms (1.52–8.79).
+The deep-tier CPU interval spans equal cost.
+Whole wall is 15.975 s ordinary and 16.297 s
+prepared. The paired whole difference is
+uncertain, and the largest observed differences
+are in native SIQS. The evidence supports the
+prepared layout as an explicit build candidate
+at this bound.
+
+See `paired-strict600-layout-r1` and
+`paired-strict600-layout-whole-r1`. The controllers
+charge 57.627 wall and 256.709 child CPU seconds.
+Thermal readings are unavailable.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

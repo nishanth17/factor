@@ -679,6 +679,16 @@ saves 4.6 ms per common miss in the tier.
 preserves all 100 starts. Four workers save about
 18% of shared-miss CPU and add about 31% to tier
 wall time relative to eight on 24 cases.
+A [complete Factor replay of worker width](benchmarks/RESULTS.md#worker-width-through-the-siqs-handoff)
+reproduces the deep-tier CPU saving at four workers.
+Whole elapsed is higher and the whole CPU difference
+is uncertain. Eight remains the measured latency
+anchor for the isolated plan.
+[Preparation at matched 600K coverage](benchmarks/RESULTS.md#prepared-versus-ordinary-strict-600k)
+reduces deep-tier wall by about 11% on 24 shared
+misses. A separate complete-Factor replay confirms
+the smaller tier cost. Whole elapsed remains
+uncertain.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
