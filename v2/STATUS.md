@@ -645,6 +645,15 @@ The prepared same-coverage 554K plan lowers paired
 miss wall about 5% on a further 96-target holdout.
 Its CPU interval spans equal cost. The paired tiers
 preserve every observed outcome in that panel.
+The [opt-in prepared wheel-630 image](ecm/reference_native/README.md#prepared-wheel-630-continuation)
+at `d0936e08` packages both geometries and preserves the
+21 earlier checked reference manifests. Committed tests,
+lint, 328 benchmark imports and the native oracle pass.
+[Complete tests of the package](benchmarks/RESULTS.md#packaged-prepared-wheel-630-image)
+keep exact results and SIQS jobs. The wider plan
+repeats the added divisor and the 74-digit SIQS avoidance
+in the packaged image. Whole advantage over strict 600K
+remains unestablished.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

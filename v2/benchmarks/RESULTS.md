@@ -8711,6 +8711,86 @@ drops 6.07 ms on repeats. See
 `paired-repacking-image-scope-r1`. These studies charge
 60.807 wall and 109.276 child CPU seconds.
 
+###### Packaged prepared wheel-630 image
+
+The explicit `d0936e08` build adds byte-encoded prepared
+554K and reference-extended plans. Its generated
+geometry and stage-one PRAC code are checked without
+changing earlier native source fingerprints. The committed
+checkout builds the new image, verifies 21 earlier
+reference manifests, and passes lint, 328 benchmark
+imports and 2,235 tests with 41 optional skips. The native
+oracle covers all 63,534 affine terms, saturated 512-term
+recovery, and three proper GCDs from omitted offsets.
+It also verifies identical stage-one powers and programs.
+
+With image sharing enabled for all four arms, the
+ordinary paired executor runs 24 randomly selected
+late targets and three known coverage contrasts. Every
+recovered factor, rank and stage agrees with its earlier
+numerical schedule. Both packaged options open one
+checked library across the three tiers. The randomly
+selected targets have the same outcomes in all arms.
+
+| Prefix on 24 targets | Total wall | Total CPU |
+| --- | ---: | ---: |
+| Strict 554K | 1.967 s | 8.472 s |
+| Strict 600K | 2.027 s | 8.730 s |
+| Prepared 554K | 1.860 s | 8.175 s |
+| Prepared extended | 2.017 s | 8.871 s |
+
+On 17 shared misses, mean paired prefix wall is
+0.957 for prepared 554K versus strict 554K
+(95% interval 0.922–0.998). Its CPU interval spans
+equal cost. The wider package has mean paired CPU
+1.036 versus strict 600K (0.978–1.094). The earlier
+isolated prototype's wider CPU advantage does not
+reproduce through this paired executor.
+
+The native allocator sees 655,360 baby bytes at the
+peak retained basis, fewer than the dense prototype
+and more than the separately compact allocation.
+This build reuses the ordinary wheel-630 reserve.
+The protected 573,440 team bytes and about 179,300
+plan bytes are wholly released with the points on
+close. Clean, CPU-sampled and allocator-observed
+replays reproduce all charged actions. Sampled CPU
+is 9.468 s against 7.560 s clean. Of 2,667 lane
+samples outside condition waiting, 1,561 include
+stage-one PRAC and 358 the fused paired term.
+These are overlapping stack counts.
+
+Prefix timing and ownership profiles charge
+72.449 controller wall and 119.792 child CPU
+seconds. See `qa-repacked630-d0936e08-r1`,
+`paired-repacking-package-price-r1` and
+`paired-repacking-package-profile-r1`.
+
+Six admitted parents then replay through complete
+Factor. The three numerical contrasts each run strict
+554K, strict 600K and prepared extended. Three matched
+controls also run prepared 554K. All 21 complete calls
+agree on exact prime factors and the matched SIQS jobs.
+Each paired owner drains and closes before handoff.
+
+On the independent coverage-only split, prepared
+extended matches the strict 600K divisor and rank,
+and both avoid 74-digit SIQS. Whole elapsed is 4.357 s
+at 554K, 0.135 s at strict 600K and 0.138 s prepared.
+The three contrast parents use 4.807, 0.504 and
+0.539 s in their respective arms. Across the three
+shared controls, prepared 554K target elapsed is
+0.301 versus 0.317 s at strict 554K. Their whole
+elapsed is 4.581 versus 4.310 s. The package preserves
+the documented search advantage on the added split.
+A whole-factorization speed advantage over strict
+600K remains unestablished on this panel.
+
+See `paired-repacking-package-whole-r1`. This stage
+charges 41.137 controller wall and 151.742 child CPU
+seconds. Committed preflight and full suite checks
+charge 432.698 wall and 681.813 child CPU seconds.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
