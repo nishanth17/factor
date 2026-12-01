@@ -68,7 +68,12 @@ PADDED_PRAC_PROGRAM = "prac-arm64-padded"
 PADDED_ZERO_WORD_PROGRAM = "prac-arm64-padded-zero-word"
 CANONICAL_PRAC_PROGRAM = "prac-arm64-canonical"
 VECTOR4_PRAC_PROGRAM = "prac-arm64-canonical-vector4"
-CANONICAL_PRAC_PROGRAMS = (CANONICAL_PRAC_PROGRAM, VECTOR4_PRAC_PROGRAM)
+PACKED4_PRAC_PROGRAM = "prac-arm64-canonical-vector4-packed"
+CANONICAL_PRAC_PROGRAMS = (
+    CANONICAL_PRAC_PROGRAM,
+    VECTOR4_PRAC_PROGRAM,
+    PACKED4_PRAC_PROGRAM,
+)
 PADDED_PRAC_PROGRAMS = (PADDED_PRAC_PROGRAM, PADDED_ZERO_WORD_PROGRAM)
 ARM64_PRAC_PROGRAMS = (
     "prac-arm64",
@@ -144,6 +149,7 @@ def _build(
     padded_zero_word=False,
     canonical_four_limb=False,
     vector_row4=False,
+    packed_paired4=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
 ):
@@ -159,6 +165,8 @@ def _build(
     )
     if vector_row4:
         options["vector_row4"] = True
+    if packed_paired4:
+        options["packed_paired4"] = True
     directory = build_directory(
         **options, padded_point_radix=padded_point_radix
     )
@@ -179,6 +187,7 @@ def _build(
             and manifest.get("canonical_four_limb", False)
             is canonical_four_limb
             and manifest.get("vector_row4", False) is vector_row4
+            and manifest.get("packed_paired4", False) is packed_paired4
             and manifest.get("short_32k_products", False) is short_32k_products
             and manifest.get("cubic_cursor_32k", False) is cubic_cursor_32k
             and manifest["sources"] == source_hashes(**options)
@@ -452,9 +461,11 @@ class NativeECM:
         budget.consume(0)
         # The selected image may export both continuations. Geometry still
         # determines the plan, and each owner closes its own library handle.
-        image_options = (
-            {"vector_row4": True} if stage_one == VECTOR4_PRAC_PROGRAM else {}
-        )
+        image_options = {}
+        if stage_one in (VECTOR4_PRAC_PROGRAM, PACKED4_PRAC_PROGRAM):
+            image_options["vector_row4"] = True
+        if stage_one == PACKED4_PRAC_PROGRAM:
+            image_options["packed_paired4"] = True
         self.ffi, self.lib, self.build = _build(
             polynomial=polynomial is not None or paired_in_polynomial_image,
             arm64_prac=stage_one in ARM64_PRAC_PROGRAMS,

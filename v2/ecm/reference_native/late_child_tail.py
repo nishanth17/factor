@@ -6,6 +6,7 @@ from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_CANONICAL,
     LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES,
     LATE_CHILD_REFERENCE_ECM_CURSOR_32K,
+    LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K,
     LATE_CHILD_REFERENCE_ECM_SHORT_32K,
     LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     LATE_CHILD_REFERENCE_ECM_TAIL,
@@ -18,6 +19,7 @@ from . import late_child
 from .owner import (
     CANONICAL_PRAC_PROGRAM,
     CURSOR_32K_CODEC,
+    PACKED4_PRAC_PROGRAM,
     SHORT_32K_CODEC,
     VECTOR4_PRAC_PROGRAM,
     NativeECM,
@@ -29,12 +31,14 @@ CANONICAL_VERSION = "reference-native-late-child-canonical-v1"
 SHORT_32K_VERSION = "reference-native-late-child-short-32k-v1"
 CURSOR_32K_VERSION = "reference-native-late-child-cursor-32k-v1"
 VECTOR_32K_VERSION = "reference-native-late-child-vector-32k-v1"
+PACKED_600K_32K_VERSION = "reference-native-late-child-packed-600k-32k-v1"
 VERSIONS_32K = {
     LATE_CHILD_REFERENCE_ECM_SUYAMA_32K: SUYAMA_32K_VERSION,
     LATE_CHILD_REFERENCE_ECM_CANONICAL: CANONICAL_VERSION,
     LATE_CHILD_REFERENCE_ECM_SHORT_32K: SHORT_32K_VERSION,
     LATE_CHILD_REFERENCE_ECM_CURSOR_32K: CURSOR_32K_VERSION,
     LATE_CHILD_REFERENCE_ECM_VECTOR_32K: VECTOR_32K_VERSION,
+    LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K: PACKED_600K_32K_VERSION,
 }
 STREAM = "middle-child-additional-suyama-v1"
 BOUNDS = (40_000, 3_000_000)
@@ -96,6 +100,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
     elif mode in (
         LATE_CHILD_REFERENCE_ECM_CURSOR_32K,
         LATE_CHILD_REFERENCE_ECM_VECTOR_32K,
+        LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K,
     ):
         codec = CURSOR_32K_CODEC
     identity = digest(
@@ -130,7 +135,9 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         prefix_build, search = payload["prefix_build"], payload["search"]
         # Only new calls belong in the execution counters after resume.
         prefix_program = "prac-arm64"
-        if mode == LATE_CHILD_REFERENCE_ECM_VECTOR_32K:
+        if mode == LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K:
+            prefix_program = PACKED4_PRAC_PROGRAM
+        elif mode == LATE_CHILD_REFERENCE_ECM_VECTOR_32K:
             prefix_program = VECTOR4_PRAC_PROGRAM
         elif mode in LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES:
             prefix_program = CANONICAL_PRAC_PROGRAM
@@ -160,8 +167,16 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
             ],
         )
 
-        if mode == LATE_CHILD_REFERENCE_ECM_VECTOR_32K:
+        if mode in (
+            LATE_CHILD_REFERENCE_ECM_VECTOR_32K,
+            LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K,
+        ):
             execution["tier_decisions"][-1]["paired_wheel"] = 630
+        if mode == LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K:
+            _, nominal, actual = late_child.PACKED_STAGE_TWO_BOUNDS[0]
+            execution["tier_decisions"][-1].update(
+                b2=actual, assignment_b2=nominal
+            )
 
     before = budget.used
     extension = dict(

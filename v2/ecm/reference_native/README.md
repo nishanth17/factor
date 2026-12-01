@@ -534,3 +534,20 @@ wheel 630 at 10K/554K. It uses the compact cubic image on ordinary
 prefix misses and the existing zero-word paired image at 253–256
 bits. Resume using this allocation's own checkpoint.
 [Measured kernel scope](../../benchmarks/RESULTS.md#separate-carry-chains-in-four-limb-prac)
+
+### Packed paired stage two
+
+Build the vector paired image with the additional `--packed-paired4`
+flag and select `stage_one="prac-arm64-canonical-vector4-packed"`.
+The separate image fuses affine subtraction with Montgomery accumulation
+on wheel 630 for four-limb moduli below `2**252`. It stores 512 terms in
+the ordinary recovery buffer and recovers individual terms when an
+accumulated GCD equals the modulus.
+
+Select `mode="native-siqs-72-77-child-reference-ecm-packed-600k-32k"`
+with the same allocation allowances and other native images as the
+vector mode. The last ordinary paired tier executes at 10K/600K, with
+the original 10K/554K manifest retained for curve assignment. ECM job
+records show both bounds. Prefix and cubic-tail resume use this mode's
+own checkpoint identity.
+[Prototype measurements](../../benchmarks/RESULTS.md#packed-gcd-batches-for-wider-paired-coverage)

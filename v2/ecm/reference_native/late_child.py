@@ -6,11 +6,13 @@ from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM,
     LATE_CHILD_REFERENCE_ECM_32K_MODES,
     LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES,
+    LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K,
     LATE_CHILD_REFERENCE_ECM_PADDED,
     LATE_CHILD_REFERENCE_ECM_VECTOR_32K,
 )
 
 TIERS = ((200, 7_700, 10), (2_000, 81_000, 30), (10_000, 554_000, 100))
+PACKED_STAGE_TWO_BOUNDS = ((10_000, 554_000, 600_000),)
 
 
 def matches(n, original, tiers):
@@ -28,6 +30,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
     from .executor import ReferenceECMExecutor
     from .owner import (
         CANONICAL_PRAC_PROGRAM,
+        PACKED4_PRAC_PROGRAM,
         PADDED_ZERO_WORD_PROGRAM,
         VECTOR4_PRAC_PROGRAM,
     )
@@ -49,12 +52,17 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
             paired_tiers=((10_000, 554_000, 630),),
         )
         reason = mode
-    elif mode == LATE_CHILD_REFERENCE_ECM_VECTOR_32K:
+    elif mode in (
+        LATE_CHILD_REFERENCE_ECM_VECTOR_32K,
+        LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K,
+    ):
+        packed = mode == LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K
         engine = ReferenceECMExecutor(
             seed=seed,
             workers=8,
-            stage_one=VECTOR4_PRAC_PROGRAM,
+            stage_one=PACKED4_PRAC_PROGRAM if packed else VECTOR4_PRAC_PROGRAM,
             paired_tiers=((10_000, 554_000, 630),),
+            paired_stage_two_bounds=PACKED_STAGE_TWO_BOUNDS if packed else (),
         )
         reason = mode
     elif mode in LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES:

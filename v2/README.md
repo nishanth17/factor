@@ -195,6 +195,11 @@ tier. Build it with `--prac-arm64 --canonical-four-limb --vector-row4`.
 The allocation uses the compact cubic continuation on ordinary-width
 prefix misses. [Build and resume details](ecm/reference_native/README.md#four-limb-prac-carry-chains)
 
+Use `mode="native-siqs-72-77-child-reference-ecm-packed-600k-32k"`
+to try the packed paired image with wheel 630 and a 600K stage-two
+bound on the last ordinary-width tier. Add `--packed-paired4` to the
+vector paired build. [Build and resume details](ecm/reference_native/README.md#packed-paired-stage-two)
+
 Use `mode="native-siqs-72-77-child-reference-ecm-short-32k"` to select
 the canonical prefix and the five additional short transforms in the
 ordinary 32K cubic tail. Build the polynomial image with

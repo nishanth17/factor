@@ -54,6 +54,7 @@ class ReferenceECMExecutor:
         workers=1,
         polynomial_tiers=(),
         paired_tiers=(),
+        paired_stage_two_bounds=(),
         polynomial_workers=1,
         polynomial_extension="linear",
         polynomial_options=None,
@@ -167,6 +168,17 @@ class ReferenceECMExecutor:
                 raise ValueError("duplicate continuation tier bounds")
             paired[b1, b2] = wheel
         self.paired_tiers = tuple(sorted(paired.items()))
+        stage_two_bounds = {}
+        for b1, nominal, actual in paired_stage_two_bounds:
+            b1 = integer(b1, "paired B1", 2, MAX_B2)
+            nominal = integer(nominal, "nominal paired B2", b1, MAX_B2)
+            bounds = b1, nominal
+            if bounds not in paired or bounds in stage_two_bounds:
+                raise ValueError("stage-two bounds require distinct paired tiers")
+            stage_two_bounds[bounds] = integer(
+                actual, "actual paired B2", b1, MAX_B2
+            )
+        self.paired_stage_two_bounds = tuple(sorted(stage_two_bounds.items()))
         curves = {}
         if curve_tiers is not None:
             if not isinstance(curve_tiers, Mapping):
@@ -217,6 +229,10 @@ class ReferenceECMExecutor:
             identity.append(self.polynomial_options)
         if self.paired_tiers:
             identity.append(self.paired_tiers)
+        if self.paired_stage_two_bounds:
+            identity.append(
+                {"paired_stage_two_bounds": self.paired_stage_two_bounds}
+            )
         if self.polynomial_workers != 1:
             identity.append(self.polynomial_workers)
         if self.stage_one != "prime-powers":
@@ -358,6 +374,7 @@ class ReferenceECMExecutor:
                 elif mode in EXTENDED_RANGE_CHILD_PRETEST_MODES:
                     pretest_limit = self._child_pretest_curve_limit(manifest.n)
         paired = dict(self.paired_tiers)
+        stage_two_bounds = dict(self.paired_stage_two_bounds)
         decisions = []
         native_entries, peak_workers, discarded_actions = 0, 0, 0
         polynomial_work = discarded_polynomial_work = 0
@@ -377,7 +394,12 @@ class ReferenceECMExecutor:
                 if pretest_limit is None
                 else max(0, min(scheduled, pretest_limit - first))
             )
-            decision = dict(tier=tier, b1=b1, b2=b2, quota=quota)
+            # A tuned continuation keeps the ordinary sigma assignments.
+            # Changing the manifest's tier would change all three streams.
+            native_b2 = stage_two_bounds.get((b1, b2), b2)
+            decision = dict(tier=tier, b1=b1, b2=native_b2, quota=quota)
+            if native_b2 != b2:
+                decision["assignment_b2"] = b2
             decisions.append(decision)
             geometry = polynomial.get((b1, b2))
             family = "paired" if geometry is None else "polynomial"
@@ -419,7 +441,7 @@ class ReferenceECMExecutor:
             before = budget.used
             try:
                 budget.consume(0)
-                with NativeECM(b1, b2, budget, **settings) as owner:
+                with NativeECM(b1, native_b2, budget, **settings) as owner:
                     if owner.build != builds.setdefault(family, owner.build):
                         raise ValueError(
                             "reference ECM portfolio build changed"
