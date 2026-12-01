@@ -31,6 +31,9 @@ REPACKED_PLAN_SOURCE = "plan_repacked630.c"
 REPACKED_HEADER = "repacked630.h"
 REPACKED_GENERATOR = "repacked630.py"
 REPACKED_TABLE = "repacked630_table.h"
+STRICT600_PLAN_SOURCE = "plan_repacked630_strict600.c"
+STRICT600_GENERATOR = "repacked630_strict600.py"
+STRICT600_TABLE = "repacked630_strict600_table.h"
 SHORT_RESIDUE_SOURCE = "residue_arm64_short4.c"
 SHORT_CURVE_SOURCE = "curve_arm64_short4.c"
 SHORT_RADIX_HEADER = "short4.h"
@@ -120,6 +123,7 @@ def build_directory(
     short_point_radix=False,
     fused_wheel210=False,
     repacked_wheel630=False,
+    strict_repacked600=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
 ):
@@ -134,6 +138,8 @@ def build_directory(
         raise ValueError(
             "fused wheel 210 requires the ordinary packed paired image"
         )
+    if strict_repacked600 and not repacked_wheel630:
+        raise ValueError("strict 600K requires the repacked wheel-630 image")
     if repacked_wheel630 and (
         not packed_paired4 or short_point_radix or fused_wheel210
     ):
@@ -171,9 +177,9 @@ def build_directory(
             )
         if packed_paired4:
             if repacked_wheel630:
-                return (
-                    directory
-                    / "prac-arm64-canonical-vector4-packed-repacked630"
+                image = "prac-arm64-canonical-vector4-packed-repacked630"
+                return directory / (
+                    image + "-strict600" if strict_repacked600 else image
                 )
             if fused_wheel210:
                 return directory / (
@@ -221,6 +227,7 @@ def source_hashes(
     short_point_radix=False,
     fused_wheel210=False,
     repacked_wheel630=False,
+    strict_repacked600=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
 ):
@@ -260,9 +267,14 @@ def source_hashes(
     if fused_wheel210 or repacked_wheel630:
         hashes[FUSED_WHEEL210_SOURCE] = sha(SOURCE / FUSED_WHEEL210_SOURCE)
     if repacked_wheel630:
+        plan_source = (
+            STRICT600_PLAN_SOURCE
+            if strict_repacked600
+            else REPACKED_PLAN_SOURCE
+        )
         for name in (
             REPACKED_CURVE_SOURCE,
-            REPACKED_PLAN_SOURCE,
+            plan_source,
             REPACKED_HEADER,
             REPACKED_GENERATOR,
         ):
@@ -270,6 +282,8 @@ def source_hashes(
         hashes["common/prime_sieve.py"] = sha(
             SOURCE.parents[1] / "common/prime_sieve.py"
         )
+        if strict_repacked600:
+            hashes[STRICT600_GENERATOR] = sha(SOURCE / STRICT600_GENERATOR)
     if short_point_radix:
         for name in (
             SHORT_RADIX_HEADER,
@@ -304,6 +318,7 @@ def main():
     parser.add_argument("--short-point-radix", action="store_true")
     parser.add_argument("--fused-wheel210", action="store_true")
     parser.add_argument("--repacked-wheel630", action="store_true")
+    parser.add_argument("--strict-repacked600", action="store_true")
     parser.add_argument("--short-32k-products", action="store_true")
     parser.add_argument("--cubic-cursor-32k", action="store_true")
     args = parser.parse_args()
@@ -333,6 +348,7 @@ def main():
         short_point_radix=args.short_point_radix,
         fused_wheel210=args.fused_wheel210,
         repacked_wheel630=args.repacked_wheel630,
+        strict_repacked600=args.strict_repacked600,
         short_32k_products=args.short_32k_products,
         cubic_cursor_32k=args.cubic_cursor_32k,
     )
@@ -375,9 +391,13 @@ def main():
             curve_source = FUSED_WHEEL210_SOURCE
         if args.repacked_wheel630:
             curve_source = REPACKED_CURVE_SOURCE
+            plan_source = (
+                STRICT600_PLAN_SOURCE
+                if args.strict_repacked600
+                else REPACKED_PLAN_SOURCE
+            )
             units = tuple(
-                REPACKED_PLAN_SOURCE if name == "plan.c" else name
-                for name in units
+                plan_source if name == "plan.c" else name for name in units
             )
         units = tuple(
             curve_source if name == "curve.c" else name for name in units
@@ -449,6 +469,12 @@ def main():
             with table.open("w") as output:
                 write_header(output)
             flags.extend(("-I", str(temporary)))
+        if args.strict_repacked600:
+            from .repacked630_strict600 import write_header as write_strict600
+
+            strict_table = temporary / STRICT600_TABLE
+            with strict_table.open("w") as output:
+                write_strict600(output)
         command = [
             args.cc,
             "-std=c11",
@@ -503,6 +529,9 @@ def main():
         if args.repacked_wheel630:
             manifest["repacked_wheel630"] = True
             manifest["repacked_table_sha256"] = sha(table)
+        if args.strict_repacked600:
+            manifest["strict_repacked600"] = True
+            manifest["strict600_table_sha256"] = sha(strict_table)
         if args.short_32k_products:
             manifest["short_32k_products"] = True
         if args.cubic_cursor_32k:

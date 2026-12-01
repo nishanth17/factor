@@ -597,6 +597,20 @@ omitted projective denominators still participate in the batched GCD
 and ordered recovery.
 [Measured scope](../../benchmarks/RESULTS.md#independent-10k-coverage-and-compact-point-storage)
 
+#### Prepared strict 600K
+
+Add `--strict-repacked600` to the prepared wheel-630 build above and
+select `stage_one="prac-arm64-canonical-vector4-packed-repacked630-strict600"`.
+This checked image selects the prepared plan at 10K/600K with wheel 630.
+It covers the strict prime interval and copies the generated native
+records into the plan. Other bounds in this image use the ordinary
+paired plan. Use the preceding image for prepared 554K or extended 618K.
+
+In a `ReferenceECMExecutor`, set `paired_tiers=((10000, 554000, 630),)`
+and `paired_stage_two_bounds=((10000, 554000, 600000),)` to preserve the
+original curve assignments. The strict image has its own saved progress
+identity. [Matched 600K measurements](../../benchmarks/RESULTS.md#prepared-versus-ordinary-strict-600k)
+
 ### Paired suffix after the compact tail
 
 Select `mode="native-siqs-72-77-child-reference-ecm-packed-600k-32k-paired24"`
