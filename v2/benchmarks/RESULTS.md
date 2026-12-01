@@ -7235,6 +7235,187 @@ CPU seconds. See `qa-quotient-followup-941db519-r1`,
 `qa-quotient-followup-identity-r1` and
 `qa-quotient-followup-941db519-r2-full`.
 
+###### Verified image reuse and fixed paired-prefix plans
+
+Two ordinary three-tier misses from the packaged
+follow-up draw use exact checked `941db519` images.
+The clean and observed passes preserve every
+assignment and charge. The observer measures image
+admission, dynamic loading, native plan construction
+and team creation separately. Warm medians over nine
+measured repetitions per input give these ranges.
+
+| Paired B1/B2 | Constructor wall | Checked image wall | Native plan wall |
+| --- | ---: | ---: | ---: |
+| 200/7,700 | 2.02–2.06 ms | 1.75–1.77 ms | 0.032 ms |
+| 2K/81K | 2.09–2.30 ms | 1.64–1.68 ms | 0.227–0.231 ms |
+| 10K/600K | 3.34–3.36 ms | 1.67–1.68 ms | 1.446–1.459 ms |
+
+Dynamic loading accounts for roughly 0.47–0.52 ms
+of each image opening. Team creation is 0.053–0.062
+ms. Clean complete prefix medians are 84.35 and
+86.43 ms. With observation they are 86.83 and 86.32
+ms. The scope and perturbation vary by input.
+
+A separate experimental library constructs the
+same native plan using prebuilt prime powers and
+PRAC bytes. The independently generated continuation
+table stores one byte per record. Even increments
+advance the odd prime and the low bit records a
+second prime reflected across its wheel center.
+The three tables use 45,930 bytes for stage two
+versus 183,720 bytes in the expanded records. The
+largest increment is 138. The companion library
+uses 100,040 bytes on disk. The UBSan oracle compares
+every field, power, PRAC opcode and continuation
+record with the native compiler. It checks all three
+geometries and rejection of unsupported bounds or
+wheels.
+
+Four variants replay 24 targets in balanced order
+with matched first factors, tier and tail outcomes,
+and common miss work. The image-only variant holds
+one checked packed handle across the ECM route. Its
+plans and teams have their original lifetimes. The
+table variant opens a separate verified companion
+and creates ordinary destructible plan buffers.
+The fourth variant combines those operations.
+
+| Fixed target replay | Mean elapsed change on 12 complete misses | Mean elapsed change on 12 earlier hits |
+| --- | ---: | ---: |
+| Checked image reuse | −6.21 ms | −1.14 ms |
+| Prebuilt plans | −1.96 ms | +1.21 ms |
+| Both | −4.87 ms | +0.28 ms |
+
+Across all 24, image reuse saves 3.68 ms mean elapsed
+(within-panel paired interval 2.35–5.16 ms) and
+3.97 ms CPU. The mean elapsed interval for the
+prebuilt plans spans equal cost in both the miss
+stratum and the overall panel. The 12 misses
+complete all 140 prefix and 40 tail starts.
+
+Ten separate parents price all four arms in fresh
+processes through complete Factor. All 40 calls
+return the same exact prime factorizations. Shared
+target misses retain the same native SIQS jobs.
+
+| Complete calls on ten parents | Whole wall / CPU | Target ECM wall / CPU |
+| --- | ---: | ---: |
+| Installed | 13.314 / 92.231 s | 0.731 / 2.980 s |
+| Checked image reuse | 13.390 / 91.825 s | 0.699 / 2.950 s |
+| Prebuilt plans | 13.428 / 91.608 s | 0.897 / 3.155 s |
+| Both | 13.338 / 91.945 s | 0.860 / 3.106 s |
+
+Image reuse saves a mean 3.24 ms elapsed in ECM
+(paired interval 1.19–5.42 ms). Its mean whole
+elapsed change is +7.66 ms (−9.28 to +27.75 ms).
+Prebuilt plans add 16.63 ms to target elapsed in
+the fresh processes. All whole elapsed intervals
+span equal cost.
+
+A separate ownership replay compares image reuse
+with keeping its 10K/600K plan alive through the
+cubic pass and lending it to the paired suffix.
+Each target creates the plan once, uses it with
+two independently destroyed native teams, and
+releases it once before closing the image. Across
+ten held-out misses with identical charged work,
+retaining the plan changes mean elapsed by +1.49
+ms (−1.63 to +5.50 ms). It remains isolated.
+
+First-call attribution on another eight fresh
+targets locates the companion cost in its binding.
+Companion verification and dynamic loading take
+roughly 0.09 and 0.42 ms. The original binding
+costs 22.68 ms median. A separately generated and
+verified prepared binding reduces that phase to
+0.068 ms. Compared with image reuse alone, the
+prepared companion saves 1.24 ms mean target
+elapsed on four deep misses and adds 0.41 ms on
+four shallow hits. This small cold sample prices
+the corrected binding path. Complete Factor time
+for that prepared variant remains open.
+
+The attribution, numerical, whole, repeated-plan
+and companion stages charge 5.439/17.214,
+47.731/126.745, 92.027/405.400, 18.841/52.039
+and 26.573/32.948 controller wall/child CPU
+seconds, with 200 clear thermal readings. See
+`paired-prefix-setup-r1`, `paired-prefix-prebuilt-r1`,
+`paired-prefix-prebuilt-r1-whole`,
+`paired-prefix-retained-plan-r1` and
+`paired-prefix-companion-binding-r1`.
+
+The scoped image heap and CPU replay preserves
+5,284,786 actions per target, including 54,992
+cubic and 974,064 suffix actions. Clean stock and
+scoped measurements use 2.108/9.939 and
+2.043/9.875 wall/CPU seconds across fourteen
+warm targets. The sampling passes use
+2.420/10.040 and 2.227/9.969 seconds. PRAC
+accounts for 1,646 of 3,065 and 1,839 of 3,448
+lane stacks outside condition waits. Both capture
+the cubic tree and transform work. The counted
+stacks cover the full target search.
+
+Allocation stacks show 573,440 team bytes and
+92,262 plan bytes in the cubic phase. Both sets
+have released after the cubic owner closes,
+while the checked packed image remains open.
+The paired suffix then owns 573,440 team bytes,
+195,584 plan bytes and 655,360 bytes for baby
+points. Those allocations release at the end of
+the scope. PyPy's reachable CData count drops
+from 36 with the paired owner to 22 after close.
+Allocation logging raises CPU to 15.301 s. The
+first recorder supplies the wrong fixture key.
+The corrected run preserves the source, case and
+work. Both profile controllers charge
+24.172/71.267 wall/child CPU seconds with 12
+clear thermal readings. See
+`paired-prefix-lease-profile-r1/r2`.
+
+The checked image lease has a repeatable
+first-target saving in these studies. Whole
+elapsed remains uncertain. Retained plans and
+the prepared companion remain isolated with
+different memory and loading costs.
+
+###### Stage-two orders behind eight earlier GMP-ECM splits
+
+The eight same-factor cases from the 96-target
+comparison where GMP-ECM splits earlier all
+reproduce at their original sigma. Independent
+stage-one arithmetic matches the reference's
+affine points. Each early hit is explained by
+a linear stage-two collision with a prime
+residual order above the requested limit.
+
+| Requested B1/B2 | Exact residual orders on the earlier starts |
+| --- | --- |
+| 200/7,700 | 8,747 and 10,271 |
+| 2K/81K | 89,003, 94,327, 96,059, 98,801, 101,383 and 107,671 |
+
+The packed native image misses all eight at
+the requested bounds and finds every original
+factor with B2 set to the proved order. For
+the two orders 94,327 and 96,059, it also hits
+at one below the order because the paired
+x-coordinate tests can cover a reflected
+index outside the bound. This is a
+geometry-dependent effect.
+
+The witnessed reference rectangles test 305
+prime orders above 7,700 up to 11,161 and 2,724
+above 81K up to 115,693. Their coverage is
+81.3% and 90.6% of the corresponding contiguous
+prime intervals. Exact recovery on earlier
+starts does not determine whether wider work
+earns its recurring price on new targets.
+The controller uses 8.863 wall and 8.690 child
+CPU seconds with 32 clear thermal readings.
+See `shallow-reference-rank-orders-r1`.
+
 ###### Wider or longer 2K ECM schedules
 
 A pilot on twelve retained middle-tier misses prices

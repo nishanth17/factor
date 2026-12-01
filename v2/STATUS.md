@@ -541,6 +541,16 @@ preserves the first split and resumes on its cofactors.
 Committed-only `941db519` passes 2,214 tests with 41
 optional skips, lint and 328 benchmark imports.
 [Packaged comparison and profile](benchmarks/RESULTS.md#packaged-two-start-follow-up-after-a-2k-split)
+The [paired setup comparison](benchmarks/RESULTS.md#verified-image-reuse-and-fixed-paired-prefix-plans)
+saves 3.24 ms mean target ECM elapsed by sharing
+one checked image across the route. Whole elapsed
+remains uncertain on ten separate parents. Prebuilt
+plans and image reuse stay experimental.
+The [earlier GMP-ECM stage-two comparison](benchmarks/RESULTS.md#stage-two-orders-behind-eight-earlier-gmp-ecm-splits)
+proves eight residual prime orders above the
+requested bounds. The packed kernel recovers
+all eight divisors on the original starts once
+their bounds reach the proved orders.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
