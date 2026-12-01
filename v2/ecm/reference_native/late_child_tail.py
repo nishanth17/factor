@@ -3,6 +3,7 @@
 from random import Random
 
 from ...execution.allocation import (
+    DIRECT_SIQS_ECM_MODES,
     LATE_CHILD_REFERENCE_ECM_CANONICAL,
     LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES,
     LATE_CHILD_REFERENCE_ECM_CURSOR_32K,
@@ -11,7 +12,6 @@ from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_PACKED_MODES,
     LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
     LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP,
-    LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
     LATE_CHILD_REFERENCE_ECM_PREPARED_600K_32K,
     LATE_CHILD_REFERENCE_ECM_PREPARED_MODES,
     LATE_CHILD_REFERENCE_ECM_PREPARED_WINNING,
@@ -55,7 +55,7 @@ VERSIONS_32K = {
     LATE_CHILD_REFERENCE_ECM_VECTOR_32K: VECTOR_32K_VERSION,
     LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K: PACKED_600K_32K_VERSION,
     LATE_CHILD_REFERENCE_ECM_PREPARED_600K_32K: PREPARED_600K_32K_VERSION,
-    LATE_CHILD_REFERENCE_ECM_PREPARED_72_79: PREPARED_600K_32K_VERSION,
+    **dict.fromkeys(DIRECT_SIQS_ECM_MODES, PREPARED_600K_32K_VERSION),
     LATE_CHILD_REFERENCE_ECM_PREPARED_WINNING: PREPARED_WINNING_CUBIC_VERSION,
     LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24: PAIRED24_CUBIC_VERSION,
     LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP: FOLLOWUP_CUBIC_VERSION,
@@ -209,6 +209,35 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         prefix_build, search = payload["prefix_build"], payload["search"]
         execution = settled_prefix_execution(config, mode, prefix_build)
 
+    factor, reason, search, extension = run_extension(
+        n,
+        sigmas,
+        budget,
+        bounds=bounds,
+        stage_one=stage_one,
+        codec=codec,
+        search=search,
+        execution=execution,
+    )
+
+    # The prefix is already paid even if opening the tail reached the root
+    # limit. Save that boundary with an empty or native-owned search state.
+    saved = None
+    if reason not in ("factor", "curves_exhausted"):
+        payload = dict(
+            identity=identity, prefix_build=prefix_build, search=search
+        )
+        saved = dict(version=version, payload=payload, digest=digest(payload))
+    execution["extension"] = extension
+    return WorkerRun(
+        factor, reason, saved, {"ecm_execution": execution}, budget.stop
+    )
+
+
+def run_extension(
+    n, sigmas, budget, *, bounds, stage_one, codec, search, execution
+):
+    """Run the cubic wave and report its work after releasing the owner."""
     before = budget.used
     extension = dict(
         b1=bounds[0],
@@ -253,16 +282,5 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         reason = str(error)
         extension["progress"] = "stopped-before-search"
 
-    # The prefix is already paid even if opening the tail reached the root
-    # limit. Save that boundary with an empty or native-owned search state.
-    saved = None
-    if reason not in ("factor", "curves_exhausted"):
-        payload = dict(
-            identity=identity, prefix_build=prefix_build, search=search
-        )
-        saved = dict(version=version, payload=payload, digest=digest(payload))
     extension["incurred_actions"] = budget.used - before
-    execution["extension"] = extension
-    return WorkerRun(
-        factor, reason, saved, {"ecm_execution": execution}, budget.stop
-    )
+    return factor, reason, search, extension

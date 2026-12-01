@@ -10,6 +10,9 @@ from v2.ecm.reference_native.build import build_directory
 from v2.ecm.reference_native.owner import NativeECM
 from v2.ecm.workers import WorkerRun
 from v2.execution.allocation import (
+    DIRECT_SIQS_ECM_CUBIC,
+    DIRECT_SIQS_ECM_WIDE,
+    DIRECT_SIQS_ECM_WIDE_CUBIC,
     LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
     LATE_CHILD_REFERENCE_ECM_PREPARED_600K_32K,
     ECMAllocation,
@@ -27,6 +30,13 @@ FACTOR = 1960263924028071251
 DEEP_STREAM = (
     "87d72298172fc51afeffd5f2f35f7d43c5531ab2cd0b45d2c4b4f8dce1b155de"
 )
+COVERAGE_PARENT = int(
+    "520648746684944941061367181833129774284"
+    "63345011830824094277131289229539558562081"
+)
+COVERAGE_CHILD = COVERAGE_PARENT // 137
+COVERAGE_SEED = 2866989487383556664
+COVERAGE_FACTOR = 3519132460396369001
 
 
 def config(mode=LATE_CHILD_REFERENCE_ECM_PREPARED_72_79, **kwargs):
@@ -186,6 +196,29 @@ class DirectSIQSECMTests(unittest.TestCase):
         ecm.assert_not_called()
         self.assertEqual(result.result.reconstruct(), PARENT)
 
+    def test_cubic_respects_fallback_reserve_after_the_prefix(self):
+        from v2.ecm.reference_native.executor import ReferenceECMExecutor
+
+        prefix = settled_miss()
+        prefix.stats["ecm_execution"]["build"] = {"library_sha256": "a" * 64}
+        with (
+            Budget(seconds=1) as budget,
+            patch.object(ReferenceECMExecutor, "run", return_value=prefix),
+        ):
+            result = pre_siqs.run(
+                CHILD,
+                config=config(DIRECT_SIQS_ECM_CUBIC, fallback_seconds=1),
+                budget=budget,
+                seed=SEED,
+                lineage=f"{PARENT}/{CHILD}/1",
+                checkpoint=None,
+            )
+        self.assertEqual(result.reason, "reserved_wall")
+        self.assertIsNone(result.checkpoint)
+        self.assertTrue(result.stats["pretest_handoff"])
+        extension = result.stats["ecm_execution"]["extension"]
+        self.assertEqual(extension["incurred_actions"], 0)
+
 
 @unittest.skipUnless(
     (build_directory(arm64_prac=True) / "manifest.json").is_file(),
@@ -305,3 +338,107 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
         event = next(e for e in result.events if e["stage"] == "ecm_workers")
         self.assertEqual(event["outcome"], "reserved_wall")
         self.assertTrue(event["stats"]["pretest_handoff"])
+
+    def test_wide_modes_take_the_same_paired_split_before_cubic(self):
+        for mode in (DIRECT_SIQS_ECM_WIDE, DIRECT_SIQS_ECM_WIDE_CUBIC):
+            with self.subTest(mode=mode), Budget(seconds=10) as budget:
+                result = pre_siqs.run(
+                    COVERAGE_CHILD,
+                    config=config(mode),
+                    budget=budget,
+                    seed=COVERAGE_SEED,
+                    lineage=f"{COVERAGE_PARENT}/{COVERAGE_CHILD}/1",
+                    checkpoint=None,
+                )
+                self.assertEqual(result.divisor, COVERAGE_FACTOR)
+                execution = result.stats["ecm_execution"]
+                self.assertNotIn("extension", execution)
+                deep = execution["tier_decisions"][-1]
+                self.assertEqual(deep["b2"], 600_000)
+                self.assertEqual(deep["assignment_b2"], 554_000)
+                self.assertEqual(deep["completed"], 34)
+
+    @unittest.skipUnless(
+        (
+            build_directory(
+                arm64_prac=True,
+                polynomial=True,
+                short_32k_products=True,
+                cubic_cursor_32k=True,
+            )
+            / "manifest.json"
+        ).is_file(),
+        "ARM64 cubic cursor ECM build",
+    )
+    def test_cubic_resume_retains_the_paid_prefix_and_ordered_tail(self):
+        run = NativeECM.run
+
+        def interrupt(owner, n, sigmas, budget, **kwargs):
+            if n == COVERAGE_CHILD and owner.b1 == 32_000:
+                step, cancelled = owner.step, False
+
+                def cancel_after_prefix(*args):
+                    nonlocal cancelled
+                    status = step(*args)
+                    cancelled = bool(args[-1].completed)
+                    return status
+
+                owner.step = cancel_after_prefix
+                budget.budget.cancelled = lambda: cancelled
+            return run(owner, n, sigmas, budget, **kwargs)
+
+        cfg = config(DIRECT_SIQS_ECM_CUBIC)
+        with (
+            Budget(seconds=14, cpu_seconds=60) as budget,
+            patch.object(NativeECM, "run", interrupt),
+            patch.object(portfolio, "_advance_native_qs") as siqs,
+        ):
+            stopped = portfolio.factorize_bounded(
+                COVERAGE_PARENT, config=cfg, seed=COVERAGE_SEED, budget=budget
+            )
+        siqs.assert_not_called()
+        self.assertEqual(stopped.reason, "cancelled")
+        self.assertEqual(stopped.result.reconstruct(), COVERAGE_PARENT)
+        saved = stopped.checkpoint["payload"]["state"]["current"][
+            "direct_siqs_ecm"
+        ]
+        self.assertTrue(pre_siqs.is_checkpoint(saved, DIRECT_SIQS_ECM_CUBIC))
+        self.assertFalse(
+            pre_siqs.is_checkpoint(saved, DIRECT_SIQS_ECM_WIDE_CUBIC)
+        )
+        native = saved["payload"]["search"]
+        self.assertTrue(0 < native["payload"]["completed"] < 12)
+
+        def resume(owner, n, sigmas, budget, **kwargs):
+            self.assertEqual(n, COVERAGE_CHILD)
+            self.assertEqual((owner.b1, owner.b2), (32_000, 3_000_000))
+            self.assertEqual(kwargs["checkpoint"], native)
+            return run(owner, n, sigmas, budget, **kwargs)
+
+        split = portfolio._split
+
+        def check_split(state, divisor, **kwargs):
+            self.assertEqual(state["current"]["n"], COVERAGE_CHILD)
+            self.assertEqual(divisor, COVERAGE_FACTOR)
+            split(state, divisor, **kwargs)
+            raise BudgetExhaustedError("cancelled")
+
+        with (
+            Budget(seconds=14, cpu_seconds=60) as budget,
+            patch.object(NativeECM, "run", resume),
+            patch.object(portfolio, "_split", check_split),
+            patch.object(portfolio, "_advance_native_qs") as siqs,
+        ):
+            resumed = portfolio.factorize_bounded(
+                COVERAGE_PARENT, checkpoint=stopped.checkpoint, budget=budget
+            )
+        siqs.assert_not_called()
+        self.assertEqual(resumed.result.reconstruct(), COVERAGE_PARENT)
+        self.assertIn(COVERAGE_FACTOR, resumed.result.remaining)
+        self.assertGreater(resumed.work_used, stopped.work_used)
+        execution = resumed.ecm_execution["jobs"][-1]
+        self.assertEqual(execution["extension"]["completed"], 12)
+        self.assertEqual(
+            [r["progress"] for r in execution["tier_decisions"]],
+            ["saved"] * 3,
+        )

@@ -293,6 +293,16 @@ and shares the caller's root budget and SIQS time and CPU reserves.
 The 72–77-digit handoff uses the prepared prefix and cubic tail.
 [Complete factoring results](benchmarks/RESULTS.md#complete-ecm-to-siqs-comparison-at-78-and-79-digits).
 
+Three experimental modes extend this allocation. Append `-direct-600k`
+to widen the last 10K continuation to 600,000 with the same 100 curve
+starts. Append `-direct-cubic` to try 16 independent Suyama curves at
+32,000/3,000,000 with cubic continuation after the paired prefix runs out.
+Append `-direct-600k-cubic` to combine them. Each choice has its own
+direct-handoff checkpoint identity. A cubic checkpoint resumes with
+the paired prefix already paid, and SIQS receives the original fallback
+reserves. These choices apply to the 78–79-digit direct handoff.
+[Exploratory measurements](benchmarks/RESULTS.md#supplemental-cubic-ecm-at-direct-siqs-handoffs).
+
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
 the same reference executor to also hand odd 41-, 46-, 47- and 48-digit
 proper descendants of 70-digit parents directly to the four-worker short

@@ -24,10 +24,10 @@ from .ecm.programs import (
 )
 from .execution.allocation import (
     ALLOCATION_VERSION,
+    DIRECT_SIQS_ECM_MODES,
     LATE_CHILD_REFERENCE_ECM_32K_MODES,
     LATE_CHILD_REFERENCE_ECM_MODES,
     LATE_CHILD_REFERENCE_ECM_PAIRED24_MODES,
-    LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
     LATE_CHILD_REFERENCE_ECM_TAIL,
     NATIVE_CHILD_PRETEST_MODES,
     ROOT_WITH_SIZED_CHILD_PRETEST_MODES,
@@ -1719,8 +1719,7 @@ def _unpack(checkpoint, config):
             saved = current["direct_siqs_ecm"]
             if (
                 config.allocation is None
-                or config.allocation.mode
-                != LATE_CHILD_REFERENCE_ECM_PREPARED_72_79
+                or config.allocation.mode not in DIRECT_SIQS_ECM_MODES
                 or "ecm_auto" not in state
                 or current["stage"] != "siqs"
                 or current["job"] is not None
@@ -1730,7 +1729,9 @@ def _unpack(checkpoint, config):
                 or (
                     saved is not True
                     and (
-                        not pre_siqs.is_checkpoint(saved)
+                        not pre_siqs.is_checkpoint(
+                            saved, config.allocation.mode
+                        )
                         or "siqs_seed" in current
                     )
                 )
@@ -2109,7 +2110,7 @@ def _factorize_bounded(
     native_qs = automatic_native_qs and checkpoint is None
     direct_siqs_ecm = (
         config.allocation is not None
-        and config.allocation.mode == LATE_CHILD_REFERENCE_ECM_PREPARED_72_79
+        and config.allocation.mode in DIRECT_SIQS_ECM_MODES
     )
     qs_execution = dict(backend="not-engaged", reason="SIQS-not-reached")
 

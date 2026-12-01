@@ -9,6 +9,10 @@ below record decisions in their dated scope; later entries may supersede routes.
   handoff for 78- and 79-digit children of 80-digit inputs.
   The prefix resumes its ordered search and releases its owners
   before handing a miss to SIQS.
+- Offer three explicit coverage variants on that handoff. They
+  widen the last continuation to 600,000, append 16 cubic curves
+  on exhaustion, or combine the two. Cubic resume retains the
+  paid paired prefix.
 
 ## B4c prepared winning-curve follow-up
 
