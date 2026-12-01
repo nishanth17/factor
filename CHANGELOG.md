@@ -3,6 +3,11 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c short point radix
+
+- Offer a separate checked ARM64 packed image for three-word
+  moduli with the existing stage-two GCD sequence.
+
 ## B4c direct quotient split handoff
 
 - Add an explicit paired24 follow-up option that hands two validated ECM

@@ -210,6 +210,11 @@ to reuse the winning 2K/81K team for up to two starts on a composite
 quotient of at least 60 digits after the first split.
 [Eligibility and resume details](ecm/reference_native/README.md#optional-follow-up-on-a-composite-quotient)
 
+The paired reference executor also accepts
+`stage_one="prac-arm64-canonical-vector4-packed-short"` to use
+four-word ARM64 arithmetic for three-word moduli.
+[Build and checkpoint details](ecm/reference_native/README.md#short-point-radix-in-the-packed-image)
+
 The experimental `mode="native-siqs-72-77-child-reference-ecm-packed-600k-32k-paired24-followup-parts"`
 also tries one independent start after a 10K/600K split leaves a composite
 55–59-digit quotient. A successful follow-up queues both validated divisors

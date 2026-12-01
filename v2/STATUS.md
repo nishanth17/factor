@@ -577,6 +577,16 @@ radix trial](benchmarks/RESULTS.md#four-word-arm64-arithmetic-for-shorter-ecm-qu
 cuts scalar ECM CPU on all 19 held-out three-word
 quotients with identical work. Four-word controls
 incur a small added dispatch cost.
+The [checked short-point image](benchmarks/RESULTS.md#retained-three-word-point-radix-in-the-checked-image)
+uses 36% less retained probe CPU by paired mean ratio
+on 19 three-word misses. Twelve complete four-word
+batches use about 1.3% more CPU. All 29 paired Factor
+calls reconstruct the same factors with identical
+paid ECM work. Fresh-process wall shows no clear gain.
+The optional owner and allocation traces show the same
+retained capacity and release boundaries. Committed-only
+`7e32bd4c` passes 2,222 tests with 41 optional skips,
+the UBSan oracle, lint and 328 runner imports.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

@@ -7696,6 +7696,112 @@ charge 6.659 wall and 6.120 child CPU seconds with
 10 thermal readings. See `quotient-short-radix-pilot-r1`
 and `quotient-short-radix-confirm-r1`.
 
+###### Retained three-word point radix in the checked image
+
+Commit `7e32bd4c` builds a separate packed image with
+`--short-point-radix`. The packed and ordinary stage-two
+routines are selected at stage-two setup. Quotient resets
+recompute the Montgomery constants from the current modulus.
+The older images retain their source identities and byte
+hashes in committed-only preflight.
+
+A matched retained-team screen uses all 22 fresh 10K
+probes, five earlier positive controls, and twelve
+eight-start four-word misses. The two checked images
+settle 117 paired repetitions. Primary factors, quotient
+factors, stage, saturation and paid actions agree.
+The full batches use eight lanes. Each quotient probe
+uses one lane of the retained team.
+
+| Retained work | Distinct moduli | Median CPU, packed / short image | Median wall, packed / short image |
+| --- | ---: | ---: | ---: |
+| Three-word probe misses | 19 | 4.679 / 3.127 ms | 4.308 / 2.806 ms |
+| Four-word probe misses | 3 | 2.854 / 2.862 ms | 2.578 / 2.596 ms |
+| Four-word eight-start misses | 12 | 29.149 / 29.693 ms | 6.085 / 6.191 ms |
+
+On three-word misses, the mean of the per-modulus
+paired median CPU ratios is 0.640, with a 95% resample
+interval of 0.605–0.669. On the twelve full four-word
+misses the ratio is 1.0134, with an interval of
+1.0064–1.0207. Selection at stage-two setup keeps
+the smaller-width gain and leaves a modest cost on
+full four-word batches.
+
+All 58 Factor calls on 29 selected parents reconstruct
+matching prime factorizations. Both keep the same
+allocation, target states, paid ECM action counts and
+target SIQS jobs. The target switches the image and
+descendants use their usual policy.
+
+| Complete Factor panel | Inputs | Factor wall, packed / short | Target ECM CPU, packed / short | Fresh-process wall, packed / short |
+| --- | ---: | ---: | ---: | ---: |
+| Three-word probe misses | 19 | 6.571 / 6.149 s | 3.081 / 2.915 s | 35.108 / 35.321 s |
+| Four-word probe misses | 3 | 1.270 / 1.291 s | 0.472 / 0.503 s | 6.000 / 6.038 s |
+| Known extra divisor | 3 | 0.562 / 0.503 s | 0.259 / 0.255 s | 4.765 / 4.832 s |
+| Full wide-route controls | 4 | 17.784 / 18.144 s | 3.292 / 3.289 s | 24.516 / 24.583 s |
+
+For the 19 short probes, the paired per-parent wall
+change inside Factor spans −64.2 to +6.7 ms. The workload
+does not establish a whole-call gain. The checked image
+can be selected for paired ECM experiments.
+
+Separate samples repeat one fixed 40,816-action short
+probe and one 324,688-action wide batch. All samples
+account for the coordinator and eight lanes. On the
+short probe, 289 lane samples include the portable
+PRAC multiply and square path in the packed image.
+The short image records 312 with the ARM64 PRAC
+product or combined add/subtract and none under the
+portable helper. The larger wide-batch sampling costs
+vary substantially between instrumented and clean
+runs. The two images also inline and tail-call their
+stage-two routines differently. The stack evidence
+locates the short saving and leaves the wide cost
+unattributed.
+
+Native allocations are identical at every measured
+boundary. One owner retains 573,440 team bytes and
+195,584 plan bytes. The first search adds 655,360
+baby-point bytes and 2,160 bytes in tracked GMP
+reallocations. Rebinding to a three-word modulus
+keeps the same retained buffers. They release on
+close, when PyPy's reachable CData count falls from
+35 to 22 in both images. Native ownership paths run
+through the team and batch constructors and the
+baby reservation. The totals describe retained
+capacity, with separate allocator logging overhead.
+
+The retained, whole and diagnostic controllers use
+177.560 wall and 437.524 child CPU seconds with 150
+thermal readings. See `short-point-radix-team-r1`,
+`short-point-radix-whole-r1` and
+`short-point-radix-profile-r1`.
+
+Committed-only preflight verifies 19 retained native
+reference manifests, the short and ordinary arithmetic
+fixture under UBSan, 16 focused tests, lint and 328
+benchmark imports. The full committed suite runs 2,222
+tests with 41 optional skips. It charges 404.703 wall
+and 655.165 child CPU seconds. See
+`qa-short-point-radix-7e32bd4c-r1` and its full-suite
+receipt.
+
+Two isolated multiplication trials retain radix 2^256.
+Skipping the zero high modulus word verifies 3,510 GMP
+oracle tuples and both alias directions. Its 19-modulus
+paired CPU ratio has a mean of 0.997 and a 95% interval
+of 0.989–1.007. A second kernel also skips the fourth
+product row when both operands have three words. It
+retains the fourth Montgomery cancellation. The 3,120
+oracle tuples cover the canonical range through 192 bits
+and the redundant 4N range through 190 bits. The fixed
+price on 15 moduli has a mean paired CPU ratio of 0.982
+with a 95% interval of 0.935–1.037. Neither isolated
+trial establishes a performance gain. They charge
+1.677 wall and 0.782 child CPU seconds with 12 thermal
+readings. See `short-point-zero-word-pilot-r1` and
+`short-point-zero-operands-pilot-r1`.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
