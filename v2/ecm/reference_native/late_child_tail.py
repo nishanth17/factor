@@ -64,6 +64,7 @@ VERSIONS_32K = {
     ),
 }
 STREAM = "middle-child-additional-suyama-v1"
+FOLLOWUP_STREAM = "direct-cubic-family-mix-r1"
 BOUNDS = (40_000, 3_000_000)
 SUYAMA_32K_BOUNDS = (32_000, 3_000_000)
 GEOMETRY = (4620, 480)
@@ -75,6 +76,21 @@ def tail_sigmas(n, seed, lineage, *, count=CURVES):
     """Reuse the independent assignment stream from the measured tail."""
     generator = Random(int(digest([STREAM, n, seed, lineage]), 16))
     return tuple(generator.randrange(6, 2**63) for _ in range(count))
+
+
+def followup_sigmas(n, seed, original, previous):
+    """Derive the measured independent second wave in its original order."""
+    generator = Random(int(digest([FOLLOWUP_STREAM, n, original, seed]), 16))
+    occupied = set(previous)
+    extra = []
+    for sigma in generator.sample(range(6, 2**63), CURVES):
+        # Preserve the first wave if a draw repeats one of its parameters.
+        # Walking a run of occupied values is bounded by the small quota.
+        while sigma in occupied:
+            sigma = 6 if sigma == 2**63 - 1 else sigma + 1
+        extra.append(sigma)
+        occupied.add(sigma)
+    return tuple(extra)
 
 
 def settled_prefix_execution(config, mode, prefix_build):
@@ -242,7 +258,7 @@ def run_extension(
     extension = dict(
         b1=bounds[0],
         b2=bounds[1],
-        quota=CURVES,
+        quota=len(sigmas),
         stage_one=stage_one,
         polynomial=[*GEOMETRY, codec],
         mathematical_stream=STREAM,

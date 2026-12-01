@@ -16,6 +16,9 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Offer a separate 33-byte short-transform image and explicit
   direct cubic policy. It retains the cubic bounds, assignments
   and exact SIQS handoff.
+- Offer an explicit 32-curve cubic allowance. A single native
+  owner runs the original 16 starts followed by 16 independent
+  Suyama starts, with ordered resume across both waves.
 
 ## B4c prepared winning-curve follow-up
 

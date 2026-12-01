@@ -836,6 +836,13 @@ rational Montgomery splits eight of 125
 exposed misses and a fresh ordinary wave
 splits five, at similar cost. The four mixed
 schedules recover four to six.
+Across 59 fresh misses, the second ordinary
+wave returns three splits and the rational
+pool two. All three ordinary additions avoid
+the original SIQS job in complete calls.
+The [explicit 32-curve cubic mode](README.md)
+submits both ordered waves through one native
+owner and resumes within the paid stream.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

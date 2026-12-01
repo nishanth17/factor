@@ -5,6 +5,7 @@ from dataclasses import replace
 from ...execution.allocation import (
     DIRECT_SIQS_ECM_CUBIC,
     DIRECT_SIQS_ECM_CUBIC_RNS33,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES,
     DIRECT_SIQS_ECM_WIDE,
     DIRECT_SIQS_ECM_WIDE_CUBIC,
     LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
@@ -25,11 +26,17 @@ PREFIX_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC_RNS33: (
         "reference-native-direct-siqs-before-rns33-v1"
     ),
+    DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES: (
+        "reference-native-direct-siqs-before-rns33-32-curves-v1"
+    ),
 }
 CUBIC_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC: "reference-native-direct-siqs-cubic-v1",
     DIRECT_SIQS_ECM_WIDE_CUBIC: "reference-native-direct-siqs-600k-cubic-v1",
     DIRECT_SIQS_ECM_CUBIC_RNS33: "reference-native-direct-siqs-rns33-v1",
+    DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES: (
+        "reference-native-direct-siqs-rns33-32-curves-v1"
+    ),
 }
 WIDE_MODES = (DIRECT_SIQS_ECM_WIDE, DIRECT_SIQS_ECM_WIDE_CUBIC)
 WIDE_TIER = (10_000, 554_000, 600_000)
@@ -149,9 +156,11 @@ def _run_tail(
 ):
     from .late_child import TIERS
     from .late_child_tail import (
+        FOLLOWUP_STREAM,
         GEOMETRY,
         STREAM,
         SUYAMA_32K_BOUNDS,
+        followup_sigmas,
         run_extension,
         tail_sigmas,
     )
@@ -159,8 +168,16 @@ def _run_tail(
 
     version = CUBIC_VERSIONS[mode]
     sigmas = tail_sigmas(n, seed, lineage)
+    extended = mode == DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES
+    if extended:
+        # The direct handoff binds the original parent in its lineage.
+        # Submit both waves together so the polynomial owner stays live.
+        original = int(lineage.split("/", 1)[0])
+        sigmas += followup_sigmas(n, seed, original, sigmas)
     bounds, codec = SUYAMA_32K_BOUNDS, CURSOR_32K_CODEC
-    if mode == DIRECT_SIQS_ECM_CUBIC_RNS33 and n.bit_length() > 256:
+    if (
+        mode == DIRECT_SIQS_ECM_CUBIC_RNS33 or extended
+    ) and n.bit_length() > 256:
         codec = DIRECT_SHORT_33_CODEC
     identity = digest(
         [
@@ -266,5 +283,7 @@ def _run_tail(
             saved = dict(
                 version=version, payload=payload, digest=digest(payload)
             )
+    if extended:
+        extension["followup_stream"] = FOLLOWUP_STREAM
     execution["extension"] = extension
     return WorkerRun(factor, reason, saved, stats, budget.stop)

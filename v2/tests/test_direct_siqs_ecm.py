@@ -16,6 +16,7 @@ from v2.ecm.workers import WorkerRun
 from v2.execution.allocation import (
     DIRECT_SIQS_ECM_CUBIC,
     DIRECT_SIQS_ECM_CUBIC_RNS33,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES,
     DIRECT_SIQS_ECM_WIDE,
     DIRECT_SIQS_ECM_WIDE_CUBIC,
     LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
@@ -42,6 +43,13 @@ COVERAGE_PARENT = int(
 COVERAGE_CHILD = COVERAGE_PARENT // 137
 COVERAGE_SEED = 2866989487383556664
 COVERAGE_FACTOR = 3519132460396369001
+FOLLOWUP_PARENT = int(
+    "4756971441873988893976449397024939208113"
+    "2533295544068347915596008140871759451998"
+)
+FOLLOWUP_CHILD = FOLLOWUP_PARENT // 174
+FOLLOWUP_SEED = 11648063961183815970
+FOLLOWUP_FACTOR = 20979465210969684239173
 
 
 def config(mode=LATE_CHILD_REFERENCE_ECM_PREPARED_72_79, **kwargs):
@@ -498,6 +506,91 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
         self.assertGreater(resumed.work_used, stopped.work_used)
         execution = resumed.ecm_execution["jobs"][-1]
         self.assertEqual(execution["extension"]["completed"], 12)
+        self.assertEqual(
+            [r["progress"] for r in execution["tier_decisions"]],
+            ["saved"] * 3,
+        )
+
+    @unittest.skipUnless(
+        (
+            build_directory(
+                arm64_prac=True,
+                polynomial=True,
+                short_32k_products=True,
+                cubic_cursor_32k=True,
+                direct_short_33=True,
+            )
+            / "manifest.json"
+        ).is_file(),
+        "ARM64 direct 33-byte short-product image",
+    )
+    def test_direct_32_curve_policy_resumes_inside_the_followup(self):
+        from v2.ecm.reference_native.late_child_tail import tail_sigmas
+
+        mode = DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES
+        lineage = f"{FOLLOWUP_PARENT}/{FOLLOWUP_CHILD}/1"
+        original = tail_sigmas(FOLLOWUP_CHILD, FOLLOWUP_SEED, lineage)
+        run = NativeECM.run
+        streams = []
+
+        def interrupt(owner, n, sigmas, budget, **kwargs):
+            if owner.b1 == 32_000:
+                streams.append(sigmas)
+                step, armed, cancelled = owner.step, False, False
+
+                def cancel_after_first_wave(*args):
+                    nonlocal armed, cancelled
+                    status = step(*args)
+                    if armed:
+                        cancelled = True
+                    if args[-1].completed >= 16:
+                        armed = True
+                    return status
+
+                owner.step = cancel_after_first_wave
+                budget.budget.cancelled = lambda: cancelled
+            return run(owner, n, sigmas, budget, **kwargs)
+
+        with (
+            Budget(seconds=10, cpu_seconds=45) as budget,
+            patch.object(NativeECM, "run", interrupt),
+        ):
+            stopped = pre_siqs.run(
+                FOLLOWUP_CHILD,
+                config=config(mode),
+                budget=budget,
+                seed=FOLLOWUP_SEED,
+                lineage=lineage,
+                checkpoint=None,
+            )
+        self.assertEqual(stopped.reason, "cancelled")
+        self.assertEqual(len(streams), 1)
+        self.assertEqual(streams[0][:16], original)
+        self.assertEqual(len(set(streams[0])), 32)
+        saved = stopped.checkpoint
+        self.assertTrue(pre_siqs.is_checkpoint(saved, mode))
+        self.assertFalse(
+            pre_siqs.is_checkpoint(saved, DIRECT_SIQS_ECM_CUBIC_RNS33)
+        )
+        completed = saved["payload"]["search"]["payload"]["completed"]
+        self.assertTrue(16 <= completed < 26)
+
+        with Budget(seconds=10, cpu_seconds=45) as budget:
+            resumed = pre_siqs.run(
+                FOLLOWUP_CHILD,
+                config=config(mode),
+                budget=budget,
+                seed=FOLLOWUP_SEED,
+                lineage=lineage,
+                checkpoint=saved,
+            )
+        self.assertEqual(resumed.divisor, FOLLOWUP_FACTOR)
+        execution = resumed.stats["ecm_execution"]
+        extension = execution["extension"]
+        self.assertEqual(extension["quota"], 32)
+        self.assertEqual(extension["completed"], 26)
+        self.assertEqual(extension["factor_stage"], 2)
+        self.assertEqual(extension["polynomial"][-1], DIRECT_SHORT_33_CODEC)
         self.assertEqual(
             [r["progress"] for r in execution["tier_decisions"]],
             ["saved"] * 3,

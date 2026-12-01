@@ -10317,6 +10317,51 @@ screen. See `direct-cubic-family-mix-r1` for the
 875 exact outcomes, 95.371 wall and 527.999 child
 CPU seconds, and 64 clear thermal queries.
 
+A fresh parent draw gives a different ranking.
+The first stage reaches its CPU admission limit
+after 912 parents, with 24 settled cubic misses.
+The revised stage excludes parents only when
+exact division cannot produce an eligible
+odd cofactor. It prices the next 1,536 untouched
+parents and admits 35 further cubic misses.
+Across those 59 cases, the additional Suyama
+wave splits three and rational Montgomery
+splits two. Both find factors on two of the same
+targets, returning different divisors on one.
+On 56 shared misses, their mean target walls
+are 81.2 and 83.4 ms.
+
+All 14 whole replays complete and reconstruct.
+Across the three detected Suyama additions,
+whole wall goes from 18.914 to 1.371 s. Rational
+Montgomery changes 14.413 to 0.932 s across
+its two observed additions. Each added split
+bypasses the original SIQS job. Shared misses
+retain their first seeded SIQS jobs. This sample
+supports another ordinary wave as an opt-in
+allowance, with a close family comparison.
+
+The same 59 fresh targets and five existing cubic
+hit controls then compare opening two owners
+with submitting both ordered waves to one owner.
+All 192 searches settle. Both two-wave arms
+return the same results and exact ranks. On 56
+two-wave misses, each charges 109,984 actions.
+Two owners cost 115.1 ms mean wall and 632.0 ms
+CPU. One costs 110.6 ms wall and 628.1 ms CPU.
+The original 16-start baseline uses 59.5 ms wall
+and 318.4 ms CPU in the same sample.
+
+See `direct-cubic-montgomery-fresh-r1-pilot`,
+`direct-cubic-montgomery-fresh-r2`,
+`direct-cubic-montgomery-fresh-witness-r1`,
+`direct-cubic-montgomery-fresh-whole-r2` and
+`direct-cubic-suyama-one-owner-r1`. These stages
+charge 123.199/366.337, 151.051/393.423,
+11.921/71.617, 46.399/357.483 and
+19.313/98.814 wall/child CPU seconds. All
+232 thermal queries report clear status.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

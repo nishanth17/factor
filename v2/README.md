@@ -309,6 +309,14 @@ image for 33-byte direct cubic cofactors. It uses the same 16 starts and
 The RNS33 policy has its own saved checkpoint identity.
 [Build instructions](ecm/reference_native/README.md#short-transforms-for-33-byte-cubic-cofactors).
 
+Append `-direct-cubic-rns33-32-curves` to extend the direct cubic
+allowance to 32 ordered Suyama starts at the same bounds. The native
+owner keeps the first 16 starts in place and continues with 16 fresh
+starts after exhaustion. Its checkpoint binds the complete ordered
+stream, including progress into the second wave. The original SIQS
+time and CPU reserves apply across both waves.
+[Family and allowance measurements](benchmarks/RESULTS.md#curve-family-coverage-after-the-direct-cubic-wave).
+
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
 the same reference executor to also hand odd 41-, 46-, 47- and 48-digit
 proper descendants of 70-digit parents directly to the four-worker short
