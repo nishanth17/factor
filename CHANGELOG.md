@@ -13,6 +13,9 @@ below record decisions in their dated scope; later entries may supersede routes.
   widen the last continuation to 600,000, append 16 cubic curves
   on exhaustion, or combine the two. Cubic resume retains the
   paid paired prefix.
+- Offer a separate 33-byte short-transform image and explicit
+  direct cubic policy. It retains the cubic bounds, assignments
+  and exact SIQS handoff.
 
 ## B4c prepared winning-curve follow-up
 

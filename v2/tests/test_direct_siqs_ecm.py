@@ -7,10 +7,15 @@ from unittest.mock import Mock, patch
 from v2 import portfolio
 from v2.ecm.reference_native import pre_siqs
 from v2.ecm.reference_native.build import build_directory
-from v2.ecm.reference_native.owner import NativeECM
+from v2.ecm.reference_native.owner import (
+    CURSOR_32K_CODEC,
+    DIRECT_SHORT_33_CODEC,
+    NativeECM,
+)
 from v2.ecm.workers import WorkerRun
 from v2.execution.allocation import (
     DIRECT_SIQS_ECM_CUBIC,
+    DIRECT_SIQS_ECM_CUBIC_RNS33,
     DIRECT_SIQS_ECM_WIDE,
     DIRECT_SIQS_ECM_WIDE_CUBIC,
     LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
@@ -219,6 +224,29 @@ class DirectSIQSECMTests(unittest.TestCase):
         extension = result.stats["ecm_execution"]["extension"]
         self.assertEqual(extension["incurred_actions"], 0)
 
+    def test_short_rns_policy_uses_the_old_cursor_at_256_bits(self):
+        n = (1 << 255) + 1
+        execution = {"build": {"library_sha256": "a" * 64}}
+        with (
+            Budget() as budget,
+            patch(
+                "v2.ecm.reference_native.late_child_tail.run_extension",
+                return_value=(None, "curves_exhausted", None, {}),
+            ) as tail,
+        ):
+            result = pre_siqs._run_tail(
+                n,
+                DIRECT_SIQS_ECM_CUBIC_RNS33,
+                budget,
+                SEED,
+                f"{PARENT}/{n}/1",
+                requested="auto-full",
+                execution=execution,
+            )
+        self.assertEqual(result.reason, "curves_exhausted")
+        self.assertEqual(tail.call_args.kwargs["codec"], CURSOR_32K_CODEC)
+        self.assertEqual(tail.call_args.kwargs["bounds"], (32_000, 3_000_000))
+
 
 @unittest.skipUnless(
     (build_directory(arm64_prac=True) / "manifest.json").is_file(),
@@ -357,6 +385,35 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
                 self.assertEqual(deep["b2"], 600_000)
                 self.assertEqual(deep["assignment_b2"], 554_000)
                 self.assertEqual(deep["completed"], 34)
+
+    @unittest.skipUnless(
+        (
+            build_directory(
+                arm64_prac=True,
+                polynomial=True,
+                short_32k_products=True,
+                cubic_cursor_32k=True,
+                direct_short_33=True,
+            )
+            / "manifest.json"
+        ).is_file(),
+        "ARM64 direct 33-byte short-product image",
+    )
+    def test_short_rns_policy_keeps_the_exact_cubic_split(self):
+        with Budget(seconds=12) as budget:
+            result = pre_siqs.run(
+                COVERAGE_CHILD,
+                config=config(DIRECT_SIQS_ECM_CUBIC_RNS33),
+                budget=budget,
+                seed=COVERAGE_SEED,
+                lineage=f"{COVERAGE_PARENT}/{COVERAGE_CHILD}/1",
+                checkpoint=None,
+            )
+        self.assertEqual(result.divisor, COVERAGE_FACTOR)
+        extension = result.stats["ecm_execution"]["extension"]
+        self.assertEqual(extension["completed"], 12)
+        self.assertEqual(extension["factor_stage"], 2)
+        self.assertEqual(extension["polynomial"][-1], DIRECT_SHORT_33_CODEC)
 
     @unittest.skipUnless(
         (

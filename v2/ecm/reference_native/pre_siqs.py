@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from ...execution.allocation import (
     DIRECT_SIQS_ECM_CUBIC,
+    DIRECT_SIQS_ECM_CUBIC_RNS33,
     DIRECT_SIQS_ECM_WIDE,
     DIRECT_SIQS_ECM_WIDE_CUBIC,
     LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
@@ -21,10 +22,14 @@ PREFIX_VERSIONS = {
     DIRECT_SIQS_ECM_WIDE_CUBIC: (
         "reference-native-direct-siqs-600k-before-cubic-v1"
     ),
+    DIRECT_SIQS_ECM_CUBIC_RNS33: (
+        "reference-native-direct-siqs-before-rns33-v1"
+    ),
 }
 CUBIC_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC: "reference-native-direct-siqs-cubic-v1",
     DIRECT_SIQS_ECM_WIDE_CUBIC: "reference-native-direct-siqs-600k-cubic-v1",
+    DIRECT_SIQS_ECM_CUBIC_RNS33: "reference-native-direct-siqs-rns33-v1",
 }
 WIDE_MODES = (DIRECT_SIQS_ECM_WIDE, DIRECT_SIQS_ECM_WIDE_CUBIC)
 WIDE_TIER = (10_000, 554_000, 600_000)
@@ -150,11 +155,13 @@ def _run_tail(
         run_extension,
         tail_sigmas,
     )
-    from .owner import CURSOR_32K_CODEC
+    from .owner import CURSOR_32K_CODEC, DIRECT_SHORT_33_CODEC
 
     version = CUBIC_VERSIONS[mode]
     sigmas = tail_sigmas(n, seed, lineage)
     bounds, codec = SUYAMA_32K_BOUNDS, CURSOR_32K_CODEC
+    if mode == DIRECT_SIQS_ECM_CUBIC_RNS33 and n.bit_length() > 256:
+        codec = DIRECT_SHORT_33_CODEC
     identity = digest(
         [
             version,

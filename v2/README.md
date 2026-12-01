@@ -303,6 +303,12 @@ the paired prefix already paid, and SIQS receives the original fallback
 reserves. These choices apply to the 78–79-digit direct handoff.
 [Exploratory measurements](benchmarks/RESULTS.md#supplemental-cubic-ecm-at-direct-siqs-handoffs).
 
+Append `-direct-cubic-rns33` to use the separately built short-transform
+image for 33-byte direct cubic cofactors. It uses the same 16 starts and
+32K/3M bounds. The ordinary cursor image takes the 256-bit handoff.
+The RNS33 policy has its own saved checkpoint identity.
+[Build instructions](ecm/reference_native/README.md#short-transforms-for-33-byte-cubic-cofactors).
+
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
 the same reference executor to also hand odd 41-, 46-, 47- and 48-digit
 proper descendants of 70-digit parents directly to the four-worker short

@@ -526,6 +526,17 @@ mode `native-siqs-72-77-child-reference-ecm-short-32k-cursor` pairs that
 codec with the same 140-start prefix and SIQS handoff. It has a separate
 checkpoint identity. The compact cursor is local to the active curve.
 
+### Short transforms for 33-byte cubic cofactors
+
+Build with `--prac-arm64 --polynomial --short-32k-products
+--cubic-cursor-32k --direct-short-33` to select twelve exact coefficient
+windows for the 33-byte 32K/3M wave. Their transform periods keep cyclic
+wrap below each requested window. The codec is
+`rns-late-short-32k-cursor-direct-33` at wheel 4,620, block 480 and
+Dickson degree three. This image has a separate build and checkpoint
+identity. The `-direct-cubic-rns33` allocation suffix enables it on the
+78–79 digit direct SIQS handoff.
+
 ### Four-limb PRAC carry chains
 
 Add `--vector-row4` to the paired `--prac-arm64 --canonical-four-limb`

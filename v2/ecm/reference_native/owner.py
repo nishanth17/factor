@@ -25,6 +25,7 @@ WIDE_MAX_B2 = 1_000_000_000
 WIDE_MAX_BITS = 512
 SHORT_32K_CODEC = "rns-late-short-32k"
 CURSOR_32K_CODEC = "rns-late-short-32k-cursor"
+DIRECT_SHORT_33_CODEC = "rns-late-short-32k-cursor-direct-33"
 WIDE_CODECS = {
     "gmp": 0,
     "c": 1,
@@ -39,7 +40,12 @@ WIDE_CODECS = {
     "rns-short-montgomery-crt": 10,
     "rns-late-short-montgomery-crt": 11,
 }
-POLYNOMIAL_CODECS = (*WIDE_CODECS, SHORT_32K_CODEC, CURSOR_32K_CODEC)
+POLYNOMIAL_CODECS = (
+    *WIDE_CODECS,
+    SHORT_32K_CODEC,
+    CURSOR_32K_CODEC,
+    DIRECT_SHORT_33_CODEC,
+)
 WIDE_OPTION_MAXIMUM = {
     "evaluation": 1,
     "products": 2,
@@ -167,6 +173,7 @@ def _build(
     strict_repacked600=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
+    direct_short_33=False,
 ):
     """Fail explicitly before work if the checked build cannot be used."""
     options = dict(
@@ -177,6 +184,7 @@ def _build(
         canonical_four_limb=canonical_four_limb,
         short_32k_products=short_32k_products,
         cubic_cursor_32k=cubic_cursor_32k,
+        direct_short_33=direct_short_33,
     )
     if vector_row4:
         options["vector_row4"] = True
@@ -217,6 +225,7 @@ def _build(
             and manifest.get("strict_repacked600", False) is strict_repacked600
             and manifest.get("short_32k_products", False) is short_32k_products
             and manifest.get("cubic_cursor_32k", False) is cubic_cursor_32k
+            and manifest.get("direct_short_33", False) is direct_short_33
             and manifest["sources"] == source_hashes(**options)
             and sha(gmp) == manifest["gmp_sha256"]
             and sha(library_path) == manifest["library_sha256"]
@@ -470,7 +479,10 @@ class NativeECM:
             "giant_reuse"
         ):
             raise ValueError("giant reuse requires linear continuation")
-        cubic_cursor_32k = polynomial_codec == CURSOR_32K_CODEC
+        direct_short_33 = polynomial_codec == DIRECT_SHORT_33_CODEC
+        cubic_cursor_32k = (
+            direct_short_33 or polynomial_codec == CURSOR_32K_CODEC
+        )
         short_32k_products = (
             cubic_cursor_32k or polynomial_codec == SHORT_32K_CODEC
         )
@@ -558,6 +570,7 @@ class NativeECM:
             canonical_four_limb=stage_one in CANONICAL_PRAC_PROGRAMS,
             short_32k_products=short_32k_products,
             cubic_cursor_32k=cubic_cursor_32k,
+            direct_short_33=direct_short_33,
             **image_options,
         )
         self.plan = self.batch = self.ffi.NULL
@@ -668,6 +681,12 @@ class NativeECM:
             )
         if self.polynomial is not None and n.bit_length() > WIDE_MAX_BITS:
             raise ValueError("polynomial ECM supports moduli up to 512 bits")
+        if self.polynomial_codec == DIRECT_SHORT_33_CODEC and not (
+            256 < n.bit_length() <= 264
+        ):
+            raise ValueError(
+                "this short-product image requires 33-byte moduli"
+            )
 
     def run(self, n, sigmas, budget, *, checkpoint=None, f2_curve_limit=None):
         self._check_modulus(n)

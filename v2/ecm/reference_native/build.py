@@ -66,6 +66,7 @@ HEADERS = (
 )
 F3_SOURCE = SOURCE.parent / "polynomial_native"
 SHORT_32K_SOURCE = "rns_short_32k.c"
+DIRECT_SHORT_33_SOURCE = "rns_direct_33.c"
 CURSOR_32K_SOURCE = "cubic_cursor_32k.c"
 F3_NAMES = (
     "api.c",
@@ -126,6 +127,7 @@ def build_directory(
     strict_repacked600=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
+    direct_short_33=False,
 ):
     directory = BUILD
     if vector_row4 and not canonical_four_limb:
@@ -148,6 +150,10 @@ def build_directory(
         )
     if cubic_cursor_32k and not short_32k_products:
         raise ValueError("the cubic cursor requires 32K short products")
+    if direct_short_33 and not cubic_cursor_32k:
+        raise ValueError(
+            "33-byte short products require the cubic cursor image"
+        )
     if short_32k_products:
         if (
             not polynomial
@@ -165,6 +171,8 @@ def build_directory(
             if cubic_cursor_32k
             else "polynomial-short-32k"
         )
+        if direct_short_33:
+            image += "-direct-33"
         return directory / "prac-arm64" / image
     if padded_zero_word and not padded_point_radix:
         raise ValueError(
@@ -230,6 +238,7 @@ def source_hashes(
     strict_repacked600=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
+    direct_short_33=False,
 ):
     hashes = {name: sha(SOURCE / name) for name in (*C_SOURCES, *HEADERS)}
     if polynomial:
@@ -239,9 +248,8 @@ def source_hashes(
             for name in F3_NAMES
         )
     if short_32k_products:
-        hashes[f"polynomial_native/{SHORT_32K_SOURCE}"] = sha(
-            F3_SOURCE / SHORT_32K_SOURCE
-        )
+        name = DIRECT_SHORT_33_SOURCE if direct_short_33 else SHORT_32K_SOURCE
+        hashes[f"polynomial_native/{name}"] = sha(F3_SOURCE / name)
     if cubic_cursor_32k:
         hashes[f"polynomial_native/{CURSOR_32K_SOURCE}"] = sha(
             F3_SOURCE / CURSOR_32K_SOURCE
@@ -321,6 +329,7 @@ def main():
     parser.add_argument("--strict-repacked600", action="store_true")
     parser.add_argument("--short-32k-products", action="store_true")
     parser.add_argument("--cubic-cursor-32k", action="store_true")
+    parser.add_argument("--direct-short-33", action="store_true")
     args = parser.parse_args()
     if args.padded_zero_word and not args.padded_point_radix:
         parser.error("--padded-zero-word requires --padded-point-radix")
@@ -351,6 +360,7 @@ def main():
         strict_repacked600=args.strict_repacked600,
         short_32k_products=args.short_32k_products,
         cubic_cursor_32k=args.cubic_cursor_32k,
+        direct_short_33=args.direct_short_33,
     )
     try:
         build = build_directory(
@@ -440,7 +450,11 @@ def main():
         replacements = {}
         if args.short_32k_products:
             flags.append("-DREF_SHORT_32K_PRODUCTS")
-            replacements["rns.c"] = SHORT_32K_SOURCE
+            replacements["rns.c"] = (
+                DIRECT_SHORT_33_SOURCE
+                if args.direct_short_33
+                else SHORT_32K_SOURCE
+            )
         if args.cubic_cursor_32k:
             flags.append("-DREF_CUBIC_CURSOR_32K")
             replacements["cubic.c"] = CURSOR_32K_SOURCE
@@ -536,6 +550,8 @@ def main():
             manifest["short_32k_products"] = True
         if args.cubic_cursor_32k:
             manifest["cubic_cursor_32k"] = True
+        if args.direct_short_33:
+            manifest["direct_short_33"] = True
         if args.prepared_abi:
             from cffi import FFI
 
