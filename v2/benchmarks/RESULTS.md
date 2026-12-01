@@ -10016,6 +10016,199 @@ See `cubic-direct-b1-edge-r1` and
 and 27.085/85.410 wall/child CPU seconds with 202
 clear thermal queries.
 
+###### Cubic worker width and lower bounds through complete Factor
+
+At 28K and 32K separately, interleaved 4-, 6-, 8-,
+and 10-worker runs hold the 16 starts and continuation
+fixed. Eight fixed 33-byte misses and three split
+controls settle exactly. Each bound preserves its
+accepted miss work across worker counts. The serial
+controls on two misses are slower and use less CPU.
+The following totals sum per-input medians over
+the eight misses.
+
+| Workers | 32K wall / CPU | 28K wall / CPU |
+| ---: | ---: | ---: |
+| 4 | 1.149 / 4.292 s | 1.062 / 3.982 s |
+| 6 | 0.994 / 4.545 s | 0.943 / 4.293 s |
+| 8 | 0.743 / 4.797 s | 0.703 / 4.554 s |
+| 10 | 0.764 / 4.900 s | 0.721 / 4.577 s |
+
+The installed 32K image at eight workers uses
+0.743 / 4.827 s on the same panel. Eight workers
+lead summed miss latency at each bound. Smaller
+teams discard fewer actions on the split controls.
+One rank-one guard uses 3,437 work units serially
+and 27,496 with eight workers at 32K.
+
+A confirmation compares 28K and the installed
+32K wave with the real fallback-budget checks
+on 29 misses excluded from the worker pilot.
+The 28K/32K mean paired ratios are 0.957 wall
+(95% descriptive interval 0.944–0.972) and
+0.943 CPU (0.934–0.953). The earlier comparison
+used the short-product image in both arms and
+reported higher elapsed at 28K. This confirmation
+includes the installed cursor on two 256-bit
+moduli. All complete numerical outcomes agree.
+
+Two split controls and two shared misses replay
+through complete Factor. The 28K arm changes
+only the target cubic wave. All eight calls
+complete, reconstruct, and preserve the first
+seeded SIQS job on the misses.
+
+| Whole replay | 32K wall / CPU | 28K wall / CPU |
+| --- | ---: | ---: |
+| Two hit controls | 1.209 / 4.326 s | 0.971 / 3.463 s |
+| Two shared misses | 21.493 / 148.311 s | 21.770 / 148.859 s |
+
+The cubic waves on the two whole-call misses take
+0.184 and 0.186 s. The component CPU reduction is
+repeatable on the fixed misses. Elapsed evidence
+varies by scope, and 32K with eight workers remains
+the installed wave.
+
+See `cubic-direct-team-width-r1`,
+`cubic-direct-team-confirm-r1/r3` and
+`cubic-direct-28k-factor-r1`. A checker initially
+used the wrong accepted F3 count on two 256-bit
+cases. The revised checker carried 15 exact rows
+from the original raw receipts and completed the
+14 untouched rows. An intermediate attempt
+stopped before launching workers when it treated
+thermal output as a result. Paid worker, combined
+confirmation and whole stages use 33.452/159.852,
+14.356/75.238 and 47.694/306.950 wall/child CPU
+seconds. All 48 thermal queries are clear.
+
+###### Exact short transforms at 33-byte direct handoffs
+
+The direct cubic wave uses twelve previously priced
+coefficient windows at smaller widths. At 33 bytes,
+these products use packed GMP. A new measurement
+checks the proposed cyclic periods at 259, 260 and
+263 bits. Each period contains both operands,
+and its wrapped coefficients fall below the read
+window. Maximal coefficients and four dense pairs
+match an independent schoolbook product.
+Retained limb-CRT transforms use 0.279–0.569 of
+packed CPU across the 36 measured shape/modulus
+pairs.
+
+An isolated 33-byte selector changes those twelve
+products only, with the 32K/3M bounds and starts
+fixed. UBSan verifies the live dispatch, both
+operand orders, and the existing native arithmetic
+and recovery fixture. Five hit controls keep their
+factors, ranks and stages. Twelve fixed misses
+settle the full 16 starts and use 8.3% less mean
+paired wall and 9.6% less mean paired CPU. A
+32-byte guard retains its exact work.
+
+The protected replay on 27 disjoint 33-byte misses
+settles the same exact native outcomes. The mean
+paired ratio is 0.900 wall (95% descriptive interval
+0.866–0.928) and 0.874 CPU (0.836–0.904). These
+measurements include owner construction, fallback
+budget checks and cleanup.
+
+Eight complete calls on two hit and two miss controls
+preserve their prime factorizations, cubic outcomes,
+and first seeded SIQS jobs. The cubic wave totals
+0.345 / 2.110 s wall/CPU in the control and
+0.308 / 1.850 s with short transforms. Whole totals
+are 26.421 / 172.242 and 27.062 / 171.487 s,
+respectively. The measured component improvement
+holds inside Factor. Whole elapsed varies with
+the later SIQS work on the selected parents.
+
+The product, component, confirmation and whole
+stages use 18.888/18.550, 32.920/84.286,
+13.751/63.178 and 55.901/345.728 wall/child CPU
+seconds, with 130 clear thermal queries. See
+`cubic-direct-rns-products-r1`,
+`cubic-direct-rns-native-r1`,
+`cubic-direct-rns-confirm-r1` and
+`cubic-direct-rns-factor-r1`.
+
+The separately selectable image and allocation at
+`180b4107` preserve all 29 earlier image identities.
+Committed-only QA checks the 30th image, 36 exact
+shape/modulus pairs in both operand orders, native
+arithmetic and recovery under UBSan, 63 focused
+tests, 328 benchmark imports, lint and the full
+2,254-test suite with 41 optional skips. The first
+build of the new selector omitted its inherited
+smaller-width C admission. The existing native
+fixture exposed it, and the corrected image
+passes that fixture. That preflight charged
+11.972/11.269 wall/child CPU seconds. Corrected
+preflight and full stages charge 32.466/46.914
+and 414.267/673.887.
+
+The installed policy replays the same four
+parents with reversed arm order. All eight
+calls complete and reproduce the provisional
+selector's exact accepted polynomial work, splits
+and first SIQS jobs. Cubic wall/CPU sums are
+0.284 / 1.749 and 0.284 / 1.745 s. Whole totals
+are 24.037 / 164.068 and 25.447 / 170.675 s.
+This replay shows the installed route and
+scope-specific timing variation. It uses
+51.471/336.479 wall/child CPU seconds and 16
+clear thermal queries.
+
+The installed images and pinned GMP-ECM 7.0.7
+compare on five known hit controls and six
+seeded common misses. All arms settle and return
+the same factors at the same ranks and stages.
+They share the actual starts and nominal 32K/3M
+bounds. GMP-ECM uses its automatic continuation
+geometry in eight processes. Target time
+includes opening and draining each backend.
+
+| 33-byte cubic wave | Splits | Target wall / CPU |
+| --- | ---: | ---: |
+| Existing Factor | 5/11 | 0.619 / 3.647 s |
+| Short-transform Factor | 5/11 | 0.566 / 3.293 s |
+| GMP-ECM 7.0.7 | 5/11 | 0.978 / 6.167 s |
+
+On those six common misses, the new Factor
+image has mean paired ratios 0.905 wall and
+0.892 CPU against the existing image.
+See `cubic-direct-rns-packaged-r1` and
+`cubic-direct-rns-gmp-r1`. The reference replay
+costs 2.843/13.701 wall/child CPU seconds with
+eight clear thermal queries.
+
+On a fixed 260-bit miss, matched clean, sampled
+and heap cells each settle 384 curves. Packed
+GMP products fall from 1,193/4,430 to 449/4,458
+active lane samples. The scaled evaluator path
+accounts for the largest shift. RNS window paths
+rise from 44 to 554 samples. Five-word PRAC now
+contains 54% of the active lane samples. These
+stacks attribute paths within the wave.
+
+Retained native continuation storage falls from
+11.89 to 8.94 MB. Packed slots fall by about
+2.44 MB and RNS buffers and tables grow. In the
+candidate, tree evaluation owns eight 64 KiB
+transform buffers along one allocation path.
+These inclusive allocation categories overlap.
+Native continuation storage releases on close.
+The Python heap grows by about 35–40 KB and
+retains nearly all that change after closing.
+
+Clean cells take 2.364 / 16.988 and
+2.259 / 14.227 s wall/CPU. Sampled CPU varies
+around the clean observations. Heap logging adds
+48–54% CPU, so timing claims use clean cells.
+See `cubic-direct-rns-profile-r1`. This stage
+charges 24.938/117.048 wall/child CPU seconds
+and twelve clear thermal queries.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

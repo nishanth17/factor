@@ -798,6 +798,28 @@ the five known splits and has essentially equal
 elapsed cost on four misses. Lowering B1 to 28K
 saves 6.8% mean paired CPU on 37 disjoint misses
 with 2.8% higher mean elapsed. Both remain experiments.
+The [worker and whole-call replays](benchmarks/RESULTS.md#cubic-worker-width-and-lower-bounds-through-complete-factor)
+retain eight workers. The 28K component uses
+less CPU under reserve checks on 29 misses, with
+mixed complete elapsed in the selected controls.
+The [33-byte short-transform image](ecm/reference_native/README.md#short-transforms-for-33-byte-cubic-cofactors)
+has an explicit direct cubic policy and its own
+checkpoint. It preserves the curve sequence and
+uses the original cursor at 256 bits. The isolated
+selector [confirmation](benchmarks/RESULTS.md#exact-short-transforms-at-33-byte-direct-handoffs)
+saves 10.0% wall and 12.6% CPU on 27 fixed misses.
+Committed-only `180b4107` passes 2,254 tests with
+41 skips, lint, 328 benchmark imports, exact
+coefficient and native recovery checks under UBSan,
+and verification of all 30 native images.
+The 11-target replay with GMP-ECM returns the
+same five splits at the same ranks and stages.
+New Factor target wall/CPU is 0.566/3.293 s
+versus 0.978/6.167 s for GMP-ECM. The new
+option also completes the eight selected whole
+replays with the same first SIQS jobs. Its
+profile reduces retained native continuation
+storage by approximately 2.95 MB.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
