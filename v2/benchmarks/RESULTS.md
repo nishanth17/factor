@@ -7128,6 +7128,62 @@ of controller wall/child CPU, with 44 clear thermal
 checks. See `cubic-32k-quantum-r1`, `cubic-32k-quantum-confirm-r1`
 and `cubic-32k-quantum-factor-r1`.
 
+###### Paired four-limb squaring in the compact tail
+
+An isolated ARM64 kernel interleaves the independent
+four-limb Montgomery squares in Suyama doubling and
+differential addition. It shares the modulus load and
+one call frame and keeps both redundant outputs exact.
+The independent GMP REDC oracle checks 16,800 raw square
+results across six odd moduli, including maximal operands
+below 4N and the N < R/16 boundary. It also compares each
+result with the existing integrated multiply.
+The native arithmetic fixture passes under UBSan.
+
+Dependent paired-loop kernel CPU ratios have medians
+0.973, 1.010 and 0.979 across the three live widths.
+Six fixed native misses and two hit guards preserve
+their exact search and factors. The six miss median wall
+ratios range from 0.941 to 0.989 against repeated controls,
+and aggregate CPU results are within about 2% per case.
+
+Twenty-six untouched fixed-work misses reproduce the
+same 54,992 actions and accepted F3 work. The mean paired
+wall ratio is 0.988 (95% bootstrap interval 0.982–0.993)
+and the CPU ratio is 0.992 (0.989–0.994). The panel covers
+one 30-byte, eighteen 31-byte and seven 32-byte moduli.
+
+Public Factor replay uses five fixed-work misses and
+both earlier hit guards. All fourteen calls complete
+with identical prime factorizations and SIQS job lists.
+Whole wall is 12.740 s stock and 12.693 s with paired
+squares. Tail wall is 0.253 and 0.262 s. On the five
+misses alone, whole wall is 12.211 and 12.215 s and
+tail CPU is 1.170 and 1.161 s. The rank-two hit
+preserves accepted arithmetic and incurs more speculative
+continuation work in the paired replay. Retain the installed
+kernel. The held-out tail effect is measured and the
+whole-call timings are mixed.
+
+The kernel, batch, confirmation and whole stages use
+0.890/0.349, 8.540/19.022, 3.529/12.940 and
+88.222/267.515 seconds of controller wall and child CPU.
+All 72 thermal queries are clear. See `prac-square-pair4-r1`,
+`prac-square-pair4-batch-r1`, `prac-square-pair4-confirm-r1`
+and `prac-square-pair4-factor-r1`.
+
+A separate 32-byte miss replays all 16 starts 58 times
+per CPU and allocation observation. Clean CPU is 13.149
+and 13.505 s. The paired symbol appears on 636 of 4,941
+active lane stacks. Some traces omit its interpreter
+frame, so count those separately from named PRAC ancestry.
+Both images retain 8,398,623 native continuation bytes
+and release them on close. This fixed diagnostic has
+a different timing direction from the independent miss
+panel. It leaves the timing spread open. The profile stage
+uses 23.825 wall and 114.897 child CPU seconds with
+12 clear thermal queries. See `prac-square-pair4-profile-r1`.
+
 ###### Shorter stage-two bounds for the packaged cubic tail
 
 Independent arithmetic places all 11 observed stage-two
