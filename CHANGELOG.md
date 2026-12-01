@@ -3,6 +3,12 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c prepared wheel-630 ECM
+
+- Add an explicit native image with generated 10K paired plans, compact
+  affine offsets and exact ordered nonunit recovery. Bind the chosen
+  geometry and image to resume.
+
 ## B4c checked image reuse
 
 - Offer explicit checked library reuse across paired Suyama tiers.

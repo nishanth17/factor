@@ -71,10 +71,12 @@ VECTOR4_PRAC_PROGRAM = "prac-arm64-canonical-vector4"
 PACKED4_PRAC_PROGRAM = "prac-arm64-canonical-vector4-packed"
 SHORT4_PRAC_PROGRAM = "prac-arm64-canonical-vector4-packed-short"
 WHEEL210_PRAC_PROGRAM = "prac-arm64-canonical-vector4-packed-wheel210"
+REPACKED630_PRAC_PROGRAM = "prac-arm64-canonical-vector4-packed-repacked630"
 PACKED4_PRAC_PROGRAMS = (
     PACKED4_PRAC_PROGRAM,
     SHORT4_PRAC_PROGRAM,
     WHEEL210_PRAC_PROGRAM,
+    REPACKED630_PRAC_PROGRAM,
 )
 CANONICAL_PRAC_PROGRAMS = (
     CANONICAL_PRAC_PROGRAM,
@@ -159,6 +161,7 @@ def _build(
     packed_paired4=False,
     short_point_radix=False,
     fused_wheel210=False,
+    repacked_wheel630=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
 ):
@@ -180,6 +183,8 @@ def _build(
         options["short_point_radix"] = True
     if fused_wheel210:
         options["fused_wheel210"] = True
+    if repacked_wheel630:
+        options["repacked_wheel630"] = True
     directory = build_directory(
         **options, padded_point_radix=padded_point_radix
     )
@@ -203,6 +208,7 @@ def _build(
             and manifest.get("packed_paired4", False) is packed_paired4
             and manifest.get("short_point_radix", False) is short_point_radix
             and manifest.get("fused_wheel210", False) is fused_wheel210
+            and manifest.get("repacked_wheel630", False) is repacked_wheel630
             and manifest.get("short_32k_products", False) is short_32k_products
             and manifest.get("cubic_cursor_32k", False) is cubic_cursor_32k
             and manifest["sources"] == source_hashes(**options)
@@ -531,6 +537,8 @@ class NativeECM:
             image_options["short_point_radix"] = True
         if stage_one == WHEEL210_PRAC_PROGRAM:
             image_options["fused_wheel210"] = True
+        if stage_one == REPACKED630_PRAC_PROGRAM:
+            image_options["repacked_wheel630"] = True
         self._image = _image
         open_image = _build if _image is None else _image.borrow
         self.ffi, self.lib, self.build = open_image(

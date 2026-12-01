@@ -269,6 +269,10 @@ For explicitly supplied paired Suyama schedules,
 native library across tiers of one search. The executor releases it
 before returning to the portfolio.
 
+The [prepared wheel-630 image](ecm/reference_native/README.md#prepared-wheel-630-continuation)
+offers an explicit checked 10K continuation at either the ordinary 554K
+coverage or the measured wider reference geometry.
+
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
 the same reference executor to also hand odd 41-, 46-, 47- and 48-digit
 proper descendants of 70-digit parents directly to the four-worker short

@@ -8667,6 +8667,50 @@ charge 67.063 wall and 184.920 child CPU seconds.
 See `paired-repacking-direct-plan-r1/r2` and
 `paired-repacking-direct-plan-confirm-r1`.
 
+Seven complete Factor pairs compare the ordinary and prepared
+554K plans on four shared misses and three shared hits. Every
+pair agrees on starts, divisors, ranks, final factors and seeded
+SIQS jobs. Measured 10K elapsed through the owner run is
+0.449 versus 0.437 s, with a paired interval spanning equal
+cost. The complete target prefix and extension take 0.758
+versus 0.768 s. Whole Factor wall is 19.192 versus 19.942 s.
+Most of the observed increase is outside target ECM.
+Fresh-process wall is 26.068 versus 26.829 s and its paired
+interval spans equal cost. The earlier whole recorder
+stopped before native work while constructing width buckets.
+The corrected replay charges 53.510 wall and 262.379 child
+CPU seconds. See `paired-repacking-direct-plan-whole-r1/r2`.
+
+A byte representation stores the signs and an increasing
+baby-slot delta with explicit center advances. Both native
+plans expand every signed descriptor and preserve the
+original work and ordered recovery. The checked 30,227-
+and 33,307-record tables use 31,985 and 35,277 stream
+bytes. The isolated library shrinks from 355,536 to 173,984
+bytes. Startup measurements include source verification.
+The first load of the new image has a 245 ms wall reading
+with only 5.8 ms CPU and is kept separate from native plan
+construction. The fixed-work pilot finds lower complete
+tier CPU and elapsed on eight misses. Some of that
+difference occurs after construction in unchanged search
+code, so it cannot be attributed to descriptor encoding.
+
+Six exact prefixes, distinct from the whole replay,
+cross word or byte data with separate or shared image
+opening. The shared arms open one checked library per
+three tiers. All four preserve the exact factors and ranks.
+First prefix elapsed averages 89.34 ms with separate
+word-image openings, 84.32 ms with separate byte-image
+openings, 80.35 ms with the shared word image and
+79.72 ms with the shared byte image. The combined
+first-call paired saving is 9.62 ms (2.94–17.25 ms).
+On repeated calls the combined whole-prefix interval
+spans equal cost. The measured checked-opening wall
+drops 6.07 ms on repeats. See
+`paired-repacking-byte-plan-r1` and
+`paired-repacking-image-scope-r1`. These studies charge
+60.807 wall and 109.276 child CPU seconds.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

@@ -26,6 +26,11 @@ VECTOR_PRAC_SOURCE = "prac_vector_row4.S"
 PACKED_CURVE_SOURCE = "curve_arm64_packed4.c"
 PAIRED_TERM_SOURCE = "paired_term4.S"
 FUSED_WHEEL210_SOURCE = "curve_arm64_fused210.c"
+REPACKED_CURVE_SOURCE = "curve_arm64_repacked630.c"
+REPACKED_PLAN_SOURCE = "plan_repacked630.c"
+REPACKED_HEADER = "repacked630.h"
+REPACKED_GENERATOR = "repacked630.py"
+REPACKED_TABLE = "repacked630_table.h"
 SHORT_RESIDUE_SOURCE = "residue_arm64_short4.c"
 SHORT_CURVE_SOURCE = "curve_arm64_short4.c"
 SHORT_RADIX_HEADER = "short4.h"
@@ -114,6 +119,7 @@ def build_directory(
     packed_paired4=False,
     short_point_radix=False,
     fused_wheel210=False,
+    repacked_wheel630=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
 ):
@@ -127,6 +133,12 @@ def build_directory(
     if fused_wheel210 and (not packed_paired4 or short_point_radix):
         raise ValueError(
             "fused wheel 210 requires the ordinary packed paired image"
+        )
+    if repacked_wheel630 and (
+        not packed_paired4 or short_point_radix or fused_wheel210
+    ):
+        raise ValueError(
+            "repacked wheel 630 requires its own packed paired image"
         )
     if cubic_cursor_32k and not short_32k_products:
         raise ValueError("the cubic cursor requires 32K short products")
@@ -158,6 +170,11 @@ def build_directory(
                 "canonical four-limb products require the paired ARM64 image"
             )
         if packed_paired4:
+            if repacked_wheel630:
+                return (
+                    directory
+                    / "prac-arm64-canonical-vector4-packed-repacked630"
+                )
             if fused_wheel210:
                 return directory / (
                     "prac-arm64-canonical-vector4-packed-wheel210"
@@ -203,6 +220,7 @@ def source_hashes(
     packed_paired4=False,
     short_point_radix=False,
     fused_wheel210=False,
+    repacked_wheel630=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
 ):
@@ -239,8 +257,19 @@ def source_hashes(
     if packed_paired4:
         for name in (PACKED_CURVE_SOURCE, PAIRED_TERM_SOURCE):
             hashes[name] = sha(SOURCE / name)
-    if fused_wheel210:
+    if fused_wheel210 or repacked_wheel630:
         hashes[FUSED_WHEEL210_SOURCE] = sha(SOURCE / FUSED_WHEEL210_SOURCE)
+    if repacked_wheel630:
+        for name in (
+            REPACKED_CURVE_SOURCE,
+            REPACKED_PLAN_SOURCE,
+            REPACKED_HEADER,
+            REPACKED_GENERATOR,
+        ):
+            hashes[name] = sha(SOURCE / name)
+        hashes["common/prime_sieve.py"] = sha(
+            SOURCE.parents[1] / "common/prime_sieve.py"
+        )
     if short_point_radix:
         for name in (
             SHORT_RADIX_HEADER,
@@ -274,6 +303,7 @@ def main():
     parser.add_argument("--packed-paired4", action="store_true")
     parser.add_argument("--short-point-radix", action="store_true")
     parser.add_argument("--fused-wheel210", action="store_true")
+    parser.add_argument("--repacked-wheel630", action="store_true")
     parser.add_argument("--short-32k-products", action="store_true")
     parser.add_argument("--cubic-cursor-32k", action="store_true")
     args = parser.parse_args()
@@ -302,6 +332,7 @@ def main():
         packed_paired4=args.packed_paired4,
         short_point_radix=args.short_point_radix,
         fused_wheel210=args.fused_wheel210,
+        repacked_wheel630=args.repacked_wheel630,
         short_32k_products=args.short_32k_products,
         cubic_cursor_32k=args.cubic_cursor_32k,
     )
@@ -342,6 +373,12 @@ def main():
             curve_source = SHORT_CURVE_SOURCE
         if args.fused_wheel210:
             curve_source = FUSED_WHEEL210_SOURCE
+        if args.repacked_wheel630:
+            curve_source = REPACKED_CURVE_SOURCE
+            units = tuple(
+                REPACKED_PLAN_SOURCE if name == "plan.c" else name
+                for name in units
+            )
         units = tuple(
             curve_source if name == "curve.c" else name for name in units
         )
@@ -349,6 +386,8 @@ def main():
     flags = []
     if args.fused_wheel210:
         flags.append("-Dref_curve_action=ref_fused210_curve_action")
+    if args.repacked_wheel630:
+        flags.append("-Dref_curve_action=ref_repacked630_curve_action")
     if args.short_point_radix:
         flags.extend(("-include", str(SOURCE / SHORT_RADIX_HEADER)))
     if args.arm64_prac:
@@ -403,6 +442,13 @@ def main():
     with TemporaryDirectory(dir=build) as directory:
         temporary = Path(directory)
         library = temporary / filename
+        if args.repacked_wheel630:
+            from .repacked630 import write_header
+
+            table = temporary / REPACKED_TABLE
+            with table.open("w") as output:
+                write_header(output)
+            flags.extend(("-I", str(temporary)))
         command = [
             args.cc,
             "-std=c11",
@@ -454,6 +500,9 @@ def main():
             manifest["short_point_radix"] = True
         if args.fused_wheel210:
             manifest["fused_wheel210"] = True
+        if args.repacked_wheel630:
+            manifest["repacked_wheel630"] = True
+            manifest["repacked_table_sha256"] = sha(table)
         if args.short_32k_products:
             manifest["short_32k_products"] = True
         if args.cubic_cursor_32k:
