@@ -58,6 +58,12 @@ measures the alternate modulus radix on exact 255-bit curve replays and
 fresh 80-digit parents. Target ECM CPU falls from 5.185 to 3.555 seconds
 in the fresh panel, with uncertain whole-factorization latency.
 
+The [packed paired stage-two study](RESULTS.md#packed-gcd-batches-for-wider-paired-coverage)
+compares a wider final ECM tier with the 554K vector control. At 600K
+the prototype uses 5.1% less paired CPU on 56 shared misses. The
+explicit package recovers the known rank-130 split through Factor
+and bypasses 73-digit SIQS on that parent.
+
 ## H3 correctness and recorder boundary
 
 H3's fixed-work oracle is `infrastructure/h3_correctness.py`. Under the shared

@@ -3,6 +3,13 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c packed paired stage two (30 November 2026)
+
+- Offer a separate ARM64 image that fits 512 four-limb terms in the
+  paired recovery buffer. An explicit late-child allocation runs the
+  last ordinary paired tier at 10K/600K using the original curve
+  assignments and a separate checkpoint identity.
+
 ## B4c four-limb PRAC image (30 November 2026)
 
 - Offer a separate four-limb ARM64 PRAC image and a late-child

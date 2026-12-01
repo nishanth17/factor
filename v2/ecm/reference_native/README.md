@@ -272,6 +272,7 @@ exceptional coordinates can change the stage that first exposes a split.
 | [residue.c](residue.c), [reduction.h](reduction.h), [prac_residue.h](prac_residue.h) | Montgomery limb reduction. The PRAC kernel uses redundant residues where the modulus leaves enough word headroom. |
 | [prac_arm64.S](prac_arm64.S) | Generated ARM64 multiplication cancels one low word per operand row. Paired addition and subtraction share the two operand loads. |
 | [prac_first_row5.S](prac_first_row5.S) | Generated five-limb startup row uses the multiplication frame and continues at the shared loop. The builder links it last to keep the measured code addresses fixed. |
+| [curve_arm64_packed4.c](curve_arm64_packed4.c), [paired_term4.S](paired_term4.S) | The explicit packed image shares the standard curve phases. Its paired continuation stores a canonical four-word difference while accumulating its Montgomery product, with exact recovery on a saturated GCD. |
 | [batch.c](batch.c), [team.c](team.c), [owner.py](owner.py) | Each native worker owns modulus-dependent scratch. The controller charges every lane and publishes complete curves in assignment order. |
 | [wide.c](wide.c) | Export the checked stage-one point to the F3 product-tree continuation. |
 

@@ -485,11 +485,16 @@ ordinary 10K admissions, 600K and 554K find the same 59
 divisors. The explicit vector route keeps 554K.
 An [isolated packed GCD trial](benchmarks/RESULTS.md#packed-gcd-batches-for-wider-paired-coverage)
 uses 512 four-limb terms in the same recovery buffer.
-Packed 600K saves 5.1% CPU on 56 misses against packaged
-554K, and recovers the known extra split in a full Factor
-call. Packed 618K also saves tier CPU on a separate
-51-miss panel, with matching splits. Both wider bounds
-remain experimental.
+The 600K prototype saves 5.1% CPU on 56 misses against
+packaged 554K. The explicit
+[`packed-600k-32k` allocation](ecm/reference_native/README.md#packed-paired-stage-two)
+keeps the original curve assignments and recovers the
+known extra split in a full Factor call and after resume.
+Committed-only verification at `eb8b2d3a` runs 2,206
+tests with 41 optional skips, the native UBSan oracle,
+lint, 328 benchmark imports and the prior cursor checkpoint.
+Packed 618K also saves tier CPU on a separate 51-miss
+panel, with matching splits. The 618K bound stays isolated.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

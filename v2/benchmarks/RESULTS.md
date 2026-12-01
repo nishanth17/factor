@@ -6481,6 +6481,64 @@ wall/child CPU, with 342 clear thermal queries. See
 `paired-packed-gcd-factor-r1`, `paired-packed-gcd-profile-r1`
 and `paired-packed-gcd-edge-r1`.
 
+The separate packed image at `eb8b2d3a` uses the same
+recovery storage and keeps the 554K curve-assignment
+manifest. Its explicit allocation runs the last ordinary
+paired tier at 600K and records both bounds. All 18 prior
+reference images retain their directory, source and
+library identities. The arithmetic oracle under UBSan
+checks the fused leaf and saturated recovery beyond the
+ordinary batch size. The prior compact-tail checkpoint
+resumes with its saved image. The committed-only suite
+runs 2,206 tests with 41 optional skips. Lint and all
+328 benchmark imports pass.
+
+The public 554K and packed 600K modes reproduce the
+known coverage witness at 2.222 and 0.229 s in the
+packaging check. The packed mode recovers the rank-130
+split in an uninterrupted call and after a cancelled
+final tier resumes. Both exact factorizations match the
+554K control, which visits target SIQS. A second parent
+completes in 0.180 and 0.181 s with matching factors.
+These calls verify the explicit route and its saved
+bounds. The prototype panels above provide the
+fixed-work comparisons.
+The first verification attempt reaches the native
+checks and stops at three lint line lengths. The corrected
+preflight and full suite charge 17.907/35.608 and
+345.021/494.058 seconds of wall/child CPU, after
+7.970/12.391 seconds on the first attempt. See
+`qa-paired-packed4-caeca642-r1`,
+`qa-paired-packed4-eb8b2d3a-r2` and its `-full` receipt.
+
+Twelve previously measured targets reprice the committed
+packed image and screen the two-carry-chain multiplication
+schedule inside its fused stage-two leaf. The GMP oracle
+checks both the saved term and exact accumulator. All arms
+reproduce three splits and their ranks. Across the nine
+shared misses, packaged packed 600K uses 3.051 s of CPU
+and 0.695 s elapsed versus 3.374 and 0.732 s for the
+554K vector control. The alternate carry schedule uses
+3.079 and 0.690 s at identical 600K work. Its paired
+intervals include equal cost for both CPU and elapsed, so
+the packaged leaf stays selected. The stage charges
+8.283/15.214 seconds of wall/child CPU with 24 clear thermal
+queries. See `paired-term-two-chain-r1`.
+
+A second screen lets the running accumulator stay below
+twice the modulus and keeps each saved recovery term
+canonical. The odd modulus and Montgomery radix are
+coprime, so multiplication by the radix and addition of
+a modulus preserve the GCD. The oracle feeds both
+representations and checks the bounded raw product.
+On twelve targets the three splits and their ranks agree.
+Across nine misses the packaged and raw variants take
+3.061 and 3.138 s CPU, with mean paired ratio 1.025
+(95% bootstrap interval 0.970–1.099). The elapsed ratio
+is 1.022 (0.968–1.092). Keep the packaged leaf.
+See `paired-term-redundant-r1`, with 8.158/14.704 s of
+wall/child CPU and 24 clear thermal queries.
+
 ###### Wider or longer 2K ECM schedules
 
 A pilot on twelve retained middle-tier misses prices
