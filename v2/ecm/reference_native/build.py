@@ -25,6 +25,9 @@ VECTOR_POINT_SOURCE = "point_arm64_vector4.c"
 VECTOR_PRAC_SOURCE = "prac_vector_row4.S"
 PACKED_CURVE_SOURCE = "curve_arm64_packed4.c"
 PAIRED_TERM_SOURCE = "paired_term4.S"
+SHORT_RESIDUE_SOURCE = "residue_arm64_short4.c"
+SHORT_CURVE_SOURCE = "curve_arm64_short4.c"
+SHORT_RADIX_HEADER = "short4.h"
 LIBRARY = "libfactor_ecm_reference.dylib"
 WIDE_LIBRARY = "libfactor_ecm_reference_polynomial.dylib"
 # The paired ECM image has its own C source set. A polynomial build
@@ -108,6 +111,7 @@ def build_directory(
     canonical_four_limb=False,
     vector_row4=False,
     packed_paired4=False,
+    short_point_radix=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
 ):
@@ -116,6 +120,8 @@ def build_directory(
         raise ValueError("vector rows require canonical four-limb ECM")
     if packed_paired4 and not vector_row4:
         raise ValueError("packed paired terms require the vector rows")
+    if short_point_radix and not packed_paired4:
+        raise ValueError("short point radix requires the packed paired image")
     if cubic_cursor_32k and not short_32k_products:
         raise ValueError("the cubic cursor requires 32K short products")
     if short_32k_products:
@@ -146,7 +152,11 @@ def build_directory(
                 "canonical four-limb products require the paired ARM64 image"
             )
         if packed_paired4:
-            return directory / "prac-arm64-canonical-vector4-packed"
+            return directory / (
+                "prac-arm64-canonical-vector4-packed-short"
+                if short_point_radix
+                else "prac-arm64-canonical-vector4-packed"
+            )
         return directory / (
             "prac-arm64-canonical-vector4"
             if vector_row4
@@ -181,6 +191,7 @@ def source_hashes(
     canonical_four_limb=False,
     vector_row4=False,
     packed_paired4=False,
+    short_point_radix=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
 ):
@@ -217,6 +228,13 @@ def source_hashes(
     if packed_paired4:
         for name in (PACKED_CURVE_SOURCE, PAIRED_TERM_SOURCE):
             hashes[name] = sha(SOURCE / name)
+    if short_point_radix:
+        for name in (
+            SHORT_RADIX_HEADER,
+            SHORT_RESIDUE_SOURCE,
+            SHORT_CURVE_SOURCE,
+        ):
+            hashes[name] = sha(SOURCE / name)
     if f2_curves:
         hashes.update(
             (name, sha(SOURCE / name))
@@ -241,6 +259,7 @@ def main():
     parser.add_argument("--canonical-four-limb", action="store_true")
     parser.add_argument("--vector-row4", action="store_true")
     parser.add_argument("--packed-paired4", action="store_true")
+    parser.add_argument("--short-point-radix", action="store_true")
     parser.add_argument("--short-32k-products", action="store_true")
     parser.add_argument("--cubic-cursor-32k", action="store_true")
     args = parser.parse_args()
@@ -267,6 +286,7 @@ def main():
         canonical_four_limb=args.canonical_four_limb,
         vector_row4=args.vector_row4,
         packed_paired4=args.packed_paired4,
+        short_point_radix=args.short_point_radix,
         short_32k_products=args.short_32k_products,
         cubic_cursor_32k=args.cubic_cursor_32k,
     )
@@ -288,9 +308,13 @@ def main():
             for name in units
         )
     elif args.canonical_four_limb:
+        residue_source = (
+            SHORT_RESIDUE_SOURCE
+            if args.short_point_radix
+            else CANONICAL_RESIDUE_SOURCE
+        )
         units = tuple(
-            CANONICAL_RESIDUE_SOURCE if name == "residue.c" else name
-            for name in units
+            residue_source if name == "residue.c" else name for name in units
         )
     if args.vector_row4:
         units = tuple(
@@ -298,12 +322,18 @@ def main():
             for name in units
         )
     if args.packed_paired4:
+        curve_source = (
+            SHORT_CURVE_SOURCE
+            if args.short_point_radix
+            else PACKED_CURVE_SOURCE
+        )
         units = tuple(
-            PACKED_CURVE_SOURCE if name == "curve.c" else name
-            for name in units
+            curve_source if name == "curve.c" else name for name in units
         )
     compiled = [SOURCE / name for name in units]
     flags = []
+    if args.short_point_radix:
+        flags.extend(("-include", str(SOURCE / SHORT_RADIX_HEADER)))
     if args.arm64_prac:
         flags.append("-DREF_ARM64_PRAC")
         compiled.append(
@@ -403,6 +433,8 @@ def main():
             manifest["vector_row4"] = True
         if args.packed_paired4:
             manifest["packed_paired4"] = True
+        if args.short_point_radix:
+            manifest["short_point_radix"] = True
         if args.short_32k_products:
             manifest["short_32k_products"] = True
         if args.cubic_cursor_32k:

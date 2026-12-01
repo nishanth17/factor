@@ -605,3 +605,15 @@ classification and keeps the original multiplicity. An interruption
 during an extra curve preserves the primary two-way split. The optional
 mode has separate prefix, cubic and paired-suffix checkpoint versions.
 [Measured 10K quotient cases](../../benchmarks/RESULTS.md#replaying-the-10k-tier-and-handing-off-both-divisors)
+
+#### Short point radix in the packed image
+
+Build with `--prac-arm64 --canonical-four-limb --vector-row4 --packed-paired4
+--short-point-radix` and select
+`stage_one="prac-arm64-canonical-vector4-packed-short"` in `NativeECM` or
+`ReferenceECMExecutor`. Three-word moduli use the four-word ARM64 point
+and residue routines with Montgomery radix `2^256`. Existing widths and
+the sequence of GCD checks for each width are preserved. The point radix
+is selected each time the owner binds a modulus, including retained
+quotient replays. Stage-two setup selects the recovery layout for that
+curve. Saved state binds the explicit program and image.

@@ -160,6 +160,45 @@ static void test_point_radix(void)
     mpz_clears(n, operand, actual, NULL);
 }
 
+#ifdef FACTOR_REFERENCE_ECM_SHORT4_H
+static void test_short_point_radix(void)
+{
+    mpz_t n, a, b, expected, actual;
+    mpz_inits(n, a, b, expected, actual, NULL);
+    gmp_randstate_t rng;
+    gmp_randinit_default(rng);
+    gmp_randseed_ui(rng, 103789);
+
+    /* Compare decoded results in the two radix domains, including the
+     * two boundaries where the point and ordinary widths diverge. */
+    for (unsigned bits = 127; bits <= 194; ++bits) {
+        mpz_urandomb(n, rng, bits);
+        mpz_setbit(n, bits - 1);
+        mpz_setbit(n, 0);
+        ref_modulus ordinary, point;
+        assert(ref_modulus_init(&ordinary, n));
+        assert(ref_point_modulus_init(&point, n));
+        assert(point.size == (ordinary.size == 3 ? 4 : ordinary.size));
+        if (ordinary.size == 3) assert(point.n.limb[3] == 0);
+
+        for (unsigned i = 0; i < 32; ++i) {
+            mpz_urandomm(a, rng, n);
+            mpz_urandomm(b, rng, n);
+            ref_residue x, y;
+            assert(ref_encode(&x, a, &point) && ref_encode(&y, b, &point));
+            ref_mul(&y, &x, &y, &point);
+            mpz_mul(expected, a, b);
+            check_residue(expected, actual, n, &y, &point);
+            ref_square(&x, &x, &point);
+            mpz_mul(expected, a, a);
+            check_residue(expected, actual, n, &x, &point);
+        }
+    }
+    mpz_clears(n, a, b, expected, actual, NULL);
+    gmp_randclear(rng);
+}
+#endif
+
 static bool independent_prime(uint32_t n)
 {
     for (uint32_t divisor = 2; divisor <= n / divisor; ++divisor) {
@@ -1725,6 +1764,9 @@ int main(void)
 {
     test_residues();
     test_point_radix();
+#ifdef FACTOR_REFERENCE_ECM_SHORT4_H
+    test_short_point_radix();
+#endif
     test_last_ladder_bit();
     test_prac_programs();
     test_prac_uses_redundant_range_only_with_headroom();
