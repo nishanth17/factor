@@ -6684,6 +6684,113 @@ confirmation. See `packed-tail-two-waves-r1`, with
 7.893/33.268 seconds of wall/child CPU and 18 clear
 thermal queries.
 
+An independent 1,536-parent draw compares one, two and
+three appended paired waves after the same sixteen
+cubic starts. It preserves five prime exits, 372
+preprocessing exits, 616 earlier SIQS boundaries,
+110 other ECM boundaries and 89 padded targets. The
+ordinary packed prefix splits 243 children and sends
+101 to the cubic tail.
+
+| Appended paired starts | Total tail splits of 101 | Added tail wall / CPU on 91 common misses | Whole wall on 10 selected parents |
+| --- | ---: | ---: | ---: |
+| 0 | 8 | — | 18.693 s |
+| 8 | 8 | 10.6 / 34.4 ms | 18.614 s |
+| 16 | 9 | 16.1 / 63.7 ms | 17.312 s |
+| 24 | 10 | 21.7 / 92.0 ms | 14.821 s |
+
+The second paired wave splits a 72-digit child at
+paired rank 12. The third splits a 75-digit child at
+paired rank 23. Both splits occur in stage two. All 40
+Factor calls on the two changed parents and eight
+seeded controls complete with the same factorizations.
+The added searches bypass target SIQS on their
+successful parents. Compared with zero appended starts,
+the 24-start mode saves 1.331 s and 2.527 s on the
+changed calls. It also retains the same native SIQS
+job on every common miss. The within-panel estimate
+conditioned on observed outcome counts is 40 ms
+faster wall per tail with 24 appended starts, with
+interval 15–84 ms. The corresponding interval for
+16 appended starts crosses zero. The intervals
+describe these outcome counts and measured times.
+The stages charge 104.216/229.630 and 76.789/539.010
+wall/child CPU seconds with 272 clear thermal queries.
+See `packed-tail-depth-confirm-r1` and
+`packed-tail-depth-confirm-factor-r1`.
+
+The explicit paired24 mode at `849d5be5` uses the
+same native images. All 19 prior reference manifests
+still match. The stopped suffix saves eight settled
+starts and resumes to rank 12 in a complete 72-digit
+split replay. The prefix and compact cubic stage
+remain paid. Fresh public replays reproduce both
+changed splits, including rank 23 on the 75-digit
+target, and the same native SIQS job on a shared miss.
+The existing Python SIQS resume policy still applies
+if the resumed factorization reaches SIQS.
+
+The full committed-files suite runs 2,208 tests with
+41 optional skips. Lint, 328 imports and the prior
+compact-cursor checkpoint replay pass. An initial
+resume fixture recovered the correct 75-digit split
+before its downstream Python SIQS call exhausted the
+small test allowance. The 72-digit fixture isolates
+the complete suffix resume and the fresh-call check
+retains the 75-digit case. The failed preflight,
+corrected preflight and full suite charge 8.655/22.418,
+24.358/83.921 and 396.295/647.386 seconds of wall/child
+CPU. See `qa-paired-suffix-94d5bec5-r1`,
+`qa-paired-suffix-849d5be5-r2` and its `-full` receipt.
+
+A separate integer ladder proves the seven observed
+suffix hits use residual prime orders from 28,843 to
+468,319. The largest stage-one bound needed to retain
+one of these specific prime orders is 9,181. These
+hits use added curve assignments. The measured
+600K prefix retains its separate higher-order
+coverage witness. See `packed-suffix-witness-orders`.
+
+A fixed complete miss through the packaged ECM route
+profiles owner lifetimes. All observation modes perform
+the same 5,284,786 actions per replay, including 54,992
+cubic and 974,064 appended actions. Allocation snapshots
+tag 8,188,908 continuation bytes at the cubic boundary.
+All tagged native owners from that phase release before
+the packed phase opens. The paired boundary has
+1,426,608 tagged team, plan, baby and GMP bytes.
+The final snapshot has zero tagged ECM allocations.
+Reachable PyPy heap differs by about 22 KB between
+the cubic and closed snapshots. Most of the retained
+object volume is interpreter state.
+
+The CPU sample includes 2,886 lane stacks outside
+condition waits. The named PRAC path appears in
+1,606 and the fused paired term in 378. The F3
+step appears in 437. Phase timing attributes
+6.54 ms mean elapsed per replay to opening the
+paired owner and 25.89 ms to its search. These
+prices are from the instrumented pass. Across
+14 measured repetitions, clean, phase-timed,
+CPU-sampled and allocation-logged CPU is
+12.079, 15.450, 15.012 and 23.103 s. Recorder
+overhead and timing spread limit direct extrapolation
+of the phase prices. The profile charges 22.188/75.591
+wall/child CPU seconds with eight clear thermal
+queries. See `paired-suffix-profile-r1`.
+
+A small bound screen compares keeping 10K/600K with
+reducing stage one to 9.2K, stage two to 470K, or both.
+All four variants recover the same seven known factors
+at matching stages and ranks. Across six matched
+misses, reducing both bounds saves 2.6 ms wall,
+13.5 ms CPU and 197,280 paid actions per suffix.
+These bounds follow the observed point orders.
+Independent yield and complete-call costs remain
+open. The stage charges 3.158/5.618 wall/child CPU
+seconds with eight clear thermal queries. See
+`paired-suffix-bounds-pilot-r1`.
+
 ###### Wider or longer 2K ECM schedules
 
 A pilot on twelve retained middle-tier misses prices

@@ -3,6 +3,13 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c packed paired suffix (30 November 2026)
+
+- Add an explicit late-child mode with 24 packed paired
+  starts after the compact cubic tail exhausts. The new
+  checkpoint records both paid phases and the resumable
+  paired-wave boundary.
+
 ## B4c packed paired stage two (30 November 2026)
 
 - Offer a separate ARM64 image that fits 512 four-limb terms in the

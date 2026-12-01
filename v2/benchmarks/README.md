@@ -68,6 +68,8 @@ The [packed and cubic tail allocation study](RESULTS.md#packed-paired-work-after
 measures staged tail choices after the common packed prefix. It retains
 all 768 fresh parent admissions, prices both added splits through Factor
 and compares the matched mixed tail with pinned GMP-ECM on four parents.
+The separate 1,536-parent confirmation prices each additional paired
+wave. Both changes in the 24-start route avoid target SIQS.
 
 ## H3 correctness and recorder boundary
 

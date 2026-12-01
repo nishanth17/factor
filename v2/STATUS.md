@@ -503,7 +503,13 @@ combined across the two complete calls. A third cubic
 wave and eight paired starts find one of the two.
 Two paired waves retain both fresh gains and lose
 one older split in a same-input quota replay.
-These allocations remain experimental.
+A separate 1,536-parent draw adds one split with two
+paired waves and two with three. The explicit
+[`packed-600k-32k-paired24` allocation](ecm/reference_native/README.md#paired-suffix-after-the-compact-tail)
+uses three waves after cubic exhaustion. The verified
+checkpoint resumes at the next unsettled paired wave.
+Committed-only `849d5be5` runs 2,208 tests with 41
+optional skips, lint and 328 benchmark imports.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
