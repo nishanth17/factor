@@ -3,6 +3,11 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c fused terms at wheel 210
+
+- Add an explicit checked ARM64 image that uses fused stage-two
+  terms at wheel 210 with the existing 128-term GCD sequence.
+
 ## B4c short point radix
 
 - Offer a separate checked ARM64 packed image for three-word

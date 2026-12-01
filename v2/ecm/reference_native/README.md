@@ -553,6 +553,17 @@ records show both bounds. Prefix and cubic-tail resume use this mode's
 own checkpoint identity.
 [Prototype measurements](../../benchmarks/RESULTS.md#packed-gcd-batches-for-wider-paired-coverage)
 
+#### Fused terms at wheel 210
+
+Build with `--prac-arm64 --canonical-four-limb --vector-row4 --packed-paired4
+--fused-wheel210` and select
+`stage_one="prac-arm64-canonical-vector4-packed-wheel210"` in `NativeECM`
+or `ReferenceECMExecutor`. At wheel 210, eligible four-limb moduli
+use fused affine subtraction and Montgomery accumulation with the
+existing 128-term GCD sequence. The image keeps the chosen bounds,
+curve assignments and saturation recovery order. Saved progress
+binds the explicit program and checked image.
+
 ### Paired suffix after the compact tail
 
 Select `mode="native-siqs-72-77-child-reference-ecm-packed-600k-32k-paired24"`

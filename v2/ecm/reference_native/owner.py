@@ -70,7 +70,12 @@ CANONICAL_PRAC_PROGRAM = "prac-arm64-canonical"
 VECTOR4_PRAC_PROGRAM = "prac-arm64-canonical-vector4"
 PACKED4_PRAC_PROGRAM = "prac-arm64-canonical-vector4-packed"
 SHORT4_PRAC_PROGRAM = "prac-arm64-canonical-vector4-packed-short"
-PACKED4_PRAC_PROGRAMS = (PACKED4_PRAC_PROGRAM, SHORT4_PRAC_PROGRAM)
+WHEEL210_PRAC_PROGRAM = "prac-arm64-canonical-vector4-packed-wheel210"
+PACKED4_PRAC_PROGRAMS = (
+    PACKED4_PRAC_PROGRAM,
+    SHORT4_PRAC_PROGRAM,
+    WHEEL210_PRAC_PROGRAM,
+)
 CANONICAL_PRAC_PROGRAMS = (
     CANONICAL_PRAC_PROGRAM,
     VECTOR4_PRAC_PROGRAM,
@@ -153,6 +158,7 @@ def _build(
     vector_row4=False,
     packed_paired4=False,
     short_point_radix=False,
+    fused_wheel210=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
 ):
@@ -172,6 +178,8 @@ def _build(
         options["packed_paired4"] = True
     if short_point_radix:
         options["short_point_radix"] = True
+    if fused_wheel210:
+        options["fused_wheel210"] = True
     directory = build_directory(
         **options, padded_point_radix=padded_point_radix
     )
@@ -194,6 +202,7 @@ def _build(
             and manifest.get("vector_row4", False) is vector_row4
             and manifest.get("packed_paired4", False) is packed_paired4
             and manifest.get("short_point_radix", False) is short_point_radix
+            and manifest.get("fused_wheel210", False) is fused_wheel210
             and manifest.get("short_32k_products", False) is short_32k_products
             and manifest.get("cubic_cursor_32k", False) is cubic_cursor_32k
             and manifest["sources"] == source_hashes(**options)
@@ -474,6 +483,8 @@ class NativeECM:
             image_options["packed_paired4"] = True
         if stage_one == SHORT4_PRAC_PROGRAM:
             image_options["short_point_radix"] = True
+        if stage_one == WHEEL210_PRAC_PROGRAM:
+            image_options["fused_wheel210"] = True
         self.ffi, self.lib, self.build = _build(
             polynomial=polynomial is not None or paired_in_polynomial_image,
             arm64_prac=stage_one in ARM64_PRAC_PROGRAMS,

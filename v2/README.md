@@ -215,6 +215,11 @@ The paired reference executor also accepts
 four-word ARM64 arithmetic for three-word moduli.
 [Build and checkpoint details](ecm/reference_native/README.md#short-point-radix-in-the-packed-image)
 
+Select `stage_one="prac-arm64-canonical-vector4-packed-wheel210"`
+in the paired reference executor to fuse wheel-210 arithmetic on
+eligible four-limb moduli with the existing GCD sequence.
+[Build and checkpoint details](ecm/reference_native/README.md#fused-terms-at-wheel-210)
+
 The experimental `mode="native-siqs-72-77-child-reference-ecm-packed-600k-32k-paired24-followup-parts"`
 also tries one independent start after a 10K/600K split leaves a composite
 55–59-digit quotient. A successful follow-up queues both validated divisors
