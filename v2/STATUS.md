@@ -714,9 +714,11 @@ Seven complete replays preserve the ordered
 factors, resume semantics and SIQS handoffs.
 An [appended 24-start experiment](benchmarks/RESULTS.md#appended-paired-waves-after-the-prepared-route)
 recovers four additional divisors after 101
-exhausted cubic tails. Full Factor confirms the
-four earlier paired-only wins. The extension
-remains experimental.
+archived cubic exhaustions. Full Factor confirms
+those four wins. A [fresh draw](benchmarks/RESULTS.md#independent-draw-for-the-appended-paired-pass)
+finds zero additions in 109 eligible calls at
+25.9 ms mean wall per call. The explicit prepared
+route retains its 16-start cubic tail.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

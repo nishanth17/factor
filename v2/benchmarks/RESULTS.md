@@ -9312,6 +9312,47 @@ witnesses. See `strict600-appended-tail-whole-r1`.
 The controller charges 67.688 wall and 319.000
 child CPU seconds.
 
+###### Independent draw for the appended paired pass
+
+A fixed uniform draw of 1,536 random 80-digit parents
+reaches 378 ordinary first targets in the explicit prepared
+route. The checked route finds 262 prefix and seven
+cubic splits. All 109 remaining ordinary targets exhaust
+the supplemental 24 paired starts without an additional
+divisor. The suffix uses the same positions 17–40 and
+10K/600K wheel-630 plan as the earlier replay. The
+targets include 23, 37, 15, 17 and 17 of widths 72
+through 76 digits. None repeats the earlier tail study.
+
+The pass adds 2.822 wall seconds and 13.091 CPU seconds
+across the 109 attempts, or 25.9 ms wall and 120.1 ms
+CPU per attempt. No attempt is censored. The one-sided
+95% binomial upper bound on the conditional hit
+probability is 2.71% for this draw. The four earlier
+wins remain verified on their selected inputs. The
+independent draw fails to confirm the added pass and
+the prepared route retains its 16-start cubic tail.
+
+See `strict600-appended-tail-fresh-r1/r2`. The first
+controller reads the same visit list for the base and
+supplemental calls and rejects the first extra visit.
+The corrected controller validates all 24 already paid
+rows from that cell, then completes the untouched draw.
+Both controllers charge 210.796 wall and 302.791 child
+CPU seconds, with no warnings in 128 thermal checks.
+
+Three fixed-seed misses at 72, 73 and 74 digits
+also replay through complete Factor, with and without
+the append. All six calls reconstruct the same prime
+factorizations and the two arms visit identical SIQS
+jobs. Whole wall is 9.553 s with C16 and 11.137 s
+with C16 plus the append. The directly timed suffix
+accounts for 68.7 ms across the three cases. The
+remaining elapsed difference occurs outside the
+measured suffix in this small control panel. See
+`strict600-appended-tail-fresh-whole-r1`, which charges
+32.786 wall and 150.541 child CPU seconds.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
