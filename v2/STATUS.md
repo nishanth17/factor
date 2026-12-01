@@ -759,6 +759,25 @@ confirms the three late splits and the seeded
 SIQS route on common misses. A separate
 [reference comparison](benchmarks/RESULTS.md#ordered-ecm-at-78-and-79-digits-against-gmp-ecm)
 finds the same 18 divisors in 24 targets.
+The [wider shallow bounds](benchmarks/RESULTS.md#shallower-stage-two-coverage-at-the-direct-siqs-handoff)
+add no splits in 135 targets or in 138 independent
+targets. One changed first divisor saves 2.020 s in
+complete Factor. The installed bounds are retained.
+An [extra cubic wave](benchmarks/RESULTS.md#supplemental-cubic-ecm-at-direct-siqs-handoffs)
+adds two splits in each of two separate prefix-miss
+samples, four of 88 in total. All four avoid the
+original SIQS job and reduce selected whole wall
+from 43.401 to 1.766 s. The extra wave costs 76 ms
+mean wall on the two checked shared misses and is
+still experimental.
+The pinned reference splits one of those 88 with
+the original starts. The extra native wave covers
+that divisor. Exact replay also recovers it on the
+original curve once the 554K continuation reaches
+the proven order 575,053.
+The [600K comparison](benchmarks/RESULTS.md#wider-10k-coverage-on-the-installed-direct-prefix)
+adds that one split in 128 reached 10K tiers with
+7.1 ms mean target wall and 27.3 ms mean CPU.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

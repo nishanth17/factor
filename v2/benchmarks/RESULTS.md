@@ -9682,6 +9682,182 @@ prime across wheel center 101,640. These are target
 ECM costs. See `pre-siqs-78-79-ecm-gmp-r1` and
 `pre-siqs-78-79-ecm-gmp-orders-r1`.
 
+###### Shallower stage-two coverage at the direct SIQS handoff
+
+The 135 measured 78–79-digit targets compare the
+installed schedule with wider 200/9,500 and
+2K/116K bounds, separately and together. All arms
+reuse the same 140 ordered assignments, wheel 210
+at both shallow tiers and the installed 10K/554K
+continuation. All 540 searches settle.
+
+| Shallow stage-two bounds | Target splits | Target wall | Target CPU |
+| --- | ---: | ---: | ---: |
+| 7,700 and 81,000 | 97 | 10.205 s | 52.808 s |
+| 9,500 and 81,000 | 97 | 10.069 s | 52.594 s |
+| 7,700 and 116,000 | 97 | 10.158 s | 53.756 s |
+| 9,500 and 116,000 | 97 | 10.226 s | 53.798 s |
+
+The 9,500 bound advances three identical divisors.
+The 116,000 bound advances five and changes one
+first divisor. The combined recipe preserves all
+nine changes. On 38 shared misses, it uses 3.16 ms
+more mean wall and 26.65 ms more CPU. Descriptive
+paired 95% bootstrap intervals are −0.49–7.20 ms
+wall and 4.40–51.18 ms CPU.
+
+All nine changed outcomes and two seeded common
+misses replay through the public Factor route.
+The 22 calls complete with matching exact factors
+in each pair. The eight earlier identical hits
+save 0.073 s in ECM across the panel and keep the
+same first SIQS jobs. Their full wall is 8.436 s
+with the installed search and 7.905 s with wider
+coverage. The two common misses spend 0.431 and
+0.438 s in ECM, with 20.334 and 20.037 s whole wall.
+
+The changed first divisor is a 15-digit factor at
+start 11 in place of a 12-digit factor at start
+20. The independent ladder proves a stage-one
+residual order of 106,261 on the newly successful
+curve. It replaces the 67-digit SIQS job with
+64- and 50-digit jobs and cuts whole wall from
+3.259 to 1.239 s. The replay panel includes every
+detected change. Its aggregate difference is
+conditional on those selections.
+
+See `pre-siqs-78-79-shallow-coverage-r1` and
+`pre-siqs-78-79-shallow-coverage-whole-r1`.
+Controller charges are 45.824/217.751 and
+66.888/343.866 wall/child CPU seconds, with
+no warnings in 68 thermal queries.
+
+An independent 138-target draw confirms the
+actual direct SIQS admission for each cofactor.
+The 81K wheel-210 baseline and both 116K arms
+find the same 88 divisors. Both wider arms advance
+the same two hits. All 414 searches settle.
+
+| Middle continuation | Target wall | Target CPU |
+| --- | ---: | ---: |
+| 81K, wheel 210 | 13.043 s | 69.519 s |
+| 116K, wheel 210 | 13.187 s | 69.597 s |
+| 116K, wheel 630 | 13.153 s | 69.815 s |
+
+The separate draw shows no additional splits or
+consistent cost advantage from widening to 116K
+or using wheel 630 there. The installed shallow
+bounds stand. See
+`pre-siqs-78-79-middle-holdout-r1`, with controller
+charges of 54.085/223.239 wall/child CPU seconds
+and 26 clear thermal queries.
+
+###### Supplemental cubic ECM at direct SIQS handoffs
+
+The two preceding samples leave 38 and 50
+cofactors unresolved by the installed 140 starts.
+On those 88 targets, compare 16 fresh ordered
+Suyama starts at 10K/554K with wheel 630 and at
+32K/3M with the compact cubic continuation.
+The same independent starts run in eight threads
+under each recipe. Neither wave repeats any
+installed assignments. All 176 searches settle.
+
+| Extra wave | Initial splits | Independent splits | Total target wall / CPU |
+| --- | ---: | ---: | ---: |
+| Paired 10K/554K | 0/38 | 0/50 | 3.383 / 16.348 s |
+| Cubic 32K/3M | 2/38 | 2/50 | 8.077 / 51.469 s |
+
+All four cubic splits occur in stage two. The
+divisors have 19, 21, 23 and 26 digits. Complete
+Factor replays use the installed public policy
+with an experimental wave after verified prefix
+exhaustion. The native owner closes before
+SIQS admission. All 12 Factor calls complete
+with equal terminal factors in each pair.
+
+| Selected full replays | Installed wall / CPU | With cubic wave wall / CPU |
+| --- | ---: | ---: |
+| Four added splits | 43.401 / 292.340 s | 1.766 / 6.326 s |
+| Two seeded common misses | 25.134 / 172.532 s | 25.117 / 173.485 s |
+
+The four splits prevent two 78-digit and two
+79-digit SIQS jobs. The two 78-digit parents
+finish without a native SIQS job. The other
+two retain 54- and 56-digit jobs. On the
+shared misses the extra wave itself costs
+0.152 wall and 0.938 CPU seconds in total and
+keeps the same original SIQS jobs and seeds.
+The whole panel measures the consequences of
+every observed split plus two controls. Its
+aggregate wall difference applies to those
+selected cases. The added wave remains experimental.
+
+See `pre-siqs-78-79-tail-feasibility-r1`,
+`pre-siqs-78-79-tail-holdout-r1` and
+`pre-siqs-78-79-tail-whole-r1`. Controller
+charges are 7.543/31.578, 10.411/42.333 and
+98.434/647.376 wall/child CPU seconds, with
+all 48 thermal queries clear.
+
+A matched-start reference replay uses pinned GMP-ECM
+7.0.7 on the same 88 installed-prefix misses. The
+reference recovers one divisor in the original
+140 starts, a stage-two split at overall rank 74.
+On the separate 16 starts, both engines find the
+same four divisors at the same ranks. The sole
+reference prefix split is among those four.
+
+An independent prime-field ladder agrees with the
+reference stage-one point and proves residual
+prime order 575,053 at nominal 10K/554K. A native
+single-curve replay misses at 554,000 and 575,052
+and finds the same divisor at 575,053 and 600,000.
+See `pre-siqs-78-79-tail-gmp-r2` and
+`pre-siqs-78-79-tail-gmp-order-r1`. The first
+reference invocation stopped on an old checkout
+import before searching any inputs. It charged
+0.169 wall and 0.135 child CPU seconds. The
+corrected run settles all 88, charging 56.239 wall
+and 306.191 child CPU seconds with 22 clear
+thermal queries.
+
+###### Wider 10K coverage on the installed direct prefix
+
+All 128 targets that reach the installed 10K tier
+in the two direct-admission draws run paired 554K
+and 600K continuations at wheel 630. Starts and
+the first two tiers stay fixed. Both searches
+settle on every target.
+
+| Upper bound | Target splits | Target ECM wall / CPU |
+| --- | ---: | ---: |
+| 554,000 | 40 | 22.520 / 124.210 s |
+| 600,000 | 41 | 23.431 / 127.701 s |
+
+The added split recovers the sole reference miss
+at overall rank 74. The original 40 splits keep
+their divisors and ranks. Widening adds 7.1 ms
+mean target wall and 27.3 ms target CPU across
+the 128 reached tiers. The broader cubic wave
+also finds the same divisor on a separate start,
+so the two candidates overlap on this parent.
+The numerical comparison uses the two existing
+draws, with the candidate chosen after seeing
+the reference witness.
+
+Both full Factor replays of the single changed
+parent complete with the same terminal factors.
+The 600K bound avoids the 78-digit SIQS job and
+reduces whole wall/CPU from 10.222/67.276 s to
+0.237/0.495 s.
+
+See `pre-siqs-78-79-deep-coverage-r1` and
+`pre-siqs-78-79-deep-coverage-whole-r1`. The
+controllers charge 51.622/257.146 and 10.857/68.120
+wall/child CPU seconds, with all 30 thermal
+queries clear.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
