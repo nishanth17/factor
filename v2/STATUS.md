@@ -587,6 +587,16 @@ The optional owner and allocation traces show the same
 retained capacity and release boundaries. Committed-only
 `7e32bd4c` passes 2,222 tests with 41 optional skips,
 the UBSan oracle, lint and 328 runner imports.
+A [three-word cofactor allocation trial](benchmarks/RESULTS.md#paired-ecm-before-native-siqs-on-three-word-cofactors)
+finds the four-start 10K wave does not repay its cost on
+the separate 46-parent holdout without conditioning.
+A [fresh after-2K comparison](benchmarks/RESULTS.md#conditional-short-cofactor-pretest-after-a-2k-split)
+finds two additional splits on 19 eligible parents from
+a 3,072-parent draw. All 19 complete under both policies
+and the whole-call effect remains uncertain. On 12 matched
+parents B4c, B4a and GMP-ECM recover the same two divisors
+with 0.226, 1.604 and 0.598 s of extra-wave CPU. Four
+workers have the lowest repeated miss wall at equal work.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

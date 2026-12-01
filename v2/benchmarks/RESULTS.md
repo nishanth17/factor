@@ -7802,6 +7802,144 @@ trial establishes a performance gain. They charge
 readings. See `short-point-zero-word-pilot-r1` and
 `short-point-zero-operands-pilot-r1`.
 
+###### Paired ECM before native SIQS on three-word cofactors
+
+A recorded uniform draw of 1,536 80-digit parents
+supplies 35 composite cofactors with 52–58 digits and
+at most 192 bits after a verified prefix split. The
+matched screen uses identical eight-start streams
+on the packed and short images of `7e32bd4c`. Every
+factor and winning rank agrees. On shared misses the
+two images charge identical ECM actions.
+
+| Eight-curve tier | Splits of 35 | Mean miss CPU, packed / short | Mean miss wall, packed / short |
+| --- | ---: | ---: | ---: |
+| 2K/81K | 2 | 14.59 / 9.49 ms | 2.79 / 2.20 ms |
+| 10K/600K | 5 | 72.05 / 47.28 ms | 12.39 / 8.89 ms |
+| 32K/3M | 7 | 263.34 / 172.24 ms | 44.73 / 34.84 ms |
+
+Four of the five 10K hits occur at ranks one through
+four. Freeze four starts at 10K/600K and wheel 630,
+then compare the extra search with immediate native
+SIQS at the descendant's real handoff. The original
+Factor allocation and primary search agree between
+arms. The extra team fully closes before SIQS can
+start. It uses four workers and preserves the exact
+four-worker native SIQS job on every shared miss.
+
+| Complete Factor population | Inputs | Factor wall, immediate / extra | Factor CPU, immediate / extra | Fresh-process wall, immediate / extra |
+| --- | ---: | ---: | ---: | ---: |
+| Screen | 35 | 11.853 / 11.027 s | 24.538 / 22.925 s | 50.562 / 49.987 s |
+| Separate confirmation | 46 | 14.368 / 14.638 s | 29.567 / 30.866 s | 65.929 / 65.628 s |
+
+All paired calls complete with matching exact factors.
+The four screen hits save 1.186 s of Factor wall and
+the 31 misses add 0.360 s. The 95% paired per-parent
+interval is −79.8 to +9.6 ms. On the same 12 selected
+parents the packed-to-short comparison reduces the
+extra wave's paid CPU from 0.337 to 0.221 s. That
+subset includes all four hits and gives no population
+estimate of a whole-call image gain.
+
+The independent archived draw has the same 46
+admissions under the current primary route. Three
+numerical hits occur in the fixed wave. Complete
+Factor already splits one of those cofactors before
+the measured handoff in both policies. The first whole
+checker rejects that ordinary completion.
+The revised whole controller carries all 42 previously
+paid pairs, records the pre-handoff exit, and runs the
+four remaining pairs. The combined Factor wall change
+on the 46 parents has a 95% paired per-parent interval
+of +2.0 to +9.5 ms. The unfiltered wave does not earn
+its cost on confirmation.
+
+All six new splits at the live handoff across these
+two cohorts follow a 2K primary split. The 56
+cofactors left by 10K primary splits have no extra
+hit under the fixed wave. This grouping is observed
+after the comparison and motivates a predeclared
+conditional trial. The initial stages charge 279.057
+wall and 353.099 child CPU seconds, including the
+recorder failure. See `short-cofactor-crossover-numeric-r1`,
+`short-cofactor-crossover-whole-r1`,
+`short-cofactor-crossover-holdout-r2` and
+`short-cofactor-crossover-confirm-whole-r1/r2`.
+
+###### Conditional short-cofactor pretest after a 2K split
+
+The two prior whole panels show a composition change
+within the 55–58-digit band. The median smallest
+factor has 17.5 digits after a 2K split on 22 parents,
+among factors identified at complete Factor. After
+a 10K split it has 23.5 digits on 44 parents. The
+trial policy observes the previous tier and current
+cofactor width. Those later factors are used only
+to explain the measured cohorts.
+
+A new uniform draw of 3,072 80-digit parents records
+every original disposition, including 15 primes,
+709 preprocessing exits and 1,279 SIQS-first exits.
+After both shallow tiers miss, 307 observed prefixes
+stop at the predeclared numerical boundary before
+starting 10K. Their classification reflects this
+recorder boundary. An exact 2K split occurs on 227
+parents. Nineteen have an unreduced 52–58-digit
+composite of at most 192 bits after the primary
+divisor. The four-start 10K/600K stream is derived
+from the parent seed, lineage and quotient. All 19
+reach the live SIQS handoff in both whole arms.
+
+The short image finds two additional splits, both
+on 58-digit cofactors, and both avoid the original
+SIQS job. All 38 complete Factor calls reconstruct
+the same prime lists. Whole wall/CPU is 5.846/11.142
+s for immediate SIQS and 5.766/10.660 s for the new
+wave. Fresh-process wall is 50.933 and 50.866 s.
+The paired per-parent wall interval is −26.3 to
++13.8 ms. This is an exploratory conditional gain
+inside the Factor call, with uncertain net savings.
+
+A preselected width-stratified subset of 12 parents
+also runs B4a and GMP-ECM. Each ECM arm uses the
+same four Suyama starts and requested B1/B2.
+B4a uses its classical whole-curve continuation.
+The reference chooses its own stage-two geometry.
+All three ECM arms find the same two divisors on
+the same ranks. Each shared miss uses the same
+checked SIQS job. The B4a native team and the four
+single-threaded reference processes drain before
+Factor advances to SIQS.
+
+| Algorithm at the measured handoff | Splits of 12 | Extra wave wall / CPU | Factor wall / CPU | Fresh-process wall |
+| --- | ---: | ---: | ---: | ---: |
+| Immediate native SIQS | 0 | 0 / 0 s | 3.832 / 7.024 s | 32.016 s |
+| B4c short image | 2 | 0.110 / 0.226 s | 3.639 / 6.336 s | 31.907 s |
+| B4a whole native | 2 | 0.838 / 1.604 s | 4.334 / 7.780 s | 33.133 s |
+| GMP-ECM 7.0.7 | 2 | 0.303 / 0.598 s | 3.861 / 6.780 s | 32.293 s |
+
+A repeated native open/search/close trial then
+holds all start counts and orders fixed at one,
+two and four workers. Across the 17 misses, the
+mean of per-input median wall/CPU is 19.43/19.43,
+12.53/18.91 and 8.92/18.88 ms, respectively. Every
+miss pays 163,264 actions. The serial, two-worker
+and four-worker versions pay a mean of 44,667,
+51,835 and 95,585 actions across the two hits
+while reporting the same ranks. Four workers keep
+the lower miss latency. The small hit sample
+supports measuring stopping waste separately.
+
+The new draw, reference adapter checks, complete
+calls and worker trial charge 409.699 wall and
+432.937 child CPU seconds with 308 thermal readings.
+See `short-cofactor-2k-admission-r1`,
+`short-cofactor-2k-reference-admission-r1`,
+`short-cofactor-2k-whole-r1` and
+`short-cofactor-worker-price-r1`. The unfiltered wave
+stays unselected. The conditional rule remains a
+benchmark policy pending stronger complete evidence.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
