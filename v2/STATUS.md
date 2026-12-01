@@ -470,6 +470,19 @@ fused wheel 630 the combined saving is 18.2% and all 47
 splits in 106 admissions match. Twelve matched Factor parents
 show a 19.9% tier CPU saving and inconclusive whole elapsed
 time. The 32K compact-tail gains remain uncertain.
+The explicit
+[`vector-32k` allocation](ecm/reference_native/README.md#four-limb-prac-carry-chains)
+packages the looped PRAC rows and wheel 630 on the final
+ordinary paired tier. Committed-only `a55de1a1` passes native
+UBSan arithmetic, old and new checkpoint replays, lint,
+328 benchmark imports and 2,204 tests with 41 optional skips.
+All 17 prior native reference image manifests match their
+original directories and sources. The
+[600K coverage replay](benchmarks/RESULTS.md#fast-paired-prefix-and-wider-coverage-against-gmp-ecm)
+matches GMP-ECM's 73 splits on the 96 revisited late targets
+with 20.350 versus 45.779 s of ECM CPU. Across 112 separate
+ordinary 10K admissions, 600K and 554K find the same 59
+divisors. The explicit vector route keeps 554K.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

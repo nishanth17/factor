@@ -6341,6 +6341,75 @@ and 20.356/98.281 wall/child CPU seconds with 50 and 24
 clear thermal checks. See `current-10k-600k-confirm-r1`
 and `current-10k-600k-factor-r1`.
 
+###### Fast paired prefix and wider coverage against GMP-ECM
+
+The explicit vector build at `a55de1a1` uses the checked
+four-limb PRAC rows and wheel 630 at the ordinary 10K tier.
+The 600K experiment changes that tier's B2 alone.
+Four interleaved arms replay the same 96 previously
+measured first late targets with the same ordered curve
+starts. The native arms use eight threads. GMP-ECM 7.0.7
+uses eight drained processes and selects its own geometry.
+
+| ECM at the first target | Splits of 96 | ECM wall / CPU | Whole Factor wall on 12 selected parents |
+| --- | ---: | ---: | ---: |
+| Installed B4c | 72 | 4.913 / 21.905 s | 27.145 s |
+| Vector prefix, 554K | 72 | 4.677 / 20.195 s | 28.548 s |
+| Vector prefix, 600K | 73 | 4.744 / 20.350 s | 24.836 s |
+| GMP-ECM 7.0.7 | 73 | 10.517 / 45.779 s | 26.479 s |
+
+The 554K vector route reproduces all installed divisors
+and ranks. At 600K it also recovers the exact reference
+factor at rank 130 on the known coverage witness. The
+witness's whole elapsed is 2.103 s installed, 2.981 s with
+the vector prefix at 554K, 0.330 s at 600K and 0.350 s for
+GMP-ECM. The two searches that split at rank 130 avoid the
+73-digit SIQS job. A separate padded target keeps the
+different first divisor found by B4c.
+
+All 48 whole replays finish with matching prime
+factorizations. First-target SIQS visits agree across
+common misses. The 12-parent sample retains both earlier
+changed outcomes and ten shared controls. On the ten
+shared controls, 600K vector and GMP-ECM whole wall is
+23.965 and 25.366 s. The paired mean difference across all
+12 is −137 ms per parent (within-panel 95% bootstrap
+interval −225 to −52 ms). The panel is outcome-stratified
+and does not estimate a population speedup.
+
+A separate 112-admission comparison holds the vector image
+and tests the two bounds on ordinary children that reach
+10K. Both bounds find the same 59 first-target divisors.
+One already successful prefix moves from rank 91 to 62.
+On 62 common prefix misses, 600K adds a median 3.85 ms wall,
+13.34 ms CPU and 290,500 actions. Aggregate target CPU
+is 49.243 versus 49.930 s and wall is 11.278 versus
+11.332 s. Keep the explicit 554K schedule. The faster
+arithmetic offsets the cost of extra coverage on the 96-target
+replay. The measured payoff of 600K varies by cohort.
+
+The observed GMP grid at nominal 554K represents 4,350
+prime orders above the bound through linear root differences
+or sums. The largest is 617,959 and 3,471 are at most 600K.
+At nominal 7,700 the corresponding grid covers 305 higher
+prime orders, up to 11,161, of which 200 are at most 9,500.
+These counts describe the witnessed geometries and prime
+orders. A strict wider B2 has its own coverage.
+
+A fixed 245-bit native miss repeats 16 batches at each
+bound. Clean CPU is 5.830 versus 6.031 s. The larger plan
+retains another 16 KiB, with matching team, baby and GMP
+ownership. All tagged native storage releases on close.
+The samples place active work under packed PRAC, modular
+products, and GCD. The wait fractions differ across
+samples, so the clean cost measures the increment.
+
+The four stages charge 36.659/119.789, 140.161/810.306,
+36.984/113.239 and 15.452/42.503 seconds of controller
+wall/child CPU. All 178 thermal queries are clear.
+See `vector4-reference-numeric-r1`, `vector4-reference-factor-r1`,
+`vector4-reference-held-r1` and `vector4-coverage-profile-r1`.
+
 ###### Wider or longer 2K ECM schedules
 
 A pilot on twelve retained middle-tier misses prices

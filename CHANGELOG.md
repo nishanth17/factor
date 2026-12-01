@@ -3,6 +3,12 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c four-limb PRAC image (30 November 2026)
+
+- Offer a separate four-limb ARM64 PRAC image and a late-child
+  allocation with wheel 630 in the final paired tier. The
+  new image and allocation bind their own resume identities.
+
 ## B4c retained cubic giant roots (30 November 2026)
 
 - Offer a separate 32K cubic image that retains compact finite differences
