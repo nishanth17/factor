@@ -483,6 +483,13 @@ matches GMP-ECM's 73 splits on the 96 revisited late targets
 with 20.350 versus 45.779 s of ECM CPU. Across 112 separate
 ordinary 10K admissions, 600K and 554K find the same 59
 divisors. The explicit vector route keeps 554K.
+An [isolated packed GCD trial](benchmarks/RESULTS.md#packed-gcd-batches-for-wider-paired-coverage)
+uses 512 four-limb terms in the same recovery buffer.
+Packed 600K saves 5.1% CPU on 56 misses against packaged
+554K, and recovers the known extra split in a full Factor
+call. Packed 618K also saves tier CPU on a separate
+51-miss panel, with matching splits. Both wider bounds
+remain experimental.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

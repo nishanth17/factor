@@ -6410,6 +6410,77 @@ wall/child CPU. All 178 thermal queries are clear.
 See `vector4-reference-numeric-r1`, `vector4-reference-factor-r1`,
 `vector4-reference-held-r1` and `vector4-coverage-profile-r1`.
 
+###### Packed GCD batches for wider paired coverage
+
+The four-limb candidate writes each affine recovery term
+directly into four words and fuses its subtraction with the
+running Montgomery product. A 512-term batch fits in the
+same recovery buffer as 128 full-width slots. Stage one,
+curve starts, wheel 630, and nonunit handling retain their
+existing logic. Two isolated builds use 128 or 512 packed
+terms to isolate the GCD cadence. Their UBSan fixtures verify
+12,000 exact fused products and recovery after an aggregate
+GCD equals the modulus. The 512-term recovery has its
+proper factor past the original 128-slot limit.
+
+All four arms agree on six pilot splits and all 44 splits
+in 100 held-out ordinary admissions. Divisors, stages and
+ranks match in this panel. Across the 56 common misses:
+
+| Final paired tier | Elapsed | CPU |
+| --- | ---: | ---: |
+| Packaged 554K | 4.676 s | 21.187 s |
+| Packaged arithmetic, 600K | 4.793 s | 22.068 s |
+| Packed 128 terms, 600K | 4.584 s | 20.987 s |
+| Packed 512 terms, 600K | 4.424 s | 20.079 s |
+
+Packed 600K at 512 terms has mean paired CPU ratio 0.949 to
+packaged 554K (95% bootstrap interval 0.938–0.960) and
+wall ratio 0.947 (0.933–0.962). At the same 600K bound the
+512-term window saves 4.2% mean paired CPU relative to
+128 packed terms. Exact plan enumeration gives 39,277
+paired terms per full curve at 600K, with 307 or 77
+accumulator GCDs. Miss work falls by 23,000 actions per
+hundred curves when the group increases.
+
+Eight selected parents replay 554K, 600K and packed 600K
+through complete Factor. All 24 calls reconstruct the same
+prime factorizations. On the known GMP-ECM coverage witness
+the three arms take 1.949, 0.237 and 0.232 s. Both 600K
+arms split at rank 130 and avoid 73-digit SIQS. The other
+seven cases keep their SIQS jobs. Their whole elapsed
+totals are 8.003, 8.067 and 7.786 s, with a paired
+packed-minus-554K interval of −107 to +18 ms per parent.
+The known witness explains most of the whole-panel
+difference. The wider tier remains experimental.
+
+A separate 69-target panel compares 554K with packed 600K
+and packed 618K. The latter includes every higher prime
+order of the witnessed GMP grid, whose largest is 617,959.
+All three arms find the same 18 divisors at the same stages
+and ranks. On 51 misses the packed 618K mean paired ratio
+to packaged 554K is 0.957 CPU (0.951–0.962) and 0.965 wall
+(0.952–0.980). Relative to packed 600K, 618K adds about
+1.4% CPU and elapsed time. Prime-order coverage and observed
+yield describe separate outcomes.
+
+At fixed 600K a matched diagnostic repeats 16 complete
+misses. Packaged, packed-128 and packed-512 clean CPU is
+6.026, 5.775 and 5.525 s. After removing condition waits,
+GCDs appear on 292 of 3,658 sampled lane stacks with 128
+packed terms and 133 of 3,506 with 512. The instrumentation
+shows the call path change. Clean prices measure its cost.
+Both packed variants retain the same 1,426,608 tagged
+bytes as the original 600K owner and release them on close.
+
+The pilot, confirmation, whole, profile and wider-edge
+stages charge 11.760/17.827, 45.242/123.972, 42.612/194.695,
+22.741/62.478 and 24.868/73.749 seconds of controller
+wall/child CPU, with 342 clear thermal queries. See
+`paired-packed-gcd-r1`, `paired-packed-gcd-confirm-r1`,
+`paired-packed-gcd-factor-r1`, `paired-packed-gcd-profile-r1`
+and `paired-packed-gcd-edge-r1`.
+
 ###### Wider or longer 2K ECM schedules
 
 A pilot on twelve retained middle-tier misses prices
