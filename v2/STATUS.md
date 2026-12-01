@@ -820,6 +820,22 @@ option also completes the eight selected whole
 replays with the same first SIQS jobs. Its
 profile reduces retained native continuation
 storage by approximately 2.95 MB.
+The [direct cubic family screen](benchmarks/RESULTS.md#curve-family-coverage-after-the-direct-cubic-wave)
+matches all five Suyama splits with GMP-ECM on
+130 handoffs. The seven native alternatives
+split 20 other targets. Translated Hessian and
+rational Montgomery 2-by-8 each split eight
+additional targets. Their mean miss wall is
+114 and 93 ms on the same 105 inputs.
+Complete Factor replays verify all 36 added
+family outcomes across those 20 parents.
+Each avoids the original SIQS job and saves
+9.340–14.250 s in its observed pair.
+At the same additional 16-start quota,
+rational Montgomery splits eight of 125
+exposed misses and a fresh ordinary wave
+splits five, at similar cost. The four mixed
+schedules recover four to six.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

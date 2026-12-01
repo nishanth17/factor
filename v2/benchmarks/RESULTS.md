@@ -10209,6 +10209,114 @@ See `cubic-direct-rns-profile-r1`. This stage
 charges 24.938/117.048 wall/child CPU seconds
 and twelve clear thermal queries.
 
+###### Curve-family coverage after the direct cubic wave
+
+The installed 140-start paired prefix leaves 88
+78- or 79-digit cofactors in the earlier draws and
+42 in the separate direct-coverage draw. On these
+130 actual handoffs, the installed cubic native
+wave and GMP-ECM 7.0.7 receive the same 16 ordered
+Suyama starts at nominal 32K/3M. Both find the
+same five divisors at the same ranks and stages.
+Factor uses its 32-byte cursor or 33-byte short
+transforms. GMP-ECM selects its stage-two geometry.
+
+Seven other native recipes each get 16 starts
+and eight lanes at 32K/3M. Both Edwards catalogues
+use mapped Montgomery coordinates. The rational
+Montgomery 2-by-8 pool has 16 models outside both
+released Edwards catalogues. The F2 quotient and
+Cd recipes use the generic late short RNS image.
+Their pilot Suyama control on that image preserves
+the installed wave's results.
+
+| Wave | Hits on five common Suyama splits | Added splits, earlier draws (84 misses) | Added splits, separate draw (41 misses) | Mean wall / CPU on 105 universal misses |
+| --- | ---: | ---: | ---: | ---: |
+| Factor Suyama | 5 | 0 | 0 | 0.091 / 0.561 s |
+| GMP-ECM Suyama | 5 | 0 | 0 | 0.154 / 0.983 s |
+| JKL Hessian | 1 | 5 | 3 | 0.114 / 0.666 s |
+| Rational Montgomery 2-by-8 | 1 | 4 | 4 | 0.093 / 0.558 s |
+| JKL Edwards mapped | 1 | 2 | 2 | 0.091 / 0.556 s |
+| EECM 2-by-8 mapped | 1 | 2 | 1 | 0.090 / 0.561 s |
+| F2 Suyama-11 quotient | 1 | 3 | 1 | 0.104 / 0.616 s |
+| F2 GKL4 quotient | 0 | 3 | 2 | 0.104 / 0.619 s |
+| F2 Cd Kummer | 1 | 2 | 2 | 0.101 / 0.620 s |
+
+Across the seven alternatives, 20 distinct
+cofactors get an additional split, with overlaps
+between families. The added divisors have 20–27
+digits. The table compares assignment policies at
+equal curve quotas. The families can differ in
+actual curve cost and return different divisors.
+Costs include mapping starts and closing each
+owner, with catalogue loading outside the timed
+wave. The comparison exercises executable
+`180b4107` and all 1,179 searches settle.
+
+Complete Factor replays keep the installed paired
+prefix and 16 ordinary cubic starts. The candidate
+wave runs only after both exhaust at the original
+cofactor. All 60 calls complete and reconstruct.
+The 36 added family outcomes replay every detected
+split across the 20 distinct parents. All avoid
+the original native SIQS job. The table sums
+whole-call wall over each family's detected splits.
+
+| Appended wave | Added split replays | Existing Factor | With appended wave |
+| --- | ---: | ---: | ---: |
+| JKL Hessian | 8 | 94.216 s | 4.444 s |
+| Rational Montgomery 2-by-8 | 8 | 94.199 s | 4.692 s |
+| JKL Edwards mapped | 4 | 45.732 s | 1.856 s |
+| EECM 2-by-8 mapped | 3 | 32.292 s | 2.005 s |
+| F2 Suyama-11 quotient | 4 | 51.681 s | 2.111 s |
+| F2 GKL4 quotient | 5 | 61.719 s | 2.556 s |
+| F2 Cd Kummer | 4 | 50.860 s | 2.230 s |
+
+The whole-call wall reductions are 9.340–14.250 s
+per observed added split. Controls on two common
+misses retain the first SIQS job and seed. The
+extra Hessian wave costs 194.5 ms wall and
+1.060 s CPU across those two calls. These are
+selected whole-call replays of added outcomes
+and miss controls. The candidate families remain
+experimental.
+
+See `direct-cubic-family-screen-r1-{pilot,discover,confirm}`
+and `direct-cubic-family-whole-r1`. The numerical
+phases charge 7.508/40.156, 82.884/465.671 and
+43.182/244.187 wall/child CPU seconds. The whole
+replays charge 323.780/2,048.213 seconds. All
+208 thermal queries report clear status.
+
+A follow-up gives all 125 incumbent cubic misses
+an extra wave of 16 starts. The ordinary arm
+uses a separate frozen Suyama stream. The mixed
+arms interleave the specified prefixes of that
+stream, the Hessian catalogue and the rational
+Montgomery pool in one native team. Every mixed
+factor, stage and ordinal agrees with the earliest
+predicted constituent hit. All 875 calls settle.
+
+| Supplemental 16-start wave | Splits | Mean wall / CPU on 111 universal misses |
+| --- | ---: | ---: |
+| Fresh Suyama | 5 | 0.088 / 0.564 s |
+| Rational Montgomery 2-by-8 | 8 | 0.090 / 0.567 s |
+| Translated Hessian | 8 | 0.108 / 0.678 s |
+| 8 Montgomery, 8 Suyama | 6 | 0.090 / 0.568 s |
+| 8 Hessian, 8 Suyama | 4 | 0.106 / 0.622 s |
+| 8 Montgomery, 8 Hessian | 6 | 0.107 / 0.621 s |
+| 12 Montgomery, 4 Hessian | 6 | 0.098 / 0.593 s |
+
+Rational Montgomery and the second Suyama wave
+share two splits. Six are unique to the rational
+pool and three to the ordinary stream in this
+panel. Rational Montgomery is the inexpensive
+candidate for a fresh draw. Reusing these exposed
+cofactors limits the observed ranking to this
+screen. See `direct-cubic-family-mix-r1` for the
+875 exact outcomes, 95.371 wall and 527.999 child
+CPU seconds, and 64 clear thermal queries.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
