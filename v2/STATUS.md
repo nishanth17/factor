@@ -510,6 +510,13 @@ uses three waves after cubic exhaustion. The verified
 checkpoint resumes at the next unsettled paired wave.
 Committed-only `849d5be5` runs 2,208 tests with 41
 optional skips, lint and 328 benchmark imports.
+The [shorter paired suffix trial](benchmarks/RESULTS.md#shorter-packed-suffix-bounds-and-checked-image-reuse)
+keeps the same four splits across 101 independent
+admissions. At 9.2K/470K, shared misses save 3.36 ms
+elapsed and 12.18 ms CPU. Whole elapsed is inconclusive
+for both the shorter bounds and scoped image reuse.
+At either tested bound, four workers save suffix
+CPU and take longer than the packaged eight.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

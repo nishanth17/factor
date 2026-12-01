@@ -6791,6 +6791,134 @@ open. The stage charges 3.158/5.618 wall/child CPU
 seconds with eight clear thermal queries. See
 `paired-suffix-bounds-pilot-r1`.
 
+###### Shorter packed suffix bounds and checked image reuse
+
+The verified paired24 route's next uniform 80-digit
+draw freezes 1,536 parents and the same ordered 24
+suffix starts. The packed prefix and compact cubic
+pass settle once per reached parent. The first
+controller times out on its seventeenth batch after
+256 validated parents and 14 additional complete
+rows. The first unresolved parent and its sixteen
+parent batch both complete in short diagnostic replays.
+The continuation carries all validated rows, retains
+two controller censors, and runs the untouched cells
+under the original cumulative allowance.
+
+Of the 1,536 dispositions, 101 parents enter the
+suffix. The draw also records seven prime exits,
+338 preprocessing exits, 597 earlier SIQS boundaries,
+128 other ECM boundaries, 95 padded targets, 254
+ordinary prefix splits and 14 cubic splits. All
+four bound choices find the same four factors at
+paired ranks 2, 11, 20 and 23, all in stage two.
+An independent integer ladder locates their residual
+orders at 11,909, 15,289, 206,821 and 226,553.
+
+| Suffix B1/B2 | Splits of 101 | Mean elapsed change on 97 common misses | Mean CPU change |
+| --- | ---: | ---: | ---: |
+| 10K/600K | 4 | — | — |
+| 9.2K/600K | 4 | −1.11 ms | −5.02 ms |
+| 10K/470K | 4 | −2.04 ms | −7.46 ms |
+| 9.2K/470K | 4 | −3.36 ms | −12.18 ms |
+
+The paired within-panel intervals for the combined
+reduction are 2.67–4.07 ms elapsed and 11.08–13.29 ms CPU
+saved. The last row settles 197,280 fewer actions per
+complete suffix miss. The interrupted and continued
+census, including diagnostic replays, charges
+159.175 wall and 229.971 child CPU seconds. All 196
+thermal queries are clear. See
+`paired-suffix-bounds-fresh-r1`,
+`paired-suffix-bounds-timeout-r1` and
+`paired-suffix-bounds-fresh-r2`.
+
+A separate exact-work trace divides the suffix
+constructor's 3.79 ms median wall into its main
+contributors. Checked image creation takes 2.03 ms,
+including 0.82 ms for hashing sources, 0.28 ms for
+hashing the binary and GMP, and 0.56 ms in dynamic
+loading. Compiling the paired plan takes 1.46 ms and
+creating the team takes 0.07 ms. Both clean and observed
+passes settle the same actions on 15 fixed misses.
+Their post-first-replay medians are 151.3 and 149.8 ms
+for the complete target ECM search. The observer
+prices the constructor's contribution. See
+`paired-suffix-open-attribution-r1`, which charges
+5.880 wall and 22.416 child CPU seconds.
+
+A route-scoped prototype holds the verified packed
+library open across the shared prefix and suffix.
+Every native team and plan still has its own
+release boundary. A 17-target trial preserves exact
+phase outcomes and common-miss actions. Its wall
+interval spans an improvement and a regression.
+Each new process starts with the same first variant,
+so those observations mix load order and run cost.
+A separate complete-call stage runs one arm per
+process and balances order across parents. See
+`paired-suffix-image-reuse-r1`, which charges
+7.612 wall and 23.379 child CPU seconds.
+
+All 40 full calls complete and reconstruct on the
+four hits and six seeded misses. Target SIQS image,
+recipe, worker count and seed match on every miss.
+
+| Complete Factor arm | Wall on 10 parents | CPU on 10 parents |
+| --- | ---: | ---: |
+| Installed | 16.344 s | 113.945 s |
+| Shorter bounds | 15.893 s | 111.976 s |
+| Scoped image reuse | 16.272 s | 112.912 s |
+| Both changes | 16.379 s | 114.551 s |
+
+The shorter-bounds arm saves 32.2 ms mean target
+CPU per parent (paired interval 6.4–59.6 ms).
+Its mean whole elapsed change is −45.1 ms
+(interval −124.1 to +24.3 ms). Whole elapsed
+intervals for the other two comparisons also
+include equal cost. Matched misses charge work
+outside target ECM with considerably more spread
+than the change within the suffix. Keep the
+installed mode while the reduced numerical bounds
+and the image reuse remain experimental.
+See `paired-suffix-bounds-factor-r1`, with
+105.917 wall and 493.284 child CPU seconds and
+80 clear thermal queries.
+
+A fixed 10K/600K worker comparison uses all four
+hits and 12 selected misses. Four and six workers
+use 17.30 and 6.55 ms less CPU per common miss than
+eight, with 4.89 and 3.96 ms more elapsed time.
+Ten workers have similar elapsed time to eight.
+Later-lane work across the four hits rises from
+37,888 actions with four workers to 123,904 with
+eight and 190,976 with ten. The ordered results
+and complete miss work agree at every worker count.
+
+The joint replay compares four and eight workers
+at the original and shorter bounds across all
+101 suffix admissions. All four splits match at
+the same stages and ranks. The table uses the 85
+common misses held out of the worker comparison.
+
+| Change from eight workers at 10K/600K | Mean elapsed change | Mean CPU change |
+| --- | ---: | ---: |
+| Four workers at 10K/600K | +4.31 ms | −16.25 ms |
+| Eight workers at 9.2K/470K | −2.62 ms | −11.25 ms |
+| Four workers at 9.2K/470K | +0.96 ms | −25.84 ms |
+
+At fixed shorter bounds, using four workers adds
+3.58 ms elapsed (paired interval 3.10–4.08 ms)
+and saves 14.60 ms CPU (13.93–15.27 ms).
+At either bound the complete miss action count
+agrees across worker counts. The latency evidence
+favors keeping eight workers for the suffix.
+The two controllers use 3.859/7.314 and
+23.813/44.216 wall/child CPU seconds, with 60
+clear thermal queries. See
+`paired-suffix-workers-pilot-r1` and
+`paired-suffix-joint-r1`.
+
 ###### Wider or longer 2K ECM schedules
 
 A pilot on twelve retained middle-tier misses prices
