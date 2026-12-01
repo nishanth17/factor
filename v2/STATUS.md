@@ -601,6 +601,15 @@ A [fused short-cofactor trial](benchmarks/RESULTS.md#fused-arithmetic-in-the-fou
 uses about 11% less open/search/close CPU for the
 same 17 misses. All 19 parent pairs retain exact
 outcomes. The whole-call interval spans equal cost.
+A [fixed-plan and checked-image comparison](benchmarks/RESULTS.md#fixed-stage-plan-for-the-short-four-curve-pretest)
+reduces repeated short-stage setup. Checked image reuse
+saves about 2.3 ms per admitted short wave across two
+whole-call cohorts, with similar complete Factor wall.
+The explicit paired executor option scopes reuse to one
+search and releases the handle before it returns.
+Committed-only `70d27f7d` passes 2,230 tests with 41
+optional skips, lint, 328 runner imports and 21 checked
+native reference manifests.
 A [saved-point continuation trial](benchmarks/RESULTS.md#recovering-a-second-divisor-from-the-winning-stage-two-point)
 recovers both historical GMP-ECM second divisors.
 On the 10K witness it avoids 61-digit SIQS and cuts
@@ -614,6 +623,13 @@ in the complete replay. The 384 settled independent
 pairs find the same 253 total splits. A changed
 divisor increases later SIQS work. The wider recipe
 remains experimental.
+A [paired stage-two repacking prototype](benchmarks/RESULTS.md#pairing-across-wheel-intervals-to-recover-reference-stage-two-coverage)
+covers the 4,350 extra prime orders of the pinned linear
+10K reference grid and uses about 5% less tier CPU on eight
+shared misses. One complete witness replay recovers the
+GMP-ECM divisor at its original rank and avoids 73-digit
+SIQS. Seven disjoint archived controls keep their original
+splits and handoffs. The prototype remains experimental.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

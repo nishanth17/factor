@@ -8421,6 +8421,88 @@ See `quotient-stage-two-cursor-r1`,
 `quotient-stage-two-cursor-whole-r1/r2` and
 `quotient-stage-two-cursor-fresh-r1`.
 
+###### Pairing across wheel intervals to recover reference stage-two coverage
+
+The pinned linear 10K/554K reference grid checks 4,350
+prime orders above 554,000, through 617,959. A selective
+extension with the ordinary nearest-center pairing takes
+40,055 wheel-630 comparisons. A strict 618K interval takes
+40,423. Both reach the same last giant center.
+
+Allowing baby offsets up to three half-wheels pairs primes
+in opposite classes modulo twice the wheel across adjacent
+intervals. Ordered matching uses each admissible prime
+once, with exhaustive small matching controls. The
+wheel-630 schedule has 30,227 comparisons at held
+coverage and 33,307 including all 4,350 extra reference
+orders. Ordinary 554K needs 36,394. The wider schedule
+also needs 102 additional giant centers and has more
+baby setup and retained storage.
+
+Both native prototypes independently verify every planned
+prime order and affine term under UBSan. The separate
+recovery checks include a saturated GCD group and a
+factor on the second sign of a pair. They use the exact
+Suyama stage-one state and existing fused arithmetic.
+The precomputed comparison records encode the center,
+offset and admitted signs.
+
+| Complete 10K tier, 100 starts | CPU | Wall | Paid actions |
+| --- | ---: | ---: | ---: |
+| Installed 554K | 717.3 ms | 142.7 ms | 3,769,800 |
+| Strict 618K | 724.7 ms | 142.4 ms | 4,173,400 |
+| Repacked 554K orders | 642.7 ms | 134.1 ms | 3,151,900 |
+| Repacked 554K and reference extension | 681.8 ms | 137.7 ms | 3,460,500 |
+
+The table uses mean per-input medians across eight
+common misses, with plans and teams constructed and
+released. The wider candidate's mean paired CPU ratio
+is 0.950 (95% bootstrap interval 0.933–0.971). The
+matched wall interval is 0.920–1.009. Both wider plans
+recover the exact historical 595,379-order divisor.
+Both recorded prefix hits agree. An earlier wheel-210
+prototype recovers the same witness and matches its
+own narrower control's complete CPU, which exceeds
+the wheel-630 control.
+
+The two settled pilots charge 68.404 wall and 178.855
+child CPU seconds. The first build failure adds 1.206
+wall and 0.565 child CPU seconds. See
+`paired-linear-coverage-cost-r1`, `paired-repacking-envelope-r1`,
+`paired-repacking-pilot-r1/r2` and
+`paired-repacking-wheel630-pilot-r1`.
+
+The complete replay compares the checked wheel-630 search
+with the wider repacked plan on the historical reference
+witness and seven disjoint archived controls. All 16 calls
+complete with identical prime factorizations. The wider
+plan recovers the exact reference divisor at prefix rank
+130 and bypasses the original 73-digit SIQS job. Whole
+Factor wall/CPU on this one pair falls from 4.039/24.758 s
+to 0.277/0.627 s. Fresh-process wall is 4.666 versus
+1.484 s.
+
+The five control misses keep their original SIQS jobs.
+Both other controls keep their exact first divisors,
+ranks and SIQS jobs. Across all seven, target ECM
+wall/CPU is 0.901/4.111 s versus 0.929/4.066 s.
+Whole Factor wall/CPU is 29.059/190.034 s versus
+28.392/188.163 s. The observed difference on the
+controls is mostly outside the measured ECM target.
+The seven-case replay does not estimate a population
+gain.
+
+The first whole recorder replaced the admitted tier
+configuration and ran a different shallow prefix.
+Both paid calls are retained with their costs. The
+corrected recorder preserves the live configuration
+and changes only the selected reference image and tested
+stage-two plan. Whole replays charge 85.317 wall and
+466.538 child CPU seconds including the failed setup.
+See `paired-repacking-whole-r1/r2`. The repacked plan
+remains experimental pending independent yield and
+complete-cost confirmation.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
