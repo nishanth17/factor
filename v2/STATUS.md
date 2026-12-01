@@ -689,6 +689,16 @@ reduces deep-tier wall by about 11% on 24 shared
 misses. A separate complete-Factor replay confirms
 the smaller tier cost. Whole elapsed remains
 uncertain.
+The [opt-in strict 600K build](ecm/reference_native/README.md#prepared-strict-600k)
+packages this geometry with its own checkpoint
+identity. Committed-only checks cover both arithmetic
+paths, ordered recovery, cancellation and the 22
+retained reference images. The 2,240-test suite,
+with 41 skips, includes a separately rerun macOS
+process-inspection check. [Fresh-process replays](benchmarks/RESULTS.md#packaged-strict-600k-image)
+save 11.09 ms per paid prefix on 16 misses and
+preserve the three confirmed SIQS avoidances.
+Fresh-process runtime differences remain uncertain.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

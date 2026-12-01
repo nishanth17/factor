@@ -3,6 +3,12 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c prepared strict 600K ECM
+
+- Add an opt-in wheel-630 image for the strict 10K/600K interval.
+  Generated records use the measured pairing, with a separate
+  build and resume identity.
+
 ## B4c prepared wheel-630 ECM
 
 - Add an explicit native image with generated 10K paired plans, compact

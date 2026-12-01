@@ -272,6 +272,8 @@ before returning to the portfolio.
 The [prepared wheel-630 image](ecm/reference_native/README.md#prepared-wheel-630-continuation)
 offers an explicit checked 10K continuation at either the ordinary 554K
 coverage or the measured wider reference geometry.
+The separate [prepared strict 600K image](ecm/reference_native/README.md#prepared-strict-600k)
+keeps the strict prime interval and binds its own checkpoint identity.
 
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
 the same reference executor to also hand odd 41-, 46-, 47- and 48-digit

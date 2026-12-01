@@ -9103,6 +9103,81 @@ See `paired-strict600-layout-r1` and
 charge 57.627 wall and 256.709 child CPU seconds.
 Thermal readings are unavailable.
 
+###### Packaged strict 600K image
+
+The explicit strict 600K selector adds a checked
+image with the same 32,624 records as the timed
+prototype. The compiled table stores native words
+and the plan copies those records into its normal
+owned allocation. The image is 240,048 bytes versus
+174,064 bytes for the original 554K/618K image.
+The earlier build remains separately selectable.
+The native UBSan oracle checks every prime order
+and affine term, stage-one programs and saturated
+recovery. The committed-only suite accounts for
+2,240 tests with 41 skips. Its sole macOS process
+inspection test passes separately with system
+access. Lint, 328 imports, 32 focused checks and
+22 retained reference manifests pass.
+
+Sixteen archived misses replay all three prefix
+tiers in fresh interpreter processes. Both arms
+use eight workers, the same selected strict
+600K interval and one checked image open.
+
+| Endpoint across 16 misses | Ordinary | Prepared |
+| --- | ---: | ---: |
+| Paid prefix wall | 1.766 s | 1.588 s |
+| Paid prefix CPU | 7.661 s | 7.053 s |
+| Deep tier wall | 1.537 s | 1.357 s |
+| Fresh process elapsed | 23.733 s | 23.509 s |
+
+The mean paired saving for prefix wall is 11.09 ms
+(95% interval 8.63–13.70), including checked image
+opening. The opening difference alone has an
+interval spanning equal elapsed. Fresh process
+timing also spans equal elapsed. The latter includes
+the interpreter, benchmark imports and exit.
+
+See `qa-strict600-ddb9e5e8-r1/r2`,
+`qa-strict600-4891c90d-r3/r4` and
+`paired-strict600-packaged-cold-prefix-r1`.
+
+Nine complete Factor pairs in fresh processes
+preserve every deep divisor and rank, all final
+prime factors and the three known avoided SIQS
+jobs. The original follow-up settings are shared.
+One pair has a different later SIQS input after
+different valid splits on the initial SIQS job.
+
+| Endpoint across nine parents | Ordinary | Prepared |
+| --- | ---: | ---: |
+| Paid ECM prefix wall | 0.670 s | 0.602 s |
+| Complete Factor wall | 21.780 s | 21.053 s |
+| Complete Factor CPU | 138.880 s | 137.023 s |
+| Fresh process elapsed | 29.698 s | 29.577 s |
+
+The mean paired prefix saving is 7.59 ms
+(3.79–12.39). Whole wall and fresh process
+elapsed have intervals spanning equal cost.
+The complete CPU difference includes variation
+in SIQS. See `paired-strict600-packaged-cold-factor-r1`.
+The two fresh-process controllers charge
+107.418 wall and 351.279 child CPU seconds.
+
+On a retained fixed miss, the native allocator
+records 195,584 bytes of plan storage in the
+ordinary image and 162,918 in the prepared image.
+Both retain 655,360 bytes for baby points and
+573,440 for the team, and release those allocations
+on close. A single profile run shows a retained
+timing reversal. In four alternating clean pairs,
+prepared/ordinary CPU ratios are 1.261, 0.941,
+0.913 and 0.919. Retained timing remains variable.
+See `paired-strict600-package-profile-r1` and
+`paired-strict600-retained-order-r1`. They charge
+41.542 wall and 117.393 child CPU seconds.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
