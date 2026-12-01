@@ -464,6 +464,12 @@ admissions. Fused wheel 630 saves 11.6% mean miss CPU
 against stock wheel 210. Twelve public replays confirm
 the tier saving, with inconclusive whole-call elapsed time.
 The wider wheel retains 640 KiB more baby-point storage.
+A [four-limb PRAC carry schedule](benchmarks/RESULTS.md#separate-carry-chains-in-four-limb-prac)
+saves 7.4% mean 10K-tier miss CPU at wheel 210. With
+fused wheel 630 the combined saving is 18.2% and all 47
+splits in 106 admissions match. Twelve matched Factor parents
+show a 19.9% tier CPU saving and inconclusive whole elapsed
+time. The 32K compact-tail gains remain uncertain.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

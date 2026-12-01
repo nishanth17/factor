@@ -6719,6 +6719,91 @@ controller wall/child CPU seconds, with 72 clear thermal
 queries. See `paired-wheel-neighbors-r1` and
 `paired-wheel-1050-confirm-r1`.
 
+###### Separate carry chains in four-limb PRAC
+
+The four-limb Montgomery product forms low and shifted high
+word vectors for each multiplication and cancellation row.
+Each vector addition keeps its carry in ARM64 flags. The
+correction row skips the canceled low word and stores the
+shifted accumulator directly. The five-word intermediate
+bound holds for both vectors because their terms are
+nonnegative and the complete row fits below the fifth-word
+carry boundary.
+
+The independent GMP fixture checks 69,120 operand tuples
+over four, five and six limbs, with 23,040 at the changed
+width. It verifies exact redundant residues and both input
+aliases under UBSan. The looped and unrolled schedules both
+reduce dependent-chain CPU. Looped ratios at the three live
+widths are 0.914–0.924 for multiplication and 0.896–0.904
+for squaring. The loop advances to full tests because it
+has similar timing and less code.
+
+The isolated image changes the four-limb PRAC call sites.
+Stage-two canonical point and product arithmetic stays on
+the existing paths. On the three fixed 10K stage-one misses,
+CPU ratios are 0.886, 0.900 and 0.847. Complete-tier pilot
+timing varies and both arms recover the three stage-two
+factors at identical stages and ranks.
+
+A fresh kernel comparison uses all 106 targets held out
+from the pilot. All four arms preserve the same 47
+divisors and exact ordered work at each wheel.
+
+| Configuration | 10K wall on 59 misses | 10K CPU on 59 misses |
+| --- | ---: | ---: |
+| Installed wheel 210 | 5.546 s | 26.429 s |
+| Looped PRAC at wheel 210 | 5.243 s | 24.411 s |
+| Fused term at wheel 630 | 4.832 s | 22.933 s |
+| Looped PRAC and fused term at wheel 630 | 4.705 s | 21.606 s |
+
+Mean paired CPU ratio for the loop is 0.926 at wheel 210
+(95% bootstrap interval 0.914–0.937) and 0.943 at wheel 630
+(0.930–0.957). The combination's ratio to the installed tier
+is 0.818 CPU (0.811–0.826) and 0.849 wall (0.838–0.860).
+
+Twelve parents, disjoint from the previous whole replay,
+run the installed, fused-term and combined configurations
+through the public compact portfolio. All 36 factorizations
+and complete SIQS job lists match. The three arms use 3.695,
+3.104 and 2.959 s of 10K-tier CPU. Whole wall is 15.925,
+15.405 and 15.961 s. The combination's mean paired difference
+from installed is +3.0 ms per parent (interval −85.7 to
++130.6 ms). One candidate call is 0.628 s slower overall
+while its first ECM target is 0.012 s faster. Retain the
+installed configuration on the current whole-call evidence.
+
+At wheel 630 a separate 245-bit diagnostic repeats 16 exact
+misses. Clean CPU is 6.205 versus 5.692 s. The new leaf
+appears in 1,544 candidate lane samples. Disassembly places
+the hot offsets in digit loads, high products, and the
+two carry chains. Sampled condition waits differ substantially
+across builds. The paired clean timing estimates the gain.
+Sampling adds 11–15% elapsed. Both builds retain exactly
+1,410,224 tagged native bytes and release them on close.
+PyPy reachable growth is about 0.32 MB in each run. CFFI
+CData objects fall from 35 to 22 on close in both.
+
+The compact 32K/3M image independently passes UBSan, six
+fixed misses and two stage-two recovery guards. Across 26
+held-out misses the loop preserves all accepted polynomial
+and outer work. The mean paired CPU ratio is 0.980
+(0.955–1.006) and wall ratio is 1.057 (0.962–1.218).
+A single 32-byte miss takes 126 ms with the candidate
+versus 45 ms installed on the same paid search. Keep the
+installed compact-tail leaf.
+
+The micro, paired pilot, paired confirmation, Factor,
+profile, compact pilot and compact confirmation stages
+charge 3.683/1.631, 8.110/10.551, 48.854/137.624,
+72.957/372.497, 15.017/41.931, 8.829/19.015 and
+4.048/13.819 seconds of controller wall/child CPU.
+All 518 thermal queries are clear. See `prac-vector-row4-r1`,
+`prac-vector-row4-pilot-r1`, `prac-vector-row4-confirm-r1`,
+`prac-vector-row4-factor-r1`, `prac-vector-row4-profile-r1`,
+`prac-vector-row4-compact-r1` and
+`prac-vector-row4-compact-confirm-r1`.
+
 ###### Canonical wheels through complete factoring against GMP-ECM
 
 Ten ordinary-width parents from the separate 640-parent draw
