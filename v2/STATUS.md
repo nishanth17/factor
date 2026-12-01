@@ -732,6 +732,9 @@ On those four parents it avoids the original
 quotient SIQS jobs and lowers complete wall from
 3.470 to 0.837 s. The prepared winning-follow-up
 mode is explicit and has its own resume identity.
+Committed-only `233b4b30` passes 2,243 tests with
+41 skips, lint, 328 benchmark imports and checks
+of all 29 retained native images.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

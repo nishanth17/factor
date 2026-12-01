@@ -9451,6 +9451,46 @@ wall/child CPU seconds. The affected comparison is
 from a single independent draw of 80-digit parents
 and a whole panel selected by outcome.
 
+The tested `233b4b30` package replays the six
+parents through the installed selection. The original
+rank, setup bounds, winning sigma and probe outcome
+all agree. All native owners release before SIQS.
+The four gains take 2.834/7.812 s whole wall/CPU on
+the prepared control and 0.774/0.971 s with the
+follow-up. The two common misses retain their first
+SIQS jobs. Their whole wall is 1.338/1.882 s, with
+the extra search itself taking 2.13 ms
+combined. See `prepared600-winning-package-r1`.
+The controller uses 40.402 wall and 50.982 child
+CPU seconds. This is a package replay of the same
+selected parents.
+
+###### ECM feasibility before direct 78- and 79-digit SIQS
+
+The natural 80-digit parent draw also contains 64
+78-digit and 71 79-digit children that reach the
+direct ten-worker native SIQS entry. A random
+width-balanced sample of 12 each runs a separate
+ARM64 Suyama prefix at that boundary. The
+ordered tiers are 10 starts at 200/7,700, 30 at
+2K/81K and 100 at 10K/554K, with eight workers
+and wheel 630 in the deepest tier. The preceding
+portfolio and SIQS eligibility are verified on
+each parent. The probe stops before relation
+collection and preserves the exact unresolved
+target in the bounded result.
+
+The 78-digit group splits 6, 1 and 1 across the
+three tiers. The 79-digit group splits 3, 6 and 1.
+All 24 attempts settle, with 18 validated splits
+and 0.918/4.416 s aggregate target ECM wall/CPU.
+The trial establishes feasibility of 10-, 40-
+and 140-start alternatives at this boundary.
+A paired full-factorization comparison is needed
+to price their downstream effects. See
+`pre-siqs-78-79-ecm-feasibility-r1`; the controller
+charges 6.290 wall and 9.752 child CPU seconds.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

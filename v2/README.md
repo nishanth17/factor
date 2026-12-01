@@ -278,10 +278,11 @@ Use `mode="native-siqs-72-77-child-reference-ecm-prepared-600k-32k"`
 for the prepared prefix and the 16-start cubic tail on ordinary-width
 late children.
 The explicit `mode="native-siqs-72-77-child-reference-ecm-prepared-600k-32k-winning-followup"`
-also replays the winning 2K/81K curve on a composite quotient of at
-least 60 digits. The replay reuses the active paired plan and queues any
-second proper divisor directly for classification. An interruption keeps
-the first split. The mode has its own checkpoint identity.
+also replays the winning 2K/81K curve on an ordinary-width child
+when the quotient has at least 60 digits and a base-2 compositeness
+witness. The replay reuses the active paired plan and queues any second
+proper divisor directly for classification. An interruption keeps the
+first split. The mode has its own checkpoint identity.
 
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
 the same reference executor to also hand odd 41-, 46-, 47- and 48-digit
