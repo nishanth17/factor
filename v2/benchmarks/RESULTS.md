@@ -9858,6 +9858,164 @@ controllers charge 51.622/257.146 and 10.857/68.120
 wall/child CPU seconds, with all 30 thermal
 queries clear.
 
+###### Fresh comparison of the four direct coverage policies
+
+Committed-only `a4d8771a` adds explicit 600K, cubic
+and combined allocation variants. All 2,252 tests
+run with 41 optional skips. The committed preflight
+also passes 61 focused tests, lint and 328 benchmark
+runner imports, with all 29 native image hashes
+retained. The cubic resume test saves native progress
+and recovers the same rank-12 divisor while keeping
+the paired tiers paid. A reserve refusal skips cubic
+without opening the owner.
+
+A fresh draw of 1,536 uniform 80-digit parents is
+disjoint from the two earlier parent draws. It
+reaches 143 automatic direct SIQS handoffs in
+scope, 73 at 78 and 70 at 79 digits. The census
+also records 855 other SIQS boundaries, 522 primes
+and other completions, and 16 unresolved portfolio
+exhaustions before the observed boundary. Each of
+the four policies settles every reached target.
+
+| Direct policy | Splits | Target ECM wall / CPU |
+| --- | ---: | ---: |
+| Installed prefix | 101/143 | 11.767 / 59.274 s |
+| 600K | 101/143 | 12.075 / 61.567 s |
+| Cubic | 102/143 | 15.447 / 84.686 s |
+| 600K and cubic | 102/143 | 15.451 / 83.858 s |
+
+The same 21-digit divisor appears at cubic rank
+10 on one 78-digit target. On 41 shared misses,
+the cubic arm adds 89.9 ms of target wall and
+608 ms of CPU on average. Descriptive paired
+bootstrap intervals are 80.8–98.7 ms wall and
+541–675 ms CPU. The new divisor is the only
+changed first divisor in the fresh draw.
+
+The changed parent and four seeded controls
+replay through the public modes. All 20 complete
+calls agree on terminal factors. The cubic choices
+skip the 78-digit SIQS task and retain one
+57-digit task. Common-result controls keep their
+first SIQS job and seed. Later SIQS work varies.
+
+| Complete replay | Installed | 600K | Cubic | 600K and cubic |
+| --- | ---: | ---: | ---: | ---: |
+| New split, wall / CPU | 10.315 / 67.430 s | 10.147 / 67.457 s | 0.981 / 2.956 s | 0.790 / 2.486 s |
+| Two common misses, wall / CPU | 22.416 / 154.875 s | 22.472 / 154.627 s | 22.936 / 156.050 s | 22.759 / 155.681 s |
+| Two common hits, wall / CPU | 1.606 / 5.283 s | 0.999 / 3.157 s | 1.081 / 3.429 s | 2.072 / 6.906 s |
+
+The cubic wave spent 3.680 s more ECM wall across
+the 143 reached targets and saved 9.334 s of
+whole wall on the successful parent. The two
+measurements establish scope-specific cost and one
+confirmed avoided job. Population benefit remains
+uncertain with one added split. The two coverage
+changes remain available as explicit choices.
+
+The pilot and remaining frozen cases cost
+66.501/188.558 and 193.184/552.393 wall/child
+CPU seconds. The full replay costs 122.672/783.951.
+All 296 thermal queries are clear.
+See `pre-siqs-78-79-coverage-fresh-pilot-r1` and
+`pre-siqs-78-79-coverage-fresh-rest-r1`, and
+`pre-siqs-78-79-coverage-fresh-whole-r1`.
+
+###### Cubic miss costs at the direct handoff
+
+Current CPU and heap captures replay two seeded
+fresh common misses at 259 and 260 bits. Each
+clean, sampled and allocation-logged cell settles
+352 curves with equal outer actions and polynomial
+work. After excluding worker condition waits, PRAC
+contains 47% and 48% of the sampled worker stacks.
+Its active five-word Montgomery loop uses integrated
+operand scanning. GMP packed products account for
+26–27%, mainly beneath transposed tree evaluation,
+tree construction and reciprocal polynomials.
+
+Cubic roots use the reseeding path on both inputs.
+The installed cursor stores four words per coordinate
+and its admission ends at 32 bytes. Both inputs
+require 33 bytes, so the second giant block repeats
+seed inversion.
+
+The native wide-stage allocations retain 11.89 MB
+per process after the batch. The baby and product
+trees and their packed operands account for most
+of that live footprint. The native allocations
+release at owner close. The PyPy heap grows about
+37 KB and retains almost all of that change after
+close, including interpreter and FFI objects.
+CPU sampling adds 20–51% CPU and allocation logging
+adds 67–217% across these captures. Clean cells own
+timing. See `pre-siqs-78-79-coverage-profile-r1`,
+charged 22.796 wall and 100.453 child CPU seconds
+with 12 clear thermal queries.
+
+###### Reusing the cubic cursor at 33 bytes
+
+An isolated build changes the compact cursor to
+five coordinate words and admits only 33-byte
+moduli. Current geometry stays fixed. UBSan
+covers interruption and retry on both giant
+blocks. Independent affine multiplication checks
+all 643 ordered giant roots at each of 259 and
+263 bits.
+
+All five observed direct-handoff cubic hits
+retain their divisors, stages and curve ranks.
+Four fixed misses retain the full 16 curves and
+54,992 outer actions per call. The candidate
+skips 88,992 internal polynomial-work units per
+full miss. Four repetitions per input use
+1.449 wall / 9.242 CPU seconds in the control
+and 1.451 wall / 9.178 CPU seconds with the
+five-word cursor. The balanced miss results
+show essentially equal elapsed cost. The
+prototype remains isolated.
+
+See `cubic-32k-five-word-cursor-r3`, charged
+12.310 wall and 43.061 child CPU seconds, with
+36 clear thermal queries. Two earlier attempts
+are retained. The first passes the build and
+UBSan before the probe encounters an obsolete
+function name. The second stops before doing
+native work on an undefined recorder argument.
+They cost 8.305 wall and 7.232 child CPU seconds
+combined. The successful comparison carries the
+original checked prototype.
+
+###### Nearby stage-one bounds at the direct handoff
+
+The verified short-product image compares 32,000,
+30,029 and 28,000 at B2=3M with identical starts,
+wheel 4,620 and block 480. The 30,029 bound is the
+lowest here that starts at giant row seven.
+At 28,000 the search starts at row six. It pays one
+more giant row with the same upper endpoint.
+All five known hits preserve their divisors,
+curve ranks and stages across all three arms.
+
+The initial four misses show 7.2% lower mean
+paired CPU at 28K. The 30,029 bound has no clear
+cost advantage. On 37 disjoint shared misses,
+28K uses 34.850 CPU seconds versus 37.393 at 32K.
+Total wall is 6.119 versus 5.976 s. Mean paired
+ratios are 0.932 CPU (95% descriptive interval
+0.922–0.941) and 1.028 wall (1.012–1.041).
+Both arms exhaust all starts on those 37 targets.
+The 28K trade favors CPU, with higher eight-worker
+elapsed and limited split evidence. The installed
+cubic wave uses 32K.
+
+See `cubic-direct-b1-edge-r1` and
+`cubic-direct-b1-holdout-r1`, charged 14.872/59.582
+and 27.085/85.410 wall/child CPU seconds with 202
+clear thermal queries.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

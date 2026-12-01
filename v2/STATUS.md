@@ -778,6 +778,26 @@ the proven order 575,053.
 The [600K comparison](benchmarks/RESULTS.md#wider-10k-coverage-on-the-installed-direct-prefix)
 adds that one split in 128 reached 10K tiers with
 7.1 ms mean target wall and 27.3 ms mean CPU.
+Three [explicit coverage modes](README.md) now expose
+the wider bound, cubic wave and their combination.
+The cubic checkpoint keeps the paid prefix and the
+relation reserves. Committed-only `a4d8771a` passes
+2,252 tests with 41 skips, lint, 328 benchmark imports
+and byte checks of all 29 retained native images.
+On a [fresh draw](benchmarks/RESULTS.md#fresh-comparison-of-the-four-direct-coverage-policies),
+both cubic variants find one additional divisor
+in 143 handoffs. The wider bound alone adds no
+splits. The success drops from 10.315 to 0.981 s
+with cubic. All 20 whole replays complete and
+the cubic wave adds about 90 ms of target wall
+on 41 shared misses.
+[Current cubic profiles](benchmarks/RESULTS.md#cubic-miss-costs-at-the-direct-handoff)
+put nearly half of active worker samples in
+five-word PRAC. A five-word giant cursor keeps
+the five known splits and has essentially equal
+elapsed cost on four misses. Lowering B1 to 28K
+saves 6.8% mean paired CPU on 37 disjoint misses
+with 2.8% higher mean elapsed. Both remain experiments.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
