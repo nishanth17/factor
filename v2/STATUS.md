@@ -654,6 +654,14 @@ keep exact results and SIQS jobs. The wider plan
 repeats the added divisor and the 74-digit SIQS avoidance
 in the packaged image. Whole advantage over strict 600K
 remains unestablished.
+A [second coverage test](benchmarks/RESULTS.md#allocating-late-stage-two-coverage-before-siqs)
+finds two more reference-matched splits on 201 disjoint
+targets. They bypass 72- and 76-digit SIQS. Gating the
+wider search at 74 digits loses the first split. Widening
+only the first 64 starts has no confirmed cost advantage
+over the wider search on 175 separate targets. Strict
+600K covers the three added splits verified through
+complete Factor.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

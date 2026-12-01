@@ -8791,6 +8791,61 @@ charges 41.137 controller wall and 151.742 child CPU
 seconds. Committed preflight and full suite checks
 charge 432.698 wall and 681.813 child CPU seconds.
 
+###### Allocating late stage-two coverage before SIQS
+
+Another archived draw of 1,536 parents supplies 201
+disjoint first late targets. Both packaged arms execute
+the same 10, 30 and 100 ordered starts across three
+tiers. A width rule uses the wider continuation only
+at 74–76 child digits, which are observable at dispatch.
+
+| Prepared continuation policy | Splits | Prefix wall | Prefix CPU |
+| --- | ---: | ---: | ---: |
+| Strict 554K | 87 | 16.810 s | 75.578 s |
+| Extended at 74–76 digits | 88 | 17.255 s | 77.486 s |
+| Extended on every target | 89 | 17.640 s | 79.397 s |
+
+On 112 shared misses, extended versus 554K mean
+paired ratios are 1.069 wall (95% interval 1.051–1.091)
+and 1.074 CPU (1.054–1.098). Complete Factor replays
+all four changed cases and four randomly selected
+controls. The new 72- and 76-digit splits reduce whole
+elapsed from 3.041 to 0.192 s and 6.190 to 0.168 s by
+bypassing their original SIQS calls. The width rule
+misses the 72-digit split. The pinned nominal 554K
+GMP-ECM grid confirms the two new splits and two earlier
+hits at orders between 574,183 and 597,859. Those four
+orders and all three earlier independent coverage
+contrasts fit within strict 600K. The whole replay selects
+all changed cases and provides per-case attribution.
+
+On a disjoint draw of 175 late targets, a retained team
+executes extended coverage on the first 64 of 100
+starts and strict 554K on the remaining 36. Both wider
+schedules reproduce the same 60 splits, stages and
+ranks. Each moves one split earlier than 554K. The
+two-plan schedule charges 2.9% fewer actions than
+uniform extension across all 175 targets. On 115
+shared misses its wall ratio against uniform extension
+is 1.002 (0.991–1.015), and its CPU ratio is 0.998
+(0.986–1.011). Mean setup adds 0.52 ms. The observed
+search saving and this setup charge are close in wall
+time. Both allocation rules remain experimental.
+
+The same checked term generator gives strict 600K
+32,624 terms, compared with 30,227 at 554K and
+33,307 at the reference extension. This is a
+descriptor count. Prepared strict 600K execution
+cost and independent prospective yield remain open.
+
+See `paired-repacking-width-allocation-r1`,
+`paired-repacking-width-whole-r1/r2`,
+`paired-repacking-front-coverage-r1` and
+`paired-repacking-front-holdout-r1`. These runs
+charge 247.920 controller wall and 815.011 child CPU
+seconds, including the first whole recorder's early
+stop before native work.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
