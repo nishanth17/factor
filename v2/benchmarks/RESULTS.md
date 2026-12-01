@@ -8636,6 +8636,37 @@ isolated. See `paired-repacking-constant-index-r1` and
 `paired-repacking-constant-index-confirm-r1`. These
 stages charge 82.383 wall and 225.131 child CPU seconds.
 
+Building only the B1 sieve before copying the prepared
+stage-two descriptors reduces repeated native construction
+and destruction from 1.578 to 0.314 ms median, with the
+image already open. UBSan verifies the same 1,229 prime
+powers, 1,230 PRAC offsets, 17,713 opcodes, both exact
+descriptor tables and nonunit recovery. Eleven matched
+pilot cases preserve ranks, factors and accepted actions.
+The pilot's execution timing also changes, so the larger
+open/search/close difference cannot be assigned to the
+sieve removal alone.
+
+A separate 96-target holdout compares strict 554K with
+both prepared geometries. All three arms find the same
+39 divisors at identical ranks and stages. Across the
+57 shared misses, the same-coverage repack has mean
+paired wall and CPU ratios of 0.951 (0.925–0.977)
+and 0.989 (0.960–1.020). The reference-extended repack
+has ratios of 1.015 (0.981–1.051) and 1.050
+(1.011–1.090). Total wall/CPU is 7.432/36.593 s
+strict, 7.025/35.981 s for the 554K repack, and
+7.386/37.778 s for the wider repack. The 554K repack
+merits complete handoff testing with equal intended
+coverage. The wider plan still trades CPU on misses
+for a chance to avoid a much larger SIQS job.
+
+The original recorder stops on an incorrect receipt key
+before any native work. The corrected run and holdout
+charge 67.063 wall and 184.920 child CPU seconds.
+See `paired-repacking-direct-plan-r1/r2` and
+`paired-repacking-direct-plan-confirm-r1`.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

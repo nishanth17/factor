@@ -641,6 +641,10 @@ held-out misses. Constant wheel indexing extends that
 saving to about 7% on a second cohort with exact work.
 The 554K search remains cheaper on shared misses and
 the compact complete-call gain is uncertain.
+The prepared same-coverage 554K plan lowers paired
+miss wall about 5% on a further 96-target holdout.
+Its CPU interval spans equal cost. The paired tiers
+preserve every observed outcome in that panel.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
