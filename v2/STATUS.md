@@ -436,6 +436,11 @@ preserves all eight splits across 61 held-out cubic tails
 and reduces paired miss CPU by 2.7% on average. Six matched
 parents complete in both arms, with a 4.2% tail CPU saving
 and no supported whole-call wall gain.
+The [compact-tail scheduler comparison](benchmarks/RESULTS.md#grant-boundaries-and-rolling-assignment-on-the-compact-tail)
+favors fixed waves. A larger action grant saves 2.5% tail
+elapsed on 29 held-out misses and incurs more replayable
+work on interruption. The installed 1,024-action grant stays
+selected after the six matched Factor replays.
 A [new full GMP-ECM comparison](benchmarks/RESULTS.md#installed-compact-cursor-schedule-against-gmp-ecm)
 prices the compact-cursor portfolio on 96 independent late
 admissions. B4c and GMP-ECM find 72 and 73 splits at

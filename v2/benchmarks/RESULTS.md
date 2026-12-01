@@ -7054,6 +7054,80 @@ tail. A separate worker rule needs additional hit evidence. Controller cost is 3
 seconds, with eight clear thermal checks. See
 `cubic-32k-team-width-r1`.
 
+###### Grant boundaries and rolling assignment on the compact tail
+
+A bounded recorder accounts for all work in 161 dispatches
+on three fixed misses and two hit guards. All 85 zero grants
+acknowledge by the last acknowledgment from a worker with work.
+Summed elapsed time after the last useful worker returns is
+at most 62 microseconds per call. On the misses, first-wave
+completion spreads are 1.5–5.0 ms by median across repetitions.
+The number of lanes already finished at an earlier grant
+boundary varies from zero to seven. Comparing the same
+binary with tracing enabled and disabled gives 0.3% more
+elapsed time and 1.4% more CPU across the five arm medians.
+
+An isolated native team starts the next available assignment
+on a lane that completed at the previous grant boundary. It
+records parked outcomes by rank and publishes the first
+contiguous factor. Five two-hit streams match independent
+single-curve work and exact earliest factor. A work-triggered
+cancellation saves eight settled starts and resumes to rank
+fourteen. The native fixture passes under UBSan. On six
+paired misses, the sums of median whole-tail elapsed time
+are 0.269 s fixed and 0.280 s rolling. Both guards retain
+their divisor, rank and stage. The rank-two guard pays
+1,024 extra discarded actions in the rolling image by the
+median of four runs. Keep the fixed waves. This prototype
+keeps synchronous grants within each dispatch.
+
+The trace and rolling stages use 5.989/13.864 and
+8.991/18.952 seconds of controller wall/child CPU,
+with 40 clear thermal checks. See `cubic-32k-grant-trace-r1`
+and `cubic-32k-rolling-batch-r1`.
+
+###### Larger finite action grants inside the compact tail
+
+With the installed compact image, hold the curve stream,
+eight workers and 4 ms coordinator-poll interval fixed.
+Compare nominal grants of 1,024, 2,048 and 4,096 actions
+per worker. The nine-miss pilot takes 0.370, 0.380 and
+0.361 seconds of elapsed time summed across input medians.
+The longest grant lowers dispatches from ten to six per miss.
+It is faster on eight of the nine misses. Both guards
+preserve the exact factor, rank and stage.
+
+On 32 untouched admissions, the 4,096 arm keeps all three
+hits and the exact charged arithmetic on 29 misses. The
+miss mean paired wall ratio is 0.975 with a 95% bootstrap
+interval of 0.967–0.984. The CPU ratio is 0.992
+(0.989–0.996). The three hit times favor the longer
+grant on this panel.
+
+The exact checkpoint guard stops both arms at eight
+settled curves and resumes to the same rank-fourteen
+factor. The synthetic work-triggered cancellation
+is observed after 35,688 charged actions at 1,024 and
+54,968 at 4,096. The larger grant therefore incurs more
+replayed suffix work when cancellation lands at this
+boundary.
+
+Six selected parents then run through public Factor, using
+all three held-out hits and one miss per width. All twelve
+calls complete with identical prime factorizations. First
+target SIQS jobs match, and one pair reaches a different
+later SIQS job. Tail wall/CPU is 0.231/1.285 versus
+0.228/1.264 s. Whole wall/CPU is 6.529/47.162 versus
+6.556/47.198 s. Retain the installed 1,024-action grant
+given the small measured tail gain, whole-call variation
+and extra speculative charge on interruption.
+
+The pilot, confirmation and whole stages use
+3.216/14.325, 3.814/17.124 and 66.904/147.934 seconds
+of controller wall/child CPU, with 44 clear thermal
+checks. See `cubic-32k-quantum-r1`, `cubic-32k-quantum-confirm-r1`
+and `cubic-32k-quantum-factor-r1`.
+
 ###### Shorter stage-two bounds for the packaged cubic tail
 
 Independent arithmetic places all 11 observed stage-two
