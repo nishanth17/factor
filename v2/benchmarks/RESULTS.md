@@ -7557,6 +7557,129 @@ See `quotient-middle-budget-confirm-r1`,
 `quotient-middle-budget-confirm-whole-r1` and
 `quotient-middle-budget-orders-r1`.
 
+###### Matching the 2K reference coverage with a packed wheel
+
+The checked packed image from `7e32bd4c` replays
+the original 30 Suyama starts on 16 237–252-bit
+middle-tier misses. The native arithmetic stays
+the same. Wheel 630 enables fused packed products
+and 512-term GCD batches on these moduli.
+
+| 2K continuation | Mean of per-input median wall / CPU | Charged actions per miss | Known reference hits |
+| --- | ---: | ---: | ---: |
+| 81K, wheel 210 | 9.68 / 31.43 ms | 189,780 | 0/6 |
+| 81K, wheel 630 | 9.01 / 28.48 ms | 189,780 | 0/6 |
+| 116K, wheel 210 | 10.88 / 36.28 ms | 264,360 | 6/6 |
+| 116K, wheel 630 | 9.81 / 31.10 ms | 263,940 | 6/6 |
+| 116K, wheel 2,310 | 11.25 / 40.06 ms | 260,460 | 6/6 |
+
+The six known cases replay their single original
+reference start. Four repeats per case agree on
+the exact factor, stage and rank for each recipe.
+
+The frozen 116K/wheel-630 recipe then replays the
+recorded 2K admissions of a separate 3,072-parent
+draw. The route preserves all curve assignments,
+the 30-start quota and the other tiers. Admitted
+post-hit attempts reuse the chosen tier's immutable
+plan. The controller's initial runtime projection
+underprices complete target searches. Its CPU
+allowance admits the first 384 complete pairs in
+random order, leaving 150 frozen admissions
+unmeasured. All 384 paired searches settle.
+
+| Full target search | 2K splits | Final target splits | Total wall / CPU |
+| --- | ---: | ---: | ---: |
+| Installed 81K, wheel 210 | 159 | 253 | 41.796 / 189.155 s |
+| 116K, wheel 630 | 163 | 253 | 42.300 / 188.117 s |
+
+The four new 2K splits move from the 10K tier.
+Three recover the same divisor earlier. One
+recovers a different divisor. Independent prime-field
+arithmetic proves their stage-one point orders are
+84,047, 84,509, 92,639 and 111,641. All four exceed
+the installed 81K limit. On 131 shared target
+misses the paired changes are +2.06 ms elapsed
+(95% interval −1.67 to +5.89 ms) and −7.69 ms CPU
+(−20.54 to +5.05 ms) per miss.
+
+The four earlier splits and five seeded controls
+replay through complete Factor. The GMP-ECM 7.0.7
+arm replaces the 2K primary search at nominal
+81K and uses the same 30-start stream with eight
+drained processes. It retains the ordinary native
+owner for a possible quotient probe. Both native
+arms use eight threads. GMP-ECM finds the same
+four earlier divisors at the same ranks as wider
+B4c. All 27 calls complete with identical exact
+prime lists. The four common misses preserve the
+original seeded SIQS assignments.
+
+| Engine at the 2K tier | Full Factor wall / CPU | Complete target ECM wall / CPU | Fresh process wall |
+| --- | ---: | ---: | ---: |
+| Installed B4c | 20.888 / 133.498 s | 0.916 / 3.680 s | 34.208 s |
+| Wider B4c | 21.420 / 133.770 s | 0.832 / 3.413 s | 34.542 s |
+| GMP-ECM 7.0.7 | 22.180 / 135.577 s | 1.177 / 4.384 s | 36.695 s |
+
+The three same-divisor earlier hits take 0.597,
+0.541 and 0.637 s whole, respectively. On the
+changed divisor the 52-digit first SIQS job grows
+to 56 digits. The complete pair takes 0.330 versus
+0.407 s, although target ECM falls from 32 to
+15 ms. The GMP-ECM arm obtains the same smaller
+divisor in 45 ms of target ECM and takes 1.203 s
+whole on this one replay. Across all nine, wider
+minus installed wall is +59 ms per case (paired
+interval −2 to +146 ms). The comparison selects
+for changed outcomes. Keep the existing 2K
+allocation. Matched early reference coverage
+alone has no demonstrated whole benefit.
+
+A fixed 245-bit miss profiles 120 retained
+30-curve batches. Clean CPU is 2.635 and
+2.665 s. A short start delay places both runs
+inside sampling after the first stock capture
+found only waits. The aligned samples increase
+CPU by 12% and 29%. Outside lane waits there
+are 1,588 and 2,222 stacks. PRAC appears in 830
+and 1,181. GCD appears in 122 and 93, and the
+fused stage-two term appears in 425 wide stacks.
+The ordinary giant-block preparation appears
+in 196 stacks at wheel 210 and 134 at wheel 630.
+Stack categories overlap, and the instrumented
+counts do not price the difference.
+
+Allocation captures retain 573,440 tagged team
+bytes in each arm. Wheel 630 adds 655,360 bytes
+across eight expanded baby buffers and 24,576
+bytes in the plan. The allocation stack starts
+at worker batch admission under
+`ref_batch_reserve_babies`. The logs show the
+team, plan and added baby capacity release at
+owner close. Reachable CFFI data objects drop
+from 35 to 22 in the wider arm. Allocation logging
+raises wide CPU by 37%. The stage-two leaf is
+used by both sizes of wheel in principle. Pricing
+packed terms at fixed geometry would separate
+arithmetic gains from the change in divisor
+coverage and baby storage.
+
+The timed stages charge 245.009 wall and
+896.491 child CPU seconds with 148 clear
+thermal queries. The first whole driver uses
+the geometry probe's incompatible process
+protocol. The revision uses the checked
+streaming probe, carries both native calls and
+retains the failed charges. Two short order
+oracle revisions correct their call signature
+and disambiguate the two affine signs.
+See `middle-packed-coverage-price-r1`,
+`middle-packed-coverage-fresh-r1`,
+`middle-packed-coverage-whole-r1/r2`,
+`middle-packed-coverage-orders-r3`,
+`middle-packed-coverage-profile-r1` and
+`middle-packed-coverage-profile-sample-r2`.
+
 ###### Replaying the 10K tier and handing off both divisors
 
 Four archived draws supply 178 ordinary 10K prefix splits.

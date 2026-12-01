@@ -604,6 +604,12 @@ one complete call from 355 to 68 ms. Six disjoint
 eligible 10K calls find no additional divisor and
 retain their original SIQS jobs. The scan remains
 an isolated benchmark prototype.
+A [packed 2K continuation trial](benchmarks/RESULTS.md#matching-the-2k-reference-coverage-with-a-packed-wheel)
+matches all four earlier GMP-ECM divisors and ranks
+in the complete replay. The 384 settled independent
+pairs find the same 253 total splits. A changed
+divisor increases later SIQS work. The wider recipe
+remains experimental.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
