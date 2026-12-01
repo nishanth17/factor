@@ -517,6 +517,13 @@ elapsed and 12.18 ms CPU. Whole elapsed is inconclusive
 for both the shorter bounds and scoped image reuse.
 At either tested bound, four workers save suffix
 CPU and take longer than the packaged eight.
+A [matched packed paired24 reference comparison](benchmarks/RESULTS.md#full-packed-paired24-schedule-against-gmp-ecm)
+finds that both engines split 70 of 96 sampled ordinary
+targets. At the same requested bounds, packed paired24
+uses 23.788 versus 58.223 s of ECM CPU. Both complete
+all seven selected whole calls. On the one different
+divisor, GMP-ECM returns two primes in one result.
+Exact replay finds that Factor's bounds cover both.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

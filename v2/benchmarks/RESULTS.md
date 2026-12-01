@@ -6919,6 +6919,75 @@ clear thermal queries. See
 `paired-suffix-workers-pilot-r1` and
 `paired-suffix-joint-r1`.
 
+###### Full packed paired24 schedule against GMP-ECM
+
+A seeded sample of 96 targets from the 369 observed
+ordinary-width admissions in the new 1,536-parent draw
+compares verified `849d5be5` with GMP-ECM 7.0.7.
+The two parent-level discovery censors remain outside
+the observed admissions. Both arms use the same
+ordered Suyama starts and requested bounds at all
+five stages, including the 10K/600K prefix and suffix.
+The prefix keeps the 554K assignment manifest. Native
+threads and drained reference processes use eight
+workers. GMP-ECM chooses its stage-two geometry.
+
+| First target | Splits of 96 | Total ECM wall / CPU | Median wall / CPU on 26 shared misses |
+| --- | ---: | ---: | ---: |
+| Packaged packed paired24 | 70 | 5.792 / 23.788 s | 158.7 / 713.3 ms |
+| GMP-ECM 7.0.7 | 70 | 13.493 / 58.223 s | 324.8 / 1,624.6 ms |
+
+Sixty-nine divisors agree. In eight of those cases
+GMP-ECM finds the same factor on an earlier curve,
+all in stage two, twice at 200/7,700 and six times
+at 2K/81K. The remaining split occurs at prefix
+rank 45 in both arms. The reference returns the
+product of Factor's 14-digit divisor and another
+21-digit prime. The independently calculated
+stage-one affine point agrees across both engines.
+The two primes have residual orders 406,729 and
+550,651, both covered by the 600K bounds. The
+checked native kernel recovers the additional prime
+on the same curve modulo the quotient after the
+first prime has been removed. This difference
+comes from first-factor settlement versus the
+reference's aggregate result.
+
+The differing divisor and six seeded controls
+replay through complete Factor. Only the target
+ECM search is exchanged. All 14 calls complete
+and reconstruct matching factorizations. Shared
+misses retain their seeded native SIQS jobs.
+
+| Complete calls on seven selected parents | Whole wall / CPU | Target ECM wall / CPU |
+| --- | ---: | ---: |
+| Packaged packed paired24 | 7.386 / 51.390 s | 0.597 / 2.312 s |
+| GMP-ECM at the first target | 7.996 / 54.093 s | 1.228 / 5.509 s |
+
+On the differing divisor, native uses a four-worker
+61-digit SIQS job and takes 0.352 wall and 0.992 CPU
+seconds. The reference skips SIQS and takes 0.423
+wall and 0.572 CPU seconds. The same-curve recovery
+establishes a possible CPU opportunity. The selected
+whole panel and single differing divisor give no
+population estimate for extending a successful
+curve. This sample also leaves broader factor-size
+and width regimes unmeasured.
+
+The numerical controller charges 36.221 wall and
+98.699 child CPU seconds. The whole-call controllers
+charge 30.120 wall and 120.035 child CPU seconds.
+The first whole harness recurses before running its
+first native search. The correction carries the
+valid GMP-ECM call and preserves the frozen order.
+The exact diagnostic keeps its first geometry capture
+after a result-field error and charges 2.348 wall and
+2.304 child CPU seconds across recorded cells and
+the continuation controller. All 68 thermal readings
+are clear. See `packed24-reference-numeric-r1`,
+`packed24-reference-factor-r1/r2` and
+`packed24-reference-divisor-r1/r2`.
+
 ###### Wider or longer 2K ECM schedules
 
 A pilot on twelve retained middle-tier misses prices
