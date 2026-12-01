@@ -15,6 +15,7 @@ MIN_QUOTIENT = 10**59
 SHORT_QUOTIENT_MIN = 10**54
 SHORT_QUOTIENT_BOUNDS = (10_000, 600_000)
 SPLIT_VERSION = "reference-native-portfolio-quotient-split-followup-v1"
+WINNING_VERSION = "reference-native-portfolio-quotient-winning-followup-v1"
 
 
 def _composite_witness(quotient):
@@ -82,6 +83,10 @@ class QuotientFollowupExecutor(ReferenceECMExecutor):
             owner, first, manifest, offset, budget, decision
         )
 
+    @staticmethod
+    def _followup_starts(manifest, ordinal, winning):
+        return _starts(manifest, ordinal, winning)
+
     def _try_quotient(
         self,
         owner,
@@ -100,7 +105,7 @@ class QuotientFollowupExecutor(ReferenceECMExecutor):
         decision["quotient_followup"] = dict(
             initial_divisor=first.factor, quotient=quotient, attempts=records
         )
-        starts = _starts(manifest, ordinal, winning)
+        starts = self._followup_starts(manifest, ordinal, winning)
         if independent_only:
             # Skip the winning start while keeping the same seed derivation.
             next(starts)
@@ -137,6 +142,20 @@ class QuotientFollowupExecutor(ReferenceECMExecutor):
                 first, factor=combined, cofactor=manifest.n // combined
             ), None
         return first, None
+
+
+class WinningQuotientFollowupExecutor(QuotientFollowupExecutor):
+    """Check the winning curve for a second factor in the 2K quotient."""
+
+    @property
+    def _version(self):
+        return WINNING_VERSION
+
+    @staticmethod
+    def _followup_starts(manifest, ordinal, winning):
+        # The first grouped GCD can settle before the same curve exposes
+        # another factor. Continue on the smaller modulus using the same plan.
+        yield "winning", winning
 
 
 class SplitQuotientFollowupExecutor(QuotientFollowupExecutor):

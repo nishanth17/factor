@@ -13,12 +13,14 @@ from v2.ecm.reference_native.quotient_followup import (
     SHORT_QUOTIENT_BOUNDS,
     QuotientFollowupExecutor,
     SplitQuotientFollowupExecutor,
+    WinningQuotientFollowupExecutor,
 )
 from v2.ecm.workers import WorkerRun
 from v2.execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP,
     LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
     LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP,
+    LATE_CHILD_REFERENCE_ECM_PREPARED_WINNING,
     ECMAllocation,
     HandoffRequiredError,
 )
@@ -102,6 +104,22 @@ class QuotientFollowupTests(unittest.TestCase):
         self.assertEqual(self.owner.peak_workers, 8)
         self.assertEqual(self.owner.discarded_actions, 1)
         self.assertEqual(self.owner._settled_prefix, (4, 0))
+
+    def test_winning_replay_miss_keeps_the_first_split(self):
+        self.engine = WinningQuotientFollowupExecutor()
+        self.owner.run.return_value = SearchResult(
+            None, QUOTIENT, 1, 0, None, "curves_exhausted"
+        )
+        decision = {}
+        with Budget(seconds=2) as budget:
+            result, stop = self._search(budget, decision)
+            self.owner.run.assert_called_once_with(QUOTIENT, (11,), budget)
+
+        self.assertIs(result, self.first)
+        self.assertIsNone(stop)
+        (attempt,) = decision["quotient_followup"]["attempts"]
+        self.assertEqual(attempt["source"], "winning")
+        self.assertEqual(attempt["progress"], "curves_exhausted")
 
     def test_refused_probe_retains_first_split(self):
         self.owner.run.side_effect = HandoffRequiredError("pretest_cpu")
@@ -386,3 +404,68 @@ class NativeQuotientFollowupTests(unittest.TestCase):
         self.assertTrue(resumed.result.complete)
         self.assertEqual(resumed.result.reconstruct(), ROOT)
         self.assertGreater(resumed.work_used, stopped.work_used)
+
+
+@unittest.skipUnless(
+    (
+        build_directory(
+            arm64_prac=True,
+            canonical_four_limb=True,
+            vector_row4=True,
+            packed_paired4=True,
+            repacked_wheel630=True,
+            strict_repacked600=True,
+        )
+        / "manifest.json"
+    ).is_file(),
+    "prepared strict 600K ECM image",
+)
+class NativeWinningQuotientTests(unittest.TestCase):
+    def test_prepared_winning_replay_publishes_both_components(self):
+        root = int(
+            "5179944067725980071660199282168240517793"
+            "3259541110804793520372858311483759971743"
+        )
+        child = int(
+            "357146388006231518278797774510520799"
+            "367976857912882952581205987839733886939"
+        )
+        first, extra = 388882771, 7271615242967
+        original = portfolio._split
+        pending = []
+
+        def split(state, divisor, **kwargs):
+            n = state["current"]["n"]
+            original(state, divisor, **kwargs)
+            if n == child:
+                pending.extend(state["pending"][-3:])
+
+        with (
+            Budget(seconds=9, cpu_seconds=18) as budget,
+            patch.object(portfolio, "_split", split),
+        ):
+            result = factorize_bounded(
+                root,
+                seed=2332277627487954190,
+                config=_config(LATE_CHILD_REFERENCE_ECM_PREPARED_WINNING),
+                budget=budget,
+            )
+
+        self.assertTrue(result.result.complete)
+        self.assertEqual(result.result.reconstruct(), root)
+        self.assertEqual(
+            pending, [[first, 1], [extra, 1], [child // (first * extra), 1]]
+        )
+        job = next(j for j in result.ecm_execution["jobs"] if j["n"] == child)
+        probe = job["tier_decisions"][1]["quotient_followup"]
+        (attempt,) = probe["attempts"]
+        self.assertEqual(probe["initial_divisor"], first)
+        self.assertEqual(attempt["source"], "winning")
+        self.assertEqual(attempt["divisor"], extra)
+        self.assertEqual(attempt["factor_stage"], 1)
+        self.assertFalse(
+            any(
+                e["stage"] == "siqs" and e["n"] == child // first
+                for e in result.events
+            )
+        )

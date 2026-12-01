@@ -9353,6 +9353,104 @@ measured suffix in this small control panel. See
 `strict600-appended-tail-fresh-whole-r1`, which charges
 32.786 wall and 150.541 child CPU seconds.
 
+###### Current prepared route against pinned GMP-ECM
+
+A fixed random sample takes 96 of 471 first late targets
+from the independent 80-digit parent draw. It includes
+79 ordinary and 17 padded targets, disjoint from the
+earlier 96- and 231-target reference panels. The 607bddb8
+native images implement the prepared ordinary 600K
+prefix and 16-start cubic tail, with the padded legacy
+prefix at 253–256 bits. Pinned GMP-ECM 7.0.7 uses the
+same ordered Suyama starts and nominal assignment bounds,
+with effective continuation geometry selected by each
+engine. The measured widths use eight native threads or
+eight drained reference processes.
+
+| Target outcomes on 96 inputs | Prepared Factor | GMP-ECM 7.0.7 |
+| --- | ---: | ---: |
+| Proper splits | 76 | 76 |
+| Wall through the target ECM search | 5.887 s | 16.453 s |
+| Aggregate target ECM CPU | 27.175 s | 66.475 s |
+| Median wall / CPU on 20 shared misses | 195.7 / 1,027.2 ms | 441.7 / 2,343.9 ms |
+
+Seventy-four divisors match exactly. Both differences
+occur at 2K on the same ordered curve, and GMP-ECM
+returns a product containing Factor's first proper
+divisor. No sampled target splits exclusively under
+either engine. Independent arithmetic checks both
+differences. In the ordinary case the native stage-one
+group ending at prime 941 finds the first component.
+The group ending at 1619 covers both, and the full
+stage-one denominator GCD equals the reference product.
+In the padded case, stage one agrees with the reference
+and both components' exact residual prime orders,
+6,781 and 67,369, are within 81K.
+
+Both difference cases and five fixed-seed controls
+replay through complete Factor, exchanging only the
+target ECM search in the reference arm. All 14 calls
+complete with matching prime factorizations. Common
+misses retain the same first native SIQS job.
+
+| End-to-end scope | Prepared Factor wall | GMP-ECM target inside Factor wall |
+| --- | ---: | ---: |
+| Seven selected parents | 22.445 s | 22.097 s |
+| Five shared-result controls | 19.500 s | 20.569 s |
+| Ordinary nested stage-one split | 1.922 s | 0.285 s |
+| Padded nested stage-two split | 1.023 s | 1.243 s |
+
+The ordinary reference product bypasses a 66-digit
+SIQS job. The padded reference product replaces a
+64-digit and a 38-digit SIQS job with a 53-digit job
+and reduces whole CPU from 2.404 to 1.436 s while
+wall rises. Target ECM wall/CPU across all seven is
+0.503/2.129 s for prepared Factor and 1.173/4.996 s
+for GMP-ECM. The whole panel intentionally contains
+both contrasts, which accounted for two of 96 targets
+in the numerical panel.
+
+See `prepared600-gmp-fresh-r1`,
+`prepared600-gmp-fresh-whole-r1` and
+`prepared600-gmp-fresh-orders-r1`. Numerical and whole
+controllers charge 45.257/116.330 and 82.605/297.574
+wall/child CPU seconds, with clear thermal readings
+on all 44 checks.
+
+###### Retained winning-curve replay in the prepared route
+
+The same independent parent draw has 66 ordinary
+2K hits whose quotients have at least 60 digits and
+a compositeness witness. A single 2K/81K probe
+reuses the winning curve and the active native
+plan on each quotient. Four yield a second proper
+divisor. One follows a stage-one hit and three
+follow stage-two hits. All 66 extra probes charge
+50.1 ms wall, 53.7 ms CPU and 400,482 actions.
+The first factor and rank stay unchanged.
+
+The whole replay includes all four additional
+splits and two seeded common misses. All 12
+calls complete with matching prime factorizations.
+The four extra splits avoid the original quotient
+SIQS jobs. Two parents skip SIQS entirely and
+two visit smaller 50- or 52-digit children. Their
+combined Factor wall/CPU falls from 3.470/10.304 to
+0.837/1.031 s. The 66-digit SIQS witness from the
+GMP-ECM comparison falls from 1.926 to 0.168 s
+in this paired replay. The controls use identical
+SIQS jobs and total 1.276 vs. 1.440 s wall. The
+control timing spans work outside the probe.
+
+The opt-in prepared winning-follow-up mode performs
+this one extra attempt in the measured scope.
+See `prepared600-winning-replay-r1` and
+`prepared600-winning-replay-whole-r1`. The two
+controllers charge 15.138/15.391 and 39.982/52.074
+wall/child CPU seconds. The affected comparison is
+from a single independent draw of 80-digit parents
+and a whole panel selected by outcome.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

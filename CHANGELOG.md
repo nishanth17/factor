@@ -3,6 +3,12 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c prepared winning-curve follow-up
+
+- Offer an explicit prepared ECM route that replays the winning 2K curve on
+  eligible composite quotients and publishes any second exact split. The
+  replay reuses the paired owner and has a dedicated checkpoint identity.
+
 ## B4c prepared strict 600K ECM
 
 - Add an opt-in wheel-630 image for the strict 10K/600K interval.

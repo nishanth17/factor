@@ -719,6 +719,19 @@ those four wins. A [fresh draw](benchmarks/RESULTS.md#independent-draw-for-the-a
 finds zero additions in 109 eligible calls at
 25.9 ms mean wall per call. The explicit prepared
 route retains its 16-start cubic tail.
+A [fresh native and GMP-ECM comparison](benchmarks/RESULTS.md#current-prepared-route-against-pinned-gmp-ecm)
+splits 76 of 96 targets in both engines. The prepared
+route takes 5.887 s of target ECM wall against 16.453 s
+for GMP-ECM. Two nested 2K splits change downstream
+SIQS. GMP-ECM's broader stage-one GCD saves 1.637 s
+on one parent while the other has lower wall with
+the prepared route. Both results replay through Factor.
+One [retained winning-curve replay](benchmarks/RESULTS.md#retained-winning-curve-replay-in-the-prepared-route)
+finds four second divisors in 66 eligible 2K hits.
+On those four parents it avoids the original
+quotient SIQS jobs and lowers complete wall from
+3.470 to 0.837 s. The prepared winning-follow-up
+mode is explicit and has its own resume identity.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

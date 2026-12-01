@@ -22,6 +22,7 @@ from v2.execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K,
     LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
     LATE_CHILD_REFERENCE_ECM_PREPARED_600K_32K,
+    LATE_CHILD_REFERENCE_ECM_PREPARED_WINNING,
     LATE_CHILD_REFERENCE_ECM_SHORT_32K,
     LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     LATE_CHILD_REFERENCE_ECM_TAIL,
@@ -246,6 +247,14 @@ class ReducedLateECMTailTests(unittest.TestCase):
         )
     )
 
+    prepared_winning_config = PortfolioConfig(
+        allocation=ECMAllocation(
+            mode=LATE_CHILD_REFERENCE_ECM_PREPARED_WINNING,
+            pretest_work=0,
+            pretest_seconds=0,
+        )
+    )
+
     paired24_config = PortfolioConfig(
         allocation=ECMAllocation(
             mode=LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
@@ -305,6 +314,14 @@ class ReducedLateECMTailTests(unittest.TestCase):
             (
                 self.prepared_600k_config,
                 late_child_tail.PACKED_600K_32K_VERSION,
+            ),
+            (
+                self.prepared_600k_config,
+                late_child_tail.PREPARED_WINNING_CUBIC_VERSION,
+            ),
+            (
+                self.prepared_winning_config,
+                late_child_tail.PREPARED_600K_32K_VERSION,
             ),
             (self.paired24_config, late_child_tail.PACKED_600K_32K_VERSION),
         ):
@@ -487,14 +504,25 @@ class ReducedLateECMTailTests(unittest.TestCase):
         "prepared strict 600K and compact cubic cursor ECM images",
     )
     def test_prepared_portfolio_records_both_bounds_and_resumes(self):
-        self._check_tail_resume(
-            self.prepared_600k_config,
-            late_child_tail.PREPARED_600K_32K_VERSION,
-            STRICT600_PRAC_PROGRAM,
-            codec=CURSOR_32K_CODEC,
-            paired_wheel=630,
-            paired_bounds=(554_000, 600_000),
-        )
+        for config, version in (
+            (
+                self.prepared_600k_config,
+                late_child_tail.PREPARED_600K_32K_VERSION,
+            ),
+            (
+                self.prepared_winning_config,
+                late_child_tail.PREPARED_WINNING_CUBIC_VERSION,
+            ),
+        ):
+            with self.subTest(mode=config.allocation.mode):
+                self._check_tail_resume(
+                    config,
+                    version,
+                    STRICT600_PRAC_PROGRAM,
+                    codec=CURSOR_32K_CODEC,
+                    paired_wheel=630,
+                    paired_bounds=(554_000, 600_000),
+                )
 
     @unittest.skipUnless(
         all(

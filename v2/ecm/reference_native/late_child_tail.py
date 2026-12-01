@@ -12,6 +12,8 @@ from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
     LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP,
     LATE_CHILD_REFERENCE_ECM_PREPARED_600K_32K,
+    LATE_CHILD_REFERENCE_ECM_PREPARED_MODES,
+    LATE_CHILD_REFERENCE_ECM_PREPARED_WINNING,
     LATE_CHILD_REFERENCE_ECM_SHORT_32K,
     LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     LATE_CHILD_REFERENCE_ECM_TAIL,
@@ -39,6 +41,9 @@ CURSOR_32K_VERSION = "reference-native-late-child-cursor-32k-v1"
 VECTOR_32K_VERSION = "reference-native-late-child-vector-32k-v1"
 PACKED_600K_32K_VERSION = "reference-native-late-child-packed-600k-32k-v1"
 PREPARED_600K_32K_VERSION = "reference-native-late-child-prepared-600k-32k-v1"
+PREPARED_WINNING_CUBIC_VERSION = (
+    "reference-native-late-child-prepared-winning-cubic-v1"
+)
 PAIRED24_CUBIC_VERSION = "reference-native-late-child-paired24-cubic-v1"
 FOLLOWUP_CUBIC_VERSION = "reference-native-late-child-followup-cubic-v1"
 VERSIONS_32K = {
@@ -49,6 +54,7 @@ VERSIONS_32K = {
     LATE_CHILD_REFERENCE_ECM_VECTOR_32K: VECTOR_32K_VERSION,
     LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K: PACKED_600K_32K_VERSION,
     LATE_CHILD_REFERENCE_ECM_PREPARED_600K_32K: PREPARED_600K_32K_VERSION,
+    LATE_CHILD_REFERENCE_ECM_PREPARED_WINNING: PREPARED_WINNING_CUBIC_VERSION,
     LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24: PAIRED24_CUBIC_VERSION,
     LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP: FOLLOWUP_CUBIC_VERSION,
     LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP: (
@@ -73,7 +79,7 @@ def settled_prefix_execution(config, mode, prefix_build):
     """Describe a paid prefix when resuming either later phase."""
     # Only new calls belong in the execution counters after resume.
     prefix_program = "prac-arm64"
-    if mode == LATE_CHILD_REFERENCE_ECM_PREPARED_600K_32K:
+    if mode in LATE_CHILD_REFERENCE_ECM_PREPARED_MODES:
         prefix_program = STRICT600_PRAC_PROGRAM
     elif mode in LATE_CHILD_REFERENCE_ECM_PACKED_MODES:
         prefix_program = PACKED4_PRAC_PROGRAM

@@ -10,7 +10,8 @@ from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_PACKED_MODES,
     LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP,
     LATE_CHILD_REFERENCE_ECM_PADDED,
-    LATE_CHILD_REFERENCE_ECM_PREPARED_600K_32K,
+    LATE_CHILD_REFERENCE_ECM_PREPARED_MODES,
+    LATE_CHILD_REFERENCE_ECM_PREPARED_WINNING,
     LATE_CHILD_REFERENCE_ECM_VECTOR_32K,
 )
 
@@ -61,7 +62,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         *LATE_CHILD_REFERENCE_ECM_PACKED_MODES,
     ):
         packed = mode in LATE_CHILD_REFERENCE_ECM_PACKED_MODES
-        prepared = mode == LATE_CHILD_REFERENCE_ECM_PREPARED_600K_32K
+        prepared = mode in LATE_CHILD_REFERENCE_ECM_PREPARED_MODES
         stage_one = PACKED4_PRAC_PROGRAM if packed else VECTOR4_PRAC_PROGRAM
         if prepared:
             stage_one = STRICT600_PRAC_PROGRAM
@@ -74,6 +75,10 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
             from .quotient_followup import SplitQuotientFollowupExecutor
 
             executor = SplitQuotientFollowupExecutor
+        elif mode == LATE_CHILD_REFERENCE_ECM_PREPARED_WINNING:
+            from .quotient_followup import WinningQuotientFollowupExecutor
+
+            executor = WinningQuotientFollowupExecutor
         engine = executor(
             seed=seed,
             workers=8,
@@ -107,7 +112,10 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         reason=reason,
         mathematical_stream="manifest",
     )
-    if mode == LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP:
+    if mode in (
+        LATE_CHILD_REFERENCE_ECM_PACKED_SPLIT_FOLLOWUP,
+        LATE_CHILD_REFERENCE_ECM_PREPARED_WINNING,
+    ):
         # The executor still returns one proper divisor. Carry its known
         # component to the portfolio so it can classify both pieces directly.
         for tier in outcome.stats["ecm_execution"]["tier_decisions"]:
