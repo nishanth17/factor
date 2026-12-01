@@ -9491,6 +9491,120 @@ to price their downstream effects. See
 `pre-siqs-78-79-ecm-feasibility-r1`; the controller
 charges 6.290 wall and 9.752 child CPU seconds.
 
+###### Complete ECM-to-SIQS comparison at 78 and 79 digits
+
+The 24 feasibility parents each run four complete
+Factor calls through their actual first direct native
+SIQS boundary. The baseline uses the ten-worker SIQS
+recipe immediately. The ECM policies allow 10, 40 or
+140 Suyama starts from the same full assignment
+manifest. They keep the feasibility bounds and close
+the native ECM owner before running SIQS or publishing
+a proper split. Within each width the four arm positions
+rotate over the frozen parent order. Both widths are
+interleaved during measurement.
+
+| Child width | ECM starts | ECM splits out of 12 | Whole wall | Whole CPU |
+| --- | ---: | ---: | ---: | ---: |
+| 78 digits | 0 | 0 | 122.805 s | 841.496 s |
+| 78 digits | 10 | 6 | 67.366 s | 428.920 s |
+| 78 digits | 40 | 7 | 58.116 s | 356.831 s |
+| 78 digits | 140 | 8 | 47.475 s | 295.416 s |
+| 79 digits | 0 | 0 | 149.417 s | 1021.480 s |
+| 79 digits | 10 | 3 | 116.621 s | 781.885 s |
+| 79 digits | 40 | 9 | 50.764 s | 308.610 s |
+| 79 digits | 140 | 10 | 37.469 s | 210.655 s |
+
+All 96 calls complete and reconstruct exactly. The
+stable first SIQS job matches on every shared miss.
+Relative to immediate SIQS, 40 starts save 5.39
+and 8.22 s mean whole wall per parent at 78 and 79
+digits. The paired 95% bootstrap intervals in this
+panel are 2.60–8.11 and 5.18–10.90 s. The deepest
+prefix adds one split per width over 40 starts.
+The 78-digit case bypasses SIQS and moves from
+9.058 to 0.141 s. The 79-digit case trades the
+79- and 40-digit jobs for 58-digit SIQS and moves
+from 14.218 to 0.315 s. The whole wall savings of
+140 versus 40 starts have descriptive paired
+intervals of 0.02–2.42 and −0.12–3.47 s per parent.
+Both estimates depend substantially on one input.
+
+The benchmark reuses the same 24 parents as
+the feasibility panel.
+It ranks these four policies at the tested native
+handoff and leaves wider or different allocations
+for separate measurements.
+
+The first controller reaches its CPU admission
+limit after 77 uncensored calls, with 19 complete
+four-arm pairs. The second uses the same frozen
+order and per-call limits, validates and carries
+every paid call, and executes only the 19 remaining
+calls. It completes the 24-pair panel. Combined
+controller charge is 671.117 wall and 4263.894
+child CPU seconds. All 192 thermal queries report
+no warnings. See `pre-siqs-78-79-ecm-whole-r1/r2`.
+
+###### Split rank on the remaining 78- and 79-digit targets
+
+The other 111 admitted targets from the same parent
+draw have distinct parents and original SIQS children.
+The checked search replays their actual boundary and
+settles all 140 available starts or stops on a proper
+factor. Every stated cutoff uses the exact observed
+first factor rank in the fixed manifest.
+
+| Curve cutoff | 78-digit splits out of 52 | 79-digit splits out of 59 |
+| ---: | ---: | ---: |
+| 10 | 14 | 12 |
+| 40 | 32 | 32 |
+| 48 | 34 | 32 |
+| 56 | 37 | 34 |
+| 64 | 38 | 36 |
+| 80 | 38 | 38 |
+| 140 | 39 | 40 |
+
+The 10K tier adds seven and eight splits over the
+40-curve prefix. After curve 80, one 78-digit target
+splits at ordinal 97 and two 79-digit targets split
+at ordinals 83 and 92. These produce 57-, 63- and
+61-digit quotients. All 111 searches charge 6.520 s
+wall and 32.808 s CPU in the ECM scope. This stage
+observes the full search and therefore prices the
+shorter alternatives by split rank alone. See
+`pre-siqs-78-79-ecm-holdout-r1`. The controller
+charges 38.724 wall and 64.766 child CPU seconds.
+
+###### Complete cost of curves 81 through 140
+
+Five pairs from the remaining targets replay the
+actual 80- and 140-start alternatives. They include
+all three late splits and one fixed-seed common miss
+per width. The 80-start arm uses only the first 40
+deep-tier starts from the original manifest. Both
+arms preserve the eligible native SIQS route.
+
+On the two 79-digit late splits, both arms complete.
+Total wall falls from 29.328 to 1.500 s. The longer
+search replaces the original SIQS work with jobs at
+63 and 61 digits. On the 78-digit late split, the
+80-start arm spends 13.233 s and stops at the shared
+1,100 MiB RSS limit with a 45-digit unresolved cofactor.
+The 140-start arm completes in 0.565 s through
+57-digit SIQS. All results reconstruct, including
+the unresolved cofactor on the censored arm.
+
+The two common misses keep identical initial SIQS
+jobs. Their measured ECM wall increases by 0.158 s
+in total and whole wall increases from 21.708 to
+22.648 s. The five pairs quantify the observed late
+wins and common-miss cost. The selected panel carries
+all late splits for attribution. Controller charge
+is 91.365 wall and 595.268 child CPU seconds. The
+numerical and whole stages record 40 thermal queries
+with no warnings. See `pre-siqs-78-79-ecm-late-cost-r1`.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

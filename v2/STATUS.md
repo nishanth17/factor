@@ -735,6 +735,18 @@ mode is explicit and has its own resume identity.
 Committed-only `233b4b30` passes 2,243 tests with
 41 skips, lint, 328 benchmark imports and checks
 of all 29 retained native images.
+A [matched direct-handoff comparison](benchmarks/RESULTS.md#complete-ecm-to-siqs-comparison-at-78-and-79-digits)
+at 78–79 digits finds much lower whole cost with
+the tested ECM prefixes. All 96 calls complete.
+The 140-start recipe adds one split per width
+over 40 starts in the measured panel. The
+[remaining targets](benchmarks/RESULTS.md#split-rank-on-the-remaining-78--and-79-digit-targets)
+confirm 15 further exact splits after start 40.
+Three occur after start 80. The [late-split replay](benchmarks/RESULTS.md#complete-cost-of-curves-81-through-140)
+reproduces all three. The two paired 79-digit
+completions fall from 29.328 to 1.500 s total.
+The 78-digit case completes under the same
+memory budget with the longer allocation.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
