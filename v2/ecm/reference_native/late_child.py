@@ -7,6 +7,7 @@ from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_32K_MODES,
     LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES,
     LATE_CHILD_REFERENCE_ECM_PADDED,
+    LATE_CHILD_REFERENCE_ECM_VECTOR_32K,
 )
 
 TIERS = ((200, 7_700, 10), (2_000, 81_000, 30), (10_000, 554_000, 100))
@@ -25,7 +26,11 @@ def matches(n, original, tiers):
 def run(n, *, config, budget, seed, lineage, checkpoint):
     """Reuse the owner's manifest seed and close each tier before returning."""
     from .executor import ReferenceECMExecutor
-    from .owner import CANONICAL_PRAC_PROGRAM, PADDED_ZERO_WORD_PROGRAM
+    from .owner import (
+        CANONICAL_PRAC_PROGRAM,
+        PADDED_ZERO_WORD_PROGRAM,
+        VECTOR4_PRAC_PROGRAM,
+    )
 
     mode = config.allocation.mode if config.allocation is not None else None
 
@@ -41,6 +46,14 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
             seed=seed,
             workers=8,
             stage_one=PADDED_ZERO_WORD_PROGRAM,
+            paired_tiers=((10_000, 554_000, 630),),
+        )
+        reason = mode
+    elif mode == LATE_CHILD_REFERENCE_ECM_VECTOR_32K:
+        engine = ReferenceECMExecutor(
+            seed=seed,
+            workers=8,
+            stage_one=VECTOR4_PRAC_PROGRAM,
             paired_tiers=((10_000, 554_000, 630),),
         )
         reason = mode

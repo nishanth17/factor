@@ -14,7 +14,7 @@ from ...execution.worker_contract import Manifest, digest, integer
 from ..workers import WorkerRun, arithmetic_options
 from .owner import (
     ARM64_PRAC_PROGRAMS,
-    CANONICAL_PRAC_PROGRAM,
+    CANONICAL_PRAC_PROGRAMS,
     F2_CURVES,
     F2_MAX_BITS,
     F2_MAX_CURVES,
@@ -182,7 +182,7 @@ class ReferenceECMExecutor:
                     raise ValueError("unsupported F2 curve tier family")
                 curves[b1, b2] = family
         self.curve_tiers = tuple(sorted(curves.items()))
-        if stage_one == CANONICAL_PRAC_PROGRAM and (
+        if stage_one in CANONICAL_PRAC_PROGRAMS and (
             geometry or curves or paired_in_polynomial_image
         ):
             raise ValueError(

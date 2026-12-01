@@ -67,11 +67,13 @@ CURVE_FAMILIES = ("suyama", "batch-square", "batch-2", *F2_CURVES)
 PADDED_PRAC_PROGRAM = "prac-arm64-padded"
 PADDED_ZERO_WORD_PROGRAM = "prac-arm64-padded-zero-word"
 CANONICAL_PRAC_PROGRAM = "prac-arm64-canonical"
+VECTOR4_PRAC_PROGRAM = "prac-arm64-canonical-vector4"
+CANONICAL_PRAC_PROGRAMS = (CANONICAL_PRAC_PROGRAM, VECTOR4_PRAC_PROGRAM)
 PADDED_PRAC_PROGRAMS = (PADDED_PRAC_PROGRAM, PADDED_ZERO_WORD_PROGRAM)
 ARM64_PRAC_PROGRAMS = (
     "prac-arm64",
     *PADDED_PRAC_PROGRAMS,
-    CANONICAL_PRAC_PROGRAM,
+    *CANONICAL_PRAC_PROGRAMS,
 )
 PRAC_PROGRAMS = ("prac", *ARM64_PRAC_PROGRAMS)
 STAGE_ONE_PROGRAMS = ("prime-powers", "batch-ladder", *PRAC_PROGRAMS)
@@ -141,6 +143,7 @@ def _build(
     padded_point_radix=False,
     padded_zero_word=False,
     canonical_four_limb=False,
+    vector_row4=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
 ):
@@ -154,6 +157,8 @@ def _build(
         short_32k_products=short_32k_products,
         cubic_cursor_32k=cubic_cursor_32k,
     )
+    if vector_row4:
+        options["vector_row4"] = True
     directory = build_directory(
         **options, padded_point_radix=padded_point_radix
     )
@@ -173,6 +178,7 @@ def _build(
             and manifest.get("padded_zero_word", False) is padded_zero_word
             and manifest.get("canonical_four_limb", False)
             is canonical_four_limb
+            and manifest.get("vector_row4", False) is vector_row4
             and manifest.get("short_32k_products", False) is short_32k_products
             and manifest.get("cubic_cursor_32k", False) is cubic_cursor_32k
             and manifest["sources"] == source_hashes(**options)
@@ -330,7 +336,7 @@ class NativeECM:
         variable_base = curve_family == "suyama" or f2_family is not None
         if stage_one not in STAGE_ONE_PROGRAMS:
             raise ValueError("unknown native ECM stage-one program")
-        if stage_one == CANONICAL_PRAC_PROGRAM and (
+        if stage_one in CANONICAL_PRAC_PROGRAMS and (
             polynomial is not None
             or paired_in_polynomial_image
             or f2_family is not None
@@ -446,15 +452,19 @@ class NativeECM:
         budget.consume(0)
         # The selected image may export both continuations. Geometry still
         # determines the plan, and each owner closes its own library handle.
+        image_options = (
+            {"vector_row4": True} if stage_one == VECTOR4_PRAC_PROGRAM else {}
+        )
         self.ffi, self.lib, self.build = _build(
             polynomial=polynomial is not None or paired_in_polynomial_image,
             arm64_prac=stage_one in ARM64_PRAC_PROGRAMS,
             f2_curves=f2_family is not None,
             padded_point_radix=stage_one in PADDED_PRAC_PROGRAMS,
             padded_zero_word=stage_one == PADDED_ZERO_WORD_PROGRAM,
-            canonical_four_limb=stage_one == CANONICAL_PRAC_PROGRAM,
+            canonical_four_limb=stage_one in CANONICAL_PRAC_PROGRAMS,
             short_32k_products=short_32k_products,
             cubic_cursor_32k=cubic_cursor_32k,
+            **image_options,
         )
         self.plan = self.batch = self.ffi.NULL
         self.attach_poll = self.read_wide_work = None

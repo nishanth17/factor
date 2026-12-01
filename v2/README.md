@@ -189,6 +189,12 @@ prefix. It uses the same ordered prefix, 32K cubic tail and SIQS handoff.
 Build the separate paired image with `--prac-arm64 --canonical-four-limb`.
 [Build and resume details](ecm/reference_native/README.md#canonical-four-limb-paired-prefix)
 
+Use `mode="native-siqs-72-77-child-reference-ecm-vector-32k"` to try
+the alternate four-limb PRAC image and wheel 630 for the last paired
+tier. Build it with `--prac-arm64 --canonical-four-limb --vector-row4`.
+The allocation uses the compact cubic continuation on ordinary-width
+prefix misses. [Build and resume details](ecm/reference_native/README.md#four-limb-prac-carry-chains)
+
 Use `mode="native-siqs-72-77-child-reference-ecm-short-32k"` to select
 the canonical prefix and the five additional short transforms in the
 ordinary 32K cubic tail. Build the polynomial image with

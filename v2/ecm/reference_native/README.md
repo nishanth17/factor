@@ -517,3 +517,20 @@ three at B1=32,000, B2=3,000,000, wheel 4,620 and block 480. The allocation
 mode `native-siqs-72-77-child-reference-ecm-short-32k-cursor` pairs that
 codec with the same 140-start prefix and SIQS handoff. It has a separate
 checkpoint identity. The compact cursor is local to the active curve.
+
+### Four-limb PRAC carry chains
+
+Add `--vector-row4` to the paired `--prac-arm64 --canonical-four-limb`
+build and select `stage_one="prac-arm64-canonical-vector4"` in `NativeECM`
+or `ReferenceECMExecutor`. The separate image uses two carry chains per
+Montgomery product row on four-limb stage-one moduli below `2**252`.
+The generated assembly can be checked with
+`pypy3 -B -m v2.ecm.reference_native.generate_prac_vector_row4 --check`.
+
+Select `mode="native-siqs-72-77-child-reference-ecm-vector-32k"` in
+`ECMAllocation` with `pretest_work=0` and `pretest_seconds=0` to try
+this image on the ordinary paired prefix. This allocation selects
+wheel 630 at 10K/554K. It uses the compact cubic image on ordinary
+prefix misses and the existing zero-word paired image at 253–256
+bits. Resume using this allocation's own checkpoint.
+[Measured kernel scope](../../benchmarks/RESULTS.md#separate-carry-chains-in-four-limb-prac)

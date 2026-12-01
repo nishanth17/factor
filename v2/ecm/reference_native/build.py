@@ -21,6 +21,8 @@ ARM64_PRAC_FIRST_ROW_SOURCE = "prac_first_row5.S"
 PADDED_PRAC_SOURCE = "prac_arm64_padded.S"
 PADDED_RESIDUE_SOURCE = "residue_arm64_padded.c"
 CANONICAL_RESIDUE_SOURCE = "residue_arm64_canonical.c"
+VECTOR_POINT_SOURCE = "point_arm64_vector4.c"
+VECTOR_PRAC_SOURCE = "prac_vector_row4.S"
 LIBRARY = "libfactor_ecm_reference.dylib"
 WIDE_LIBRARY = "libfactor_ecm_reference_polynomial.dylib"
 # The paired ECM image has its own C source set. A polynomial build
@@ -102,10 +104,13 @@ def build_directory(
     padded_point_radix=False,
     padded_zero_word=False,
     canonical_four_limb=False,
+    vector_row4=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
 ):
     directory = BUILD
+    if vector_row4 and not canonical_four_limb:
+        raise ValueError("vector rows require canonical four-limb ECM")
     if cubic_cursor_32k and not short_32k_products:
         raise ValueError("the cubic cursor requires 32K short products")
     if short_32k_products:
@@ -135,7 +140,11 @@ def build_directory(
             raise ValueError(
                 "canonical four-limb products require the paired ARM64 image"
             )
-        return directory / "prac-arm64-canonical"
+        return directory / (
+            "prac-arm64-canonical-vector4"
+            if vector_row4
+            else "prac-arm64-canonical"
+        )
     if padded_point_radix:
         if not arm64_prac:
             raise ValueError("the padded point radix requires ARM64 PRAC")
@@ -163,6 +172,7 @@ def source_hashes(
     f2_curves=False,
     padded_zero_word=False,
     canonical_four_limb=False,
+    vector_row4=False,
     short_32k_products=False,
     cubic_cursor_32k=False,
 ):
@@ -193,6 +203,9 @@ def source_hashes(
         hashes[CANONICAL_RESIDUE_SOURCE] = sha(
             SOURCE / CANONICAL_RESIDUE_SOURCE
         )
+    if vector_row4:
+        for name in (VECTOR_POINT_SOURCE, VECTOR_PRAC_SOURCE):
+            hashes[name] = sha(SOURCE / name)
     if f2_curves:
         hashes.update(
             (name, sha(SOURCE / name))
@@ -215,6 +228,7 @@ def main():
     parser.add_argument("--padded-point-radix", action="store_true")
     parser.add_argument("--padded-zero-word", action="store_true")
     parser.add_argument("--canonical-four-limb", action="store_true")
+    parser.add_argument("--vector-row4", action="store_true")
     parser.add_argument("--short-32k-products", action="store_true")
     parser.add_argument("--cubic-cursor-32k", action="store_true")
     args = parser.parse_args()
@@ -239,6 +253,7 @@ def main():
         f2_curves=args.f2_curves,
         padded_zero_word=args.padded_zero_word,
         canonical_four_limb=args.canonical_four_limb,
+        vector_row4=args.vector_row4,
         short_32k_products=args.short_32k_products,
         cubic_cursor_32k=args.cubic_cursor_32k,
     )
@@ -262,6 +277,11 @@ def main():
     elif args.canonical_four_limb:
         units = tuple(
             CANONICAL_RESIDUE_SOURCE if name == "residue.c" else name
+            for name in units
+        )
+    if args.vector_row4:
+        units = tuple(
+            VECTOR_POINT_SOURCE if name == "point.c" else name
             for name in units
         )
     compiled = [SOURCE / name for name in units]
@@ -310,6 +330,8 @@ def main():
     # does not shift the other functions in the text section.
     if args.arm64_prac:
         compiled.append(SOURCE / ARM64_PRAC_FIRST_ROW_SOURCE)
+    if args.vector_row4:
+        compiled.append(SOURCE / VECTOR_PRAC_SOURCE)
 
     with TemporaryDirectory(dir=build) as directory:
         temporary = Path(directory)
@@ -357,6 +379,8 @@ def main():
             manifest["padded_zero_word"] = True
         if args.canonical_four_limb:
             manifest["canonical_four_limb"] = True
+        if args.vector_row4:
+            manifest["vector_row4"] = True
         if args.short_32k_products:
             manifest["short_32k_products"] = True
         if args.cubic_cursor_32k:

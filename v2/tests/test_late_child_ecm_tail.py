@@ -9,6 +9,7 @@ from v2.ecm.reference_native.owner import (
     CANONICAL_PRAC_PROGRAM,
     CURSOR_32K_CODEC,
     SHORT_32K_CODEC,
+    VECTOR4_PRAC_PROGRAM,
     NativeECM,
     SearchResult,
 )
@@ -19,6 +20,7 @@ from v2.execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_SHORT_32K,
     LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     LATE_CHILD_REFERENCE_ECM_TAIL,
+    LATE_CHILD_REFERENCE_ECM_VECTOR_32K,
     ECMAllocation,
 )
 from v2.execution.budget import Budget, BudgetExhaustedError
@@ -215,6 +217,35 @@ class ReducedLateECMTailTests(unittest.TestCase):
         )
     )
 
+    vector_32k_config = PortfolioConfig(
+        allocation=ECMAllocation(
+            mode=LATE_CHILD_REFERENCE_ECM_VECTOR_32K,
+            pretest_work=0,
+            pretest_seconds=0,
+        )
+    )
+
+    def test_vector_image_requires_canonical_paired_arm64(self):
+        for options in (
+            {},
+            {"canonical_four_limb": True},
+            {
+                "arm64_prac": True,
+                "canonical_four_limb": True,
+                "polynomial": True,
+            },
+            {
+                "arm64_prac": True,
+                "canonical_four_limb": True,
+                "padded_point_radix": True,
+            },
+        ):
+            with (
+                self.subTest(options=options),
+                self.assertRaisesRegex(ValueError, "canonical"),
+            ):
+                build_directory(vector_row4=True, **options)
+
     def test_incompatible_tail_versions_are_rejected_before_prefix_or_open(
         self,
     ):
@@ -227,6 +258,8 @@ class ReducedLateECMTailTests(unittest.TestCase):
             (self.short_32k_config, late_child_tail.CANONICAL_VERSION),
             (self.short_32k_config, late_child_tail.CURSOR_32K_VERSION),
             (self.cursor_32k_config, late_child_tail.SHORT_32K_VERSION),
+            (self.cursor_32k_config, late_child_tail.VECTOR_32K_VERSION),
+            (self.vector_32k_config, late_child_tail.CURSOR_32K_VERSION),
         ):
             with (
                 self.subTest(version=version),
@@ -324,8 +357,92 @@ class ReducedLateECMTailTests(unittest.TestCase):
             codec=CURSOR_32K_CODEC,
         )
 
+    @unittest.skipUnless(
+        all(
+            (
+                build_directory(arm64_prac=True, **options) / "manifest.json"
+            ).is_file()
+            for options in (
+                {"canonical_four_limb": True, "vector_row4": True},
+                {
+                    "polynomial": True,
+                    "short_32k_products": True,
+                    "cubic_cursor_32k": True,
+                },
+            )
+        ),
+        "vector paired and compact cubic cursor ECM images",
+    )
+    def test_vector_32k_portfolio_records_its_own_build_and_resumes(self):
+        self._check_tail_resume(
+            self.vector_32k_config,
+            late_child_tail.VECTOR_32K_VERSION,
+            VECTOR4_PRAC_PROGRAM,
+            codec=CURSOR_32K_CODEC,
+            paired_wheel=630,
+        )
+
+    @unittest.skipUnless(
+        all(
+            (
+                build_directory(
+                    arm64_prac=True,
+                    canonical_four_limb=True,
+                    vector_row4=vector,
+                )
+                / "manifest.json"
+            ).is_file()
+            for vector in (False, True)
+        ),
+        "canonical and vector paired ARM64 reference ECM images",
+    )
+    def test_vector_paired_checkpoint_binds_the_image_and_wheel(self):
+        sigmas = (6, 7, 8)
+        bounds = (10_000, 554_000)
+        with (
+            Budget(seconds=5, cpu_seconds=5) as budget,
+            NativeECM(
+                *bounds,
+                budget,
+                stage_one=CANONICAL_PRAC_PROGRAM,
+                paired_wheel=630,
+            ) as control,
+            Budget(seconds=5, cpu_seconds=5) as stop_budget,
+            NativeECM(
+                *bounds,
+                stop_budget,
+                stage_one=VECTOR4_PRAC_PROGRAM,
+                paired_wheel=630,
+            ) as vector,
+        ):
+            budget_before = stop_budget.used
+            stop_budget.cancelled = lambda: stop_budget.used > budget_before
+            stopped = vector.run(CHILD, sigmas, stop_budget)
+            self.assertEqual(stopped.reason, "cancelled")
+            identity = stopped.checkpoint["payload"]["identity"]
+            self.assertEqual(identity["build"], vector.build)
+            self.assertEqual(identity["stage_one"], VECTOR4_PRAC_PROGRAM)
+            self.assertEqual(identity["paired_wheel"], 630)
+            with self.assertRaisesRegex(ValueError, "identity changed"):
+                control.run(
+                    CHILD, sigmas, budget, checkpoint=stopped.checkpoint
+                )
+            expected = control.run(CHILD, sigmas, budget)
+            self.assertIsNone(expected.checkpoint)
+            with Budget(seconds=5, cpu_seconds=5) as continued:
+                result = vector.run(
+                    CHILD, sigmas, continued, checkpoint=stopped.checkpoint
+                )
+            self.assertEqual(expected, result)
+
     def _check_tail_resume(
-        self, config, version, prefix_program, *, codec=late_child_tail.CODEC
+        self,
+        config,
+        version,
+        prefix_program,
+        *,
+        codec=late_child_tail.CODEC,
+        paired_wheel=None,
     ):
         root = int(
             "5250229737616921562761489941477947763634"
@@ -365,6 +482,14 @@ class ReducedLateECMTailTests(unittest.TestCase):
             row for row in stopped.ecm_execution["jobs"] if row["n"] == child
         ][-1]
         self.assertEqual(stopped_job["stage_one"], prefix_program)
+        if paired_wheel is not None:
+            self.assertEqual(
+                stopped_job["tier_decisions"][-1]["paired_wheel"], paired_wheel
+            )
+            self.assertEqual(
+                saved["payload"]["prefix_build"],
+                stopped_job["build"]["library_sha256"],
+            )
         identity = saved["payload"]["search"]["payload"]["identity"]
         self.assertEqual((identity["b1"], identity["b2"]), (32_000, 3_000_000))
         self.assertEqual(identity["curves"], 16)
@@ -392,6 +517,10 @@ class ReducedLateECMTailTests(unittest.TestCase):
         ][-1]
         self.assertEqual(job["reason"], config.allocation.mode)
         self.assertEqual(job["stage_one"], prefix_program)
+        if paired_wheel is not None:
+            self.assertEqual(
+                job["tier_decisions"][-1]["paired_wheel"], paired_wheel
+            )
         self.assertTrue(
             all(tier["progress"] == "saved" for tier in job["tier_decisions"])
         )
@@ -417,7 +546,11 @@ class ReducedLateECMTailTests(unittest.TestCase):
             "1159975285587655441114383376687252326428"
             "6762920394954504870255156457985391617"
         )
-        for config in (self.config, self.canonical_config):
+        for config in (
+            self.config,
+            self.canonical_config,
+            self.vector_32k_config,
+        ):
             with (
                 self.subTest(mode=config.allocation.mode),
                 Budget(seconds=8, cpu_seconds=8) as budget,
