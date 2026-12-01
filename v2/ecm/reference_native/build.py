@@ -159,7 +159,9 @@ def build_directory(
             )
         if packed_paired4:
             if fused_wheel210:
-                return directory / "prac-arm64-canonical-vector4-packed-wheel210"
+                return directory / (
+                    "prac-arm64-canonical-vector4-packed-wheel210"
+                )
             return directory / (
                 "prac-arm64-canonical-vector4-packed-short"
                 if short_point_radix

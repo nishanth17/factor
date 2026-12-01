@@ -1,4 +1,4 @@
-"""Check fixed-cadence wheel-210 fusion across modulus and resume boundaries."""
+"""Check wheel-210 fusion across modulus and resume boundaries."""
 
 from unittest import TestCase, skipUnless
 
@@ -18,7 +18,8 @@ PACKED = dict(
 )
 FUSED = dict(PACKED, fused_wheel210=True)
 MODULUS = int(
-    "82850377570433968893631412462262509438874734493736613244810932216479030147"
+    "8285037757043396889363141246226250943887"
+    "4734493736613244810932216479030147"
 )
 SIGMA = 7113436103734727060
 FACTOR = 25782359297
@@ -29,10 +30,14 @@ class FusedWheelBuildTests(TestCase):
         original = source_hashes(**PACKED)
         fused = source_hashes(**FUSED)
 
-        self.assertEqual(set(fused) - set(original), {"curve_arm64_fused210.c"})
+        self.assertEqual(
+            set(fused) - set(original), {"curve_arm64_fused210.c"}
+        )
         self.assertEqual({key: fused[key] for key in original}, original)
-        self.assertNotEqual(build_directory(**PACKED), build_directory(**FUSED))
-        with self.assertRaisesRegex(ValueError, "ordinary packed paired image"):
+        self.assertNotEqual(
+            build_directory(**PACKED), build_directory(**FUSED)
+        )
+        with self.assertRaisesRegex(ValueError, "ordinary packed paired"):
             build_directory(**FUSED, short_point_radix=True)
 
 
@@ -91,7 +96,10 @@ class NativeFusedWheelTests(TestCase):
 
                 with Budget(seconds=5, cpu_seconds=8) as resumed:
                     found = owner.run(
-                        MODULUS, (SIGMA,), resumed, checkpoint=stopped.checkpoint
+                        MODULUS,
+                        (SIGMA,),
+                        resumed,
+                        checkpoint=stopped.checkpoint,
                     )
 
         self.assertIsNone(found.checkpoint)
