@@ -9178,6 +9178,140 @@ See `paired-strict600-package-profile-r1` and
 `paired-strict600-retained-order-r1`. They charge
 41.542 wall and 117.393 child CPU seconds.
 
+###### Retuning the tail after the prepared 600K prefix
+
+All 115 ordinary-width misses from the checked
+prepared-prefix replay enter four tail schedules.
+The cubic arm uses the existing cursor 32K/3M
+continuation. The paired arm uses prepared strict
+10K/600K and eight workers. The mixed arm assigns
+the first eight starts to cubic and the next 16
+positions to paired ECM after exhaustion.
+
+| Tail | Splits | Mean wall on 97 common misses | Mean CPU on 97 common misses |
+| --- | ---: | ---: | ---: |
+| 16 cubic | 14 | 62.71 ms | 378.32 ms |
+| 8 cubic | 5 | 36.07 ms | 197.14 ms |
+| 40 paired | 8 | 48.87 ms | 234.68 ms |
+| 8 cubic, then 16 paired | 8 | 58.58 ms | 295.14 ms |
+
+Relative to 16 cubic starts, the eight-start
+truncation drops nine splits. The paired arm
+gains four and drops ten. The mixed arm gains
+one and drops seven. There are 16 distinct
+contrasts across the three alternatives. Each
+contrast has two numerical outcomes. The whole
+replay prices both on the original parent,
+using one actual schedule when several have
+the same alternate outcome. It also measures
+two unchanged misses.
+
+| Complete Factor contrasts | Cases | 16 cubic wall | Alternate wall |
+| --- | ---: | ---: | ---: |
+| Splits gained by an alternative | 4 | 25.650 s | 0.775 s |
+| Cubic splits dropped by an alternative | 12 | 2.998 s | 58.362 s |
+| Unchanged misses | 2 | 9.698 s | 9.789 s |
+
+All 36 calls reconstruct. Every change in tail
+split status opens or avoids SIQS at the original
+child. Retain 16 cubic starts for the selected
+prepared-prefix allocation. The four paired-only
+splits occur at ranks 18, 27, 36 and 39. They
+motivate examining an appended paired schedule
+after the 16 cubic starts.
+
+See `strict600-tail-allocation-r1` and
+`strict600-tail-allocation-whole-r1`. The controllers
+charge 199.573 wall and 890.599 child CPU seconds,
+with 98 thermal reads reporting no warnings. The
+results are conditional on the archived prepared
+prefix misses. Each alternate whole-call contrast
+measures its chosen representative.
+
+###### Prepared 600K through the public Factor route
+
+Commit `607bddb8` exposes the prepared prefix and
+existing 16-start cubic tail as one explicit
+allocation. Every native image matches the earlier
+inventory. Committed-only validation passes 39
+focused tests, lint, 328 benchmark imports and the
+2,241-test suite with 41 skips. The cancellation
+fixture resumes inside the real cubic tail. It
+retains the paid prefix and the earlier assignment
+bound, and the unrelated route version is rejected.
+
+Seven fresh-process whole calls per arm use the
+public allocation configuration and checked images.
+They reproduce three prefix hits, two cubic hits
+and two SIQS handoffs. All factorizations and ordered
+ECM states agree. Prepared opens its paired image
+once across all three tiers. Packed opens it three
+times. Native owners close before the cubic tail
+or SIQS opens in both arms.
+
+| Endpoint on the seven selected parents | Packed | Prepared |
+| --- | ---: | ---: |
+| Paid ECM prefix wall | 0.590 s | 0.532 s |
+| Complete wall | 11.105 s | 10.823 s |
+| Complete CPU | 69.596 s | 69.398 s |
+
+Prepared saves 8.23 ms mean paired prefix wall
+(95% within-panel interval 4.01–13.14 ms). The
+complete CPU interval spans equal cost. The seven
+parents verify the tested route and are selected
+for known boundary outcomes. The replay controller
+charges 41.901 wall and 158.740 child CPU seconds.
+See `qa-prepared600-route-607bddb8-r1`,
+`qa-prepared600-route-607bddb8-r1-full` and
+`prepared600-route-whole-r1`.
+
+###### Appended paired waves after the prepared route
+
+The 101 shared cubic misses from the tail
+comparison receive one, two or three additional
+eight-worker paired waves. Every wave uses the
+prepared strict 600K plan and starts after the
+16 paid cubic ordinals. An existing packed
+24-start schedule is the matched control.
+
+| Appended schedule | Splits | Wall on 97 common misses | CPU on 97 common misses |
+| --- | ---: | ---: | ---: |
+| Prepared 8 | 1 | 11.78 ms | 42.29 ms |
+| Prepared 16 | 2 | 18.49 ms | 79.05 ms |
+| Prepared 24 | 4 | 25.20 ms | 115.95 ms |
+| Packed 24 | 4 | 28.14 ms | 121.86 ms |
+
+Both 24-start arms recover the same four
+divisors. The prepared 24/packed 24 mean
+paired ratio is 0.900 wall (95% interval
+0.883–0.917) and 0.952 CPU (0.945–0.960).
+The 8- and 16-start arms leave some of those
+splits outside their budgets. The count
+comparison uses the previously inspected cohort.
+
+See `strict600-appended-tail-r1`. The controller
+charges 30.549 wall and 57.902 child CPU seconds.
+
+The complete replay appends 24 prepared starts
+after the public route exhausts the cubic tail.
+All four previously observed paired-only splits
+reappear, at suffix ranks 2, 11, 20 and 23. Each
+bypasses the original SIQS job. The four selected
+parents total 25.506 s with cubic alone and
+0.846 s with the append. Both shared controls
+preserve their ordered search and SIQS jobs.
+They total 7.631 and 9.615 s of whole elapsed.
+The larger control difference occurs outside
+the 20 ms appended search, with higher charged
+downstream work. All 12 calls return matching
+prime factorizations.
+
+The appended schedule is experimental. Its
+whole wins are measured on the known coverage
+witnesses. See `strict600-appended-tail-whole-r1`.
+The controller charges 67.688 wall and 319.000
+child CPU seconds.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

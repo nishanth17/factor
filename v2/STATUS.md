@@ -699,6 +699,24 @@ process-inspection check. [Fresh-process replays](benchmarks/RESULTS.md#packaged
 save 11.09 ms per paid prefix on 16 misses and
 preserve the three confirmed SIQS avoidances.
 Fresh-process runtime differences remain uncertain.
+A [tail comparison after the prepared prefix](benchmarks/RESULTS.md#retuning-the-tail-after-the-prepared-600k-prefix)
+keeps the 16-start cubic continuation across 115
+archived prefix misses. Alternative tails save
+search time on misses, gain four distinct splits
+and drop 12 distinct cubic splits across the
+comparisons. Complete Factor prices both
+outcomes of all 16 contrasts.
+The [explicit prepared-prefix Factor route](ecm/reference_native/README.md#prepared-strict-600k)
+keeps the cubic tail and shares one checked
+image across the paired tiers. It passes the
+2,241-test committed-only suite with 41 skips.
+Seven complete replays preserve the ordered
+factors, resume semantics and SIQS handoffs.
+An [appended 24-start experiment](benchmarks/RESULTS.md#appended-paired-waves-after-the-prepared-route)
+recovers four additional divisors after 101
+exhausted cubic tails. Full Factor confirms the
+four earlier paired-only wins. The extension
+remains experimental.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

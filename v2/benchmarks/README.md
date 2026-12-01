@@ -71,6 +71,11 @@ and compares the matched mixed tail with pinned GMP-ECM on four parents.
 The separate 1,536-parent confirmation prices each additional paired
 wave. Both changes in the 24-start route avoid target SIQS.
 
+The [prepared-prefix tail comparison](RESULTS.md#retuning-the-tail-after-the-prepared-600k-prefix)
+measures four tail schedules on 115 archived misses. Complete Factor
+prices all 16 changed split outcomes. The measured SIQS costs favor
+retaining the 16-start cubic baseline in the prepared 600K route.
+
 The [packaged 2K quotient follow-up](RESULTS.md#packaged-two-start-follow-up-after-a-2k-split)
 finds three additional divisors among 28 eligible quotients in a
 disjoint 186-target replay. Each added split avoids 62-digit SIQS.

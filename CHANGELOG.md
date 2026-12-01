@@ -8,6 +8,8 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Add an opt-in wheel-630 image for the strict 10K/600K interval.
   Generated records use the measured pairing, with a separate
   build and resume identity.
+- Offer an explicit Factor route that shares the prepared image across
+  the paired prefix, then runs the 16-start cubic tail before SIQS.
 
 ## B4c prepared wheel-630 ECM
 
