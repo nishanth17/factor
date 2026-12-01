@@ -121,10 +121,17 @@ class Strict600NativeTests(TestCase):
                 stage_one=STRICT600_PRAC_PROGRAM,
             ) as owner,
         ):
-            before = budget.used
-            miss = owner.run((1 << 127) - 1, (SIGMA,), budget)
-            self.assertEqual(miss.reason, "curves_exhausted")
-            self.assertEqual(budget.used - before, 33_920)
+            # The portable term loop charges its own setup actions.
+            cases = (
+                ((1 << 127) - 1, 34_111),
+                ((1 << 224) - (1 << 96) + 1, 33_920),
+            )
+            for n, work in cases:
+                with self.subTest(width=n.bit_length()):
+                    before = budget.used
+                    miss = owner.run(n, (SIGMA,), budget)
+                    self.assertEqual(miss.reason, "curves_exhausted")
+                    self.assertEqual(budget.used - before, work)
 
     def test_strict600_resume_binds_the_selected_image(self):
         with (
