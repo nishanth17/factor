@@ -205,6 +205,11 @@ with the same builds to append 24 packed paired starts after the
 ordinary-width cubic tail exhausts.
 [Checkpoint and handoff details](ecm/reference_native/README.md#paired-suffix-after-the-compact-tail)
 
+Use `mode="native-siqs-72-77-child-reference-ecm-packed-600k-32k-paired24-followup"`
+to reuse the winning 2K/81K team for up to two starts on a composite
+quotient of at least 60 digits after the first split.
+[Eligibility and resume details](ecm/reference_native/README.md#optional-follow-up-on-a-composite-quotient)
+
 Use `mode="native-siqs-72-77-child-reference-ecm-short-32k"` to select
 the canonical prefix and the five additional short transforms in the
 ordinary 32K cubic tail. Build the polynomial image with

@@ -1,0 +1,116 @@
+"""Bounded post-hit search using the winning paired Suyama plan."""
+
+from dataclasses import replace
+from random import Random
+
+from ...common.utils import _strong_probable_prime, valid_divisor
+from ...execution.allocation import HandoffRequiredError
+from ...execution.budget import BudgetExhaustedError
+from ...execution.worker_contract import digest
+from .executor import ReferenceECMExecutor
+
+VERSION = "reference-native-portfolio-quotient-followup-v1"
+BOUNDS = (2_000, 81_000)
+MIN_QUOTIENT = 10**59
+
+
+def _composite_witness(quotient):
+    """Return whether base two proves this odd quotient composite."""
+    predecessor = quotient - 1
+    shifts = (predecessor & -predecessor).bit_length() - 1
+    return not _strong_probable_prime(
+        quotient, 2, predecessor >> shifts, shifts
+    )
+
+
+def _starts(manifest, ordinal, winning):
+    yield "winning", winning
+    rng = Random(
+        int(
+            digest(
+                [
+                    "post-hit-independent-start-v1",
+                    manifest.n,
+                    manifest.seed,
+                    manifest.lineage,
+                    ordinal,
+                    winning,
+                ]
+            ),
+            16,
+        )
+    )
+    independent = rng.randrange(6, 2**63)
+    while independent == winning:
+        independent = rng.randrange(6, 2**63)
+    yield "independent", independent
+
+
+def _probe(owner, quotient, sigma, budget):
+    """Reset the modulus inside the existing team's immutable paired plan."""
+    peak = owner.peak_workers
+    discarded = owner.discarded_actions
+    settled = owner._settled_prefix
+    try:
+        return owner.run(quotient, (sigma,), budget)
+    finally:
+        owner.peak_workers = max(peak, owner.peak_workers)
+        owner.discarded_actions += discarded
+        owner._settled_prefix = settled
+
+
+class QuotientFollowupExecutor(ReferenceECMExecutor):
+    """Keep a published 2K split while trying at most two extra starts."""
+
+    @property
+    def _version(self):
+        return VERSION
+
+    def _after_factor(self, owner, first, manifest, offset, budget, decision):
+        quotient = first.cofactor
+        if (
+            (owner.b1, owner.b2) != BOUNDS
+            or quotient < MIN_QUOTIENT
+            or not _composite_witness(quotient)
+        ):
+            return first, None
+
+        ordinal = offset + first.completed
+        winning = manifest.assignment(ordinal - 1)["sigma"]
+        records = []
+        decision["quotient_followup"] = dict(
+            initial_divisor=first.factor, quotient=quotient, attempts=records
+        )
+        for source, sigma in _starts(manifest, ordinal, winning):
+            before = budget.used
+            attempt = dict(source=source, sigma=sigma)
+            records.append(attempt)
+            try:
+                result = _probe(owner, quotient, sigma, budget)
+            except HandoffRequiredError as error:
+                attempt["progress"] = str(error)
+                return first, None
+            except BudgetExhaustedError as error:
+                attempt["progress"] = str(error)
+                return first, str(error)
+            finally:
+                attempt["incurred_actions"] = budget.used - before
+
+            attempt["progress"] = result.reason
+            if result.checkpoint is not None:
+                # The original split was already published. Preserve it
+                # and abandon this optional curve at the outer checkpoint.
+                return first, result.reason
+            if result.factor is None:
+                continue
+
+            combined = first.factor * result.factor
+            if not valid_divisor(combined, manifest.n):
+                raise ArithmeticError("invalid combined ECM divisor")
+            attempt.update(
+                divisor=result.factor, factor_stage=result.factor_stage
+            )
+            return replace(
+                first, factor=combined, cofactor=manifest.n // combined
+            ), None
+        return first, None

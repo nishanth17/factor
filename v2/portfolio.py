@@ -26,7 +26,7 @@ from .execution.allocation import (
     ALLOCATION_VERSION,
     LATE_CHILD_REFERENCE_ECM_32K_MODES,
     LATE_CHILD_REFERENCE_ECM_MODES,
-    LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
+    LATE_CHILD_REFERENCE_ECM_PAIRED24_MODES,
     LATE_CHILD_REFERENCE_ECM_TAIL,
     NATIVE_CHILD_PRETEST_MODES,
     ROOT_WITH_SIZED_CHILD_PRETEST_MODES,
@@ -704,7 +704,7 @@ def _advance(
                     selected = late_child.run
                     mode = config.allocation.mode
                     if (
-                        mode == LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24
+                        mode in LATE_CHILD_REFERENCE_ECM_PAIRED24_MODES
                         and n.bit_length() <= 252
                     ):
                         from .ecm.reference_native import late_child_suffix
@@ -851,6 +851,12 @@ def _advance(
             )
             if outcome.divisor is not None:
                 _split(state, outcome.divisor)
+                if split_stop := outcome.stats.get("settled_split_stop"):
+                    # A paid optional probe can stop after the first split
+                    # has passed its native publication boundary.
+                    raise BudgetExhaustedError(
+                        split_stop, outcome.resource_stop
+                    )
             elif outcome.reason == "curves_exhausted":
                 current.update(tier=len(config.ecm_tiers), attempt=0)
                 current.pop("worker_checkpoint", None)

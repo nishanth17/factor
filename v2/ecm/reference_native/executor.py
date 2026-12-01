@@ -47,6 +47,8 @@ BACKEND = "reference-native"
 class ReferenceECMExecutor:
     """Use the portfolio's assignment stream and release ECM before handoff."""
 
+    _after_factor = None
+
     def __init__(
         self,
         *,
@@ -382,6 +384,7 @@ class ReferenceECMExecutor:
         polynomial_work = discarded_polynomial_work = 0
         offset = 0
         factor, reason, saved = None, "curves_exhausted", {}
+        split_stop = None
         handoff = False
         tier_options = dict(self.polynomial_options)
         curves = dict(self.curve_tiers)
@@ -463,6 +466,10 @@ class ReferenceECMExecutor:
                         checkpoint=search,
                         **source,
                     )
+                    if result.factor is not None and self._after_factor:
+                        result, split_stop = self._after_factor(
+                            owner, result, manifest, first, budget, decision
+                        )
             except HandoffRequiredError as error:
                 reason, handoff = str(error), True
                 completed, saturated = (
@@ -559,6 +566,8 @@ class ReferenceECMExecutor:
         stats = {"ecm_execution": execution}
         if handoff:
             stats["pretest_handoff"] = True
+        if split_stop is not None:
+            stats["settled_split_stop"] = split_stop
         return WorkerRun(
             divisor=factor,
             reason=reason,

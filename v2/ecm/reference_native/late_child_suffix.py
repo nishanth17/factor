@@ -1,6 +1,9 @@
 """Opt-in packed paired waves after the compact cubic ECM tail."""
 
-from ...execution.allocation import LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24
+from ...execution.allocation import (
+    LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP,
+    LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
+)
 from ...execution.budget import BudgetExhaustedError
 from ...execution.worker_contract import digest
 from ..workers import WorkerRun
@@ -8,6 +11,12 @@ from . import late_child_tail
 from .owner import CURSOR_32K_CODEC, PACKED4_PRAC_PROGRAM, NativeECM
 
 VERSION = "reference-native-late-child-paired24-suffix-v1"
+VERSIONS = {
+    LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24: VERSION,
+    LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP: (
+        "reference-native-late-child-followup-suffix-v1"
+    ),
+}
 BOUNDS = (10_000, 600_000)
 WHEEL = 630
 CURVES = 24
@@ -46,17 +55,17 @@ def _restore(checkpoint, identity):
 
 def run(n, *, config, budget, seed, lineage, checkpoint):
     """Close the cubic owner before opening the appended paired search."""
-    mode = LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24
-    if (
-        config.allocation is None
-        or config.allocation.mode != mode
-        or n.bit_length() > 252
-    ):
+    mode = config.allocation.mode if config.allocation is not None else None
+    version = VERSIONS.get(mode)
+    if version is None or n.bit_length() > 252:
         raise ValueError("invalid late-child paired suffix allocation")
 
-    resumed = (
-        isinstance(checkpoint, dict) and checkpoint.get("version") == VERSION
+    saved_version = (
+        checkpoint.get("version") if isinstance(checkpoint, dict) else None
     )
+    resumed = saved_version in VERSIONS.values()
+    if resumed and saved_version != version:
+        raise ValueError("invalid late-child paired suffix checkpoint version")
     if not resumed:
         cubic = late_child_tail.run(
             n,
@@ -82,7 +91,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         n, seed, lineage, count=offset + CURVES
     )[offset:]
     identity = digest(
-        [VERSION, n, seed, lineage, BOUNDS, WHEEL, workers, offset, sigmas]
+        [version, n, seed, lineage, BOUNDS, WHEEL, workers, offset, sigmas]
     )
     if resumed:
         payload = _restore(checkpoint, identity)
@@ -163,7 +172,7 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
             cubic_saturated=cubic_saturated,
             search=search,
         )
-        saved = dict(version=VERSION, payload=payload, digest=digest(payload))
+        saved = dict(version=version, payload=payload, digest=digest(payload))
     suffix["incurred_actions"] = budget.used - before
     execution["paired_suffix"] = suffix
     return WorkerRun(

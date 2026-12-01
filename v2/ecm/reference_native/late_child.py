@@ -6,6 +6,7 @@ from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM,
     LATE_CHILD_REFERENCE_ECM_32K_MODES,
     LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES,
+    LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP,
     LATE_CHILD_REFERENCE_ECM_PACKED_MODES,
     LATE_CHILD_REFERENCE_ECM_PADDED,
     LATE_CHILD_REFERENCE_ECM_VECTOR_32K,
@@ -57,7 +58,12 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         *LATE_CHILD_REFERENCE_ECM_PACKED_MODES,
     ):
         packed = mode in LATE_CHILD_REFERENCE_ECM_PACKED_MODES
-        engine = ReferenceECMExecutor(
+        executor = ReferenceECMExecutor
+        if mode == LATE_CHILD_REFERENCE_ECM_PACKED_FOLLOWUP:
+            from .quotient_followup import QuotientFollowupExecutor
+
+            executor = QuotientFollowupExecutor
+        engine = executor(
             seed=seed,
             workers=8,
             stage_one=PACKED4_PRAC_PROGRAM if packed else VECTOR4_PRAC_PROGRAM,

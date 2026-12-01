@@ -570,3 +570,22 @@ Use the same allocation to resume a saved Factor job.
 Resumed calls use Factor's Python SIQS fallback when a remaining
 cofactor reaches SIQS.
 [Measurements](../../benchmarks/RESULTS.md#packed-paired-work-after-the-compact-cubic-tail)
+
+### Optional follow-up on a composite quotient
+
+Select `mode="native-siqs-72-77-child-reference-ecm-packed-600k-32k-paired24-followup"`
+with the paired24 builds. After a 2K/81K split on an ordinary-width child,
+a strong compositeness witness at base two admits quotients of 60 digits
+or more. The same paired team resets to the quotient and tests the winning
+start. After a miss it tests one deterministic independent start at the
+same bounds. The attempt ends after a second proper divisor or both
+starts. Factor validates the combined divisor and classifies the resulting
+cofactors through its usual portfolio.
+
+The winning tier's `quotient_followup` record includes both assignment
+identities and their paid actions when reached. A resource stop during
+the optional search settles the already published first split. Resume
+starts with its two pending cofactors and the charged history. The prefix,
+cubic tail and paired suffix have checkpoint versions specific to this
+ordinary-width mode.
+[Prototype measurements](../../benchmarks/RESULTS.md#held-out-retained-replay-on-composite-quotients)
