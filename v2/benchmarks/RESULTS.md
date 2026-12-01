@@ -7680,6 +7680,144 @@ See `middle-packed-coverage-price-r1`,
 `middle-packed-coverage-profile-r1` and
 `middle-packed-coverage-profile-sample-r2`.
 
+###### Fused stage-two terms at wheel 210
+
+A checked ARM64 experiment keeps the wheel, bounds
+and ordered Suyama starts fixed at 200/7,700
+and 2K/81K. The fixed-cadence arm uses the in-tree
+four-word fused subtraction and Montgomery product
+while retaining the ordinary 128-term GCD sequence.
+The separate 512-term arm changes that sequence.
+Both prototypes pass 5,973 GMP-checked fused
+products and saturated-batch recovery under UBSan.
+
+The pilot uses 16 retained 2K misses and 12 retained
+hits. At 128 terms the kernel preserves all accepted
+actions, factors and ranks. Mean per-input median
+CPU through the 30-start miss falls from 43.37 to
+42.05 ms. The 512-term arm uses 40.59 ms and
+188,730 actions versus 189,780 at the original
+cadence. All three arms agree on the 12 outcomes.
+
+Thirty-six independent admitted parents come from
+the reserved 2K draw, disjoint from those used for
+the initial price. Twenty-four 2K misses and
+12 hits preserve factors, rank and accepted work
+with 128 terms. On the misses:
+
+| Wheel-210 image | 2K search wall / CPU | 2K open/search/close wall / CPU |
+| --- | ---: | ---: |
+| Installed | 6.50 / 29.43 ms | 10.35 / 33.43 ms |
+| Fused, 128 terms | 6.06 / 27.00 ms | 9.44 / 30.46 ms |
+| Fused, 512 terms | 6.43 / 28.81 ms | 10.16 / 32.73 ms |
+
+Rows give means of per-input medians. At 128 terms,
+the mean paired elapsed/CPU ratios are 0.937/0.923.
+The 95% intervals are 0.912–0.962 and 0.894–0.951.
+At 512 terms the paired CPU interval is 0.952–1.007.
+At 200/7,700 all 36 ten-start batches miss.
+The fixed-cadence arm's paired CPU ratio is 0.948
+(0.916–0.979) at identical work.
+
+Twelve separately selected parents replay through
+complete Factor on the installed and 128-term
+prototype images. All 24 calls reconstruct the
+same prime factorizations. The first 2K outcomes
+and all accepted work match. The four complete
+target misses keep the same seeded SIQS jobs.
+
+| Endpoint on 12 parents | Installed | Fused, 128 terms |
+| --- | ---: | ---: |
+| First 2K search wall / CPU | 0.067 / 0.238 s | 0.067 / 0.236 s |
+| Complete target ECM wall / CPU | 0.959 / 3.914 s | 0.971 / 4.001 s |
+| Whole Factor wall / CPU | 21.752 / 134.463 s | 22.692 / 137.220 s |
+| Fresh-process wall | 35.646 s | 36.229 s |
+
+The within-panel paired whole elapsed change is
++78 ms per parent (+10 to +154 ms). Most of the
+additional CPU occurs after the measured ECM
+target. This is a selected replay and leaves
+the source of the later cost uncertain. The
+whole results give no basis for routing to the
+image automatically. The three controllers
+charge 133.028 wall and 372.674 child CPU seconds
+with 126 clear thermal readings. See
+`paired-wheel210-fused-r1`,
+`paired-wheel210-fused-confirm-r1` and
+`paired-wheel210-fused-whole-r1`.
+
+The explicit `prac-arm64-canonical-vector4-packed-wheel210`
+image has a separate source and resume identity.
+It chooses the wheel-210 term layout during
+stage-two setup and uses the ordinary action at
+the 128-term accumulator boundary. The ordinary
+action reads the accumulator at this boundary.
+The packed recovery path reads the saved terms
+in their original order. Older images retain
+their source and byte identities.
+
+Committed-only checks at `c7575c52` pass 21
+reference manifest checks, the carried UBSan
+arithmetic and recovery proof, 19 focused tests,
+lint, 328 benchmark imports, and the 2,225-test
+suite with 41 optional skips. The first diagnostic
+manifest check omitted the older short radix
+option. It is corrected in the new verifier.
+A separate lint failure is corrected by formatting
+the committed build and tests. The checked native
+bytes and passing arithmetic proof carry forward.
+The full suite uses 431.754 wall and 688.168 child
+CPU seconds.
+
+The packaged dispatch replays all 36 numerical
+cases with identical accepted work, divisors and
+ranks. On the 24 whole-tier misses the mean paired
+CPU ratio is 0.951 (95% interval 0.924–0.978) for
+search and 0.957 (0.933–0.984) through close.
+The corresponding wall ratios are 0.969
+(0.954–0.984) and 0.985 (0.971–0.999). At 200
+the search CPU ratio is 0.964 (0.935–0.993);
+through-close uncertainty spans equal cost.
+This recosts the checked build on the same panel
+used for the prototype confirmation.
+
+A retained profile uses the same 30 starts in
+120 repeats on one 245-bit miss. The clean CPU
+observation is 2.773 s installed and 3.237 s
+fused on this input. Sampling adds 39% and 46%
+CPU on the two runs. Of 2,251 and 2,773 active
+lane stacks, the fused ARM64 term appears in 381
+candidate stacks. The ordinary product routines
+appear in 487 and 321. Both runs still spend much
+of their active work in PRAC, and both decode and
+normalize giants through the same geometry.
+The sample categories overlap.
+
+Both captures retain 573,440 tagged team bytes
+and 30,566 plan bytes. The team retains ordinary
+wheel-210 baby points in the batch buffer. The
+fused term stores four words inside the already
+allocated recovery array. The native tagged
+groups release at owner close. Reachable PyPy
+CFFI data objects fall from 35 to 22 in each arm.
+The ready and retained paths run through the
+team and immutable plan owners. The native
+captures use the same numerical actions as the
+clean retained run.
+
+Eight clean interleaved pairs replay that same
+retained miss in one process. Per 32 batches the
+median CPU is 1.416 s installed and 1.382 s fused.
+Median wall is 0.269 and 0.270 s. This replay
+does not reproduce the slower retained profile
+observation. The 36-case price and one-input
+profile answer different questions.
+
+See `qa-fused-wheel210-c7575c52-r1` and its
+full-suite receipt, `paired-wheel210-checked-r1`,
+`paired-wheel210-checked-profile-r1` and
+`paired-wheel210-retained-clean-r1`.
+
 ###### Replaying the 10K tier and handing off both divisors
 
 Four archived draws supply 178 ordinary 10K prefix splits.
@@ -8062,6 +8200,48 @@ See `short-cofactor-2k-admission-r1`,
 `short-cofactor-worker-price-r1`. The unfiltered wave
 stays unselected. The conditional rule remains a
 benchmark policy pending stronger complete evidence.
+
+###### Fused arithmetic in the four-curve short pretest
+
+An isolated short-image trial uses the same fused
+term at wheel 630 on four-word Montgomery residues
+representing three-word moduli. The original
+128-term GCD sequence remains in place. An
+independent GMP oracle checks all 39,277 terms
+of the 10K/600K plan, including saturated recovery.
+The curve starts, native worker count and numerical
+limits are held fixed.
+
+On the 17 retained misses after a 2K split, mean
+per-input median search CPU falls from 23.52
+to 20.37 ms. The mean paired CPU ratio is 0.873
+(95% interval 0.824–0.918). Open/search/close CPU
+falls from 31.36 to 27.66 ms, with mean paired
+ratio 0.889 (0.843–0.932). All 19 inputs preserve
+the exact two successful divisors, winning ranks,
+the saturation count and accepted work.
+
+All 19 parents replay with either four-curve
+image at the real SIQS boundary. All 38 calls
+reconstruct the same prime factorizations.
+The same two successful waves bypass their
+original SIQS jobs. Every shared miss keeps the
+same seeded SIQS job. These replays price only
+the arithmetic change on recorded admissions.
+
+| 19 parent pairs | Checked short image | Fused term prototype |
+| --- | ---: | ---: |
+| Extra wave wall / CPU | 0.194 / 0.383 s | 0.196 / 0.374 s |
+| Whole Factor wall / CPU | 6.100 / 11.328 s | 6.186 / 11.477 s |
+| Fresh-process wall | 36.485 s | 38.833 s |
+
+The paired whole wall interval is −18 to +32 ms
+per parent. The change remains an isolated
+short-image experiment. The two controllers
+charge 92.676 wall and 104.614 child CPU
+seconds with 92 clear thermal readings. See
+`short-cofactor-fused-r1` and
+`short-cofactor-fused-whole-r1`.
 
 ###### Recovering a second divisor from the winning stage-two point
 

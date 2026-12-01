@@ -597,6 +597,10 @@ and the whole-call effect remains uncertain. On 12 matched
 parents B4c, B4a and GMP-ECM recover the same two divisors
 with 0.226, 1.604 and 0.598 s of extra-wave CPU. Four
 workers have the lowest repeated miss wall at equal work.
+A [fused short-cofactor trial](benchmarks/RESULTS.md#fused-arithmetic-in-the-four-curve-short-pretest)
+uses about 11% less open/search/close CPU for the
+same 17 misses. All 19 parent pairs retain exact
+outcomes. The whole-call interval spans equal cost.
 A [saved-point continuation trial](benchmarks/RESULTS.md#recovering-a-second-divisor-from-the-winning-stage-two-point)
 recovers both historical GMP-ECM second divisors.
 On the 10K witness it avoids 61-digit SIQS and cuts
@@ -610,6 +614,13 @@ in the complete replay. The 384 settled independent
 pairs find the same 253 total splits. A changed
 divisor increases later SIQS work. The wider recipe
 remains experimental.
+The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
+keeps the original bounds and 128-term GCD cadence.
+The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
+reduces fixed 2K search CPU by 4.9% in the checked build.
+The complete Factor replay prices the same accepted
+work and shows higher whole elapsed in its selected
+panel. This image is selected explicitly.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
