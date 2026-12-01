@@ -551,6 +551,14 @@ proves eight residual prime orders above the
 requested bounds. The packed kernel recovers
 all eight divisors on the original starts once
 their bounds reach the proved orders.
+A [matched-budget 2K comparison](benchmarks/RESULTS.md#matched-cpu-budgets-for-the-packed-2k-tier)
+finds one extra split with 25 starts at 116K B2 on
+226 affected targets. That parent finishes in 0.239
+seconds instead of 1.518 by shrinking the SIQS job.
+A smaller first divisor on a second parent increases
+SIQS work. On 266 separate affected targets, both recipes
+split 184 and 116K uses slightly more CPU. Keep the
+existing 2K schedule.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

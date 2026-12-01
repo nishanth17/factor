@@ -7467,6 +7467,96 @@ child CPU seconds. See `late-middle-tier-price-r1`,
 `late-middle-tier-fresh-r1`, `late-middle-tier-fresh-r2`
 and `late-middle-tier-factor-r1`.
 
+###### Matched CPU budgets for the packed 2K tier
+
+The packed follow-up image from committed-only `941db519`
+prices shorter lists of wider starts against the existing
+2K/81K tier. All arms run eight threads. The paired plans
+and optional quotient probes use each arm's own B2.
+Surviving starts and every later tier keep their original
+curve assignments. On 16 separate middle-tier misses with
+all arms settled, the 81K/30, 96K/28, 108K/26 and 116K/25
+recipes use 26.85, 27.30, 26.62 and 27.22 ms of mean ECM CPU.
+
+A disjoint screen of 273 ordinary late targets retains 47
+earlier splits that never reach the changed tier. All 226
+affected calls settle. Six previously explained GMP-ECM
+coverage cases are replayed separately. Each wider arm
+finds all six original divisors at 2K. The existing arm
+finds five there and the sixth later.
+
+| 2K recipe | 2K splits | Final splits | Total target ECM wall / CPU |
+| --- | ---: | ---: | ---: |
+| 81K / 30 starts | 97 | 155 | 15.425 / 66.815 s |
+| 96K / 28 starts | 96 | 155 | 15.581 / 66.985 s |
+| 108K / 26 starts | 95 | 155 | 15.619 / 67.035 s |
+| 116K / 25 starts | 96 | 156 | 15.324 / 66.119 s |
+
+On 70 shared final misses, 81K and 116K use 49.949 and
+49.876 CPU seconds. Three same-divisor hits move to later
+tiers at 116K when the shorter list drops their winning
+starts. The new split avoids visiting those later tiers.
+
+All 44 complete calls on 11 selected parents reconstruct
+the same exact prime factorizations. The selection includes
+both changed divisors, three moved hits and six controls.
+The four arms total 15.193, 14.377, 14.837 and 13.495
+seconds inside Factor. The selected panel's paired interval
+for the 116K wall change spans zero. Shared target SIQS jobs
+keep their image, size, seed and worker count.
+
+- On `paired-bounds-fresh-0393`, 116K finds the 19-digit
+  divisor on middle-tier start 17. Factor does one 53-digit
+  SIQS job. The existing schedule misses and does 72- and
+  44-digit SIQS jobs. Complete Factor wall/CPU falls from
+  1.518/10.827 to 0.239/0.370 s. From fresh interpreter
+  launch through exit, wall falls from 2.073 to 0.788 s.
+- On `paired-bounds-fresh-0478`, 108K and 116K find a
+  14-digit divisor on middle-tier start 20. The existing
+  recipe finds a 17-digit divisor on the first 10K start.
+  SIQS grows from 58 to 61 digits and complete Factor
+  wall/CPU rises from 0.226/0.509 to 0.394/1.167 s at 116K.
+
+The pilot, screen and first whole replay charge
+175.572 wall and 735.894 child CPU seconds with 176
+thermal readings. See `quotient-middle-budget-pilot-r1`,
+`quotient-middle-budget-screen-r1` and
+`quotient-middle-budget-whole-r1`.
+
+The frozen 116K/25 recipe then runs on 328 ordinary
+targets from a separate parent draw, excluding calibration
+and earlier comparison inputs. Of 266 that reach 2K,
+both schedules split 184. The existing recipe finds 112
+at 2K and the 116K recipe finds 108. Total target ECM
+wall/CPU grows from 18.021/75.101 to 18.256/75.653 s.
+On 82 shared final misses, the wider arm adds 1.76 ms
+wall and 1.71 ms CPU per target on average.
+
+Both changed divisors reproduce through complete Factor.
+On one parent, SIQS grows from 55 to 61 digits and
+wall/CPU rises from 0.263/0.453 to 0.424/1.023 s. On the
+other, the initial SIQS job grows from 58 to 59 digits
+and a 39-digit SIQS call follows. Complete wall/CPU
+falls from 0.699/2.073 to 0.341/0.647 s. Each result
+is one paired replay. All four calls complete and agree
+on the exact prime factorizations.
+
+Independent Montgomery arithmetic proves residual prime
+orders of 110,603 and 101,537 for the two changed
+wide-arm splits in the first draw. The two in confirmation
+have orders 101,477 and 88,093. All four orders exceed
+the existing bound. The wider search reaches new
+collisions without a net split gain on the confirmation
+draw. Keep the existing 2K schedule. Selective work on
+expensive composite quotients remains separate from
+widening the tier for every start.
+
+The confirmation and both whole pairs use 67.153 wall
+and 183.458 child CPU seconds with 90 thermal readings.
+See `quotient-middle-budget-confirm-r1`,
+`quotient-middle-budget-confirm-whole-r1` and
+`quotient-middle-budget-orders-r1`.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
