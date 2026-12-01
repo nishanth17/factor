@@ -8916,6 +8916,106 @@ downstream library paths. With those charges included,
 the whole replay uses 38.150 wall and 157.785 child
 CPU seconds.
 
+###### The final four starts at prepared 600K
+
+The 24 complete Factor calls replay six split contrasts
+from the three earlier draws and two unchanged controls.
+The prepared image executes 554K/100, 600K/96 and
+600K/100. The latter two share the same curve identity
+and appear in balanced order on the six contrast cases.
+For the shortened arm the native caller receives the
+first 96 of the original 100 ordered starts. The 200
+and 2K tiers and the downstream tail and SIQS builds
+keep their existing configurations.
+
+| Contrast group | 554K / 100 wall | 600K / 96 wall | 600K / 100 wall |
+| --- | ---: | ---: | ---: |
+| Three splits gained by wider coverage | 13.400 s | 0.478 s | 0.485 s |
+| Three late splits dropped by the shorter quota | 0.595 s | 5.190 s | 0.636 s |
+
+All three wider-coverage wins remain within 96 starts.
+The cut drops three existing splits at ranks 97, 98
+and 100. The 16-start polynomial tail recovers the
+first two, and the third instead opens 73-digit SIQS.
+That parent takes 4.641 s at 96 starts versus
+0.146 s at 100. All arms verify complete
+reconstruction. Both unchanged controls keep their
+downstream SIQS jobs.
+
+On 72 separate shared deep misses with balanced arm
+orders, 96 versus 100 at 600K saves 4.59 ms wall
+(95% interval 2.91–6.20 ms) and 16.69 ms CPU
+(10.23–22.78 ms) per search, including setup and
+drain. Against 554K/100, the 600K/96 wall and CPU
+intervals span equal cost. The latter still pays
+3,256,320 actions versus 3,151,900 at 554K/100.
+
+The ratio of the observed whole penalty across the
+six contrasts to the observed shared-miss saving
+is about 990 misses in wall or 1,850 misses in CPU.
+This is a break-even calculation for these observed
+cases. Population incidence and the downstream cost
+of future missed splits remain open. The candidate
+retains all 100 starts for further testing.
+
+See `paired-repacking-quota96-whole-r1` and
+`paired-repacking-quota96-misses-r1`. The controllers
+charge 84.094 wall and 334.269 child CPU seconds.
+The host returns no usable thermal status in these runs.
+
+###### Worker width with all 100 prepared starts
+
+Thirty archived cases disjoint from the quota panels
+run strict 600K with 100 starts and four, six and eight
+workers. The 24 misses use equally balanced run orders
+within both child-size bands. The six hits cover early,
+middle and late ranks. Ordered factors, stages, ranks
+and accepted actions match at all three team sizes.
+
+| Workers | Mean deep miss wall | Mean deep miss CPU | Mean discarded actions across six hits |
+| --- | ---: | ---: | ---: |
+| 4 | 139.85 ms | 468.34 ms | 19,968 |
+| 6 | 130.56 ms | 527.62 ms | 27,477 |
+| 8 | 106.97 ms | 572.75 ms | 38,400 |
+
+Four workers save 104.40 ms CPU per miss (95%
+interval 91.61–117.28 ms) and add 32.89 ms wall
+(28.57–37.28 ms) relative to eight. Six workers save
+45.13 ms CPU and add 23.59 ms wall. Four workers
+also save CPU and add wall in the six selected hits.
+Most of the measured CPU difference accrues after
+setup, within the native search. These are distinct
+elapsed-time and CPU tradeoffs at fixed numerical
+coverage. The result does not establish a complete
+Factor or concurrent portfolio advantage.
+
+See `paired-strict600-team-width-r1`. The controller
+charges 15.170 wall and 47.321 child CPU seconds.
+
+On one repeated fixed miss, both profiled team sizes
+pay the same 3,392,000 actions per repeat. The ARM64
+Montgomery product and fused paired-term routines
+account for 1,217 of 2,194 and 2,031 of 3,458 lane
+samples outside condition waits at four and eight
+workers. These are stack exposures for the observed
+interval. Observation materially changes timings, and
+the single-miss capture does not estimate scaling.
+
+At four versus eight workers, the native allocator
+records 327,680 versus 655,360 bytes retained for
+baby points and 311,296 versus 573,440 for the team.
+The shared plan is 162,918 bytes at either width.
+These allocations release on close. PyPy reference
+arrays account for part of the storage growth and
+persist after owner close. The FFI data count drops
+when each native owner releases.
+
+See `paired-strict600-team-profile-r1/r2`. The
+first CPU sampler could not inspect the worker.
+The successful rerun preserves its charges and
+the same frozen case. Both diagnostics together
+charge 30.303 wall and 66.662 child CPU seconds.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

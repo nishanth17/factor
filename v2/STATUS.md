@@ -669,6 +669,16 @@ uncertain wall difference. Relative to prepared 554K,
 it uses about 3.5% more CPU on those misses. It
 preserves all three avoided SIQS jobs through
 complete Factor.
+A [curve-quota replay](benchmarks/RESULTS.md#the-final-four-starts-at-prepared-600k)
+keeps those three new splits at 96 starts but loses
+three existing late splits. The polynomial tail
+recovers two. The third adds 4.5 seconds by sending
+a 73-digit child into SIQS. The four-start cut
+saves 4.6 ms per common miss in the tier.
+[Worker width at 600K](benchmarks/RESULTS.md#worker-width-with-all-100-prepared-starts)
+preserves all 100 starts. Four workers save about
+18% of shared-miss CPU and add about 31% to tier
+wall time relative to eight on 24 cases.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
