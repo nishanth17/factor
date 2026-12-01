@@ -19,6 +19,7 @@ from v2.execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_CANONICAL,
     LATE_CHILD_REFERENCE_ECM_CURSOR_32K,
     LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K,
+    LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
     LATE_CHILD_REFERENCE_ECM_SHORT_32K,
     LATE_CHILD_REFERENCE_ECM_SUYAMA_32K,
     LATE_CHILD_REFERENCE_ECM_TAIL,
@@ -235,6 +236,14 @@ class ReducedLateECMTailTests(unittest.TestCase):
         )
     )
 
+    paired24_config = PortfolioConfig(
+        allocation=ECMAllocation(
+            mode=LATE_CHILD_REFERENCE_ECM_PACKED_PAIRED24,
+            pretest_work=0,
+            pretest_seconds=0,
+        )
+    )
+
     def test_vector_image_requires_canonical_paired_arm64(self):
         for options in (
             {},
@@ -278,6 +287,8 @@ class ReducedLateECMTailTests(unittest.TestCase):
             (self.vector_32k_config, late_child_tail.CURSOR_32K_VERSION),
             (self.vector_32k_config, late_child_tail.PACKED_600K_32K_VERSION),
             (self.packed_600k_config, late_child_tail.VECTOR_32K_VERSION),
+            (self.packed_600k_config, late_child_tail.PAIRED24_CUBIC_VERSION),
+            (self.paired24_config, late_child_tail.PACKED_600K_32K_VERSION),
         ):
             with (
                 self.subTest(version=version),
@@ -421,14 +432,19 @@ class ReducedLateECMTailTests(unittest.TestCase):
         "packed paired and compact cubic cursor ECM images",
     )
     def test_packed_portfolio_records_both_bounds_and_resumes(self):
-        self._check_tail_resume(
-            self.packed_600k_config,
-            late_child_tail.PACKED_600K_32K_VERSION,
-            PACKED4_PRAC_PROGRAM,
-            codec=CURSOR_32K_CODEC,
-            paired_wheel=630,
-            paired_bounds=(554_000, 600_000),
-        )
+        for config, version in (
+            (self.packed_600k_config, late_child_tail.PACKED_600K_32K_VERSION),
+            (self.paired24_config, late_child_tail.PAIRED24_CUBIC_VERSION),
+        ):
+            with self.subTest(mode=config.allocation.mode):
+                self._check_tail_resume(
+                    config,
+                    version,
+                    PACKED4_PRAC_PROGRAM,
+                    codec=CURSOR_32K_CODEC,
+                    paired_wheel=630,
+                    paired_bounds=(554_000, 600_000),
+                )
 
     @unittest.skipUnless(
         all(
@@ -610,6 +626,7 @@ class ReducedLateECMTailTests(unittest.TestCase):
             self.canonical_config,
             self.vector_32k_config,
             self.packed_600k_config,
+            self.paired24_config,
         ):
             with (
                 self.subTest(mode=config.allocation.mode),
@@ -638,3 +655,4 @@ class ReducedLateECMTailTests(unittest.TestCase):
                     job["tier_decisions"][-1]["paired_wheel"], 630
                 )
                 self.assertNotIn("extension", job)
+                self.assertNotIn("paired_suffix", job)

@@ -200,6 +200,11 @@ to try the packed paired image with wheel 630 and a 600K stage-two
 bound on the last ordinary-width tier. Add `--packed-paired4` to the
 vector paired build. [Build and resume details](ecm/reference_native/README.md#packed-paired-stage-two)
 
+Use `mode="native-siqs-72-77-child-reference-ecm-packed-600k-32k-paired24"`
+with the same builds to append 24 packed paired starts after the
+ordinary-width cubic tail exhausts.
+[Checkpoint and handoff details](ecm/reference_native/README.md#paired-suffix-after-the-compact-tail)
+
 Use `mode="native-siqs-72-77-child-reference-ecm-short-32k"` to select
 the canonical prefix and the five additional short transforms in the
 ordinary 32K cubic tail. Build the polynomial image with

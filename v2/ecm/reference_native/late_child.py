@@ -6,7 +6,7 @@ from ...execution.allocation import (
     LATE_CHILD_REFERENCE_ECM,
     LATE_CHILD_REFERENCE_ECM_32K_MODES,
     LATE_CHILD_REFERENCE_ECM_CANONICAL_MODES,
-    LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K,
+    LATE_CHILD_REFERENCE_ECM_PACKED_MODES,
     LATE_CHILD_REFERENCE_ECM_PADDED,
     LATE_CHILD_REFERENCE_ECM_VECTOR_32K,
 )
@@ -54,9 +54,9 @@ def run(n, *, config, budget, seed, lineage, checkpoint):
         reason = mode
     elif mode in (
         LATE_CHILD_REFERENCE_ECM_VECTOR_32K,
-        LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K,
+        *LATE_CHILD_REFERENCE_ECM_PACKED_MODES,
     ):
-        packed = mode == LATE_CHILD_REFERENCE_ECM_PACKED_600K_32K
+        packed = mode in LATE_CHILD_REFERENCE_ECM_PACKED_MODES
         engine = ReferenceECMExecutor(
             seed=seed,
             workers=8,

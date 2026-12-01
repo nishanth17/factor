@@ -552,3 +552,19 @@ the original 10K/554K manifest retained for curve assignment. ECM job
 records show both bounds. Prefix and cubic-tail resume use this mode's
 own checkpoint identity.
 [Prototype measurements](../../benchmarks/RESULTS.md#packed-gcd-batches-for-wider-paired-coverage)
+
+### Paired suffix after the compact tail
+
+Select `mode="native-siqs-72-77-child-reference-ecm-packed-600k-32k-paired24"`
+with the packed prefix, compact cubic and padded images described above.
+After all sixteen ordinary-width cubic starts exhaust, the mode uses
+the next 24 Suyama assignments at 10K/600K on wheel 630. The cubic owner
+closes before the packed owner opens. A packed miss hands off to the
+existing native SIQS recipe after its owner closes.
+
+The mode binds its own cubic and paired checkpoint versions. A stop in
+the paired pass retains the paid prefix and cubic phase along with the
+completed paired waves. The Factor execution record reports the cubic
+phase under `extension` and the paired pass under `paired_suffix`.
+Use the same allocation to resume a saved Factor job.
+[Measurements](../../benchmarks/RESULTS.md#packed-paired-work-after-the-compact-cubic-tail)
