@@ -7940,6 +7940,76 @@ See `short-cofactor-2k-admission-r1`,
 stays unselected. The conditional rule remains a
 benchmark policy pending stronger complete evidence.
 
+###### Recovering a second divisor from the winning stage-two point
+
+The checked packed image from `7e32bd4c` replays
+two earlier GMP-ECM composite-divisor witnesses.
+On each witness it preserves the first stage-two
+split and recovers the same second divisor. The
+retained stage-one point is reduced modulo the
+quotient. An independent native replay agrees in
+its projective coordinate and curve coefficient.
+The retained scan starts at the winning GCD batch
+only when the earlier paired records are identical
+and no saturated group is outstanding. Otherwise
+the scan starts at the first paired record.
+
+| Retained miss controls | Fresh same-curve replay | Retained point, all stage two | Retained point, winning batch onward |
+| --- | ---: | ---: | ---: |
+| Eight 2K quotients, follow-up B2=116K | 0.543 ms | 0.296 ms | 0.264 ms |
+| Eight 10K quotients, follow-up B2=600K | 2.195 ms | 0.889 ms | 0.831 ms |
+
+Entries are median CPU times with plans prepared
+and repetitions grouped by input. Four of the
+twelve sampled 2K controls split in stage one and
+are ineligible. The 2K and 10K witnesses need
+6,709 and 9,748 suffix actions versus 8,433 and
+37,655 for a complete same-curve replay at their
+follow-up bounds. Both witnesses pass the UBSan
+driver and recover the exact reference components.
+
+A live pthread prototype copies the point after the
+winning lane settles. It charges the second scan,
+releases its scratch, and queues the two verified
+divisors and exact remaining quotient through the
+ordinary Factor handoff. All twelve whole calls
+on two witnesses and four controls reconstruct
+identical prime lists. On `paired-bounds-fresh-1226`
+the second divisor avoids 61-digit SIQS and reduces
+whole wall/CPU from 0.355/1.014 s to 0.068/0.112 s
+in one pair. The current 2K allocation already finds
+its witness's second divisor using an independent
+curve. Both 2K witness arms avoid SIQS. All four
+miss controls retain their original seeded SIQS job
+when visited, with later descendants varying.
+
+An independent archived draw of 1,536 parents has
+11 ordinary 10K splits leaving at least 60 digits.
+Seven quotients pass the compositeness screen and
+six have a stage-two point. All 22 fresh process
+calls complete. The added scan finds zero second
+divisors. On the six engaged pairs it uses 28.6 ms
+of charged probe CPU, and target ECM wall rises
+5.75 ms per parent (paired interval +3.04 to
++9.02 ms). Whole Factor wall increases by 0.206 s
+across those six, with the original SIQS jobs
+unchanged. Across all 11, whole wall/CPU is
+3.914/9.061 s versus 4.066/9.463 s. Keep the
+retained scan experimental. The selected witness
+establishes recoverable coverage at 10K, and the
+independent cohort gives no payoff for the width
+and stage guard alone.
+
+The controllers charge 25.910 wall and 42.308 child
+CPU seconds, with 114 clear thermal readings. The
+first whole driver borrows a paired plan that does
+not store B1 and stops during follow-up setup. The
+corrected driver passes B1 explicitly, carries the
+paid control and retains all failed charges.
+See `quotient-stage-two-cursor-r1`,
+`quotient-stage-two-cursor-whole-r1/r2` and
+`quotient-stage-two-cursor-fresh-r1`.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

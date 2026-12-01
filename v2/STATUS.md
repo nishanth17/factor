@@ -597,6 +597,13 @@ and the whole-call effect remains uncertain. On 12 matched
 parents B4c, B4a and GMP-ECM recover the same two divisors
 with 0.226, 1.604 and 0.598 s of extra-wave CPU. Four
 workers have the lowest repeated miss wall at equal work.
+A [saved-point continuation trial](benchmarks/RESULTS.md#recovering-a-second-divisor-from-the-winning-stage-two-point)
+recovers both historical GMP-ECM second divisors.
+On the 10K witness it avoids 61-digit SIQS and cuts
+one complete call from 355 to 68 ms. Six disjoint
+eligible 10K calls find no additional divisor and
+retain their original SIQS jobs. The scan remains
+an isolated benchmark prototype.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
