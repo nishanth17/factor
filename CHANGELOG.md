@@ -3,6 +3,13 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c direct ECM before 78–79 digit SIQS
+
+- Add an opt-in 140-curve ARM64 ECM prefix at the automatic SIQS
+  handoff for 78- and 79-digit children of 80-digit inputs.
+  The prefix resumes its ordered search and releases its owners
+  before handing a miss to SIQS.
+
 ## B4c prepared winning-curve follow-up
 
 - Offer an explicit prepared ECM route that replays the winning 2K curve on

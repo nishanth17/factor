@@ -27,6 +27,7 @@ from .execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_32K_MODES,
     LATE_CHILD_REFERENCE_ECM_MODES,
     LATE_CHILD_REFERENCE_ECM_PAIRED24_MODES,
+    LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
     LATE_CHILD_REFERENCE_ECM_TAIL,
     NATIVE_CHILD_PRETEST_MODES,
     ROOT_WITH_SIZED_CHILD_PRETEST_MODES,
@@ -343,6 +344,43 @@ def _admit_fallback(current, config, budget):
     if reason is not None:
         raise BudgetExhaustedError(reason)
     current["fallback_admitted"] = True
+
+
+def _advance_direct_siqs_ecm(state, config, budget, runtime):
+    from .ecm.execution_identity import append_decision
+    from .ecm.reference_native import pre_siqs
+
+    current = state["current"]
+    n = current["n"]
+    outcome = pre_siqs.run(
+        n,
+        config=config,
+        budget=budget,
+        seed=state["ecm_auto"]["seed"],
+        lineage=f"{state['original']}/{n}/{current['mult']}",
+        checkpoint=current.get("direct_siqs_ecm"),
+    )
+    execution = outcome.stats["ecm_execution"]
+    append_decision(state, dict(execution, n=int(n)))
+    _event(
+        state,
+        config,
+        stage="ecm_workers",
+        n=n,
+        outcome=outcome.reason,
+        stats=outcome.stats,
+    )
+    if outcome.divisor is not None:
+        _split(state, outcome.divisor)
+        runtime.clear()
+        return True
+    if outcome.reason == "curves_exhausted" or outcome.stats.get(
+        "pretest_handoff"
+    ):
+        current["direct_siqs_ecm"] = True
+        return False
+    current["direct_siqs_ecm"] = outcome.checkpoint
+    raise BudgetExhaustedError(outcome.reason, outcome.resource_stop)
 
 
 def _advance_native_qs(state, config, budget, generator, runtime, receipt):
@@ -1675,6 +1713,30 @@ def _unpack(checkpoint, config):
         ):
             raise ValueError("unbound ECM worker progress")
 
+        if current and "direct_siqs_ecm" in current:
+            from .ecm.reference_native import pre_siqs
+
+            saved = current["direct_siqs_ecm"]
+            if (
+                config.allocation is None
+                or config.allocation.mode
+                != LATE_CHILD_REFERENCE_ECM_PREPARED_72_79
+                or "ecm_auto" not in state
+                or current["stage"] != "siqs"
+                or current["job"] is not None
+                or not pre_siqs.matches(
+                    current["n"], state["original"], current["mult"], config
+                )
+                or (
+                    saved is not True
+                    and (
+                        not pre_siqs.is_checkpoint(saved)
+                        or "siqs_seed" in current
+                    )
+                )
+            ):
+                raise ValueError("unbound direct-SIQS ECM progress")
+
         if current and "ecm_serial" in current:
             if (
                 current["ecm_serial"] is not True
@@ -2041,11 +2103,13 @@ def _factorize_bounded(
     if worker_marker is not None:
         state["qs_workers"] = worker_marker
     effective_qs_workers = qs_workers
-    native_qs = (
-        qs_kernel == "auto"
-        and automatic_qs
-        and checkpoint is None
-        and qs_pool is None
+    automatic_native_qs = (
+        qs_kernel == "auto" and automatic_qs and qs_pool is None
+    )
+    native_qs = automatic_native_qs and checkpoint is None
+    direct_siqs_ecm = (
+        config.allocation is not None
+        and config.allocation.mode == LATE_CHILD_REFERENCE_ECM_PREPARED_72_79
     )
     qs_execution = dict(backend="not-engaged", reason="SIQS-not-reached")
 
@@ -2163,25 +2227,49 @@ def _factorize_bounded(
                     context = programs = None
                     if _owned_ecm and ecm_executor is not None:
                         ecm_executor.release_for_siqs(budget)
-                native_done = (
-                    stage == "siqs"
-                    and native_qs
-                    and _advance_native_qs(
-                        state,
-                        config,
-                        budget,
-                        generator,
-                        siqs_runtime,
-                        qs_execution,
-                    )
-                )
-                if stage == "siqs" and not native_qs:
-                    qs_execution.update(
-                        backend="python",
-                        reason="checkpoint"
-                        if checkpoint is not None
-                        else "explicit-python",
-                    )
+                native_done = False
+                if stage == "siqs":
+                    native_at_boundary = native_qs
+                    if direct_siqs_ecm:
+                        saved = current.get("direct_siqs_ecm")
+                        # Resume before native SIQS only if its one-shot trial
+                        # has never taken the target's seed.
+                        native_at_boundary = native_qs or (
+                            automatic_native_qs
+                            and saved is not None
+                            and "siqs_seed" not in current
+                        )
+                        if saved is not True and (
+                            native_at_boundary or saved is not None
+                        ):
+                            from .ecm.reference_native import pre_siqs
+
+                            if pre_siqs.matches(
+                                current["n"],
+                                state["original"],
+                                current["mult"],
+                                config,
+                            ):
+                                native_done = _advance_direct_siqs_ecm(
+                                    state, config, budget, siqs_runtime
+                                )
+                    if not native_done:
+                        if native_at_boundary:
+                            native_done = _advance_native_qs(
+                                state,
+                                config,
+                                budget,
+                                generator,
+                                siqs_runtime,
+                                qs_execution,
+                            )
+                        else:
+                            qs_execution.update(
+                                backend="python",
+                                reason="checkpoint"
+                                if checkpoint is not None
+                                else "explicit-python",
+                            )
                 if (
                     not native_done
                     and stage == "siqs"

@@ -284,6 +284,15 @@ witness. The replay reuses the active paired plan and queues any second
 proper divisor directly for classification. An interruption keeps the
 first split. The mode has its own checkpoint identity.
 
+Use `mode="native-siqs-72-79-child-reference-ecm-prepared-600k-32k"`
+to add a fixed 140-curve ECM prefix at the automatic native SIQS
+handoff for 78- or 79-digit cofactors of 80-digit inputs. It tries 10
+curves at 200/7,700, 30 at 2,000/81,000 and 100 at 10,000/554,000
+with eight workers. The fixed prefix has a separate checkpoint identity
+and shares the caller's root budget and SIQS time and CPU reserves.
+The 72–77-digit handoff uses the prepared prefix and cubic tail.
+[Complete factoring results](benchmarks/RESULTS.md#complete-ecm-to-siqs-comparison-at-78-and-79-digits).
+
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
 the same reference executor to also hand odd 41-, 46-, 47- and 48-digit
 proper descendants of 70-digit parents directly to the four-worker short
