@@ -431,6 +431,11 @@ replays. Whole-call differences remain uncertain. Native
 UBSan, lint, 328 runner imports and both new and previous
 checkpoint replays pass. The committed-only full suite runs
 2,201 tests with 41 optional skips.
+An [isolated nine-window NTT selector](benchmarks/RESULTS.md#nine-more-exact-transform-windows-in-the-compact-cubic-tail)
+preserves all eight splits across 61 held-out cubic tails
+and reduces paired miss CPU by 2.7% on average. Six matched
+parents complete in both arms, with a 4.2% tail CPU saving
+and no supported whole-call wall gain.
 A [new full GMP-ECM comparison](benchmarks/RESULTS.md#installed-compact-cursor-schedule-against-gmp-ecm)
 prices the compact-cursor portfolio on 96 independent late
 admissions. B4c and GMP-ECM find 72 and 73 splits at

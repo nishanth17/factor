@@ -6903,6 +6903,74 @@ The cost reduction is scoped to this isolated arithmetic
 trial. See `cubic-32k-monic-products-r1/r2`,
 `cubic-32k-monic-batch-r1` and `cubic-32k-monic-confirm-r1`.
 
+###### Nine more exact transform windows in the compact cubic tail
+
+Three scalar shape captures identify recurring low products and
+middle windows still using Kronecker packing. The compact-cursor
+image at `19d3a7cf` runs nine of those shapes through existing
+exact modular transforms of lengths 16, 32, 128, 256 and 384.
+Each period fits both operands. Any cyclic wrap falls below
+the first requested coefficient. A separate dot-product
+oracle checks five dense or maximum-residue pairs at each width.
+The isolated live selector passes the same checks under UBSan
+with both operand orders and the native arithmetic fixture.
+Limb-CRT product CPU is 33.6–87.5% of the packed control.
+
+On the three matched eight-worker misses, median CPU falls by
+1.6%, 4.3%, and 4.0% at 237, 243, and 251 bits. The first
+difference is within the spread of its repeated controls. All
+three stage-two guards retain their exact factors and ranks.
+
+A separate 61-admission screen excludes every pilot input.
+Both arms reproduce the same eight hits, including stage and
+rank, and the same paid search actions on 53 misses. Aggregate
+tail CPU is 13.578 versus 13.207 s. On common misses the mean
+paired CPU ratio is 0.973, with a 95% bootstrap interval of
+0.958–0.990. The wall interval is 0.956–1.040. The 32-byte miss
+CPU ratio is 0.955 (0.939–0.972). Both narrower-width CPU
+intervals span one.
+
+Public Factor replay samples one hit and one miss per width.
+All 12 calls complete with identical factors and the same first
+native SIQS job on each common target miss. One pair has later
+SIQS visit variation. Control and candidate tail wall/CPU are
+0.218/1.097 versus 0.214/1.051 s. Whole wall/CPU are
+8.588/62.392 versus 8.627/61.814 s. The candidate saves
+tail CPU on this scope, with no supported whole-wall gain.
+The selector remains isolated.
+
+The product, batch, held-out tail and whole stages charge
+11.356/10.952, 56.154/61.694, 64.104/84.861, and
+74.181/180.625 wall/child CPU seconds, respectively. All
+88 thermal queries are clear. See `cubic-32k-window-products-r1`,
+`cubic-32k-window-batch-r1`, `cubic-32k-window-confirm-r1`
+and `cubic-32k-window-factor-r1`.
+
+Paired CPU and heap captures replay one 32-byte miss.
+After excluding condition waits, packed multiplication
+falls from 635/4,923 to 304/4,598 lane samples, with
+retained native continuation storage falling from 8.40 to
+7.38 MB. Packed-slot ownership falls by about 596 KB and
+RNS ownership grows by about 87 KB. Ownership categories
+overlap and all continuation storage releases on close.
+Sampling adds 4.2–4.7% CPU in the longer repeat. Allocation
+logging roughly doubles CPU, so clean cells own timing.
+The two diagnostic stages use 27.817 wall and 112.589
+child CPU seconds and 20 clear thermal checks. The second
+stage fixes the first sample's active-time coverage while
+reusing its complete allocation captures.
+
+On the candidate, scaled tree descent accounts for 377 of
+840 RNS samples. A checked enumeration reproduces the
+recorded window counts at all three widths and identifies
+58 sibling pairs per complete descent that reuse the same
+parent polynomial at the same binary period. Sharing those
+parent transforms would avoid 9,200 binary butterflies
+per reconstruction prime per descent. The arithmetic and
+throughput of that reuse remain unmeasured. See
+`cubic-32k-window-profile-r1/r2` and
+`cubic-32k-sibling-transform-model-r1.py`.
+
 ###### Shorter stage-two bounds for the packaged cubic tail
 
 Independent arithmetic places all 11 observed stage-two
