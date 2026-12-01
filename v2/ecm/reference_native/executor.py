@@ -29,6 +29,7 @@ from .owner import (
     WIDE_MAX_B2,
     WIDE_MAX_BITS,
     NativeECM,
+    _CheckedImage,
     normalize_wide_options,
 )
 
@@ -66,6 +67,7 @@ class ReferenceECMExecutor:
         native_child_pretest_curve_limits=None,
         paired_in_polynomial_image=False,
         sized_child_short_transforms=False,
+        reuse_checked_image=False,
     ):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
         self.workers = integer(workers, "workers", 1, MAX_WORKERS)
@@ -198,6 +200,13 @@ class ReferenceECMExecutor:
                     raise ValueError("unsupported F2 curve tier family")
                 curves[b1, b2] = family
         self.curve_tiers = tuple(sorted(curves.items()))
+        if type(reuse_checked_image) is not bool:
+            raise ValueError("reuse_checked_image requires a boolean")
+        if reuse_checked_image and (
+            geometry or curves or paired_in_polynomial_image
+        ):
+            raise ValueError("image reuse requires a paired Suyama schedule")
+        self.reuse_checked_image = reuse_checked_image
         if stage_one in CANONICAL_PRAC_PROGRAMS and (
             geometry or curves or paired_in_polynomial_image
         ):
@@ -306,6 +315,11 @@ class ReferenceECMExecutor:
             manifest = Manifest(
                 n, self.seed, lineage, arithmetic_options(config, None)
             )
+            if self.reuse_checked_image:
+                with _CheckedImage() as image:
+                    return self._run(
+                        manifest, budget, checkpoint, polynomial, image=image
+                    )
             return self._run(manifest, budget, checkpoint, polynomial)
         finally:
             self.lock.release()
@@ -363,7 +377,7 @@ class ReferenceECMExecutor:
             raise ValueError("invalid reference ECM portfolio progress")
         return tier, search, {} if build is None else {"paired": build}
 
-    def _run(self, manifest, budget, checkpoint, polynomial):
+    def _run(self, manifest, budget, checkpoint, polynomial, *, image=None):
         start_tier, search, builds = self._resume(manifest, checkpoint)
         pretest_limit = None
         if self._uses_pretest_prefix:
@@ -409,6 +423,8 @@ class ReferenceECMExecutor:
             geometry = polynomial.get((b1, b2))
             family = "paired" if geometry is None else "polynomial"
             settings = dict(workers=self.workers, stage_one=self.stage_one)
+            if image is not None:
+                settings["_image"] = image
             if geometry is not None:
                 wheel, block, codec = geometry
                 settings.update(

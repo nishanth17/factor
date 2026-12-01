@@ -376,6 +376,13 @@ configuration as the saved call. The executor follows an explicit
 When a pretest ceiling hands off during a native tier, the execution
 receipt includes the settled curve prefix and the actions paid in that tier.
 
+For a paired Suyama schedule, set `reuse_checked_image=True` to verify
+and load the native image on the first visited tier and reuse the handle
+through the remaining tiers of that search. Each tier still destroys its
+plan and workers before the next tier. The executor closes the handle
+before returning, including on cancellation and handoff to SIQS. The same
+checked build identity and tier progress govern resume in either mode.
+
 Set `polynomial_tiers=((B1, B2, wheel, block, codec), ...)` on the executor
 to select polynomial continuation for matching configured numerical tiers.
 Set `paired_tiers=((B1, B2, wheel), ...)` for explicit paired geometry.

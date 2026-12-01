@@ -320,6 +320,51 @@ def f2_permutation(n, stream, family):
     return key & 0xFFFFFFFF, ((key >> 32) & 0xFFFFFFFF) | 1
 
 
+class _CheckedImage:
+    """Hold one verified image for sequential owners within a search."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._selection = None
+        self._options = None
+        self._borrowed = False
+        self._closed = False
+
+    def borrow(self, **options):
+        with self._lock:
+            if self._closed or self._borrowed:
+                raise RuntimeError("reference ECM image is closed or borrowed")
+            if self._selection is None:
+                self._selection = _build(**options)
+                self._options = options
+            elif self._options != options:
+                raise ValueError("reference ECM image options changed")
+            self._borrowed = True
+            return self._selection
+
+    def release(self):
+        with self._lock:
+            if not self._borrowed:
+                raise RuntimeError("reference ECM image has no borrower")
+            self._borrowed = False
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exception):
+        self.close()
+
+    def close(self):
+        with self._lock:
+            if self._borrowed:
+                raise RuntimeError("close the native ECM owner first")
+            if self._selection is not None:
+                ffi, library, _ = self._selection
+                ffi.dlclose(library)
+                self._selection = self._options = None
+            self._closed = True
+
+
 class NativeECM:
     """Use a checked native image, immutable plan and worker-owned scratch.
 
@@ -342,6 +387,7 @@ class NativeECM:
         stage_one="prime-powers",
         paired_wheel=210,
         paired_in_polynomial_image=False,
+        _image=None,
     ):
         require_integer(workers, "ECM workers", 1)
         if workers > MAX_WORKERS:
@@ -475,7 +521,7 @@ class NativeECM:
         self.lock = threading.Lock()
         budget.consume(0)
         # The selected image may export both continuations. Geometry still
-        # determines the plan, and each owner closes its own library handle.
+        # determines the plan. A shared image stays checked for the search.
         image_options = {}
         if stage_one in (VECTOR4_PRAC_PROGRAM, *PACKED4_PRAC_PROGRAMS):
             image_options["vector_row4"] = True
@@ -485,7 +531,9 @@ class NativeECM:
             image_options["short_point_radix"] = True
         if stage_one == WHEEL210_PRAC_PROGRAM:
             image_options["fused_wheel210"] = True
-        self.ffi, self.lib, self.build = _build(
+        self._image = _image
+        open_image = _build if _image is None else _image.borrow
+        self.ffi, self.lib, self.build = open_image(
             polynomial=polynomial is not None or paired_in_polynomial_image,
             arm64_prac=stage_one in ARM64_PRAC_PROGRAMS,
             f2_curves=f2_family is not None,
@@ -587,7 +635,11 @@ class NativeECM:
                     self.destroy(self.batch)
                 self.lib.ref_plan_destroy(self.plan)
                 self.plan = self.batch = self.ffi.NULL
-                self.ffi.dlclose(self.lib)
+                # A scope can unload only after its plans and teams drain.
+                if self._image is None:
+                    self.ffi.dlclose(self.lib)
+                else:
+                    self._image.release()
                 self.lib = self.destroy = self.abandon = None
                 self.begin = self.step = self.factor_bytes = None
                 self.attach_poll = self.read_wide_work = None

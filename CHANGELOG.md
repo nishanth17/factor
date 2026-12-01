@@ -3,6 +3,11 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c checked image reuse
+
+- Offer explicit checked library reuse across paired Suyama tiers.
+  Plans and workers retain their per-tier lifetimes.
+
 ## B4c fused terms at wheel 210
 
 - Add an explicit checked ARM64 image that uses fused stage-two

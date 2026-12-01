@@ -8243,6 +8243,114 @@ seconds with 92 clear thermal readings. See
 `short-cofactor-fused-r1` and
 `short-cofactor-fused-whole-r1`.
 
+###### Fixed stage plan for the short four-curve pretest
+
+The isolated image stores the existing 10K/600K
+wheel-630 plan alongside the fused short arithmetic.
+An independent prime sieve and the in-tree PRAC
+compiler generate the plan. The native UBSan oracle
+compares 1,229 powers, 39,277 ordered continuation
+records and 17,713 opcodes with ordinary compilation.
+Two callers borrow the same immutable plan and
+release it independently. Other geometry still uses
+the ordinary compiler. Invalid options are rejected.
+
+The 19 recorded after-2K inputs repeat both builds
+with identical factors, ranks and accepted work.
+For the 17 misses, means of per-input medians are
+15.37 versus 12.45 ms wall and 30.62 versus
+27.11 ms CPU through owner close. Paired mean
+elapsed savings are 2.92 ms (95% interval
+2.07–3.82 ms). The phase observer changes mean
+wall by 0.07 and 0.16 ms, respectively. Plan
+construction is the largest removed phase.
+The generated library grows from 107,920 to
+306,384 bytes.
+
+| Policy on the 19 matched parents | Extra wave wall / CPU | Whole Factor wall / CPU | Fresh-process wall |
+| --- | ---: | ---: | ---: |
+| Immediate native SIQS | 0 / 0 s | 5.893 / 11.462 s | 35.836 s |
+| Compiled fused wave | 0.177 / 0.349 s | 5.807 / 10.858 s | 35.951 s |
+| Fixed-plan fused wave | 0.189 / 0.353 s | 5.794 / 10.829 s | 36.185 s |
+
+All 57 complete calls reconstruct matching
+prime factorizations. Both four-curve variants
+find the same two divisors and skip the original
+SIQS jobs. Seventeen shared misses keep their
+seeded native SIQS jobs. The fixed-plan whole
+elapsed interval versus immediate SIQS spans
+−33 to +19 ms per parent, and versus the compiled
+wave spans −9 to +8 ms. These are replays on
+known admissions. The observed setup gain
+does not establish a new handoff policy.
+
+First-use timing on eight of the same parents
+finds that plan construction drops from 1.800 ms
+to roughly 0.002 ms median. The checked image
+opening grows from 2.421 to 3.055 ms. C source
+verification rises from 1.232 to 1.589 ms and
+the image hash from 0.094 to 0.208 ms. Binding
+lookup and dynamic loading change little.
+Measured plan removal and the higher verification
+cost leave a smaller net cold margin. Single-pair
+whole results have more spread than that margin.
+
+A separate heap capture shows 195,584 tagged plan
+bytes with the compiler and none with the fixed
+plan. Both retain 311,296 tagged team bytes and
+327,680 bytes of expanded baby storage. The
+compiled plan and its arrays hang from the plan
+constructor. The fixed tables occupy the loaded
+image, outside the allocator count. All tagged
+buffers release at owner close in both arms.
+PyPy reachable heap is similar at the retained
+and closed boundaries. The matched sampled
+work sees the plan compiler on 110 of 760
+coordinator stacks in the compiled arm and on
+none in the fixed arm. The fixed arm has more
+hash frames. The repeated profile changes
+timing in both arms and gives allocator and
+stack attribution separately from clean pricing.
+
+See `short-fixed-stage-plan-r1`,
+`short-fixed-stage-plan-whole-r1`,
+`short-fixed-stage-plan-cold-r1` and
+`short-fixed-stage-plan-profile-r1`.
+
+###### Reusing one checked image through the short handoff
+
+An isolated whole-call adapter uses the same checked fused
+image for the primary paired search and the conditional
+four-curve wave. The reuse arm retains one verified handle
+across them. All team and plan owners close before the
+handle is returned and before native SIQS starts. Numerical
+bounds, starts, accepted work, divisors and the shared SIQS
+visits agree.
+
+Across 12 parents, opening the same image separately at
+each tier takes 111 ms of aggregate short-wave wall. A
+single handle reduces it to 82 ms, a paired mean saving
+of 2.38 ms (95% interval 1.88–2.78 ms). Complete Factor
+wall is 3.604 versus 3.545 s, with an interval spanning
+equal cost.
+
+A disjoint archived cohort has 25 parents. Of these, 24
+reach the short wave, six find the same extra divisors
+in both arms and one completes before the wave. All 50
+whole calls reconstruct correctly. The short-wave wall
+saving is 2.28 ms per admission (paired interval
+2.03–2.56 ms). Whole Factor wall is 7.437 versus 7.443 s
+and CPU is 15.019 versus 14.990 s. Fresh-process wall
+is 46.218 versus 47.680 s. The measured in-Factor work
+does not explain that launch-to-exit difference.
+
+The two controllers charge 164.001 wall and 185.339 child
+CPU seconds. See `short-shared-image-whole-r1` and
+`short-shared-image-confirm-r1`. The explicit paired
+executor option scopes reuse to its own tiers. The
+cross-handoff adapter and four-curve policy remain
+experimental.
+
 ###### Recovering a second divisor from the winning stage-two point
 
 The checked packed image from `7e32bd4c` replays

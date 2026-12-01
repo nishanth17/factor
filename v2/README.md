@@ -264,6 +264,11 @@ Set `sized_child_short_transforms=True` on that executor to use the
 [short stage-two transforms](ecm/reference_native/README.md#portfolio-use)
 for 28-byte sized-child cofactors. The setting binds the checkpoint identity.
 
+For explicitly supplied paired Suyama schedules,
+`ReferenceECMExecutor(reuse_checked_image=True)` shares the checked
+native library across tiers of one search. The executor releases it
+before returning to the portfolio.
+
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
 the same reference executor to also hand odd 41-, 46-, 47- and 48-digit
 proper descendants of 70-digit parents directly to the four-worker short
