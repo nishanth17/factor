@@ -9605,6 +9605,83 @@ is 91.365 wall and 595.268 child CPU seconds. The
 numerical and whole stages record 40 thermal queries
 with no warnings. See `pre-siqs-78-79-ecm-late-cost-r1`.
 
+###### Installed 140-curve direct-SIQS policy
+
+Committed `315d6c46` adds a selectable 78–79-digit
+prefix alongside the existing prepared 72–77-digit
+route. The exact native resume test interrupts the
+10K tier after a published curve prefix, keeps its
+build and manifest identity, and recovers the same
+factor on resume. The option respects fallback time
+and CPU reserves. Focused checks, lint, 328 benchmark
+imports and the 2,249-test full suite pass with 41
+skips. The checked export retains all 29 native
+library identities.
+
+The public package replays the three late splits,
+two fixed common misses and four additional targets
+sampled without regard to split outcome. All 18
+calls complete. Each candidate reproduces the same
+ordered assignments, exact split rank and factor as
+the earlier numerical record. A shared target miss
+visits the same seeded native SIQS job, with no live
+ECM owner at entry.
+
+| Scope | Immediate SIQS wall / CPU | 140-start policy wall / CPU |
+| --- | ---: | ---: |
+| Three late splits | 39.444 / 273.586 s | 1.721 / 4.949 s |
+| Two common misses | 21.315 / 149.037 s | 22.167 / 152.166 s |
+| Four sampled holdout targets | 41.029 / 285.819 s | 27.725 / 181.581 s |
+
+The two known misses spend 0.379 s combined in the new
+ECM call. The four sampled targets have two early
+splits and two misses. These timings apply to the
+stated panels. See `pre-siqs-78-79-ecm-package-r1`.
+Controller charge is 157.686 wall and 1050.982
+child CPU seconds.
+
+The cheap-path guard holds the original prepared
+policy fixed across checked `233b4b30` and
+`315d6c46`. Eight fresh interpreter blocks each
+time 96 already-warmed prime or preprocessing
+exits. Exact factors, charged work and non-engaged
+status agree. Median block wall/CPU is
+1.012/1.012 s before and 1.001/1.001 s afterward.
+A separate public 75-digit handoff verifies the
+same prepared factor and full assigned stream under
+both policies. See `direct-siqs-ecm-guard-r1` for
+14.453 wall and 24.074 child CPU seconds.
+
+###### Ordered ECM at 78 and 79 digits against GMP-ECM
+
+A separate 24-target sample excludes all nine
+installed-package timing inputs and balances the
+two cofactor widths. It compares the installed
+native 140-curve schedule with pinned GMP-ECM
+7.0.7. Both arms use eight lanes, the same ordered
+starts and the same nominal tier bounds. The
+effective stage-two continuation differs.
+
+| Cofactor width | Native ECM wall / CPU | GMP-ECM wall / CPU | Splits per arm |
+| --- | ---: | ---: | ---: |
+| 78 digits | 0.522 / 2.205 s | 1.195 / 4.665 s | 11/12 |
+| 79 digits | 1.373 / 6.818 s | 2.220 / 11.532 s | 7/12 |
+
+Every proper divisor and unresolved target agrees.
+GMP-ECM reaches two of those factors earlier,
+at ranks 6 and 36 versus 12 and 50. An independent
+ladder and replay of the original GMP-ECM curves
+agree on their stage-one points modulo the factor.
+The residual orders 8,641 and 101,653 exceed their
+nominal upper bounds of 7,700 and 81,000. A single
+native curve at the nominal bound misses in both
+cases. Raising it to 8,641 or 101,653 reproduces
+the split. The native 2K replay also finds its
+factor at 101,652, where 101,627 is the reflected
+prime across wheel center 101,640. These are target
+ECM costs. See `pre-siqs-78-79-ecm-gmp-r1` and
+`pre-siqs-78-79-ecm-gmp-orders-r1`.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

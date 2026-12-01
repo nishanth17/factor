@@ -747,6 +747,18 @@ reproduces all three. The two paired 79-digit
 completions fall from 29.328 to 1.500 s total.
 The 78-digit case completes under the same
 memory budget with the longer allocation.
+An [opt-in 72–79 digit policy](README.md) now
+packages the 140 starts for eligible 78–79 digit
+SIQS handoffs. It binds the saved paired checkpoint
+to the manifest and build. Committed-only
+`315d6c46` passes 2,249 tests with 41 skips,
+lint, 328 benchmark imports and checks of
+all 29 retained native images. The
+[public-policy replay](benchmarks/RESULTS.md#installed-140-curve-direct-siqs-policy)
+confirms the three late splits and the seeded
+SIQS route on common misses. A separate
+[reference comparison](benchmarks/RESULTS.md#ordered-ecm-at-78-and-79-digits-against-gmp-ecm)
+finds the same 18 divisors in 24 targets.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
