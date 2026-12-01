@@ -64,6 +64,11 @@ the prototype uses 5.1% less paired CPU on 56 shared misses. The
 explicit package recovers the known rank-130 split through Factor
 and bypasses 73-digit SIQS on that parent.
 
+The [packed and cubic tail allocation study](RESULTS.md#packed-paired-work-after-the-compact-cubic-tail)
+measures staged tail choices after the common packed prefix. It retains
+all 768 fresh parent admissions, prices both added splits through Factor
+and compares the matched mixed tail with pinned GMP-ECM on four parents.
+
 ## H3 correctness and recorder boundary
 
 H3's fixed-work oracle is `infrastructure/h3_correctness.py`. Under the shared

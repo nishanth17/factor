@@ -6539,6 +6539,151 @@ is 1.022 (0.968–1.092). Keep the packaged leaf.
 See `paired-term-redundant-r1`, with 8.158/14.704 s of
 wall/child CPU and 24 clear thermal queries.
 
+###### Packed paired work after the compact cubic tail
+
+The checked packed 600K prefix is common to four tail
+allocations. All use the same ordered Suyama assignment
+generator. The cubic shape uses the compact 32K/3M
+image. Paired starts use the packed 10K/600K wheel-630
+image. The appended shapes start their paired pass at
+the next unsearched ordinal.
+
+Twelve retained cases check feasibility. On six shared
+misses, 64 paired starts use 3.4% less CPU and take 10.7%
+more elapsed time than 16 cubic. The 64-start arm loses
+three of the five known cubic splits and adds one. The
+8-cubic plus 40-paired arm adds 15.6% miss CPU. Its
+confirmation successor uses 32 paired starts. Keeping
+all 16 cubic and appending 32 paired recovers all six
+known splits and adds 26.7 ms per miss.
+
+A disjoint set of 112 ordinary-width last-tier
+admissions replays the packed prefix. Sixty-two
+reach the tail. All prefix results match the
+prior 600K search.
+
+| Tail allocation | Splits of 62 | Total tail CPU | Mean wall difference on 50 shared misses |
+| --- | ---: | ---: | ---: |
+| 16 cubic | 9 | 13.610 s | 0.0 ms |
+| 64 paired | 6 | 13.118 s | +7.4 ms |
+| 8 cubic, then 32 paired | 8 | 13.988 s | +9.3 ms |
+| 16 cubic, then 32 paired | 11 | 19.765 s | +27.3 ms |
+
+Relative to 16 cubic, 64 paired loses six splits and
+adds three. The 8-cubic mixture loses three and adds
+two. The appended 32 starts preserve all nine cubic
+splits and gain two, at ordinals 17 and 18. The earlier
+calibration hit at ordinal 34 requires a later paired
+wave.
+
+All nine changed parents, two shared hits and six
+seeded shared misses go through complete Factor.
+The cubic control uses the public packed mode directly.
+Each experimental arm changes only the first target's
+tail schedule. All 68 calls complete and reconstruct.
+Matched target SIQS visits use the same ten-worker
+image, recipe and seed.
+
+| Tail allocation | Whole wall on 17 selected parents | Whole wall on six shared misses |
+| --- | ---: | ---: |
+| 16 cubic | 25.806 s | 14.453 s |
+| 64 paired | 28.546 s | 14.570 s |
+| 8 cubic, then 32 paired | 25.094 s | 14.386 s |
+| 16 cubic, then 32 paired | 19.359 s | 14.556 s |
+
+The two added splits avoid the target SIQS job and
+save 6.47 s combined. Reweighting the 17 selected
+times by the observed 62-case strata estimates that
+the appended mode saves 92 ms per admitted tail.
+The within-panel interval is 30–161 ms and conditions
+on the observed outcomes. The first two studies and
+whole replay charge 3.889/15.437, 25.381/96.425 and
+111.212/750.140 wall/child CPU seconds. All 188 thermal
+queries are clear. See `packed-tail-frontier-pilot-r1`,
+`packed-tail-frontier-held-r2` and
+`packed-tail-frontier-factor-r1`.
+
+A separate nine-target check holds the first sixteen
+cubic starts fixed and prices one more cubic wave
+against shorter paired suffixes. A single paired wave
+keeps both recent gains. Three paired waves also find
+the older ordinal-34 split. The third cubic wave
+finds all three, including the older factor on
+ordinal 20. On six shared misses, mean additional
+wall/CPU is 5.6/16.0 ms for one paired wave, 22.5/85.0 ms
+for three, and 18.2/111.1 ms for the third cubic wave.
+See `packed-tail-depth-pilot-r1`, which charges
+3.146/14.337 wall/child CPU seconds with six clear
+thermal queries.
+
+The fresh draw contains 768 uniform 80-digit parents.
+It preserves three prime exits, 160 preprocessing exits,
+308 earlier SIQS boundaries, 68 other ECM boundaries and
+43 padded targets. Among 186 reached ordinary-width
+targets, 134 split in the packed prefix and 52 reach
+the tail. The comparison measures complete tail work
+on those 52 targets.
+
+| Tail allocation | Splits of 52 | Mean added wall / CPU on 48 shared misses | Whole Factor wall on 10 selected parents |
+| --- | ---: | ---: | ---: |
+| 16 cubic | 2 | — | 20.870 s |
+| 24 cubic | 3 | 17.8 / 110.8 ms | 18.226 s |
+| 16 cubic, then 8 paired | 3 | 10.2 / 34.2 ms | 18.258 s |
+| 16 cubic, then 24 paired | 4 | 21.7 / 92.5 ms | 15.552 s |
+
+The first additional factor occurs at ordinal 17.
+The extra cubic wave finds it in stage one and both
+paired suffixes find it in stage two. The second
+additional factor is at ordinal 25, the ninth packed
+paired start. Both targets have 75 digits. All four
+arms keep both original cubic splits.
+
+Both changed parents, two shared hits and six seeded
+shared misses run through complete Factor. All 40 calls
+reconstruct the same prime factorizations. The 24-start
+paired addition reduces elapsed time on the changed
+parents from 2.607 and 3.114 s to 0.281 and 0.211 s
+and bypasses target SIQS twice. The seeded misses keep
+their target SIQS jobs. Reweighting the selected times
+by the observed fresh strata estimates 114 ms lower
+wall per admitted tail for the longer paired suffix.
+The within-panel interval of 84–149 ms conditions on
+the two observed gains and samples the matched controls.
+The fresh numerical and whole stages charge
+53.035/119.288 and 80.301/575.128 seconds of wall/child CPU,
+with 96 and 80 clear thermal queries. See
+`packed-tail-depth-fresh-r1` and
+`packed-tail-depth-factor-r1`.
+
+Two changed parents and two seeded shared misses repeat
+with pinned GMP-ECM 7.0.7 replacing the mixed tail.
+The prefix, bounds, ordered Suyama starts and native
+SIQS handoff are common. The reference selects its
+stage-two geometries. Native uses eight threads and
+the reference uses eight drained processes. Both
+find the same factors at ordinals 17 and 25 in stage
+two and complete all four factorizations. Aggregate
+target ECM wall/CPU is 0.636/2.779 s native and
+0.869/4.031 s reference. Whole Factor wall is 5.131
+and 5.394 s. This four-parent panel measures the
+checked contrasts and two common misses. The stage
+charges 11.980/80.840 wall/child CPU seconds with 16
+clear thermal queries. See `packed-tail-depth-reference-r1`.
+
+Two packed waves then replay all 52 reached tails
+from the fresh draw and the older ordinal-34 guard.
+Both 16 and 24 appended starts retain all four
+fresh factors at the same stages and ranks. The
+16-start suffix saves 7.1 ms wall and 30.6 ms CPU
+on average across 48 common misses. Paired intervals
+are 6.5–7.7 ms wall and 29.6–31.5 ms CPU. It misses
+the older guard, which the third paired wave splits
+at its eighteenth start. These are tuning results
+on the same draw. The shorter quota needs independent
+confirmation. See `packed-tail-two-waves-r1`, with
+7.893/33.268 seconds of wall/child CPU and 18 clear
+thermal queries.
+
 ###### Wider or longer 2K ECM schedules
 
 A pilot on twelve retained middle-tier misses prices

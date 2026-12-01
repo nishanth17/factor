@@ -495,6 +495,15 @@ tests with 41 optional skips, the native UBSan oracle,
 lint, 328 benchmark imports and the prior cursor checkpoint.
 Packed 618K also saves tier CPU on a separate 51-miss
 panel, with matching splits. The 618K bound stays isolated.
+A [packed suffix after the cubic tail](benchmarks/RESULTS.md#packed-paired-work-after-the-compact-cubic-tail)
+adds two splits among 62 earlier admissions and two
+among 52 tail admissions from a fresh 768-parent draw.
+The fresh gains both avoid target SIQS and save 5.23 s
+combined across the two complete calls. A third cubic
+wave and eight paired starts find one of the two.
+Two paired waves retain both fresh gains and lose
+one older split in a same-input quota replay.
+These allocations remain experimental.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
