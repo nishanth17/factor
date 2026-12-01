@@ -458,6 +458,12 @@ and preserves all 16 stage-two hits. Six whole Factor
 replays confirm a 3.3% 10K-tier CPU saving with matching
 factorizations and SIQS jobs. Whole elapsed time is similar.
 The candidate stays isolated.
+The [wheel-630 interaction trial](benchmarks/RESULTS.md#wheel-630-with-fused-paired-term-accumulation)
+preserves all 47 splits across 106 held-out 10K/554K
+admissions. Fused wheel 630 saves 11.6% mean miss CPU
+against stock wheel 210. Twelve public replays confirm
+the tier saving, with inconclusive whole-call elapsed time.
+The wider wheel retains 640 KiB more baby-point storage.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and

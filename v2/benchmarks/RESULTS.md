@@ -6626,6 +6626,99 @@ from 35 to 22 on close in both images. The diagnostic charges
 15.252 wall and 46.601 child CPU seconds, with 12 clear
 thermal queries. See `paired-term-arm64-profile-r1`.
 
+###### Wheel 630 with fused paired term accumulation
+
+A matched four-arm comparison combines the checked canonical
+and fused images with wheels 210 and 630. The six-input
+feasibility panel and all 106 held-out ordinary-width admissions
+hold the 100-start stream, 10K/554K bounds and eight workers.
+All four arms recover the same 47 held-out divisors at the
+same stages and ranks. In each fixed wheel, the kernel change
+preserves accepted numerical work. The two wheel geometries
+request the same nominal prime interval and settle different
+numbers of paired terms.
+
+| Configuration | Wall on 59 common misses | CPU on 59 common misses |
+| --- | ---: | ---: |
+| Stock wheel 210 | 5.236 s | 25.797 s |
+| Fused wheel 210 | 5.030 s | 24.801 s |
+| Stock wheel 630 | 4.839 s | 23.733 s |
+| Fused wheel 630 | 4.658 s | 22.809 s |
+
+Against stock wheel 210, the combination's mean paired ratios
+are 0.891 wall (95% bootstrap interval 0.881–0.899) and 0.884
+CPU (0.881–0.887). Fusion saves 3.9% mean CPU at both wheels.
+The additive CPU interaction is small at 0.28% of the stock
+wheel-210 cost (interval 0.03–0.53%). The 59 misses cover
+12, 31 and 16 cofactors at 30, 31 and 32 bytes.
+
+Twelve parents sampled from the confirmation cohort replay
+the public compact-cursor allocation with stock wheel 210, stock wheel
+630 and fused wheel 630 at the first admitted target. Wheel
+selection varies at 10K. Each arm uses a single checked image
+for that target's paired prefix. The polynomial tail and
+downstream routing policy use the installed components.
+All 36 calls complete with matching prime factorizations.
+The first target's SIQS visit agrees wherever it runs.
+Two parents make different later SIQS visits after their
+matching first job.
+
+| Configuration | Complete Factor wall | 10K-tier wall / CPU |
+| --- | ---: | ---: |
+| Stock wheel 210 | 14.321 s | 0.772 / 3.427 s |
+| Stock wheel 630 | 14.197 s | 0.718 / 3.161 s |
+| Fused wheel 630 | 14.227 s | 0.707 / 3.060 s |
+
+The complete Factor wall difference for the combination against
+stock wheel 210 is −7.8 ms per parent (interval −53.2 to
+38.6 ms). The 10K-tier CPU difference is −30.6 ms per parent
+(interval −41.9 to −18.9 ms). Keep the installed selection.
+
+A fresh fixed 245-bit miss executes 16 full tiers per observation.
+Clean CPU is 6.595, 6.185 and 6.069 s in the same order. The
+stock wheel-630 capture has 122 lane samples in the point
+formulas and 116 in normalization, compared with 233 and 204
+at wheel 210. The fused leaf appears on 560 lane samples.
+The remaining named subtraction samples at wheel 630 fall from
+228 to 16. Packed PRAC remains the largest named path.
+Sampling adds 11–15% elapsed on this fixed miss. Allocation
+recording adds about 12% CPU to the fused run, so the clean
+prices drive timing conclusions.
+
+Wheel 630 adds 655,360 tagged bytes in eight expanded baby
+tables, allocated at team binding. Fusion leaves the measured
+retention unchanged at the same wheel. The 573,440-byte team,
+179,200-byte plan, baby tables and tagged GMP storage release
+on close. Each PyPy heap adds about 0.32 MB of reachable bytes
+and drops from 35 to 22 CFFI CData objects on close.
+
+The pilot, confirmation, complete replay and profile charge
+2.618/7.461, 45.041/137.574, 67.682/336.468 and
+23.962/67.487 seconds of controller wall/child CPU,
+respectively. All 242 thermal queries are clear. See
+`paired-term-wheel-pilot-r1`, `paired-term-wheel-confirm-r1`,
+`paired-term-wheel-factor-r1` and `paired-term-wheel-profile-r1`.
+
+The next local geometry screen adds wheels 840, 1,050 and
+1,260 to an isolated copy of the fused image. At 10K/554K
+their combined counts of baby offsets and giant centers are
+1,069, 1,044 and 1,063, versus 1,179 at wheel 630. An
+independent sieve verifies every nominal stage-two prime once
+in each plan under UBSan. The six-input screen preserves all
+three factor ranks. The nearby wheels have mixed timing.
+
+Wheel 1,050 has the lowest combined point count of these
+candidates. A disjoint 24-admission check preserves all six
+hits. On 18 common misses the mean paired ratio to fused
+wheel 630 is 0.993 wall (95% bootstrap interval 0.975–1.013)
+and 1.002 CPU (0.992–1.013). The smaller point count gives
+no clear tier gain. Keep wheel 630 as the faster experimental
+configuration to compare with the installed wheel 210.
+The two stages charge 8.916/12.198 and 6.666/18.719
+controller wall/child CPU seconds, with 72 clear thermal
+queries. See `paired-wheel-neighbors-r1` and
+`paired-wheel-1050-confirm-r1`.
+
 ###### Canonical wheels through complete factoring against GMP-ECM
 
 Ten ordinary-width parents from the separate 640-parent draw
