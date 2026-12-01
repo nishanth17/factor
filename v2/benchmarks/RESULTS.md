@@ -7595,9 +7595,9 @@ lowers CPU from 1.005 to 0.400 s with similar wall.
 
 An isolated handoff queues the two known divisors
 and the remaining cofactor as three ordinary pieces.
-Both orders are tested twice on each successful
-parent, always with the same paid ECM probe and
-verified SIQS images. All twenty calls complete and
+Each policy runs twice on each successful parent,
+with reversed order in the second pair. Both use the
+same paid ECM probe and verified SIQS images. All twenty calls complete and
 agree on the exact factorizations. The combined arm
 splits the divisor product again in every pair.
 
@@ -7618,6 +7618,83 @@ The three controllers charge 82.539 wall and 148.358
 child CPU seconds, with 134 thermal readings. See
 `quotient-10k-followup-r1`, `quotient-10k-followup-whole-r1`
 and `quotient-10k-split-parts-r1`.
+
+The committed `63998f30` mode keeps the existing 2K
+attempts, uses one independent 10K attempt at 55–59
+digits, and queues both divisors directly on success.
+On a fresh draw of 1,536 uniform 80-digit parents,
+389 reach the ordinary prefix and 89 split at 10K.
+The new 10K attempt finds no second divisor on 22
+eligible quotients. The existing 2K policy adds
+four divisors on 52 eligible quotients. All parents
+settle at the declared first boundary.
+
+All four 2K successes and five seeded 10K misses
+replay through the old and new packaged allocations.
+All 18 calls complete and agree on the exact factors.
+On the four 2K hits, direct handoff lowers elapsed
+time on every parent and total wall/CPU from
+1.160/1.346 to 0.671/0.860 s. Fresh process wall
+falls from 3.531 to 3.156 s. On five 10K misses,
+the original quotient jobs match. Total wall/CPU
+is 1.774/4.172 versus 1.885/4.432 s. The extra
+ECM uses another 0.049 s of target CPU in these
+calls. Wider 10K admission remains experimental.
+This selected follow-up panel gives no parent-level
+mean across the full draw.
+
+Committed-only verification passes 47 focused tests,
+lint and 328 runner imports, then all 2,219 tests
+with 41 optional skips. The first fresh recorder
+fails before emitting a case because it treats a
+prepopulated observation as a repeated boundary.
+The revised recorder repeats the same frozen draw
+and charges the failed attempt. The fresh discovery
+and complete-call controllers together, including
+the recorder failure, use 155.514 wall and 215.398
+child CPU seconds with 192 thermal readings. See
+`quotient-split-fresh-r1/r2` and
+`quotient-split-fresh-whole-r1`.
+
+###### Four-word ARM64 arithmetic for shorter ECM quotients
+
+Archived 10K probe misses show a cost jump at the
+192-bit word boundary. The isolated native image
+uses Montgomery radix 2^256 on three-word moduli
+so they can use the existing four-word ARM64 point
+and residue routines. It keeps the 128-term stage-two
+GCD boundaries. The experiment calls the same C API
+with a retained plan in the pinned, rebuilt control
+and padded images.
+
+A pilot prices 20 distinct three-word misses and
+eight four-word misses, four times each. All five
+archived hits also reproduce their factors and
+actions through all three images. Median CPU for
+three-word misses is 4.201 ms in the pinned image,
+4.185 ms in the rebuild and 2.586 ms with padding.
+
+The same images then price every probe from the
+fresh 10K attempt cohort. Exact actions and outcomes
+agree on all 88 start repetitions. All 19 three-word
+quotients use less median CPU under padding than the
+rebuild. Pinned, rebuilt and padded median CPU times
+are 4.131, 3.995 and 2.566 ms. A resample over the
+19 quotients puts the mean of the per-quotient
+paired median CPU ratios at 0.590, with a 95% interval
+of 0.555–0.620. Keep repetitions grouped by modulus.
+
+The four-word controls grow by roughly 3–4% CPU
+against the rebuild in these trials. This image
+checks the high word at every packed stage-two
+dispatch. A new image should move that eligibility
+check outside the hot loop and be priced through the
+retained thread team and complete Factor. The scalar
+results establish an arithmetic improvement. The
+working branch remains opt-in. The two controllers
+charge 6.659 wall and 6.120 child CPU seconds with
+10 thermal readings. See `quotient-short-radix-pilot-r1`
+and `quotient-short-radix-confirm-r1`.
 
 ###### Selective baby normalization in paired stage two
 

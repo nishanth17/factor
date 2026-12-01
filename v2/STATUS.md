@@ -567,6 +567,16 @@ Queuing both validated divisors independently avoids
 refactoring their product and lowers time in all ten
 matched replays on five selected hits. The separate
 handoff and scoped 10K probe have their own opt-in mode.
+Committed-only `63998f30` passes 2,219 tests with 41
+optional skips, lint and 328 benchmark imports.
+A fresh 1,536-parent draw confirms separate handoff on all
+four 2K follow-up hits. Their total Factor wall falls from
+1.160 to 0.671 s. The new 10K attempt finds no second
+divisor on 22 eligible fresh quotients. An [isolated
+radix trial](benchmarks/RESULTS.md#four-word-arm64-arithmetic-for-shorter-ecm-quotients)
+cuts scalar ECM CPU on all 19 held-out three-word
+quotients with identical work. Four-word controls
+incur a small added dispatch cost.
 The [five-word point-radix trial](benchmarks/RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
 restores ARM64 PRAC at 253–256 bits. On eight fresh
 80-digit parents it preserves all complete outcomes and
