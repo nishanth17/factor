@@ -174,7 +174,9 @@ class ReferenceECMExecutor:
             nominal = integer(nominal, "nominal paired B2", b1, MAX_B2)
             bounds = b1, nominal
             if bounds not in paired or bounds in stage_two_bounds:
-                raise ValueError("stage-two bounds require distinct paired tiers")
+                raise ValueError(
+                    "stage-two bounds require distinct paired tiers"
+                )
             stage_two_bounds[bounds] = integer(
                 actual, "actual paired B2", b1, MAX_B2
             )

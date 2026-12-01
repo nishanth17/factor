@@ -533,7 +533,9 @@ class ReducedLateECMTailTests(unittest.TestCase):
         self.assertEqual(stopped_job["stage_one"], prefix_program)
         if paired_bounds is not None:
             last = stopped_job["tier_decisions"][-1]
-            self.assertEqual((last["assignment_b2"], last["b2"]), paired_bounds)
+            self.assertEqual(
+                (last["assignment_b2"], last["b2"]), paired_bounds
+            )
         if paired_wheel is not None:
             self.assertEqual(
                 stopped_job["tier_decisions"][-1]["paired_wheel"], paired_wheel
@@ -571,7 +573,9 @@ class ReducedLateECMTailTests(unittest.TestCase):
         self.assertEqual(job["stage_one"], prefix_program)
         if paired_bounds is not None:
             last = job["tier_decisions"][-1]
-            self.assertEqual((last["assignment_b2"], last["b2"]), paired_bounds)
+            self.assertEqual(
+                (last["assignment_b2"], last["b2"]), paired_bounds
+            )
         if paired_wheel is not None:
             self.assertEqual(
                 job["tier_decisions"][-1]["paired_wheel"], paired_wheel
