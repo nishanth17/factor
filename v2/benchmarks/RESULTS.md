@@ -6971,6 +6971,62 @@ throughput of that reuse remain unmeasured. See
 `cubic-32k-window-profile-r1/r2` and
 `cubic-32k-sibling-transform-model-r1.py`.
 
+###### Shared parent transforms in the compact cubic tail
+
+This isolated experiment extends the earlier balanced sibling
+prototype to the measured 32K/3M binary windows, including the
+two unequal splits. It holds the nine-window selector fixed.
+A shared spectrum stays in the left workspace while the second
+workspace successively projects, transforms and inverts each
+sibling product. Both windows use disjoint slots in the existing
+CRT accumulator. The next level receives coefficients after the
+last cancellation check.
+
+UBSan checks 25,200 independent sibling coefficients and 1,440
+complete tree values against Horner evaluation at three widths.
+Twenty-one cancellations after the first sibling in a prime
+preserve incurred work and untouched output. Each retry
+agrees exactly. The observed full-tree butterfly saving is
+9,200 per reconstruction prime. The existing native fixture
+passes, and three stage-two batch guards retain their factors
+and curve ranks.
+
+On twelve held-out 16-curve misses, both images settle 54,992
+outer actions at one or eight workers. The table gives aggregate
+time for the first call on each owner and the next same-modulus
+call, in seconds. Each first call includes owner construction.
+
+| Workers and lifetime | Window wall / CPU | Shared wall / CPU |
+| --- | ---: | ---: |
+| One, first | 2.043 / 2.034 | 2.044 / 2.027 |
+| One, retained | 1.959 / 1.952 | 1.983 / 1.955 |
+| Eight, first | 0.495 / 2.681 | 0.563 / 2.808 |
+| Eight, retained | 0.442 / 2.596 | 0.501 / 2.698 |
+
+The one-worker median paired CPU ratio is 0.985 first and
+0.983 retained. The eight-worker wall sum is sensitive to
+a few slow candidate calls. Retain the separate transforms
+for the measured route.
+
+A clean paired replay on a separate 32-byte miss uses
+12.727/12.504 CPU seconds for 58 repetitions. The longer profile
+records 396/4,742 active-lane samples under ordinary scaled
+transforms and 379/4,825 under both scaled transform paths in
+the candidate. PRAC still accounts for about 52% of active
+samples in both. Retained native continuation bytes fall
+from 7,381,504 to 7,276,647. Polynomial coefficients and
+the next-level workspace are owner-local. Neither capture
+attributes the slow eight-worker tail timings to a specific
+new operation. Observer CPU rises about 4–5% for sampling
+and about 2.2 times for heap logging, so clean timings
+price the candidate.
+
+The batch, concurrency and profile stages use 52.884/58.051,
+11.167/19.706 and 24.391/114.558 wall/child CPU seconds with
+58 clear thermal checks. See `cubic-32k-sibling-batch-r1`,
+`cubic-32k-sibling-concurrency-r1` and
+`cubic-32k-sibling-profile-r1`.
+
 ###### Shorter stage-two bounds for the packaged cubic tail
 
 Independent arithmetic places all 11 observed stage-two
