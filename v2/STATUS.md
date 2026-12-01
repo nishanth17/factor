@@ -630,6 +630,17 @@ shared misses. One complete witness replay recovers the
 GMP-ECM divisor at its original rank and avoids 73-digit
 SIQS. Seven disjoint archived controls keep their original
 splits and handoffs. The prototype remains experimental.
+An [independent 307-target comparison](benchmarks/RESULTS.md#independent-10k-coverage-and-compact-point-storage)
+confirms that strict 600K and the wider reference grid
+each add one split and move two earlier. Pinned GMP-ECM
+reproduces all three. The added split bypasses 74-digit
+SIQS. Compact point storage keeps exact work, lowers
+retained baby allocation from about 1.97 MB to 0.52 MB
+and uses about 5% less tier CPU than strict 600K on
+held-out misses. Constant wheel indexing extends that
+saving to about 7% on a second cohort with exact work.
+The 554K search remains cheaper on shared misses and
+the compact complete-call gain is uncertain.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

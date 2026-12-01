@@ -8503,6 +8503,139 @@ See `paired-repacking-whole-r1/r2`. The repacked plan
 remains experimental pending independent yield and
 complete-cost confirmation.
 
+###### Independent 10K coverage and compact point storage
+
+The previously recorded uniform draw of 3,072 80-digit
+parents supplies 307 ordinary first late targets after both
+shallower tiers exhaust. This cohort is disjoint from the
+repacking pilots. Each of the three checked arms runs the
+same 100 ordered Suyama starts. The narrow search uses
+554K. The in-tree wider control uses a strict 600K bound.
+The experimental geometry includes every prime order of
+the strict 600K interval and 879 additional reference orders.
+
+| 10K schedule on 307 targets | Exact splits | Total wall | Total CPU |
+| --- | ---: | ---: | ---: |
+| Strict 554K | 120 | 22.926 s | 114.381 s |
+| Strict 600K | 121 | 24.023 s | 119.115 s |
+| Dense repacked reference coverage | 121 | 23.506 s | 116.428 s |
+
+The two wider arms report identical divisors, stages and
+ranks throughout. Relative to 554K, both add one split
+and move two earlier. On 186 shared misses, the wider
+repacked plan has mean paired CPU ratios of 1.032
+(95% interval 1.016–1.051) against 554K and 0.979
+(0.972–0.988) against 600K. The paired wall ratios are
+1.033 (1.019–1.050) and 0.977 (0.968–0.986).
+It pays fewer accepted actions than either strict arm.
+
+All three changed cases and three shared controls replay
+through complete Factor. All 18 calls return identical
+prime factorizations. A same-curve run with pinned
+GMP-ECM 7.0.7 confirms the three stage-two divisors at
+residual orders 586,609, 568,349 and 593,291. The new
+split skips 74-digit SIQS and reduces its complete run
+from 4.389 s at 554K to 0.133 s with the strict 600K
+and 0.149 s with the repacked plan. Both earlier hits
+keep their original SIQS disposition. The three changed
+cases together take 4.866/29.411 s wall/CPU at 554K,
+0.551/1.147 s at 600K and 0.556/1.154 s repacked.
+Shared misses retain the seeded SIQS jobs.
+
+A separate retained profile matches every paid action
+across clean, sampled and allocator-observed repeats
+within each arm. Sampling shifts CPU and relative wait
+time. Setup is on 34 of 2,218 lane samples outside
+condition waits at 554K, and 188 of 3,512 in the
+wider plan. The stack counts overlap other categories.
+Allocator traces assign roughly 0.66 and 1.97 MB of
+retained points to eight worker buffers. Tagged native
+plan, team and point storage releases on close.
+
+The compact variant keeps 216 affine offsets from
+the span of 945. Its rolling recurrence still includes
+every omitted denominator in the inversion product.
+On saturation it regenerates the original ordered
+points to recover a proper divisor. A GMP oracle
+checks normalization, exact nonunit factors and
+saturation on six cases, including three proper
+GCDs from omitted offsets. It checks all 63,534
+fused terms, both 512-term GCD paths and same-curve
+upper-sign recovery under UBSan.
+
+Both repacked builds keep the same paid work on
+eight misses and reproduce all three changed cases.
+The compact plan uses 3.7% less open/search/close CPU
+than the dense plan on those misses (paired ratio
+0.963, interval 0.943–0.983). Its matched ratio
+against 554K is 0.972 (0.947–0.999) on this pilot.
+
+See `paired-repacking-independent-r1`,
+`paired-repacking-independent-whole-r1`,
+`paired-repacking-profile-r1` and
+`paired-repacking-compact-r1`. These four stages
+charge 246.049 controller wall and 767.313 child
+CPU seconds.
+
+On 96 held-out targets, compact storage preserves every
+divisor, rank and accepted action of the dense repacked
+plan. All three schedules find the same 37 splits. On
+59 shared misses, compact versus 600K uses a mean paired
+0.952 CPU (0.925–0.980) and 0.946 wall (0.923–0.970).
+Against 554K the ratios are 1.053 CPU (1.008–1.105) and
+1.043 wall (1.008–1.083). Total CPU is 34.359, 37.508 and
+35.413 s for 554K, 600K and compact respectively.
+
+The same profiled wider workload retains about 1.97 MB of
+dense baby allocations versus 0.52 MB compact. Both keep
+the originally measured 573,440 team bytes and 195,584
+plan bytes. All these native allocations release on close.
+The observed PyPy retained heap is similar. Sampled and
+allocator-observed timings have substantial perturbation
+in both builds. Use clean panels for throughput claims.
+
+All 12 complete calls on the six earlier parents preserve
+exact factorizations, split ranks and downstream SIQS
+jobs. Complete wall is 9.469 versus 8.795 s for 600K and
+compact. Target ECM wall is 0.554 versus 0.549 s. The
+complete paired interval spans equal cost. The compact
+path remains an isolated candidate for the wider schedule.
+
+See `paired-repacking-compact-confirm-r1`,
+`paired-repacking-compact-profile-r1`, and
+`paired-repacking-compact-whole-r1`. These stages charge
+84.874 controller wall and 277.638 child CPU seconds.
+
+A same-work decoder specializes the compact plan's fixed
+wheel. It extracts the offset directly, leaves the admitted
+sign computation to recovery, and indexes the giant block
+with constant 630. The generated ARM64 compact path uses a
+multiply for that quotient. The ordinary path keeps its
+original dynamic divisor.
+
+The isolated change passes the full stage-two oracle and
+preserves all work and outcomes on eight misses and three
+prior contrasts. Its pilot paired CPU and wall ratios are
+0.917 (0.893–0.944) and 0.861 (0.834–0.883). In a second
+96-target subset disjoint from the compact confirmation,
+all four arms find the same 40 splits and the two compact
+variants preserve every accepted action. Across 56 shared
+misses the fixed decoder has the following open/search/close
+ratios.
+
+| Control | Mean paired CPU ratio | Mean paired wall ratio |
+| --- | ---: | ---: |
+| Compact, original decoder | 0.957 (0.945–0.968) | 0.964 (0.951–0.977) |
+| Strict 600K | 0.929 (0.914–0.946) | 0.941 (0.923–0.959) |
+| Strict 554K | 1.042 (1.007–1.081) | 1.045 (1.013–1.080) |
+
+Total CPU across the 96 targets is 33.802, 37.655,
+36.667 and 34.969 s for 554K, 600K, original compact
+and the fixed decoder. The best wider candidate remains
+isolated. See `paired-repacking-constant-index-r1` and
+`paired-repacking-constant-index-confirm-r1`. These
+stages charge 82.383 wall and 225.131 child CPU seconds.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
