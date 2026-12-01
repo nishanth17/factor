@@ -7015,9 +7015,8 @@ transforms and 379/4,825 under both scaled transform paths in
 the candidate. PRAC still accounts for about 52% of active
 samples in both. Retained native continuation bytes fall
 from 7,381,504 to 7,276,647. Polynomial coefficients and
-the next-level workspace are owner-local. Neither capture
-attributes the slow eight-worker tail timings to a specific
-new operation. Observer CPU rises about 4–5% for sampling
+the next-level workspace are owner-local. The cause of the
+slow eight-worker calls remains open. Observer CPU rises about 4–5% for sampling
 and about 2.2 times for heap logging, so clean timings
 price the candidate.
 
@@ -7026,6 +7025,34 @@ The batch, concurrency and profile stages use 52.884/58.051,
 58 clear thermal checks. See `cubic-32k-sibling-batch-r1`,
 `cubic-32k-sibling-concurrency-r1` and
 `cubic-32k-sibling-profile-r1`.
+
+###### Worker width on the installed compact cubic tail
+
+The installed `19d3a7cf` image runs the same ordered 16
+starts at 32K/3M with four, six, eight and ten workers. The
+holdout contains four misses per 30–32-byte width and two
+hit guards from the independent admission draw. It excludes
+the sibling prototype's pilot, worker probe and the previous
+whole replays. Each miss settles 54,992 actions with the
+same accepted F3 work. Each guard preserves its factor,
+curve rank and stage. The sums include owner construction
+and cleanup.
+
+| Workers | Total wall across 12 misses | Total CPU |
+| ---: | ---: | ---: |
+| 4 | 0.618 s | 2.147 s |
+| 6 | 0.608 s | 2.428 s |
+| 8 | 0.505 s | 2.763 s |
+| 10 | 0.539 s | 2.837 s |
+
+Eight leads elapsed time on all twelve misses. Four uses
+about 22% less CPU, with 22% more elapsed time in aggregate.
+Eight also leads on the stage-one rank-seven hit. Four
+leads on the stage-two rank-two hit and discards 6,874 outer
+actions versus 20,622 at eight. Retain eight for the current
+tail. A separate worker rule needs additional hit evidence. Controller cost is 3.002 wall and 11.450 child CPU
+seconds, with eight clear thermal checks. See
+`cubic-32k-team-width-r1`.
 
 ###### Shorter stage-two bounds for the packaged cubic tail
 
