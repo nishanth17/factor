@@ -10362,6 +10362,80 @@ charge 123.199/366.337, 151.051/393.423,
 19.313/98.814 wall/child CPU seconds. All
 232 thermal queries report clear status.
 
+The opt-in mode in `1bd3ebda` reuses all 30
+previously checked native images. From committed
+files, the suite runs 2,255 tests with 41 skips,
+328 benchmark imports pass, and lint passes.
+The native recovery fixture interrupts the new
+wave after at least 16 starts, resumes within
+its saved identity and finds the known stage-two
+divisor at rank 26. Committed-only QA takes
+365.300 wall and 515.077 child CPU seconds.
+
+On the same 64 targets as the ownership
+comparison, Factor and pinned GMP-ECM 7.0.7
+take the same 32 starts at nominal 32K/3M.
+Both recover eight factors, with complete
+agreement on exact divisors, ranks and stages.
+On the 56 shared misses, Factor averages
+0.254 s wall and 1.395 s CPU, while GMP-ECM
+averages 0.382 s wall and 2.299 s CPU. These
+times include opening and draining the owners.
+GMP-ECM selects its continuation geometry.
+See `direct-cubic-32-curves-gmp-r1`. The stage
+charges 44.701/230.429 wall/child CPU seconds
+with 44 clear thermal checks.
+
+The public 32-curve mode, public 16-curve
+control and matched GMP-ECM wave inside Factor
+then replay six selected parents. The GMP-ECM
+arm replaces only the target cubic wave. All
+18 calls complete and produce the same validated
+factorization per parent.
+
+| Selected full replays | Factor, 16 curves | Factor, 32 curves | GMP-ECM, 32 curves inside Factor |
+| --- | ---: | ---: | ---: |
+| Three additional splits | 33.409 s | 1.432 s | 1.884 s |
+| Two shared misses | 25.692 s | 28.460 s | 29.698 s |
+| One first-wave hit | 0.500 s | 0.544 s | 0.616 s |
+
+Values are whole wall sums. Both 32-curve arms
+bypass the three original SIQS calls. All three
+arms use the same first SIQS job on each shared
+miss. The target ECM sums on those misses are
+0.141, 0.327 and 0.615 s. The larger differences
+in miss totals include the later SIQS work.
+The six parents price specific added outcomes,
+shared misses and a first-wave guard. See
+`direct-cubic-32-curves-packaged-r1`, which
+charges 127.694/737.048 wall/child CPU seconds.
+All 36 thermal queries report clear status.
+
+A retained-owner profile uses one fixed 33-byte
+shared miss. Five-word PRAC accounts for 930
+of 1,856 active sampled lane frames at 16
+starts and 2,310 of 4,391 at 32 starts.
+Both owners retain 8.94 MB of native stage-two
+storage and release it on close. Inclusive
+product-tree allocations account for 3.03 MB
+and reusable buffers for 0.99 MB. Reachable
+PyPy heap grows by about 27–28 KB during the
+wave. Most of that growth remains after owner
+close.
+
+The longer heap observation leaves one fixed
+batch unfinished. Both CPU sample captures and
+their clean controls settle. The revised heap
+runs use four identical waves per cell, verify
+every action and complete before snapshotting
+retained and closed states. Logging adds 42%
+and 124% CPU relative to the corresponding
+short clean observations. Use the clean wave
+benchmark for timing conclusions. See
+`direct-cubic-32-curves-profile-r1/r2`, with
+23.522/124.635 and 14.459/29.335 wall/child CPU
+seconds and 18 clear thermal checks.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

@@ -843,6 +843,15 @@ the original SIQS job in complete calls.
 The [explicit 32-curve cubic mode](README.md)
 submits both ordered waves through one native
 owner and resumes within the paid stream.
+Committed-only `1bd3ebda` runs 2,255 tests
+with 41 skips. Factor and GMP-ECM find the
+same eight divisors at the same ranks and
+stages in a matched 64-target wave replay.
+The public 32-curve option and the 32-curve
+GMP-ECM wave inside Factor replay the three
+added splits in 1.432 and 1.884 s whole wall.
+The 16-curve control takes 33.409 s across
+those same three parents.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
