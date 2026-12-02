@@ -80,6 +80,12 @@ finds matching ECM splits on 14 of 16 admissions under both
 backends. Seven parents finish through 51–77-digit native SIQS. The calibrated
 80-digit fallback reaches the shared new residual and both
 backends exhaust the 104 CPU-second grant.
+The [matched worker and tail replay](benchmarks/RESULTS.md#ten-worker-siqs-and-wider-ecm-on-natural-100-digit-descendants)
+reduces wall from 34.992 to 21.946 s on three reused SIQS
+handoffs with ten workers. On six retained targets, eight
+250K/130M starts avoid one 76-digit SIQS job and complete one
+previously unresolved 92-digit cofactor. Native and GMP-ECM
+find the same two divisors. A disjoint admission trial remains.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic

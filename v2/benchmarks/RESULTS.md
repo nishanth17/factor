@@ -15514,6 +15514,61 @@ sample is conditional on admission. See
 `natural100-paid-frontier-r1`, `natural100-paid-handoffs-r1`
 and `natural100-paid-handoffs-tail-r1`.
 
+#### Ten-worker SIQS and wider ECM on natural 100-digit descendants
+
+The three natural 100-digit parents that hand off at 74, 76 and
+77 digits exercise both installed worker modes on `67d690b4`.
+The matched B4c ECM prefix, cofactor, SIQS code and numerical
+settings agree. All six work through the native owner and
+complete with identical verified factors.
+
+| SIQS workers | 74 digits wall | 76 digits wall | 77 digits wall | Whole Factor wall / CPU |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 7.382 s | 11.537 s | 16.073 s | 34.992 / 132.799 s |
+| 10 | 4.693 s | 7.202 s | 10.050 s | 21.946 / 144.266 s |
+
+Marked sieve positions differ by less than 0.03% in each pair.
+Native worker CPU increases from 127.139 to 138.549 s. Cold
+wall falls from 35.612 to 22.652 s. The controller uses 58.498
+wall and 278.386 child CPU seconds. These are three retained
+expensive handoffs selected for the worker comparison.
+
+A separate suffix trial uses these three exhausted cofactors
+and the 80-, 90- and 92-digit unresolved targets from the same
+paid pilot. Each target takes the same eight fresh ordinary
+Suyama starts in the 80K/13M and 250K/130M native arms. Pinned
+GMP-ECM 7.0.7 uses the same starts at 250K/130M. Both native
+arms use four PRAC lanes and cubic RNS continuation. The
+reference uses four processes and its automatic continuation.
+The shallower arm finds zero splits. Both deep arms find the
+same two divisors at ranks two and four, on 76 and 92 digits.
+Isolated wall / CPU is 0.887 / 3.144 s for the shallower native
+arm, 2.287 / 8.634 s for the deeper native arm and
+4.634 / 16.770 s for GMP-ECM. All settle.
+
+The whole Factor replay preserves the original 140-curve prefix
+and inserts the deep batch only after exhaustion at each retained
+target. The controls and shared misses take the same ten-worker
+native SIQS route when applicable.
+
+| Handoff ECM extension | Complete | Whole Factor wall / CPU | Cold wall |
+| --- | ---: | ---: | ---: |
+| None | 3/6 | 23.226 / 146.397 s | 24.792 s |
+| B4c 250K/130M, eight starts | 4/6 | 18.635 / 109.636 s | 20.202 s |
+| GMP-ECM 250K/130M, eight starts | 4/6 | 20.197 / 115.899 s | 21.724 s |
+
+Both deeper arms avoid 76-digit SIQS, bringing that parent from
+7.378 s to 0.509 s for B4c and 0.646 s for GMP-ECM. They also
+complete the previously unresolved 92-digit target by finding its
+21-digit prime divisor with a 71-digit probable-prime complement.
+The 80- and 90-digit targets remain unresolved. All exact
+results and the common paid ECM prefix agree. The whole-call
+controller uses 67.331 wall and 376.707 child CPU seconds.
+Thermal readings are unavailable. The reused paths establish
+feasibility and leave the split rate and net effect on fresh
+admissions open. See `natural100-wide-siqs-workers-r1`,
+`natural100-wide-ecm-suffix-r1` and `natural100-wide-ecm-whole-r1`.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
