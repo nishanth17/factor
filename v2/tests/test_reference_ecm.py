@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from v2.ecm.core import scalar_multiply, setup_curve
+from v2.ecm.core import scalar_multiply, setup_curve, stage_one_scalar
 from v2.ecm.reference_native import late_child
 from v2.ecm.reference_native.abi import BINDING_FILE, CDEF_SHA256
 from v2.ecm.reference_native.build import BUILD, WIDE_BUILD, build_directory
@@ -1391,9 +1391,7 @@ class NativePolynomialECMTests(unittest.TestCase):
 
         point = tuple(value.to_bytes(8, "big") for value in (x, 1, curve.a24))
         self.assertEqual(
-            lib.f3_begin_extended(
-                context, *point, 210, 231, wheel, 1, lib.F3_SQUARE_13
-            ),
+            lib.f3_begin_square13(context, *point, 210, 231, wheel, 1),
             lib.F3_OK,
         )
         self.assertEqual(lib.f3_advance(context, 12, 0), lib.F3_OK)
@@ -1453,6 +1451,51 @@ class NativePolynomialECMTests(unittest.TestCase):
             ) as owner,
         ):
             self.assertEqual(owner.run(n, sigma, budget), resumed)
+
+    def test_square_13_recovers_a_saturated_baby_after_an_omitted_row(self):
+        from v2.ecm.native_polynomial import binding
+
+        # This baby collides modulo each factor, at different rows after
+        # the first omitted giant. Its combined evaluation is saturated.
+        p, q, baby = 51_949, 51_481, 1417
+        n = p * q
+        curve = setup_curve(n, 127)
+        x, z = scalar_multiply(
+            stage_one_scalar(210), *curve.point, n, curve.a24
+        )
+
+        def root(index, modulus):
+            u, v = scalar_multiply(index**2, x, z, modulus, curve.a24)
+            return u * pow(v, -1, modulus) % modulus
+
+        for modulus, hit, other in ((p, 2940, 3570), (q, 3570, 2940)):
+            self.assertEqual(root(baby, modulus), root(hit, modulus))
+            self.assertNotEqual(root(baby, modulus), root(other, modulus))
+
+        ffi, lib, _ = binding()
+        options = ffi.new("f3_options *", {"middle_cutoff": 32})
+        context = lib.f3_create(
+            n.to_bytes(4, "big"), 4, options, ffi.NULL, ffi.NULL
+        )
+        self.assertNotEqual(context, ffi.NULL)
+        self.addCleanup(lib.f3_destroy, context)
+        point = tuple(value.to_bytes(4, "big") for value in (x, z, curve.a24))
+        self.assertEqual(
+            lib.f3_begin_square13(context, *point, 210, 2520, 210, 24),
+            lib.F3_OK,
+        )
+        self.assertEqual(lib.f3_advance(context, 2, 1), lib.F3_FACTOR)
+        event = ffi.new("unsigned *")
+        giant_index, baby_index = ffi.new("uint64_t *"), ffi.new("uint64_t *")
+        self.assertEqual(
+            lib.f3_event(context, event, giant_index, baby_index), lib.F3_OK
+        )
+        self.assertEqual(
+            (event[0], giant_index[0], baby_index[0]), (22, 2940, baby)
+        )
+        divisor = ffi.new("unsigned char[]", 4)
+        self.assertEqual(lib.f3_factor(context, divisor, 4), lib.F3_OK)
+        self.assertEqual(int.from_bytes(ffi.buffer(divisor, 4), "big"), p)
 
     def test_mixed_charts_resume_only_the_unsettled_records(self):
         n = 137 * 1009

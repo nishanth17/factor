@@ -135,7 +135,15 @@ int f3_begin_extended(f3_context *c, const unsigned char *x,
                       uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block,
                       unsigned extension)
 {
+    if (extension != 1 && extension != 3) return F3_INVALID;
     return begin_curve(c, x, z, a24, NULL, b1, b2, wheel, block, extension);
+}
+
+int f3_begin_square13(f3_context *c, const unsigned char *x,
+                     const unsigned char *z, const unsigned char *a24,
+                     uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block)
+{
+    return begin_curve(c, x, z, a24, NULL, b1, b2, wheel, block, F3_SQUARE_13);
 }
 
 int f3_begin_translated_cubic(f3_context *c, const unsigned char *x,

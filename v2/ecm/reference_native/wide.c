@@ -120,10 +120,12 @@ ref_status ref_wide_begin(ref_batch *batch)
     } else {
         ref_decode(temporary, &batch->a24.encoded, &batch->mod);
         export_fixed(bytes[2], width, temporary);
-        unsigned degree = plan->square13 ? F3_SQUARE_13 : (plan->dickson3 ? 3 : 1);
-        status = f3_begin_extended(batch->wide, bytes[0], bytes[1], bytes[2],
-                                   plan->b1, plan->wide_b2, plan->wheel, plan->block,
-                                   degree);
+        status = plan->square13 ?
+            f3_begin_square13(batch->wide, bytes[0], bytes[1], bytes[2],
+                              plan->b1, plan->wide_b2, plan->wheel, plan->block) :
+            f3_begin_extended(batch->wide, bytes[0], bytes[1], bytes[2],
+                              plan->b1, plan->wide_b2, plan->wheel, plan->block,
+                              plan->dickson3 ? 3 : 1);
     }
     if (status == F3_OK) {
         return REF_ECM_MORE;
