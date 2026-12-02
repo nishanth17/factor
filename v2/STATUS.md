@@ -186,7 +186,16 @@ divergence. The existing short recipe closes its
 43-digit residual. The explicit `-wide-100-followup-short`
 variant extends checked short SIQS admission to odd proper
 descendants of 100-digit inputs from 120 bits through
-45 digits. Moving the 73M switch
+45 digits. The [packaged route](benchmarks/RESULTS.md#packaged-short-siqs-route-for-100-digit-descendants)
+completes all four observed branches and all nine live
+conditional cases. The original wide checkpoint resumes
+under its saved allocation. Committed-only `4dadf7b6`
+passes 2,272 tests with 41 optional skips, lint and 329
+benchmark imports. On 18 new conditional parents the
+new option finishes all 18 versus 12 with the original
+allocation. Four differences use the new short range
+directly. Two follow different partitions from matching
+68-digit SIQS jobs. Moving the 73M switch
 after curve four preserves the measured ranks and
 lowers CPU on 27 component misses and six whole misses.
 The earlier switch remains experimental. A [73M CPU and
@@ -195,6 +204,11 @@ locates most sampled lane work in continuation and
 identifies the retained tree and CRT scratch. The
 radix-four and fixed-limb CRT variants preserve the
 fresh factor with lower aggregate component miss CPU.
+The [whole-call codec comparison](benchmarks/RESULTS.md#whole-call-codec-comparison-at-fixed-73m-geometry)
+preserves two split guards and the same SIQS admission.
+On eight held-out misses, radix-four and fixed-limb CRT
+save 1.1% and 1.7% aggregate whole CPU. The codecs
+remain experimental in this geometry.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic

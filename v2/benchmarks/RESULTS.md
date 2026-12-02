@@ -16603,6 +16603,135 @@ panel leaves whole-call selection open. The controller
 charges 9.030 wall and 21.610 child CPU seconds. See
 `wide-followup-73m-codecs-r1`.
 
+##### Whole-call codec comparison at fixed 73M geometry
+
+The earlier switch holds the first four starts at
+130M with ordinary RNS. The last eight starts use
+73M and one block in all arms. Only this second
+phase's codec changes. The eight width-stratified
+misses had not been timed in either the isolated
+codec screen or the earlier whole-call geometry
+comparison.
+
+| Codec in the 73M wave | Eight shared whole misses wall / CPU | 73M phase CPU | Two split calls wall / CPU |
+| --- | ---: | ---: | ---: |
+| Ordinary RNS | 6.590 / 21.733 s | 7.935 s | 1.662 / 5.641 s |
+| Radix-four RNS | 6.515 / 21.487 s | 7.701 s | 1.590 / 5.394 s |
+| Fixed-limb CRT | 6.501 / 21.372 s | 7.665 s | 1.623 / 5.503 s |
+
+The three policies preserve both factor ranks and
+every unresolved partition. Fixed-limb CRT lowers
+CPU on all eight paired whole misses, with median
+ratio 0.989 and range 0.959–0.999. The corresponding
+radix-four ratio is 0.989 with range 0.978–1.008.
+The separate 75-digit SIQS guard preserves the factor
+and first handoff under ordinary and radix-four RNS.
+Its whole-call CPU is 43.836 and 43.921 s, respectively.
+Both codec gains are small at this endpoint. The
+earlier-switch and codec choices remain experimental.
+All 32 cells settle. The controller uses 48.619 wall
+and 178.275 child CPU seconds. See
+`wide-followup-73m-codecs-whole-r1`.
+
+##### A wider short route on observed SIQS and ECM branches
+
+Nine independent conditional 100-digit parents use a
+power-of-two prefix and a 68-digit cofactor with three
+sampled prime factors. Their declared factor widths
+are 20/23/25, 21/23/24 or 21/22/25 digits. Six baseline
+calls complete. Two of the remaining calls leave
+43- and 45-digit cofactors after native SIQS. The
+third leaves a 45-digit cofactor after ordinary
+ECM. All paths and exact residuals are kept.
+
+The wider short-SIQS preview tests these three
+cases and the natural 43-digit residual from the
+96-parent draw. Three cells hold the first
+68-digit SIQS partition fixed, with its collection
+work omitted in both arms. The remaining case
+keeps its live ECM split. The preview sends all
+four to checked short SIQS without further ECM
+on the short cofactor. They all complete in a
+combined 1.652 s of paid wall. The old allocation
+leaves all four unresolved in 2.482 s. This
+conditional comparison establishes the mechanism
+on observed branches. The observation and paired
+controllers charge 12.823 / 36.948 and
+6.192 / 12.259 wall / child CPU seconds. See
+`wide-short-descendants-r1` and
+`wide-short-descendants-r2`.
+
+##### Packaged short SIQS route for 100-digit descendants
+
+The explicit `-wide-100-followup-short` allocation at
+`4dadf7b6` admits odd proper descendants from 120 bits
+through 45 decimal digits to the existing four-worker
+short SIQS image. It grants immediate handoff after
+the checked image loads. Its wide plans and resources
+match the original follow-up. It binds the new allocation
+to a separate checkpoint identity.
+
+| Checked parent cohort | Existing follow-up complete, wall / CPU | With short fallback complete, wall / CPU |
+| --- | ---: | ---: |
+| Four preserved branches | 0/4, 2.660 / 7.034 s | 4/4, 1.674 / 3.770 s |
+| Nine live conditional parents | 7/9, 10.741 / 35.610 s | 9/9, 10.341 / 34.544 s |
+
+Three preserved branches substitute the checked first
+SIQS pair. The fourth keeps its live ECM split. In the
+nine live pairs the new mode closes a 45-digit cofactor
+after ECM and a 44-digit cofactor after a live 68-digit
+SIQS split. The matched 68-digit job in the old mode
+leaves a 45-digit cofactor in that pair. The live inputs
+are the same conditional cohort used in feasibility, with fresh
+processes for the packaged comparison.
+
+The replay also checks the original paid wide checkpoint.
+The old allocation resumes to the exact rank-three
+factor with zero new actions on the saved eight starts.
+The new allocation rejects the old envelope. The
+first test harness expected a narrower error message
+than the actual checkpoint metadata rejection. Both
+the original reply and its charge are retained.
+
+All nine committed-only focused checks pass, with lint
+and 329 benchmark imports. The committed-only full suite
+passes 2,272 tests with 41 optional skips. Both runs verify
+the same 30 retained native files by hash. The full run
+charges 428.291 wall and 743.888 child CPU seconds.
+The whole-call replay and separate compatibility check charge
+33.140 / 88.107 and 0.431 / 0.573 controller wall /
+child CPU seconds. See `wide-short-packaged-r1` and
+`wide-short-checkpoint-compat-r1`.
+
+###### Independent live 60-, 64- and 68-digit cofactors
+
+An independent seed generates six live parents in each
+of three declared triple-prime cofactor strata, with
+factor widths 19/20/21, 20/21/23 and 21/23/24.
+A power-of-two prefix brings each parent to 100 digits.
+Both allocations run all 18 inputs on the checked
+`4dadf7b6` image with identical root budgets and seeds.
+Every result reconstructs and all 36 calls settle
+without a resource stop.
+
+| Cofactor digits | Original complete, wall / CPU | Short option complete, wall / CPU |
+| ---: | ---: | ---: |
+| 60 | 6/6, 1.971 / 4.475 s | 6/6, 1.963 / 4.377 s |
+| 64 | 3/6, 2.024 / 4.798 s | 6/6, 1.381 / 2.684 s |
+| 68 | 3/6, 8.737 / 29.556 s | 6/6, 7.616 / 25.741 s |
+| All | 12/18, 12.732 / 38.828 s | 18/18, 10.960 / 32.803 s |
+
+Four completion differences follow direct admission at
+43 or 44 digits after ECM. The other two follow different
+partitions from the same 68-digit native SIQS job and use
+the existing short recipe at 47 digits in the completed
+arm. The new short range activates in ten calls. The
+declared cohort prices these conditional branches.
+Controller cost is 32.353 wall and 79.712 child CPU
+seconds with peak child RSS of 135,217,152 B. All 72
+thermal queries return unavailable readings. See
+`wide-short-holdout-r1`.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
