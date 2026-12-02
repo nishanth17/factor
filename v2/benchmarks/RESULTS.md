@@ -15410,6 +15410,58 @@ Controller charge is 35.293 wall and 111.377 child
 CPU seconds, with 36 clear thermal readings. See
 `p30-56m-depth-price-r1`.
 
+#### Spending the lower stage-one cost on four extra starts
+
+A disjoint panel of 32 100-digit p30 semiprimes
+assigns half to Hessian and half to Edwards, balanced
+by smaller-prime residue modulo three and call order.
+All four policies share six shallow starts, the same
+first 16 family and four Suyama assignments in their
+wide tiers, and the 56M continuation with four lanes.
+The 24-start policies append either four charts from
+the same family or four ordinary Suyama starts after
+the shared 20. The lower B1 is 410K for Hessian and
+375K for Edwards.
+
+| Wide policy | Wide starts | Complete | Whole wall / CPU |
+| --- | ---: | ---: | ---: |
+| 500K | 20 | 0/32 | 56.557 / 213.715 s |
+| Lower B1 | 20 | 0/32 | 47.793 / 179.523 s |
+| Lower B1 plus four family charts | 24 | 0/32 | 58.612 / 221.705 s |
+| Lower B1 plus four Suyama starts | 24 | 0/32 | 57.642 / 217.763 s |
+
+The lower 20-start policy saves 16.0% CPU and
+15.5% wall. The mean paired CPU saving is 1.068 s
+(descriptive 95% bootstrap interval 0.893–1.172).
+For Hessian, all extra starts use more CPU than
+the 500K control. For Edwards, both 24-start policies
+cost within 1% of the 500K control. Every call
+settles the full quota with the exact unresolved root.
+The common miss comparison establishes paid cost.
+The panel gives no observed yield difference between
+the recipes. Controller charge is 276.302 wall and
+885.848 child CPU seconds, with 256 clear thermal
+readings and peak child RSS 117,325,824 bytes.
+See `p30-56m-depth-breadth-r1`.
+
+#### Modeling adjacent prime powers at the current bounds
+
+A separate operation census samples 24 existing
+32-prime GCD groups each at 80K, 375K, 410K and
+500K. It reconstructs all 3,072 sampled scalar
+programs against the checked compiler. It then
+models the cheapest partition into individual
+scalars or adjacent pairs within each original
+GCD group for 32- and 42-bit products. With
+ordinary and translated addition and doubling
+weights, the 42-bit pairing saves at most 0.24%
+modeled point operations. Savings are below 0.15%
+for both curve models at the three deeper bounds.
+The result prices operation counts only. It gives
+little arithmetic headroom for a wider pairing
+compiler under these rules.
+See `compact-prac-pair-census-r1`.
+
 #### Allocation and CPU at the two 56M wheel sizes
 
 A retained EECM/Suyama miss replays each geometry in
@@ -15442,6 +15494,59 @@ change. Controller cost is 21.101 wall and 49.314
 child CPU seconds, with 528,367,616 B peak child RSS
 and twelve clear thermal readings. See
 `p30-56m-geometry-profile-r1`.
+
+#### Short root projection for a single giant block
+
+The experimental scaled evaluation builds a shorter
+baby-polynomial reciprocal when one giant product
+fits below the baby degree. The reversed giant
+coefficients have a known zero prefix. The short
+convolution omits that prefix and restores it before
+transposed tree descent. An independent convolution
+oracle checks 2,400 projected coefficients over four
+rings.
+
+Six whole Factor pairs use the lower 20-start B1
+settings, with identical charts, continuation,
+thread counts and accepted outer actions. Both
+stage-two hits reproduce at their original ranks.
+Four shared misses use 13.053 versus 12.939 billion
+accepted polynomial work units. Whole wall/CPU on
+the misses is 8.994/31.896 s for the control and
+7.736/26.817 s for the prototype. One unusually
+slow control contributes most of the CPU difference.
+The two hits use 3.182/11.665 s versus 3.214/11.858 s.
+The comparison supports reduced numerical work and
+leaves the complete-path timing effect uncertain.
+The build and paired replay charge 32.377 wall and
+90.742 child CPU seconds. See
+`f3-short-root-projection-r1`.
+
+Two independently generated prime-power ladder
+states then drive the actual native polynomial
+owner. The canonical giant remainders and terminal
+events match across clean and observed calls.
+The two-block 80-digit guard also preserves the
+exact work count.
+
+| Single-block state | Current prepare / finish CPU | Short prepare / finish CPU | Retained native bytes after preparation |
+| --- | ---: | ---: | ---: |
+| 80 digits, 50M | 13.558 / 17.749 ms | 12.021 / 17.164 ms | 3,585,120 → 3,323,920 |
+| 100 digits, 56M | 17.212 / 24.549 ms | 15.501 / 22.506 ms | 4,056,288 → 3,827,704 |
+
+These are one clean pair per width. Exclusive
+phase observation adds roughly 20–43% CPU to
+the single-block calls. The allocation inventory
+counts owned retained capacities and excludes
+GMP transient scratch and PyPy ownership. The
+first launcher omitted the worker command. The
+next read the output buffer before publishing
+the giant remainder. The corrected check uses
+the native state export and carries forward the
+first paid exact ladder state. The three controllers
+charge 6.762 wall and 6.607 child CPU seconds.
+The new projection remains in the isolated image.
+See `f3-short-root-projection-check-r1` through `-r3`.
 
 ### Three coordinate products in Hessian differential addition
 

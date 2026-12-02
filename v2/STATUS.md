@@ -385,7 +385,18 @@ Edwards and retained Suyama witnesses survive at 250K.
 Three earlier guards miss at 250K. [Family-specific bounds](benchmarks/RESULTS.md#family-specific-stage-one-bounds-at-56m)
 of 410K for Hessian and 375K for Edwards preserve three
 replayed Factor completions and reduce shared miss CPU by
-18.5% and 19.9%. Fresh completion and quota tuning follow.
+18.5% and 19.9%. On [32 further parents](benchmarks/RESULTS.md#spending-the-lower-stage-one-cost-on-four-extra-starts),
+the lower 20-start recipe saves 16.0% whole CPU and
+all four policies exhaust. Four extra family or
+Suyama starts consume the savings on that sample.
+A [short root projection](benchmarks/RESULTS.md#short-root-projection-for-a-single-giant-block)
+cuts the reciprocal and convolution widths when a
+single giant block fits below the baby degree.
+It preserves the two whole-call factors and reduces
+accepted polynomial work on four misses. Exact
+80- and 100-digit component checks show less
+preparation capacity and shorter clean phases.
+Whole-call timing remains uncertain.
 A [dedicated six-limb square](benchmarks/RESULTS.md#register-resident-six-limb-square-with-row-reduction)
 lowers CPU on fixed native replays. Gains are smaller and mixed on
 four fresh bounded portfolios, so the kernel remains isolated.
