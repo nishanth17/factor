@@ -15464,6 +15464,56 @@ large first cofactors and the handoff after an actual paid split.
 See `short-descendant-natural-r1` and
 `short-descendant-installed-holdout-r1` in the local receipts.
 
+#### Paid ECM and complete SIQS handoffs on natural 100-digit parents
+
+A width-stratified pilot follows 16 unused first ECM admissions
+from the same 100-digit census and two cheap exits on the checked
+`67d690b4` image. The two engines keep the escalating 140-curve
+numerical schedule and the explicit 72–77-digit descendant policy.
+B4a uses its automatic eight-lane native packet. B4c uses four
+native PRAC lanes with paired continuation.
+
+Both engines produce identical split sequences and remainders.
+Fourteen of the 16 admissions find a paid ECM split. Six complete
+through ECM, seven reach native SIQS after paid ECM, and three
+exhaust the applicable ECM schedules with unresolved 80-, 90-
+and 92-digit cofactors. The 80-digit cofactor follows a paid split.
+The other two remain at their first ECM widths. Including the two
+cheap exits, the paid path through actual owner admission takes
+19.574 wall / 71.137 CPU seconds for B4a and 6.091 / 14.233 for
+B4c. This comparison ends before SIQS collection.
+
+Replaying all seven admitted relation jobs completes all seven
+parents with either backend and verifies exact terminal factors.
+The 51-, 62-, 63-, 66-, 74-, 76- and 77-digit jobs retain the
+observed four-worker recipe, seed and library within each backend.
+
+| ECM backend | Complete parents | Whole Factor wall / CPU | Cold wall |
+| --- | ---: | ---: | ---: |
+| Automatic B4a | 7/7 | 48.635 / 183.351 s | 51.110 s |
+| Explicit B4c | 7/7 | 38.676 / 143.462 s | 40.845 s |
+
+The 74-, 76- and 77-digit cases account for about 90% of B4c
+wall. The 77-digit parent takes 15.868 s with B4c. On the unresolved
+80-digit cofactor, an isolated after-ECM route admits the existing
+calibrated 80-digit image with ten workers. It reaches the same
+residual in both backends and both runs stop at the 104 CPU-second
+grant without a factor, after 14.588 s under B4c and 15.165 s under
+B4a. The controls leave this cofactor unresolved in 0.560 and
+1.702 s, respectively. These observations establish admission and
+a censored completion endpoint for that residual.
+
+The replay controller uses 126.376 wall and 549.921 child CPU
+seconds. Its first run reserves more resources per cell than
+remain for three untouched 51- and 63-digit calls. A second
+identity carries the earlier charge and settles those three
+calls on smaller individual grants within the original group
+limit. Every run reconstructs. Thermal readings are unavailable.
+The pilot is stratified by first ECM width and the complete-call
+sample is conditional on admission. See
+`natural100-paid-frontier-r1`, `natural100-paid-handoffs-r1`
+and `natural100-paid-handoffs-tail-r1`.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and

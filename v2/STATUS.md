@@ -75,6 +75,11 @@ natural 60-digit admissions. It improves B4a completion from 15/18
 to 18/18. Both B4c arms complete 18/18, with lower total wall in the
 short mode. The independent 100-digit draw has no first ECM
 admissions at those widths.
+A [paid 100-digit pilot](benchmarks/RESULTS.md#paid-ecm-and-complete-siqs-handoffs-on-natural-100-digit-parents)
+finds matching ECM splits on 14 of 16 admissions under both
+backends. Seven parents finish through 51–77-digit native SIQS. The calibrated
+80-digit fallback reaches the shared new residual and both
+backends exhaust the 104 CPU-second grant.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
