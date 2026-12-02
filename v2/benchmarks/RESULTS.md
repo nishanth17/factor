@@ -10436,6 +10436,236 @@ benchmark for timing conclusions. See
 23.522/124.635 and 14.459/29.335 wall/child CPU
 seconds and 18 clear thermal checks.
 
+###### Five-limb PRAC arithmetic at the direct cubic handoff
+
+Two isolated square schedules preserve all
+35,840 raw Montgomery residues in each
+independent GMP oracle under UBSan. The first
+reuses the existing carry loop, loaded modulus
+and call frame across two in-place squares.
+The second forms the symmetric full square in
+registers, then applies five reduction rows.
+In dependent chains at 260, 263 and padded
+255 bits, median CPU ratios to the committed
+kernel are 1.008–1.014 and 1.036–1.039. Both
+remain isolated after the kernel screen.
+
+A separate image carries redundant coordinates
+between Suyama PRAC programs. Each coordinate
+stays below `2N`. Normalization occurs before
+the ordered group GCD or a canonical ladder.
+The native arithmetic and recovery fixture
+passes under UBSan. The installed image,
+unchanged rebuild and candidate then replay the
+same 32 starts at nominal 32K/3M on six misses
+and two hits. All 72 searches settle with the
+same observed divisors, ranks and stages. The
+54 miss cells also preserve exact accepted work.
+
+On the 18 miss triplets, the unchanged rebuild
+uses median paired ratios of 1.009 wall and
+1.002 CPU to the committed image. The candidate
+uses 1.003 wall and 1.015 CPU. Candidate ratios
+to the rebuild are 0.996 wall and 1.009 CPU.
+These timings support retaining the committed
+normalization schedule at this handoff.
+
+See `prac-sqr-pair5-kernel-r1`,
+`prac-sqr5-rows-kernel-r1` and
+`prac-redundant-group-r1`. The stages charge
+1.923/0.924, 1.949/0.843 and 35.463/100.650
+wall/child CPU seconds. All 242 thermal
+observations report clear status.
+
+###### Worker count at the 32-start direct cubic allowance
+
+The installed images replay a fixed 32-start
+schedule on 15 misses and four exact hit
+controls, covering 256–263 bits. Each input
+runs four, six, eight, ten and twelve lanes.
+Eight lanes run twice in the interleaving.
+All 114 calls settle and preserve ordered
+divisors, ranks and stages. Each shared miss
+executes identical paid arithmetic.
+
+| Lanes | Median wall ratio | Median CPU ratio |
+| --- | ---: | ---: |
+| 4 | 1.571 | 0.903 |
+| 6 | 1.388 | 0.952 |
+| 10 | 1.005 | 1.015 |
+| 12 | 1.003 | 1.027 |
+
+Each ratio uses the geometric mean of the
+two eight-lane controls on the same input.
+Four and six lanes trade elapsed time for a
+lower CPU charge. Eight remains the latency
+baseline for the measured handoff. The larger
+teams reach similar elapsed cost in this pilot.
+See `direct-cubic-32-worker-width-r1-pilot`,
+which charges 22.995/119.341 wall/child CPU
+seconds and collects 14 clear thermal checks.
+
+###### Curve allowance beyond the 32-start direct wave
+
+On the 56 fresh targets still unresolved at
+32 starts, two longer schedules append frozen
+independent starts in the same native owner.
+The first 32 starts, 32K/3M bounds and eight
+workers stay fixed. All 168 target calls settle.
+The 48-start schedule finds no new split.
+The 64-start schedule finds a 21-digit divisor
+at rank 49 in stage two.
+
+| Ordered allowance | Added splits | Mean wall / CPU on 55 shared misses |
+| --- | ---: | ---: |
+| 32 starts | 0 | 0.225 / 1.376 s |
+| 48 starts | 0 | 0.346 / 2.050 s |
+| 64 starts | 1 | 0.439 / 2.708 s |
+
+Complete Factor replays recover the rank-49
+divisor and avoid the original 78-digit SIQS
+job. The 64-start arm finishes in 0.835 s and
+uses a 58-digit SIQS job. The 48-start arm takes
+15.001 s. The 32-start arm ends with a schedule
+exhaustion at 15.573 s. Both latter calls use
+the same seeded first SIQS job.
+
+Two shared misses also retain their original
+first SIQS jobs at every quota. One 48-start
+call hits the 24 s wall limit. Seven of the nine
+whole calls complete, and all reconstruct.
+The observed rescue warrants comparison with
+lower-cost diversification. The 32-start
+allocation remains the current opt-in policy.
+See `direct-cubic-after32-depth-r1` and
+`direct-cubic-after32-depth-whole-r1`, with
+61.454/347.304 and 107.977/621.575 wall/child
+CPU seconds and 56 clear thermal observations.
+
+###### Curve diversity after 32 settled Suyama misses
+
+On those same 56 handoffs, eight follow-ups
+each get 16 starts and eight workers at
+nominal 32K/3M. The ordinary arm reuses starts
+33–48 from the depth comparison. The mapped
+Edwards and translated Hessian charts use the
+width-specific short-transform images. F2 uses
+the generic late-short RNS image. All 448
+calls settle. Nine distinct targets split
+under at least one additional family.
+
+| Appended 16-start wave | Added splits | Mean wall / CPU on 47 universal misses |
+| --- | ---: | ---: |
+| Ordinary Suyama | 0 | 0.059 / 0.319 s |
+| JKL Hessian | 3 | 0.072 / 0.384 s |
+| EECM 2-by-8 mapped | 1 | 0.062 / 0.321 s |
+| JKL Edwards mapped | 3 | 0.058 / 0.318 s |
+| Rational Montgomery 2-by-8 | 0 | 0.056 / 0.315 s |
+| Suyama-11 quotient | 3 | 0.074 / 0.354 s |
+| GKL4 quotient | 2 | 0.068 / 0.355 s |
+| Cd Kummer | 2 | 0.063 / 0.351 s |
+
+The Hessian, JKL Edwards and Suyama-11
+waves each recover the same factor found at
+ordinary rank 49 using at most eight of their
+own starts. Other splits overlap across
+families on several targets. These are matched
+quota and marginal-cost comparisons. Family
+curves and individual continuation work differ.
+
+All 27 complete Factor calls settle. The 14
+added outcomes reproduce their exact divisors
+at the tested handoff and avoid the original
+SIQS jobs across nine distinct parents.
+
+| Appended family | Added split replays | Existing 32-curve Factor | With family wave |
+| --- | ---: | ---: | ---: |
+| JKL Hessian | 3 | 16.826 s | 1.423 s |
+| JKL Edwards mapped | 3 | 20.187 s | 1.617 s |
+| EECM 2-by-8 mapped | 1 | 5.221 s | 0.656 s |
+| Suyama-11 quotient | 3 | 17.488 s | 1.483 s |
+| GKL4 quotient | 2 | 10.148 s | 1.047 s |
+| Cd Kummer | 2 | 12.123 s | 1.003 s |
+
+Pairs save 4.432–7.356 s in these selected
+replays. Some parent timings appear under
+more than one family. The separate 32-curve
+replay of the ordinary rank-49 witness finishes
+in 6.283 s in this stage. Its earlier schedule
+exhaustion remains part of the depth record.
+The two shared-miss Edwards controls retain
+the same seeded first SIQS jobs and charge
+134.6 ms combined for the extra wave itself.
+
+See `direct-cubic-after32-families-r1` and
+`direct-cubic-after32-families-whole-r1`.
+The two stages charge 30.280/151.421 and
+93.732/656.635 wall/child CPU seconds and
+collect 92 clear thermal checks.
+
+The fresh check uses all 1,648 untouched
+parents from the frozen 4,096-parent draw.
+An exact odd-divisor exclusion removes 348
+parents from expensive admission. The actual
+route reaches 162 direct handoffs. The installed
+32-start route splits 118. The remaining 44
+admit the new family waves, with 40 universal
+misses across the five candidates. Seven parents
+exhaust an upstream schedule before SIQS and
+remain recorded separately.
+
+| Held-out 16-start allocation | Added splits | Mean wall / CPU on 40 universal misses |
+| --- | ---: | ---: |
+| Ordinary Suyama | 1 | 0.062 / 0.333 s |
+| JKL Edwards mapped | 1 | 0.061 / 0.335 s |
+| Independent JKL Hessian | 2 | 0.072 / 0.402 s |
+| Suyama-11 quotient | 1 | 0.074 / 0.372 s |
+| 10 mapped Edwards and 6 Hessian | 2 | 0.068 / 0.358 s |
+
+Both mixed outcomes come from the six
+Hessian starts and agree with the complete
+constituent runs. The single pure Edwards
+split occurs outside the mixed allocation.
+The ordinary wave finds a separate factor.
+Independent Hessian has five observed added
+splits across the two 56- and 44-target
+panels. The additional ordinary wave has one.
+The small discordant counts leave the family
+ranking uncertain.
+
+All 15 complete Factor calls finish. The
+seven detected arm outcomes reproduce four
+distinct added targets, each avoiding the
+original SIQS job. The two Hessian controls
+sum to 12.511 s. Appending pure Hessian
+takes 1.036 s across those two parents.
+The mixed wave takes 1.027 s on the same two.
+Shared-miss replays preserve the original
+SIQS job and seed.
+
+See `direct-cubic-after32-families-fresh-r1`
+and `direct-cubic-after32-families-fresh-whole-r1`.
+The stages charge 126.597/371.420 and
+51.249/378.891 wall/child CPU seconds.
+
+A separate feasibility replay verifies lazy
+Hessian setup after the settled 32-start
+ordinary wave. It reuses the native plan and
+team for the 16 translated charts. Both one-
+and two-owner runs recover all five exact
+Hessian divisors at the same ranks and stages.
+All 42 calls settle. Across the 16 shared
+misses, both strategies charge 164,992 actions.
+Reopening the owner uses 0.170 s wall and
+1.002 s CPU on average. Reuse uses 0.164 s
+wall and 0.996 s CPU. The result admits the
+retained-owner design for an explicit trial
+with checkpoint validation.
+
+See `direct-cubic-hessian-owner-reuse-r1`
+for the 8.034/41.456 wall/child CPU seconds
+and 14 clear thermal observations.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

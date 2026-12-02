@@ -852,6 +852,16 @@ GMP-ECM wave inside Factor replay the three
 added splits in 1.432 and 1.884 s whole wall.
 The 16-curve control takes 33.409 s across
 those same three parents.
+The [marginal family screen](benchmarks/RESULTS.md#curve-diversity-after-32-settled-suyama-misses)
+then adds 16 starts to the 56 remaining
+targets. JKL Edwards, JKL Hessian and the
+Suyama-11 quotient each split three. All
+14 added outcomes avoid the original SIQS
+jobs through complete Factor.
+On 44 further natural misses, independent
+Hessian and a mixed allocation each add the
+same two splits. All seven observed family
+outcomes replay through complete Factor.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
