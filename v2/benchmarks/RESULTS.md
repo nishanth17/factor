@@ -11145,6 +11145,53 @@ and `-whole-r1`. The controllers charge
 6.745/37.714 and 39.310/290.058 wall/child CPU
 seconds, with 32 clear thermal readings.
 
+###### Fresh Suyama suffix after the 24-chart wave
+
+A new uniform draw of 3,072 80-digit parents runs to its
+first native SIQS relation boundary under the checked
+`f6d29605` image. Of these, 16 are prime, 1,035 complete
+during preprocessing, 1,692 reach other SIQS widths and 21
+are censored before the boundary. The installed direct
+policy reaches 308 children at 78 or 79 digits and splits
+224. Its 84 misses split evenly by width. Each miss
+receives three ordered prefixes of the same ordinary
+Suyama suffix in the retained native ECM owner. Every
+suffix settles. The prior 256-parent pilot contributes
+seven admissions, all misses.
+
+| Extra Suyama starts | New splits out of 84 | Mean added wall / CPU on 78 common misses | Estimated mean wall saving per admission, 95% interval |
+| ---: | ---: | ---: | ---: |
+| 8 | 2 | 27.0 / 170.0 ms | 99 ms (−27 to 300) |
+| 16 | 3 | 53.9 / 339.3 ms | 141 ms (−54 to 389) |
+| 24 | 6 | 83.7 / 512.1 ms | 297 ms (36 to 622) |
+
+The six exact divisors span 20–24 digits. Five split in
+stage two and one in stage one. All six changed outcomes
+and two seeded shared misses run through full Factor.
+Every call completes and reconstructs. On the six split
+cases, the smallest winning quota for each input avoids
+the original SIQS job and reduces aggregate whole-call
+wall/CPU from 35.145/293.536 to 3.733/17.071 s. Both
+controls retain the original first SIQS recipe and seed.
+
+The conditional estimate charges measured suffix costs
+on all 84 admissions and credits measured changes outside
+the target ECM call on each changed outcome. The paired
+bootstrap resamples the 84 handoffs. The 24-start CPU
+saving estimate is 2.818 s per admission (95% interval
+0.537 to 5.578 s). The added 24-versus-16 wall saving
+is still uncertain, at 155 ms per admission (−28 to
+386 ms). Whole-call measurements are concentrated on
+the changed endpoints. A direct whole-call comparison on
+an independent cohort and resumable integration remain
+open for the 24-start option.
+
+See `direct-hessian-24-suyama-suffix-fresh-r1-pilot`,
+`-main` and `direct-hessian-24-suyama-suffix-fresh-whole-r1`.
+The controllers charge 21.872/64.512, 260.887/829.495
+and 61.814/475.700 wall/child CPU seconds, respectively.
+All 224 thermal readings are clear.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

@@ -908,6 +908,14 @@ An [experimental native Suyama suffix](benchmarks/RESULTS.md#complementary-suyam
 recovers the four reference-only witnesses
 after the installed Hessian wave and avoids
 their original SIQS jobs.
+The [independent suffix trial](benchmarks/RESULTS.md#fresh-suyama-suffix-after-the-24-chart-wave)
+finds two, three and six additional splits at 8, 16
+and 24 starts on 84 natural admissions. Each of the six
+new splits bypasses its original SIQS job in a complete
+Factor replay. The 24-start schedule has an estimated
+mean conditional saving of 297 ms wall per admission.
+Direct whole-cohort confirmation and resumable
+integration remain open.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
