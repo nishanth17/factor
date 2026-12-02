@@ -102,6 +102,14 @@ measured native SIQS pairs take longer with the extra work.
 Matched 80K/130M stage-two searches find the same fresh
 rank-seven divisor as GMP-ECM. Radix-four RNS is slightly
 cheaper in the common-miss component panel.
+An [extra-wave trial on natural descendants](benchmarks/RESULTS.md#extra-suyama-breadth-and-depth-on-exhausted-natural-descendants)
+finds the same split with both added Suyama policies on
+16 parents that exhausted the installed waves. Eight
+shallower starts use less ECM CPU than four deeper starts.
+The split exposes a 77-digit native SIQS job. Both calls
+reach the 50 CPU-second limit. A separate larger-budget
+replay finishes that parent with the shallower wave and
+the same SIQS job in 8.216 wall and 54.153 CPU seconds.
 A [two-block continuation trial](benchmarks/RESULTS.md#two-giant-blocks-for-the-wide-descendant-continuation)
 preserves the retained rank-seven split and lowers CPU
 from 11.201 to 10.390 s across ten withheld misses.
@@ -362,9 +370,12 @@ The [56M one-block geometry](benchmarks/RESULTS.md#a-smaller-single-block-geomet
 with wheel 30,030 preserves all eight observed splits
 on their winning starts. A [compact Factor replay](benchmarks/RESULTS.md#compact-56m-mixed-work-through-factor)
 retains the original Hessian completion and closes two
-retained Suyama cases. Eight fresh shared misses use
-11.8% less CPU than the 400M family control. Fresh
-split yield remains open.
+retained Suyama cases. In a [32-parent prospective comparison](benchmarks/RESULTS.md#prospective-56m-mixed-p30-confirmation),
+the compact recipe completes three parents against zero for
+the 400M control and saves 15.5% whole CPU. The three
+added Suyama splits reproduce at their exact continuation
+boundaries. An equal-allowance Suyama and GMP-ECM comparison
+on fresh p30 parents remains open.
 A [dedicated six-limb square](benchmarks/RESULTS.md#register-resident-six-limb-square-with-row-reduction)
 lowers CPU on fixed native replays. Gains are smaller and mixed on
 four fresh bounded portfolios, so the kernel remains isolated.

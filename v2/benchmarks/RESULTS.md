@@ -15277,6 +15277,48 @@ yield remains open. Controller cost is 50.269 wall and
 164.183 child CPU seconds, with 44 clear thermal readings.
 See `p30-56m-factor-r1`.
 
+#### Prospective 56M mixed p30 confirmation
+
+The paired panel of 32 fresh 100-digit semiprimes with
+30-digit factors balances Hessian and EECM prefixes,
+smaller-prime residue classes modulo three and call
+order. Each pair shares the six shallow Suyama starts
+and 16 family charts. The compact candidate changes
+400M/60,060/block 5,760 to 56M/30,030/block 2,880
+and adds four Suyama starts at B1=500K. Both bounded
+Factor calls use the checked six-limb image and four lanes.
+
+| Cohort | Parents | 400M family, complete and wall / CPU | Compact mixed, complete and wall / CPU |
+| --- | ---: | ---: | ---: |
+| All | 32 | 0, 66.854 / 253.648 s | 3, 56.710 / 214.349 s |
+| Prefix with Hessian | 16 | 0, 35.941 / 137.396 s | 1, 31.018 / 117.931 s |
+| Prefix with EECM | 16 | 0, 30.913 / 116.251 s | 2, 25.692 / 96.419 s |
+| Shared misses | 29 | 0, 60.922 / 231.028 s | 0, 52.105 / 197.016 s |
+
+The compact arm uses less wall and CPU in all
+32 pairs. Whole savings are 15.2% wall and 15.5%
+CPU. The mean paired wall difference on shared
+misses is 304 ms, with a descriptive paired 95%
+bootstrap interval of 288–320 ms. The three
+discordant completions give a two-sided exact
+paired p-value of 0.25. All three come from the
+added Suyama suffix, at ranks 17, 19 and 20 in
+the wide wave. Independent field enumeration
+and adjacent native checks locate the respective
+first B2 rows at 585,585, 705,705 and 45,780,735.
+Another test needs an equal-allowance Suyama
+control and a pinned GMP-ECM arm to price the
+contribution of the family prefix and the reference
+comparison on fresh inputs.
+
+All 64 calls reconstruct. The campaign charges
+150.939 controller wall and 494.039 child CPU
+seconds, with 128 clear thermal readings. The
+three exact boundary checks add 6.633 wall and
+6.553 child CPU seconds. See
+`p30-56m-prospective-r1` and
+`p30-56m-prospective-witness-r1`.
+
 #### Allocation and CPU at the two 56M wheel sizes
 
 A retained EECM/Suyama miss replays each geometry in
@@ -17696,6 +17738,63 @@ reconstruction agree in every pair. These results
 establish replay and live feasibility on one retained
 parent. Controller charge is 17.492 wall and 52.223
 child CPU seconds. See `wide-followup-short43-r1`.
+
+#### Extra Suyama breadth and depth on exhausted natural descendants
+
+Sixteen parents are sampled from the 34 archived
+uniform 100-digit paths that exhaust both installed
+wide waves and have no configured SIQS route at
+the surviving cofactor. The panel takes eight
+five-limb and eight six-limb targets. The full
+Factor calls replay the paid prefix and compare
+stopping, eight additional Suyama starts at
+80K/73M, and the first four of the same starts at
+500K/56M. Both extra waves use four lanes and
+the same checked six-limb image.
+
+| Extra policy | Splits | Complete at 50 CPU s per call | Whole wall / CPU | Extra ECM CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Stop | 0/16 | 0/16 | 13.707 / 46.351 s | 0 |
+| Eight at 80K/73M | 1/16 | 0/16 | 24.188 / 108.939 s | 16.103 s |
+| Four at 500K/56M | 1/16 | 0/16 | 26.154 / 114.135 s | 21.626 s |
+
+Both extra policies split the same six-limb target
+at stage two of the third added curve. The 23-digit
+divisor exposes the same seeded 77-digit ten-worker
+native SIQS job. Both calls reach the CPU limit in
+relation collection with exact unresolved partitions.
+All eight five-limb targets exhaust both extra
+policies. The extra depth has no observed yield
+advantage and spends 5.523 more ECM CPU seconds
+across the 16 targets.
+
+The original controller rejected the first capped
+SIQS outcome after the worker had produced an exact
+partition. A revised controller retains all sixteen
+paid cells from that attempt, checks cancellation
+in SIQS and runs only the 32 remaining cells. The
+two controllers charge 84.207 wall and 288.882
+child CPU seconds. The 96 thermal readings show no
+recorded warning. See
+`wide-100-extra-depth-breadth-r1` and
+`wide-100-extra-depth-breadth-r2`.
+
+A separate feasibility replay keeps this parent, the
+broader wave and the first SIQS job fixed. Both arms
+receive 25 wall seconds, 154 CPU seconds and 850 MiB.
+The added wave again finds the third-curve divisor.
+The 77-digit job finishes and the full factorization
+reconstructs, with both downstream factors labeled
+probable prime. Whole Factor takes 8.216 wall and
+54.153 CPU seconds. The matched stop arm leaves
+the original cofactor unresolved after 0.849 wall
+and 2.931 CPU seconds. This measures completion
+cost on the selected witness. The original 50-second
+pilot retains its censored outcomes.
+
+The feasibility controller charges 9.711 wall and
+57.710 child CPU seconds, with four clear thermal
+readings. See `wide-100-siqs77-feasibility-r1`.
 
 #### Earlier 73M switch at fixed curve identities
 
