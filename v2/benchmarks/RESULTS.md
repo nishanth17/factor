@@ -15615,6 +15615,47 @@ enumeration runs in the parent process. See
 `p30-prime-field-r1/{pilot,screen}`,
 `p30-family-mix-factor-r1` and `p30-field-gradient-r1`.
 
+#### Short Hessian opening at 250K and 13M
+
+Both 100-digit policies use six shallow Suyama starts,
+the same 16 Hessian charts and four ordinary suffix
+starts. The control uses 410K/56M for every Hessian
+chart. The candidate uses 250K/13M for the first eight
+and 410K/56M for the other eight. The ordinary suffix
+keeps 375K/56M. Both use the same checked six-limb
+image, wheel 30,030, block 2,880, cubic continuation,
+short projection codec, and four native lanes. The
+paired comparison includes the extra plan and owner
+setup needed by the shorter first wave.
+
+The retained pilot keeps all four exact factors at
+ranks two, ten and sixteen twice. The last two require
+the deeper settings. The four shared misses use
+25.426 versus 21.982 CPU seconds. The whole-call
+confirmation draws 16 disjoint semiprimes
+with 30-digit smaller factors, balanced modulo three
+and by arm order. Both policies get the same stage-one
+split at rank 15. The other 15 inputs settle their
+full quota and reconstruct the unresolved root.
+
+| Whole Factor costs | Deep control | Short opening |
+| --- | ---: | ---: |
+| All 16, wall / CPU | 26.359 / 98.310 s | 23.219 / 84.081 s |
+| 15 shared misses, wall / CPU | 25.011 / 93.506 s | 22.022 / 80.176 s |
+
+The short opening saves 14.3% CPU on the fresh misses.
+Mean paired savings are 0.889 CPU seconds with a
+descriptive 95% bootstrap interval from 0.568 to
+1.078, and 0.199 wall seconds from 0.114 to 0.250.
+One paired miss is slower and is included. Five
+retained and prospective outcomes establish coverage
+for their exact starts. The study leaves relative
+yield on the wider p30 population uncertain.
+
+The two controllers charge 85.012 wall and 270.533
+child CPU seconds, with 96 clear thermal readings.
+See `p30-short-opening-r1/{pilot,fresh}`.
+
 #### Modeling adjacent prime powers at the current bounds
 
 A separate operation census samples 24 existing

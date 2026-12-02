@@ -80,6 +80,15 @@ unsettled suffix and preserves already charged work. C callers can use
 [`ref_team_begin_charts_bytes`](team.h) and keep the records immutable
 until the team drains or is abandoned.
 
+`ReferenceECMExecutor(chart_tiers={(n, tier_index): records}, ...)`
+uses the same format in a complete Factor call. Index tiers from zero
+in `PortfolioConfig.ecm_tiers`. The number of records must match the
+tier quota, and that tier must use at least two workers. The specified
+modulus and index select the chart packet. Other cofactors and tiers
+use the ordinary configured sources. An ECM pretest can clip the paid
+prefix. The saved executor binds the original packet and its identity
+through cancellation and resume.
+
 Select `curve_family="batch-square"` on the direct owner to use
 `a24 = sigma**2 / 2**64` and starting point `(2 : 1)`. That family uses
 `6 <= sigma < 2**32`. It checks the curve and twist factors during

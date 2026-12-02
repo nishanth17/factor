@@ -319,6 +319,12 @@ For explicitly supplied paired Suyama schedules,
 native library across tiers of one search. The executor releases it
 before returning to the portfolio.
 
+Use `ReferenceECMExecutor(chart_tiers={(n, tier_index): records}, ...)`
+to supply [ordered chart records](ecm/reference_native/README.md#ordered-chart-records)
+for an explicit ECM tier. The tier index starts at zero. Set the
+record count to the configured quota and select at least two workers
+for that tier. Resume requires the same ordered packet.
+
 The [prepared wheel-630 image](ecm/reference_native/README.md#prepared-wheel-630-continuation)
 offers an explicit checked 10K continuation at either the ordinary 554K
 coverage or the measured wider reference geometry.

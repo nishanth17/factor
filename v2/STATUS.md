@@ -396,6 +396,11 @@ with an Edwards wave keeps one Hessian split and
 costs more on four shared complete-path misses.
 All three new starts split at 250K with B2 below
 10.4M. Earlier witnesses retain deeper requirements.
+The [short Hessian opening](benchmarks/RESULTS.md#short-hessian-opening-at-250k-and-13m)
+keeps the four retained splits and a fresh stage-one
+split at their original ranks. The first eight charts
+use 250K/13M and the other eight retain 410K/56M.
+The 15 fresh shared misses use 14.3% less CPU.
 A [short root projection](benchmarks/RESULTS.md#short-root-projection-for-a-single-giant-block)
 cuts the reciprocal and convolution widths when a
 single giant block fits below the baby degree.

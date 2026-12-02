@@ -2,6 +2,7 @@
 
 import unittest
 from dataclasses import replace
+from hashlib import sha256
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -28,6 +29,68 @@ CONFIG = PortfolioConfig(
     ecm_kernel="python",
 )
 COMPOSITE = 137 * 1_000_003
+
+
+class ChartTierConfigurationTests(unittest.TestCase):
+    def test_chart_tier_binds_modulus_and_requires_the_configured_shape(self):
+        width = (COMPOSITE.bit_length() + 7) // 8
+        packet = b"\x02\x01" + (42).to_bytes(4 * width, "big")
+        config = replace(CONFIG, ecm_tiers=((11, 47, 2),))
+
+        with self.assertRaisesRegex(TypeError, "immutable"):
+            ReferenceECMExecutor(
+                chart_tiers={(COMPOSITE, 0): bytearray(packet)}
+            )
+        with self.assertRaisesRegex(ValueError, "invalid size"):
+            ReferenceECMExecutor(chart_tiers={(COMPOSITE, 0): packet[:-1]})
+        with self.assertRaisesRegex(ValueError, "odd modulus"):
+            ReferenceECMExecutor(chart_tiers={(2 * COMPOSITE, 0): packet})
+
+        for tier, records, workers, problem in (
+            (1, packet * 2, 2, "outside the schedule"),
+            (0, packet, 2, "differs from tier quota"),
+            (0, packet * 2, 1, "at least two workers"),
+        ):
+            with self.subTest(problem=problem), Budget(seconds=5) as budget:
+                executor = ReferenceECMExecutor(
+                    chart_tiers={(COMPOSITE, tier): records}, workers=workers
+                )
+                with self.assertRaisesRegex(ValueError, problem):
+                    executor.run(COMPOSITE, config=config, budget=budget)
+
+    @unittest.skipUnless(
+        (BUILD / "manifest.json").is_file(), "native ECM build"
+    )
+    def test_chart_tier_clips_to_the_pretest_prefix(self):
+        width = (COMPOSITE.bit_length() + 7) // 8
+        skipped = b"\x00\x03" + bytes(4 * width)
+        factor = b"\x00\x02" + (137).to_bytes(width, "big") + bytes(3 * width)
+        records = skipped * 2 + factor
+        config = replace(CONFIG, ecm_tiers=((11, 47, 3),))
+        executor = ReferenceECMExecutor(
+            workers=2,
+            native_pretest_curve_limit=2,
+            chart_tiers={(COMPOSITE, 0): records},
+        )
+        policy = ECMAllocation(
+            mode="native-siqs-pretest", pretest_work=100_000
+        )
+
+        with Budget(seconds=5) as budget:
+            limited = executor.run(
+                COMPOSITE,
+                config=config,
+                budget=PretestBudget(budget, policy, fallback=False),
+            )
+        (tier,) = limited.stats["ecm_execution"]["tier_decisions"]
+        self.assertIsNone(limited.divisor)
+        self.assertEqual(tier["quota"], 2)
+        self.assertEqual(tier["completed"], 2)
+        self.assertEqual(tier["chart_records"]["count"], 3)
+
+        with Budget(seconds=5) as budget:
+            complete = executor.run(COMPOSITE, config=config, budget=budget)
+        self.assertEqual(complete.divisor, 137)
 
 
 class SizedChildReferencePortfolioTests(unittest.TestCase):
@@ -460,6 +523,71 @@ class NativeReferencePortfolioTests(unittest.TestCase):
             factorize("rns", checkpoint=stopped.checkpoint)
         resumed = factorize(short, checkpoint=stopped.checkpoint)
         self.assertEqual(resumed.result, factorize("rns").result)
+        self.assertEqual(resumed.result.reconstruct(), n)
+        self.assertGreater(resumed.work_used, stopped.work_used)
+
+    @unittest.skipUnless(
+        (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
+    )
+    def test_ordered_chart_tier_binds_factor_resume(self):
+        proper = 2**89 - 1
+        n = proper * (2**107 - 1)
+        width = (n.bit_length() + 7) // 8
+        first = b"\x02\x01" + (42).to_bytes(4 * width, "big")
+        second = b"\x02\x01" + (43).to_bytes(4 * width, "big")
+        # A caller may supply a checked setup divisor as a terminal chart.
+        known = b"\x00\x02" + proper.to_bytes(width, "big") + bytes(3 * width)
+        records = first + second + known
+        config = replace(CONFIG, ecm_tiers=((2000, 5000, 3),))
+        original = NativeECM._run
+
+        def stop_in_chart(owner, number, stream, budget, *args, **options):
+            budget.cancelled = lambda: owner.read_wide_work(owner.batch) > 100
+            try:
+                return original(
+                    owner, number, stream, budget, *args, **options
+                )
+            finally:
+                budget.cancelled = None
+
+        def factorize(charts, **options):
+            executor = ReferenceECMExecutor(
+                seed=9,
+                chart_tiers={(n, 0): charts},
+                polynomial_tiers=((2000, 5000, 210, 24, "gmp"),),
+                polynomial_workers=2,
+                polynomial_extension="dickson-3",
+                stage_one="prac",
+            )
+            with Budget(seconds=5, cpu_seconds=5) as budget:
+                return factorize_bounded(
+                    n,
+                    config=config,
+                    budget=budget,
+                    ecm_executor=executor,
+                    **options,
+                )
+
+        with patch.object(NativeECM, "_run", stop_in_chart):
+            stopped = factorize(records)
+        self.assertEqual(stopped.reason, "cancelled")
+        self.assertEqual(stopped.result.reconstruct(), n)
+        (job,) = stopped.ecm_execution["jobs"]
+        (tier,) = job["tier_decisions"]
+        self.assertEqual(
+            tier["chart_records"],
+            {
+                "count": 3,
+                "sha256": sha256(records).hexdigest(),
+            },
+        )
+        self.assertGreater(job["polynomial_work"], 100)
+        with self.assertRaises(ValueError):
+            factorize(second + first + known, checkpoint=stopped.checkpoint)
+
+        resumed = factorize(records, checkpoint=stopped.checkpoint)
+        self.assertEqual(resumed.result, factorize(records).result)
+        self.assertTrue(resumed.result.complete)
         self.assertEqual(resumed.result.reconstruct(), n)
         self.assertGreater(resumed.work_used, stopped.work_used)
 

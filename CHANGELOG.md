@@ -3,6 +3,12 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c ordered chart tiers
+
+- Accept explicit modulus-bound chart packets in the native portfolio
+  executor. Ordered records share the configured pretest allowance and
+  bind the paid prefix on resume.
+
 ## B4c short RNS root projection
 
 - Add an opt-in RNS codec that shortens the scaled root projection

@@ -2,6 +2,7 @@
 
 import threading
 from collections.abc import Mapping
+from hashlib import sha256
 
 from ...execution.allocation import (
     EXTENDED_RANGE_CHILD_PRETEST_MODES,
@@ -42,6 +43,7 @@ EXTENSION_VERSION = "reference-native-portfolio-polynomial-extension-v1"
 F2_VERSION = "reference-native-portfolio-f2-source-v1"
 PRETEST_PREFIX_VERSION = "reference-native-portfolio-pretest-prefix-v1"
 CHILD_PRETEST_PREFIX_VERSION = "reference-native-portfolio-child-prefix-v1"
+CHART_TIER_VERSION = "reference-native-portfolio-chart-tiers-v1"
 BACKEND = "reference-native"
 
 
@@ -70,6 +72,7 @@ class ReferenceECMExecutor:
         reuse_checked_image=False,
         vector_row5=False,
         vector_row6=False,
+        chart_tiers=None,
     ):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
         self.workers = integer(workers, "workers", 1, MAX_WORKERS)
@@ -216,6 +219,26 @@ class ReferenceECMExecutor:
                     raise ValueError("unsupported F2 curve tier family")
                 curves[b1, b2] = family
         self.curve_tiers = tuple(sorted(curves.items()))
+        self._chart_tiers = ()
+        if chart_tiers is not None:
+            if not isinstance(chart_tiers, Mapping):
+                raise TypeError("chart tiers require a mapping")
+            if chart_tiers and self._after_factor is not None:
+                raise ValueError("chart tiers cannot use a winning-sigma hook")
+            charts = {}
+            for (modulus, tier), records in chart_tiers.items():
+                modulus = integer(modulus, "chart modulus", 3, 2**1024 - 1)
+                tier = integer(tier, "chart tier index", 0, 63)
+                if not modulus & 1:
+                    raise ValueError("chart tiers require an odd modulus")
+                if type(records) is not bytes:
+                    raise TypeError("chart tiers require immutable records")
+                size = 2 + 4 * ((modulus.bit_length() + 7) // 8)
+                count, remainder = divmod(len(records), size)
+                if remainder or not 1 <= count <= MAX_CURVES:
+                    raise ValueError("chart tier records have an invalid size")
+                charts[modulus, tier] = (records, sha256(records).hexdigest())
+            self._chart_tiers = tuple(sorted(charts.items()))
         if type(reuse_checked_image) is not bool:
             raise ValueError("reuse_checked_image requires a boolean")
         if reuse_checked_image and (
@@ -234,6 +257,8 @@ class ReferenceECMExecutor:
 
     @property
     def _version(self):
+        if self._chart_tiers:
+            return CHART_TIER_VERSION
         if self.native_child_pretest_curve_limits:
             return CHILD_PRETEST_PREFIX_VERSION
         if self.native_pretest_curve_limit is not None:
@@ -270,6 +295,14 @@ class ReferenceECMExecutor:
             identity.append(self.polynomial_extension)
         if self.curve_tiers:
             identity.append(self.curve_tiers)
+        if self._chart_tiers:
+            identity.append(
+                {
+                    "chart_tiers": [
+                        (key, pin) for key, (_, pin) in self._chart_tiers
+                    ]
+                }
+            )
         if self.native_pretest_curve_limit is not None:
             identity.append(self.native_pretest_curve_limit)
         if self.native_child_pretest_curve_limits:
@@ -311,6 +344,37 @@ class ReferenceECMExecutor:
             )
         polynomial = dict(self.polynomial_tiers)
         curves = dict(self.curve_tiers)
+        charts = None
+        if self._chart_tiers:
+            charts = {
+                tier: packet
+                for (modulus, tier), packet in self._chart_tiers
+                if modulus == n
+            }
+            size = 2 + 4 * ((n.bit_length() + 7) // 8)
+            for tier, (records, _) in charts.items():
+                if tier >= len(config.ecm_tiers):
+                    raise ValueError(
+                        "chart tier index is outside the schedule"
+                    )
+                b1, b2, quota = config.ecm_tiers[tier]
+                if len(records) != quota * size:
+                    raise ValueError(
+                        "chart record count differs from tier quota"
+                    )
+                if (b1, b2) in curves:
+                    raise ValueError(
+                        "choose one curve source for a chart tier"
+                    )
+                workers = (
+                    self.polynomial_workers
+                    if (b1, b2) in polynomial
+                    else self.workers
+                )
+                if workers < 2:
+                    raise ValueError(
+                        "chart tiers require at least two workers"
+                    )
         for b1, b2, quota in config.ecm_tiers:
             if not quota:
                 continue
@@ -338,9 +402,16 @@ class ReferenceECMExecutor:
             if self.reuse_checked_image:
                 with _CheckedImage() as image:
                     return self._run(
-                        manifest, budget, checkpoint, polynomial, image=image
+                        manifest,
+                        budget,
+                        checkpoint,
+                        polynomial,
+                        image=image,
+                        charts=charts,
                     )
-            return self._run(manifest, budget, checkpoint, polynomial)
+            return self._run(
+                manifest, budget, checkpoint, polynomial, charts=charts
+            )
         finally:
             self.lock.release()
 
@@ -397,7 +468,16 @@ class ReferenceECMExecutor:
             raise ValueError("invalid reference ECM portfolio progress")
         return tier, search, {} if build is None else {"paired": build}
 
-    def _run(self, manifest, budget, checkpoint, polynomial, *, image=None):
+    def _run(
+        self,
+        manifest,
+        budget,
+        checkpoint,
+        polynomial,
+        *,
+        image=None,
+        charts=None,
+    ):
         start_tier, search, builds = self._resume(manifest, checkpoint)
         pretest_limit = None
         if self._uses_pretest_prefix:
@@ -440,6 +520,11 @@ class ReferenceECMExecutor:
             if native_b2 != b2:
                 decision["assignment_b2"] = b2
             decisions.append(decision)
+            chart = charts.get(tier) if charts else None
+            if chart is not None:
+                decision["chart_records"] = dict(
+                    count=scheduled, sha256=chart[1]
+                )
             geometry = polynomial.get((b1, b2))
             family = "paired" if geometry is None else "polynomial"
             settings = dict(workers=self.workers, stage_one=self.stage_one)
@@ -496,16 +581,28 @@ class ReferenceECMExecutor:
                     if quota < scheduled and family.startswith("f2-"):
                         end = offset
                         source["f2_curve_limit"] = quota
-                    result = owner.run(
-                        manifest.n,
-                        (
-                            manifest.assignment(i)["sigma"]
-                            for i in range(first, end)
-                        ),
-                        budget,
-                        checkpoint=search,
-                        **source,
-                    )
+                    if chart is None:
+                        result = owner.run(
+                            manifest.n,
+                            (
+                                manifest.assignment(i)["sigma"]
+                                for i in range(first, end)
+                            ),
+                            budget,
+                            checkpoint=search,
+                            **source,
+                        )
+                    else:
+                        records = chart[0]
+                        if quota < scheduled:
+                            # The allocation clips work after the full chart
+                            # identity is bound to the portfolio checkpoint.
+                            records = records[
+                                : len(records) // scheduled * quota
+                            ]
+                        result = owner.run_charts(
+                            manifest.n, records, budget, checkpoint=search
+                        )
                     if result.factor is not None and self._after_factor:
                         result, split_stop = self._after_factor(
                             owner, result, manifest, first, budget, decision
