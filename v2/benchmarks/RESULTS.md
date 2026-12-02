@@ -3385,6 +3385,120 @@ and fresh yield for the wider quadratic layout need
 direct measurement. See `p25-80-suffix-rank-gap-r1/r2/r3`
 and `stage-two-geometry-frontier-r1`.
 
+##### Native positive quadratic at 14.3M
+
+An isolated image on the current B4c source reuses
+the independently implemented positive quadratic
+continuation. At B1=80K and B2=14.3M it uses wheel
+4,620, secondary stride 13 and 480-index blocks.
+Three independent affine remainders at 224, 264 and
+331 bits match native output, including after cancelling
+and retrying a giant block. All six retained stage-two
+witnesses return the exact divisor. The cubic controls
+use wheel 6,930 and 720-index blocks at both bounds.
+
+| Continuation | Fresh p20 splits / 10 | Fresh p25 splits / 10 | CPU on 16 common misses |
+| --- | ---: | ---: | ---: |
+| Cubic, 13M | 4 | 0 | 5.993 s |
+| Cubic, 14.3M | 4 | 0 | 6.103 s |
+| Positive quadratic, 14.3M | 4 | 0 | 6.919 s |
+
+The component screen uses the same twelve ordinary
+Suyama starts and four lanes throughout. Quadratic
+uses 15.5% more CPU on the shared misses versus 13M
+cubic. The wide cubic control uses 1.8% more. Three
+affine, six known-factor and sixty fresh cells settle.
+The controller charges 19.589 wall and 33.846 child
+CPU seconds. See `positive-quadratic-143m-r1`.
+
+Four paired whole Factor calls include setup, native
+ECM, fallback when reached, and interpreter startup
+and cleanup. Both arms share six shallow Suyama
+starts and the original first wide starts on each root.
+
+| Outcome | Cubic 13M cold wall | Quadratic 14.3M cold wall |
+| --- | ---: | ---: |
+| Retained exclusive p20 split | 7.767 s | 0.815 s |
+| Retained earlier p20 split | 0.381 s | 0.355 s |
+| Fresh p20 shared miss | 7.703 s | 8.077 s |
+| Fresh p25 shared miss | 8.774 s | 8.725 s |
+
+The first witness splits on curve 15 and avoids SIQS.
+The second moves from curve six to three. The two
+shared misses run matching seeded ten-worker SIQS
+jobs. All eight calls finish with exact factors. The
+selected cases price the real handoff and leave the
+frequency of avoided handoffs open. Controller charges
+are 43.397 wall and 346.759 child CPU seconds. See
+`positive-quadratic-factor-r1`.
+
+A paired diagnosis repeats the same twelve-curve p25
+miss six times per mode with the two 14.3M layouts.
+Clean CPU is 2.219/2.543 s for cubic/quadratic. In
+sampled stage-two stacks, the exact transform appears
+142 times in 525 cubic observations and five times
+in 196 quadratic observations. Packed GMP FFT appears
+four and 55 times, respectively. The worker captures
+different amounts of active work, so these are stack
+shares. Native continuation retention is 6.95/6.44 MB
+and releases on close. The transform paths retain
+1.73/0.31 MB, with overlapping tree and GMP storage.
+Reachable PyPy sizes are within 30 KB of the ready
+state in both runs. Sampling adds 2.3–3.3% CPU and
+allocation logging adds 54–60%. This points to the
+medium packed products as a target for exact-transform
+admission. See `positive-quadratic-profile-r1`.
+
+###### Exact transforms for the medium quadratic products
+
+An isolated selector admits products with both
+operands between 440 and 481 coefficients for the
+quadratic continuation at 33- and 34-byte widths.
+The existing padding and wrap checks still decide
+the exact transform period. The checked images differ
+only in `rns.c`. Independent coefficient sums and
+dispatch counters verify three observed windows,
+both neighboring size exclusions and the cubic
+control at both widths. Only the candidate's intended
+quadratic windows use the new route.
+
+The first build guarded only 33 bytes and its fixture
+selected a 34-byte input. The revised selector covers
+both widths, preserves the frozen comparison and
+charges the first stop against its allowance. Both
+known factors and all eight shared misses retain
+identical outcomes and outer work. Aggregate miss CPU
+falls from 3.938 to 3.615 s. The median paired ratio
+is 0.939. The two controllers use a combined 10.859
+wall and 13.821 child CPU seconds. See
+`positive-quadratic-ntt-r1/r2`.
+
+The disjoint confirmation uses twelve same-start curves
+on 16 p20 and eight p25 semiprimes. All four arms split
+the same six p20 roots at the same ranks and stages.
+Every p25 root exhausts. The three quadratic arms run
+identical mathematical work and settle identical outer
+actions on all 24 inputs.
+
+| Continuation | Wall / CPU on 18 common misses |
+| --- | ---: |
+| Cubic, 13M | 1.839 / 6.778 s |
+| Positive quadratic, 14.3M | 2.079 / 7.805 s |
+| Positive quadratic with medium NTT | 1.997 / 7.378 s |
+| Medium NTT with fixed-limb CRT | 2.049 / 7.434 s |
+
+Medium NTT lowers quadratic CPU on all eighteen misses.
+Mean paired saving is 23.7 ms (descriptive 95% bootstrap
+interval 21.0 to 26.3 ms). Aggregate CPU is 5.5% below
+ordinary quadratic and 8.9% above the cubic control.
+The fixed-limb CRT comparison has mixed aggregate CPU
+by stratum. The transform retains the candidate's known
+coverage at lower cost. The fresh panel leaves its
+portfolio yield open. All 96 cells settle. Controller
+charges are 21.906 wall and 46.152 child CPU seconds,
+with 83,492,864 B peak child RSS and 192 clear thermal
+readings. See `positive-quadratic-ntt-fresh-r1`.
+
 #### The mixed recipe at 60 digits with p20 factors
 
 Eight fresh 60-digit semiprimes with 20-digit smaller

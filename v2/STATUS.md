@@ -555,6 +555,21 @@ as GMP-ECM. Native Suyama uses 29.26 s cold wall and
 the reference. One p20 split still comes earlier in
 GMP-ECM on the matched starts.
 The short panel leaves the population policy open.
+The [native positive quadratic trial](benchmarks/RESULTS.md#native-positive-quadratic-at-143m)
+recovers all six retained stage-two factors at 14.3M.
+It recovers an exclusive p20 split through Factor in
+0.815 s versus 7.767 s through cubic and SIQS, and
+moves the earlier GMP-ECM split from native curve six
+to three. On 20 fresh roots it finds the same four
+splits as cubic and uses 15.5% more CPU on common
+misses. CPU and heap captures locate packed polynomial
+products as the main arithmetic difference.
+The [scoped transform](benchmarks/RESULTS.md#exact-transforms-for-the-medium-quadratic-products)
+reduces quadratic miss CPU by 5.5% on a disjoint
+24-input screen and preserves the six split ranks and
+stages. It still uses 8.9% more CPU than cubic on the
+18 shared misses. The wider continuation remains
+experimental.
 At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five
