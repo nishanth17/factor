@@ -10783,6 +10783,61 @@ See `direct-cubic-hessian-reference-r1` and
 charges of 38.205/211.082 and 35.165/276.383 wall/child
 CPU seconds. All 38 thermal queries report clear status.
 
+###### Short Hessian coefficients at the direct handoff
+
+An isolated build from `9834ceed` rescales the same
+independent chart by a unit so that 26 of 27 catalogue
+rows can use signed one-word products over a fixed
+dyadic denominator. The other row uses ordinary
+products. The original seven denominator guards keep
+their order and return the same nonunit outcomes.
+An affine check verifies 410 projective comparisons,
+and the native arithmetic suite passes under UBSan
+with full and short PRAC products at four, five and
+six limbs, including coefficient magnitudes of 2^63.
+
+The four-arm 32-plus-16-curve pilot preserves all five
+known split divisors, ranks and stages. On the 32 miss
+replays, both fixed-representation comparisons match
+packet bytes and polynomial work. Rescaling changes
+polynomial work relative to the original chart and
+keeps all outer actions fixed. With the same scaled
+packet and native image, mean Hessian-wave CPU falls
+from 366.0 to 355.0 ms when short products are enabled.
+Whole ECM CPU falls from 975.0 to 959.9 ms in that
+pair, versus 978.2 ms in the committed-image control.
+
+A separate panel uses 24 disjoint prior natural
+misses, including three that use the 32-byte image.
+It holds bounds, starts, geometry and eight workers
+fixed. The table gives candidate minus committed paired
+mean and descriptive 95% bootstrap intervals in ms.
+
+| Scope | Mean wall change [interval] | Mean CPU change [interval] |
+| --- | ---: | ---: |
+| Hessian wave | −3.3 [−6.0, −1.5] | −16.2 [−22.2, −11.2] |
+| Both waves including owner costs | +7.9 [−7.8, +35.1] | −10.1 [−19.5, +0.6] |
+
+All confirmation misses charge 164,992 actions.
+The Hessian CPU saving appears on all 24 inputs.
+The complete two-wave intervals still include
+equal cost. Two split witnesses and one shared
+miss replay through actual Factor using the
+isolated coefficient image at the target wave.
+All six calls complete, preserve the exact split
+or miss, reproduce the same native SIQS jobs and
+reconstruct to the same prime factorization.
+The target ECM totals are 2.407 and 2.382 CPU s
+and 0.402 and 0.410 wall s. Whole wall is 5.513
+and 5.477 s, conditional on these three selections.
+
+The short path stays experimental at this handoff.
+See `direct-cubic-hessian-short-coefficients-r1`,
+`-confirm-r1` and `-whole-r1`. Controller charges
+are 36.982/151.421, 10.340/50.512 and 12.177/85.493
+wall/child CPU seconds. All 118 thermal queries
+report clear status.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
