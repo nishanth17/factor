@@ -589,6 +589,19 @@ rank-15 Suyama split avoids SIQS and takes 0.48 s versus
 The positive quadratic plan reproduces the reference's
 rank-four split at B2=5.25M on the same curve. The mixed
 Factor schedule at 14.3M settles at that rank in 0.347 s.
+The [80-digit Suyama depth and breadth trials](benchmarks/RESULTS.md#depth-and-breadth-for-the-ordinary-suyama-opening)
+measure two distinct p25 panels. Seventeen starts at
+80K/50M add three splits over 24 starts at 80K/13M in
+the first panel. The shallow schedule finds five splits
+and leads the deep schedule's four in the second.
+Clipping the deeper bound to 32.5M preserves the second
+panel's split ranks and saves 6.1% p25 miss CPU. Spending
+those savings on an eighteenth start adds no split.
+Complete replays retain the deeper rank-six split
+at 32.5M and confirm the complementary breadth-only
+split. Both avoid about 6–7 s of SIQS on their
+respective inputs.
+The prospective portfolio allocation remains open.
 At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five

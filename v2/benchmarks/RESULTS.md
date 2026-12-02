@@ -3648,6 +3648,131 @@ including the first diagnostic that submitted the full
 deck in place of the single curve. See
 `opening-family-gap-r1` and `opening-family-quadratic-r1/r2`.
 
+##### Depth and breadth for the ordinary Suyama opening
+
+Four balanced 80-digit inputs price eight same-start
+curves per native plan. The median complete miss CPU
+sets the curve quota for a target of 0.82 s, capped at
+24 starts. The frozen quotas run on 48 disjoint p25
+and eight p20 inputs. Curve draws are shared by rank.
+Native policies use four lanes and cubic continuation.
+GMP-ECM 7.0.7 uses four processes and the same ten
+250K/50M starts as native, with its own continuation.
+
+| B1 / B2 and method | Starts | p25 splits / 48 | p20 splits / 8 | CPU on 38 shared p25 misses |
+| --- | ---: | ---: | ---: | ---: |
+| Native 80K / 13M | 24 | 5 | 5 | 29.758 s |
+| Native 250K / 13M | 13 | 5 | 4 | 33.138 s |
+| Native 80K / 50M | 17 | 8 | 5 | 33.602 s |
+| Native 250K / 50M | 10 | 7 | 5 | 32.794 s |
+| Native 400K / 50M | 8 | 7 | 7 | 35.933 s |
+| GMP-ECM 250K / 50M | 10 | 7 | 5 | 67.319 s |
+
+The 17-start 80K/50M opening gains three p25 splits
+and preserves all five found by shallow breadth. It
+still costs 12.9% more CPU on shared misses. The mean
+paired cost increase is 101 ms per miss (descriptive
+95% bootstrap interval 93–108 ms). The two 250K/50M
+engines find the same seven p25 factors at the same
+ranks. The 400K plan finds an additional factor and
+loses several other shallow hits. The measurements
+compare distinct numerical schedules with approximate
+CPU matching across native arms. Controller charge is
+106.169 wall and 335.724 child CPU seconds, with
+120,340,480 B peak child RSS and 120 clear thermal
+readings. See `p25-suyama-depth-price-r1`.
+
+The complete replay selects one newly split p25 root,
+one shared hit and one shared miss. The reference uses
+the selected 80K/50M bound and the same 17 starts. All
+ECM arms share six cheap starts. All twelve runs
+finish and reconstruct with a matching seeded ten-
+worker SIQS fallback wherever multiple arms reach it.
+
+| Selected p25 outcome | Native 80K/13M | Native 80K/50M | GMP-ECM 80K/50M | Immediate SIQS |
+| --- | ---: | ---: | ---: | ---: |
+| Split at rank six with 50M | 6.996 s | 0.430 s | 0.486 s | 6.911 s |
+| Shared hit | 0.545 s | 0.505 s | 0.603 s | 6.174 s |
+| Shared miss | 8.078 s | 8.059 s | 8.185 s | 7.844 s |
+
+Times include cold launch and cleanup. The deeper
+continuation avoids SIQS on the exclusive hit and
+moves the shared hit from rank 18 to 11. On the
+common miss, SIQS dominates. Controller charges are
+55.057 wall and 455.551 child CPU seconds with
+333,299,712 B peak child RSS and 24 clear thermal
+readings. See `p25-suyama-depth-factor-r1`.
+
+An independent affine ladder locates the first
+cubic collision on all eight 50M p25 winners with
+wheel 30,030. The largest necessary B2 is 32,297,265.
+The native lane verifies every derived bound. The
+boundary controller charges 4.530 wall and 4.397
+child CPU seconds. See `p25-suyama-b2-boundary-r1`.
+
+Seventeen and eighteen starts both leave a partial
+four-worker wave. A separate calibration prices one
+extra start alongside the fixed 17-start comparison.
+The median paired
+50M-to-32.5M CPU ratio is 1.047. The frozen clip uses
+the same wheel and block width as 50M. A disjoint
+panel gives these results.
+
+| Native B1 / B2 | Starts | p25 splits / 48 | p20 splits / 8 | CPU / wall on 43 shared p25 misses |
+| --- | ---: | ---: | ---: | ---: |
+| 80K / 13M | 24 | 5 | 7 | 34.136 / 9.015 s |
+| 80K / 50M | 17 | 4 | 7 | 38.693 / 11.643 s |
+| 80K / 32.5M | 17 | 4 | 7 | 36.336 / 10.960 s |
+| 80K / 32.5M | 18 | 4 | 7 | 38.549 / 11.052 s |
+
+At 17 starts, clipping preserves every split rank and
+stage and saves 6.1% aggregate p25 miss CPU. The
+descriptive 95% paired interval for the mean saving is
+47–63 ms per miss. The extra start finds no additional
+split in this panel. The breadth policy has a p25 split
+at rank 20 missed by all three deeper schedules. The
+relative yield of shallow breadth and deeper coverage
+changes between panels. The controller charges
+61.975 wall and 186.184 child CPU seconds, with
+120,373,248 B peak child RSS. See `p25-suyama-b2-fresh-r1`.
+
+One disjoint common miss uses the same 17 starts in
+six clean repeats per bound. Retained CPU totals are
+4.852 s at 50M and 4.586 s at 32.5M. Synchronized
+profiles locate 66.9–68.7% of active lane samples in
+stage two, with scaled tree descent, modular transforms
+and tree construction all visible on the stacks. Native
+live allocations attributed to continuation measure
+20.20 MB at 50M and 19.26 MB at 32.5M. The shorter
+bound reduces the retained tree and reciprocal bytes.
+Both continuations fully release on close, and retained
+PyPy bytes differ by about 1.3 KB. Stack logging adds
+20–27% CPU to the clean batches. The controller charges
+17.608 wall and 37.858 child CPU seconds with
+491,896,832 B peak child RSS. See `p25-suyama-b2-profile-r1`.
+
+Ten complete Factor calls replay the deepest retained
+50M hit, the fresh breadth-only hit and a fresh common
+miss. All calls reconstruct. The ten-worker SIQS job
+identity agrees where multiple arms use it.
+
+| Selected p25 outcome | Native 13M, 24 starts | Native 50M, 17 starts | Native 32.5M, 17 starts | Immediate SIQS |
+| --- | ---: | ---: | ---: | ---: |
+| Retained rank-six hit requiring B2 above 32M | 7.160 s | 0.438 s | 0.453 s | — |
+| Fresh rank-20 breadth-only hit | 0.492 s | 6.993 s | 6.911 s | — |
+| Fresh shared miss | 8.108 s | 7.241 s | 7.371 s | 7.119 s |
+
+Times are cold, including cleanup. The complete
+coverage differences dominate the few tens of
+milliseconds of clipping savings measured inside ECM.
+The shared miss gives no clear complete-call time
+advantage to clipping. Selection from observed hits or
+misses gives mechanism witnesses. Prospective portfolio
+selection still needs disjoint whole-call evidence.
+Controller charges are 52.496 wall and 426.472 child CPU
+seconds, 328,007,680 B peak child RSS, and 20 clear
+thermal readings. See `p25-suyama-b2-whole-r1`.
+
 #### The mixed recipe at 60 digits with p20 factors
 
 Eight fresh 60-digit semiprimes with 20-digit smaller
