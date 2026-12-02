@@ -10666,6 +10666,71 @@ See `direct-cubic-hessian-owner-reuse-r1`
 for the 8.034/41.456 wall/child CPU seconds
 and 14 clear thermal observations.
 
+###### Packaged Hessian follow-up after the 32-start wave
+
+The explicit direct route in `ca62ad1a` retains
+one native owner for its 32 Suyama curves and
+16 independently generated Hessian charts.
+Each chart is prepared only after the ordinary
+miss. The catalogue generator reproduces the
+27 rational charts and verifies non-torsion
+at good reduction. A fresh-process checkpoint
+replay stops after three prepared charts and
+maps exactly thirteen on resume. The saved
+native search resumes at the first unpaid
+ordinal. The committed suite runs 2,259 tests
+with 41 skips, imports all 329 benchmark
+modules and passes lint. The 30 native images
+match the earlier checked inventory.
+
+Eight selected parents replay with the 32-start
+control and the public Hessian option. All 16
+calls reconstruct. The option finishes all
+eight parents and recovers all five observed
+Hessian factors with the same ranks and stages.
+Four of the five hit controls finish in both
+arms. Their whole wall goes from 22.462 s to
+1.874 s. The remaining control exhausts its
+schedule at 6.193 s. The option finishes that
+parent in 0.523 s with a 58-digit SIQS job in
+place of the original 78-digit job.
+The shared misses preserve their seeded
+first SIQS jobs. The extra wave adds 0.113 s
+to observed target ECM wall across those two
+misses. The early Suyama split exercises the
+lazy chart gate at its original rank.
+
+See `qa-direct-cubic-hessian-ca62ad1a-r1`,
+`direct-cubic-hessian-portfolio-resume-r1`
+and `direct-cubic-hessian-packaged-r1`.
+They charge 365.707/525.139, 1.831/6.044
+and 60.800/461.161 wall/child CPU seconds.
+All 36 replay thermal observations are clear.
+
+On one fixed 33-byte miss, the two-wave
+owner's active lane stacks include 34.2%
+ordinary PRAC, 20.2% translated PRAC, and
+45.0% wide continuation. Packed products
+are present in 24.8% of active frames, and
+RNS transforms in 11.1%. These are inclusive
+paths. Both arms hold about 8.94 MB beneath
+native continuation and release that storage
+at close. The chart wave adds 508 bytes to
+the observed native retention. The PyPy
+ready-to-retained growth is 29.1 KB in the
+control and 58.3 KB with the charts. Much of
+the additional Python change is in interpreter
+reference arrays and small integer tuples.
+
+Sampling adds 2.0% and 6.2% CPU against
+its clean fixed work. Short allocation-logging
+cells add about 42% CPU. The 22.528/96.981
+wall/child CPU seconds in
+`direct-cubic-hessian-profile-r1` include all
+clean and diagnostic repetitions, with 16
+clear thermal checks. The clean and complete
+replays price the option separately.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

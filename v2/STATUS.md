@@ -862,6 +862,16 @@ On 44 further natural misses, independent
 Hessian and a mixed allocation each add the
 same two splits. All seven observed family
 outcomes replay through complete Factor.
+The [explicit Hessian follow-up](README.md)
+reuses the current cubic owner and resumes
+either native wave or partly prepared charts.
+Committed-only `ca62ad1a` runs 2,259 tests
+with 41 skips and imports 329 modules.
+The [public replay](benchmarks/RESULTS.md#packaged-hessian-follow-up-after-the-32-start-wave)
+recovers all five known Hessian splits.
+Four matched complete calls take 1.874 s
+total with the follow-up and 22.462 s
+with 32 Suyama starts.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
