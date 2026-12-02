@@ -16244,6 +16244,44 @@ plan. The restored ledger advances from 6,005,693 to 6,060,617
 actions. The three cells charge 1.059 wall and 1.984 child
 CPU seconds. See `wide-descendant-112m-resume-r1`.
 
+#### Shallow stage two on wide descendants
+
+The committed `76f155a5` image holds stage one at 80K and
+keeps the same eight ordered Suyama starts. An anchored
+component screen compares four cubic layouts at 3M with
+the installed 130M plan on seven observed stage-two hits
+and three native SIQS admissions that miss in every arm.
+
+| B2 and wheel | Stage-two splits | Original divisors at original rank | Common-miss ECM wall / CPU |
+| --- | ---: | ---: | ---: |
+| 130M, 30,030 | 7/7 | 7/7 | 0.645 / 2.453 s |
+| 3M, 30,030 | 3/7 | 2/7 | 0.442 / 1.652 s |
+| 3M, 2,310 | 2/7 | 1/7 | 0.251 / 0.898 s |
+| 3M, 4,620 | 3/7 | 2/7 | 0.240 / 0.834 s |
+| 3M, 6,930 | 2/7 | 1/7 | 0.224 / 0.790 s |
+
+Only the original wheel at 3M keeps both early collision
+witnesses, on the 79- and 97-digit cofactors. All four
+shallow plans lose the retained 94-digit factor and the
+rank-two split on the 76-digit cofactor.
+
+A fresh component screen uses 18 synthetic semiprimes
+across 77-, 79- and 94-digit moduli with p20, p22 and p24
+factors. The frozen 3M plan finds three of the five stage-two
+splits from 130M, with one at a later rank. Both plans finish
+the same 13 misses. Those misses take 2.925 s wall and
+10.850 s CPU at 3M, versus 4.148 s wall and 15.644 s CPU
+at 130M. These are enriched ECM component results.
+Replacing the installed depth would lose observed
+coverage. A whole-call allocation test can compare
+the deeper search with a bounded pass or immediate SIQS
+after checking native SIQS admission on the actual cofactor.
+
+All 86 cells settle and pass proper-divisor checks. The
+anchor and enriched controllers charge 16.098/32.042 and
+16.849/40.808 wall/child CPU seconds. See the two receipts
+under `wide-descendant-shallow-r1`.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and

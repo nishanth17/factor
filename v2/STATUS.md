@@ -149,6 +149,13 @@ geometry matches clipped component cost. A separate
 whole-call panel leaves the alternate layouts experimental.
 The clipped checkpoint retains its paid prefix across
 processes and rejects a changed B2.
+A [3M geometry screen](benchmarks/RESULTS.md#shallow-stage-two-on-wide-descendants)
+keeps two early collision witnesses with the original wheel.
+Fresh enriched ECM calls find three of five splits from
+the installed depth and use 31% less CPU on common
+misses. The lost coverage leaves the shallow depth
+experimental. The next whole-call comparison can price the
+suffix conditional on actual native SIQS admission.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
