@@ -117,7 +117,16 @@ reduces charged work and gives no whole-call improvement
 on seven withheld paths or the retained hit and SIQS guards.
 A [binary wrap-correction prototype](benchmarks/RESULTS.md#binary-convolution-with-exact-correction-for-the-wide-products)
 preserves the same factor and cuts CPU on all five replayed
-misses. Whole-call and interruption checks are open.
+misses. Whole-call CPU across eight withheld paths is
+variable, with a 0.983 median ratio and two slower SIQS
+handoffs. Cancellation and a fresh-process checkpoint
+resume preserve exact outcomes and paid work. The prototype
+remains experimental.
+A [whole-call quota comparison](benchmarks/RESULTS.md#zero-four-and-eight-starts-before-wide-native-siqs)
+on three new wide SIQS handoffs finds no extra ECM splits.
+All complete, with higher wall after four or eight starts.
+The earlier fifth-start 79-digit split still establishes a
+real benefit on an observed path.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic

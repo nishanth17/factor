@@ -15931,6 +15931,91 @@ advances the candidate to disjoint whole-call, cancellation
 and checkpoint checks. See `wide-descendant-wrap-correction-r1`
 and `wide-descendant-wrap-batch-r1`.
 
+Eight no-fallback parents from the uniform draw, withheld
+from transform timing, now replay through whole Factor with
+the same two-block geometry. Both builds keep the same
+factors, unresolved cofactors, tier quotas and ordered
+outcomes. The same verified stage-two hit and two retained
+SIQS handoffs serve as integration guards.
+
+| Whole-call cohort | Complete in both | Mixed period wall / CPU | Binary correction wall / CPU |
+| --- | ---: | ---: | ---: |
+| Eight withheld no-fallback paths | 0/8 | 7.839 / 25.184 s | 7.072 / 23.028 s |
+| Retained seventh-curve hit | 1/1 | 0.674 / 2.191 s | 0.643 / 2.098 s |
+| Two retained SIQS handoffs | 2/2 | 16.215 / 105.981 s | 16.866 / 106.730 s |
+
+Median CPU ratio for the eight no-fallback pairs is 0.983,
+with ratios from 0.625 to 1.116 and four CPU savings.
+One 80-digit case contributes 1.907 of the 2.155 CPU-second
+aggregate difference. Process peak RSS in that cohort is
+119.93 and 120.23 MB. Both downstream SIQS jobs use the same
+input, library, workers, recipe and seed, with marked
+positions within 0.004%. Their total wall is higher in the
+candidate. These results price a variable whole-call effect
+and leave the correction experimental.
+
+A separate UBSan harness cancels after paid work inside
+the 512-term tail transform, inside the 4,096-term product
+and before correction commits. At each boundary the
+same owner restores its scratch mark and retries to the
+independently verified coefficients. All 12 interruption
+and retry checks pass across the two shapes and moduli.
+A saved Factor checkpoint survives a fresh process and
+finds the original seventh-curve factor after four curves
+were settled. The mixed-period library rejects the same
+checkpoint even with the same geometry and outer version.
+The restored ledger advances from 6,005,693 to 6,060,649
+actions and keeps the prior tier prefix without replay.
+
+Whole, checkpoint and UBSan controllers charge
+57.312/272.609, 2.687/3.060 and 3.096/2.803 wall/child
+CPU seconds, respectively. Thermal readings are
+unavailable. See `wide-descendant-wrap-whole-r1` and
+`wide-descendant-wrap-interrupt-r1`.
+
+#### Zero, four and eight starts before wide native SIQS
+
+The 768-parent natural census has seven previously unused
+100-digit parents whose first ECM cofactor is 72–79 digits.
+The checked `76f155a5` image executes the paid prefix and
+stops at the relation boundary. Four reach native SIQS on
+the same exhausted target, one at 72 digits and three at
+79 digits. The other three reach a different relation
+boundary. All seven reconstruct and settle without budget
+stops. Survey cost is 4.519 wall and 7.742 child CPU seconds.
+
+The first lower-width and first two upper-width admissions
+then run three complete policies. All retain the same paid
+prefix. The four-start policy takes the exact first four
+starts of the existing eight-start 80K/130M stream. All
+three policies complete every parent through the same
+ten-worker SIQS handoff. The input, seed, recipe and image
+match for each triplet, with marked positions within 0.030%.
+
+| Extra wide ECM starts | Complete | Extra ECM splits | Factor wall / CPU |
+| ---: | ---: | ---: | ---: |
+| 0 | 3/3 | 0 | 26.813 / 180.851 s |
+| 4 | 3/3 | 0 | 27.504 / 184.049 s |
+| 8 | 3/3 | 0 | 27.862 / 185.891 s |
+
+In all three triplets whole wall rises with the additional
+starts. Isolated tails on all four admissions, including
+the untimed fourth whole-call case, exhaust both allowances.
+The four- and eight-start sums are 0.504/1.838 and
+0.939/3.575 wall/CPU seconds. The complete and isolated
+measurements charge 84.852/553.222 and 2.889/6.710
+controller wall/child CPU seconds. Thermal telemetry is
+unavailable.
+
+The earlier 79-digit witness needs the fifth start of this
+80K/130M recipe and avoids a much longer SIQS run. This
+fresh three-parent comparison quantifies the cost paid on
+misses. The fourth isolated miss adds one coverage observation.
+A larger independent eligible sample is needed to estimate
+how often either allowance earns that cost. See
+`natural100-wide-handoff-quota-r1` and
+`natural100-wide-handoff-tail-cost-r1`.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
