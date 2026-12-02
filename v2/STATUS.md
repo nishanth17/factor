@@ -96,6 +96,12 @@ The [opt-in wide descendant policy](benchmarks/RESULTS.md#installed-wide-100-dig
 delivers the eight starts at 80K/130M and preserves the paid
 prefix and pretest grant on resume. Five installed replays
 reproduce the tested splits and misses.
+A [disjoint uniform draw](benchmarks/RESULTS.md#installed-wide-descendant-policy-on-a-disjoint-uniform-draw)
+finds one added completion in 40 eligible paths. All four
+measured native SIQS pairs take longer with the extra work.
+Matched 80K/130M stage-two searches find the same fresh
+rank-seven divisor as GMP-ECM. Radix-four RNS is slightly
+cheaper in the common-miss component panel.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic

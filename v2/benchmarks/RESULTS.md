@@ -15658,6 +15658,77 @@ See `qa-wide-descendant-76f155a5-r1-{focused,full}`,
 `qa-wide-descendant-observer-r1` and
 `wide-descendant-packaged-r2`.
 
+#### Installed wide descendant policy on a disjoint uniform draw
+
+The committed `76f155a5` image takes a fresh uniform draw of
+96 natural 100-digit integers. Before the first relation job,
+40 reach the installed policy's exhaustion boundary. Four
+have an eligible native SIQS handoff there and 36 exhaust
+without one. There are 18 preprocessing completions, 31
+earlier ECM completions, six other relation entries and one
+unaffected unresolved parent. No probe hits a resource cap.
+
+The installed eight-start 80K/130M extension opens on all
+40 targets and adds one split. Its seventh curve finds a
+22-digit divisor of a 94-digit target during stage two and
+completes the parent. None of the four SIQS jobs is avoided.
+The whole-call panel is frozen before the candidate runs,
+using all four relevant handoffs, the first twelve eligible
+paths without a fallback, and four already-completed guards.
+
+| Cohort | Factor completions, control / extension | Factor wall, control / extension | Factor CPU, control / extension |
+| --- | ---: | ---: | ---: |
+| Native handoff | 4/4 / 4/4 | 32.812 / 33.809 s | 220.844 / 226.278 s |
+| No fallback | 0/12 / 1/12 | 4.415 / 7.596 s | 12.061 / 24.344 s |
+| Earlier completions | 4/4 / 4/4 | 0.502 / 0.455 s | 0.947 / 0.875 s |
+
+The newly completed parent takes 0.620 s. Its control leaves
+the cofactor unresolved in 0.327 s. Every SIQS pair retains
+the same cofactor, library, seed, recipe and ten-worker team.
+Elapsed increases by 59–624 ms on those four pairs.
+The 20 measured pairs preserve exact factors and remaining
+values where the extension misses. All settle without
+resource stops. The controller uses 90.160 wall and 495.213
+child CPU seconds. Its scope is conditional on the frozen
+admission strata. The disjoint draw supports keeping the
+policy opt-in for additional completion.
+
+A controlled profile repeats the ordered eight-curve miss
+on fresh case `ind-003`, with a 94-digit modulus. All
+observers preserve the exact curve, action and polynomial
+counts. Sampling increases the clean CPU from 6.245 to
+10.201 s for ten retained batches. Allocation logging raises
+it to 18.289 s. The sampled worker stacks put 2,153 of 2,904
+samples under the stage-two continuation and 827 under the
+RNS window kernel. These groups overlap the polynomial
+product dispatcher. The controller spends 712 of 726 main
+thread samples waiting. Heap captures attribute 25.44 MB
+of live allocations inclusively to stage two, with 14.52 MB
+under baby-tree construction and 5.56 MB on RNS paths.
+All tracked native allocations release at owner close.
+The retained PyPy heap grows by about 42 KB.
+
+A follow-up compares available codecs on six width-stratified
+misses and the fresh rank-seven hit. Native variants and
+pinned GMP-ECM 7.0.7 use the same Suyama starts and 80K/130M
+bounds. They settle all common misses and find the same proper
+divisor at rank seven. The native variants use cubic RNS
+continuation. GMP-ECM uses its own stage two.
+
+| Backend or codec | Six common misses, wall / CPU |
+| --- | ---: |
+| Installed B4c RNS | 1.613 / 6.160 s |
+| B4c radix-four RNS | 1.541 / 5.892 s |
+| B4c fixed-limb CRT | 1.617 / 6.173 s |
+| GMP-ECM 7.0.7 | 3.161 / 11.287 s |
+
+Radix four lowers miss CPU by 4.4% in this small component
+panel. The fixed-limb CRT arm is close to the existing
+codec. The result motivates testing transform and tree
+geometry together on fresh paths. See
+`wide-descendant-random-r1`, `wide-descendant-profile-r1`
+and `wide-descendant-transform-r1`.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
