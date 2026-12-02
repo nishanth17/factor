@@ -918,7 +918,11 @@ The [installed opt-in suffix](benchmarks/RESULTS.md#installed-suyama-suffix-and-
 reproduces the six splits and both shared misses.
 A fresh process resumes after eight paid Suyama curves
 and retains the downstream native SIQS recipe and seed.
-Direct whole-cohort confirmation remains open.
+The [paired whole-call comparison](benchmarks/RESULTS.md#fresh-complete-factor-comparison-of-the-installed-suyama-suffix)
+adds two exact splits on 60 new 78–79-digit handoffs.
+Both options complete every parent. Aggregate Factor
+wall falls from 370.382 to 359.632 s. The paired mean
+wall and CPU intervals span zero.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

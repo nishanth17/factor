@@ -11220,11 +11220,59 @@ earlier full run on `be001628` completes 2,261 tests
 with 41 skips and one error in the new test's receipt
 lookup. The scoped run includes the corrected test
 and the descendant seed fix. The package replay checks
-known endpoints. A disjoint whole-cohort comparison
-remains open.
+known endpoints before the independent comparison.
 
 See `direct-hessian-suyama-packaged-r3` and
 `qa-direct-cubic-hessian-750b3629-r1`.
+
+###### Fresh complete Factor comparison of the installed Suyama suffix
+
+A new uniform draw of 2,560 80-digit parents reaches
+11 primes, 835 early completions, 1,443 other SIQS
+widths, 255 direct 78–79-digit handoffs and 16 bounded
+stops before any relation boundary. The current
+24-chart policy splits 194 of the 255 direct children.
+The frozen rule takes 60 of the 61 remaining children
+without observing the additional Suyama results.
+
+Both allocations run through full Factor from each
+original parent in separate fresh processes, with
+alternating order and the same seed and finite grant.
+The checked executable is `750b3629`. The 60 eligible
+pairs contain 33 children at 78 digits and 27 at 79
+digits. Four route controls cover a prefix split, a
+prime, an early completion and a different SIQS
+width. All 128 calls complete and reconstruct.
+
+| Allocation | Additional splits | Complete conditional calls | Factor wall / CPU | Cold process wall |
+| --- | ---: | ---: | ---: | ---: |
+| 24 Hessian charts | 0 | 60/60 | 370.382 / 3,113.292 s | 380.365 s |
+| 24 Hessian charts, then 24 Suyama starts | 2 | 60/60 | 359.632 / 3,030.182 s | 369.665 s |
+
+The stage-two hit at added curve seven reduces its
+whole Factor wall from 5.130 to 0.574 s. The stage-one
+hit at added curve twelve reduces wall from 7.571 to
+0.484 s. Both avoid the original native SIQS job.
+The 58 shared misses preserve that job's recipe and
+seed. Their added mean whole-call wall/CPU costs
+are 15.4/308.5 ms.
+
+The paired mean saving is 179 ms wall per admitted
+handoff, with a 95% interval of −39 to 494 ms under
+input resampling. Mean CPU saving is 1.385 s (−0.443
+to 4.174 s), and mean cold process wall saving is
+178 ms (−42 to 477 ms). The direct trial confirms
+complementary splits. The expected saving remains
+uncertain at this sample size, with the allocation
+available as an explicit option.
+
+The census and paired controllers charge 215.459/632.454
+and 757.258/6,174.074 wall/child CPU seconds, respectively.
+Peak child RSS is 156,893,184 and 319,553,536 B. All 416
+thermal readings are clear. See
+`direct-hessian-suyama-whole-fresh-r1` for the census and
+`direct-hessian-suyama-whole-fresh-r2` for the five
+whole-call batches.
 
 ###### Selective baby normalization in paired stage two
 
