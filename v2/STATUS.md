@@ -238,6 +238,16 @@ The in-tree [explicit F2 feature](ecm/native/README.md#explicit-f2-curve-package
 includes the v4 Kummer and Edwards owners, v5 chain and differential
 owners, and checked stage-one exports. The [native C entry point](ecm/reference_native/ecm.h)
 accepts mapped Montgomery starting points for the regular ladder or PRAC plan.
+The [optional Edwards source](ecm/reference_native/README.md#native-edwards-curve-source)
+at `1dd49f77` maps supplied twisted Edwards points in
+scalar or pthread setup. Twelve paired 70-digit calls keep
+the exact factors, ranks and SIQS handoffs while removing
+Python mapping work. Whole-call performance remains
+uncertain. The checked source resumes across processes and
+rebinds at 60, 80 and 100 digits. The committed-only suite
+runs 2,278 tests with 41 optional skips. The focused
+checks include lint, 329 benchmark imports and both C
+source entry points under UBSan.
 The explicit `--f2-curves` image supplies Suyama-11 quotient,
 GKL4 quotient and Cd charts within a B4c tier and replays only setup
 for the saved prefix to reconstruct duplicate history on resume.

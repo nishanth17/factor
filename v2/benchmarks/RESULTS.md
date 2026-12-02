@@ -14028,6 +14028,65 @@ bridge in all five numerical comparisons. The prototype
 remains isolated pending a reason to integrate its additional
 catalogue transport and resume state.
 
+#### Packaged native Edwards source
+
+Commit `1dd49f77` adds the explicit `--edwards-source`
+image. The source consumes ordered twisted Edwards
+records in C and maps each reached point on the same
+scalar or pthread ECM owner. The Montgomery x-coordinate
+stays projective, omitting the point inversion. Each
+native setup is charged and uses the same guard order
+as the checked affine mapper.
+
+Both arms use the new checked ARM64 image on the same
+twelve 70-digit p20 inputs from the short family race.
+The four Edwards starts, 25K/13M bounds, cubic RNS,
+and per-input SIQS recipes and seeds are fixed. The
+control maps the records into affine Montgomery packets
+in Python. The candidate supplies the original coordinates
+to the native source.
+
+| Setup | Complete calls | Whole Factor wall / CPU | ECM wall | Median Python packing CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Affine packet | 12/12 | 18.451 / 132.539 s | 0.428 s | 255 microseconds |
+| Native source | 12/12 | 19.159 / 136.668 s | 0.452 s | 18.5 microseconds |
+
+Both recover the same two stage-two factors at ranks
+one and four. All accepted polynomial work and
+handoffs agree. The new source removes four Python
+mapping actions in every pair with the same accepted
+native work. The paired mean whole-wall saving is
+−59 ms with a 95% interval of −143 to 11 ms.
+The change delivers the native source path with whole-call
+performance unresolved on this replay.
+
+The committed-only check builds both optional images,
+retains the 30 prior native assets by hash, and passes
+41 focused tests, lint, 329 benchmark imports and a
+direct C API probe under UBSan. An initial probe requested
+an unsupported 20 ms slice. The corrected harness
+reuses the exact builds and checks a supported slice.
+The two focused runs charge 5.324/4.950 and
+9.108/8.466 controller wall/child CPU seconds.
+The committed-only full suite runs 2,278 tests with
+41 optional skips and verifies all 36 build assets.
+It charges 429.439 wall and 743.971 child CPU seconds.
+
+A fresh process resumes a paid four-record prefix to
+the exact stage-two factor with the same 61 actions as
+a fresh search. It rejects a changed record. One
+retained owner also rebinds at 60, 80, and 100 digits,
+matching the affine control on six independent inputs
+and a repeat of the first modulus. Those cases include
+a stage-two split and charged polynomial misses.
+The timing and resume controllers use 48.195/278.908
+and 0.975/1.992 wall/child CPU seconds. All recorded
+thermal queries report no warning. See
+`edwards-source-package-whole-r1` and
+`edwards-source-process-resume-r1`.
+
+#### Short doubling coefficient in mapped PRAC
+
 A separate doubling prototype uses a reduced positive ratio
 for a24, scaling both result coordinates by its denominator
 divided by the limb radix. Two one-word Montgomery reductions
