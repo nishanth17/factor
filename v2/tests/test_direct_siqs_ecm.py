@@ -899,7 +899,12 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
         self.assertEqual(resumed.result.reconstruct(), parent)
         self.assertIn(factor, resumed.result.remaining)
         self.assertEqual(resumed.reason, "cancelled")
-        extension = resumed.ecm_execution["jobs"][-1]["extension"]
+        target = [
+            job
+            for job in resumed.ecm_execution["jobs"]
+            if job.get("boundary") == "direct-siqs" and job["n"] == child
+        ][-1]
+        extension = target["extension"]
         self.assertEqual(extension["progress"], "saved")
         self.assertEqual(extension["hessian"]["progress"], "saved")
         self.assertEqual(extension["hessian"]["incurred_actions"], 0)
