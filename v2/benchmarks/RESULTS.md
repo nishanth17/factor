@@ -15554,6 +15554,67 @@ the recipes. Controller charge is 276.302 wall and
 readings and peak child RSS 117,325,824 bytes.
 See `p30-56m-depth-breadth-r1`.
 
+#### Prime-field screen and complete lower-bound p30 schedules
+
+The checked `d87ce84c` image runs each calibration
+packet on the 100-digit input and separately on its
+known 30-digit prime. The prime run uses saturation
+as its coverage signal. On three retained stage-two
+splits, independent packet cuts confirm no earlier
+saturation and one at the whole-input winning rank.
+The other six packets exhaust in both forms. On those
+misses, prime runs use 6.663 wall and 25.789 CPU seconds
+versus 8.731 wall and 33.982 CPU seconds on the whole
+input. The measured difference reflects both residue
+width and the arithmetic those widths select.
+
+The screen takes 32 disjoint 100-digit semiprimes with
+30-digit smaller factors, balanced modulo three. It
+uses the same 56M cubic continuation and four native
+lanes for each packet. Shared packets price each curve
+once across the four recipes. The encoded curve sets
+are drawn before observing field outcomes. Three
+inputs have a predicted hit in at least one recipe.
+Complete Factor validation takes all three and four
+fixed-seed samples from the shared misses. Every one
+of the 28 whole results agrees with its prediction.
+The four misses price the six common shallow starts,
+actual tier preparation, quota exhaustion and cleanup.
+These bounded 100-digit calls end with the exact
+unresolved root on misses.
+
+| Wide recipe, with shared suffix at 375K | Predicted splits / 32 | Verified splits among 7 selected calls | Whole CPU across four shared misses |
+| --- | ---: | ---: | ---: |
+| 16 Hessian at 410K + 4 Suyama | 2 | 2 | 25.113 s |
+| 20 mapped EECM at 375K + 4 Suyama | 0 | 0 | 23.756 s |
+| 8 Hessian at 410K + 12 mapped EECM at 375K + 4 Suyama | 1 | 1 | 26.995 s |
+| 20 Suyama at 375K | 1 | 1 | 20.070 s |
+
+The mix retains the rank-two Hessian split and loses
+the rank-ten Hessian split. Pure Suyama finds a separate
+factor at rank 14. The extra tier and curves in the mix
+cost 7.5% more CPU than the full Hessian recipe on
+the shared misses. Whole-call selection uses the field
+signal for validation and pricing. The sample gives
+preliminary coverage estimates from the 32-factor draw.
+
+Independent field enumeration and adjacent full-modulus
+replays place all three new hits at B1=250K or below.
+At 250K their first B2 rows are 585,585 and 5,990,985
+for the Hessian starts and 10,375,365 for Suyama.
+The numerical result motivates a short first wave.
+Earlier independent Hessian witnesses require B1 up
+to 408,763 and earlier Suyama guards need deeper
+stage two. The new bounds apply to these three starts.
+
+The pilot, 32-input field screen, complete validation
+and boundary controls use 196.850 controller wall
+and 661.277 child CPU seconds. All 162 thermal
+observations are clear. The final controller's field
+enumeration runs in the parent process. See
+`p30-prime-field-r1/{pilot,screen}`,
+`p30-family-mix-factor-r1` and `p30-field-gradient-r1`.
+
 #### Modeling adjacent prime powers at the current bounds
 
 A separate operation census samples 24 existing

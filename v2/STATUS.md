@@ -389,6 +389,13 @@ replayed Factor completions and reduce shared miss CPU by
 the lower 20-start recipe saves 16.0% whole CPU and
 all four policies exhaust. Four extra family or
 Suyama starts consume the savings on that sample.
+A [prime-field screen with Factor validation](benchmarks/RESULTS.md#prime-field-screen-and-complete-lower-bound-p30-schedules)
+finds two Hessian splits and one separate Suyama split
+on a new 32-input draw. The shorter Hessian prefix
+with an Edwards wave keeps one Hessian split and
+costs more on four shared complete-path misses.
+All three new starts split at 250K with B2 below
+10.4M. Earlier witnesses retain deeper requirements.
 A [short root projection](benchmarks/RESULTS.md#short-root-projection-for-a-single-giant-block)
 cuts the reciprocal and convolution widths when a
 single giant block fits below the baby degree.
