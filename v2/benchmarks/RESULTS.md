@@ -2876,6 +2876,88 @@ This witness supports testing a small ordinary Suyama prefix
 alongside the specialized families at a matched numerical cost.
 See `80-edwards-order-reference-witness-r1`.
 
+#### Ordinary Suyama starts inside the first mixed wave
+
+Twenty independent 80-digit semiprimes, ten each at p20 and
+p25, price the committed `1dd49f77` four-lane chart owner.
+The baseline has twelve Hessian starts at 80K/13M, then eight
+mapped Edwards starts at 250K/65M. The equal-count arms replace
+the last four Hessian starts with four ordinary Suyama starts.
+They place those starts before or after the retained eight Hessian
+starts. The extra-start arm places the same Suyama starts before all
+twelve Hessian starts. Each first wave uses one ordered C packet.
+The pure Edwards wave runs independently for each root, including
+first-wave hits. The projected CPU totals include it only if the
+respective first wave exhausts.
+
+| First wave | p20 combined splits / projected ECM CPU | p25 combined splits / projected ECM CPU |
+| --- | ---: | ---: |
+| 12 Hessian | 9/10 / 13.663 s | 1/10 / 20.968 s |
+| 4 Suyama, 8 Hessian | 7/10 / 15.508 s | 1/10 / 20.164 s |
+| 8 Hessian, 4 Suyama | 7/10 / 15.332 s | 1/10 / 20.121 s |
+| 4 Suyama, 12 Hessian | 9/10 / 15.025 s | 1/10 / 22.796 s |
+
+Replacing Hessian loses two p20 stage-two splits on Hessian
+ranks 10 and 11. Adding Suyama preserves those splits and adds
+no new ones. One Suyama start recovers a factor also found
+by Hessian at rank one. The retained GMP-ECM witness
+splits on ordinary start one through the mixed packet; its
+Hessian control exhausts. The fresh outcomes leave the
+original mix as the tested control. The new candidates did not
+qualify for a whole-call race under the frozen selection rule.
+All 102 waves settle with exact validation. The controller takes
+50.730 wall and 108.270 child CPU seconds with 109,871,104 B
+peak child RSS and 204 thermal readings with no warning. See
+`80-suyama-mixed-prefix-r1.py probe`.
+
+#### Edwards continuation at B2=50 million
+
+An independent Montgomery ladder and cubic projection enumerate
+the actual stage-two collisions for 21 ordered Edwards witnesses
+from four retained cohorts at 80 digits. All use B1=250K,
+B2=65M, wheel 30,030 and block 2,160. Eighteen splits have a
+20-digit smaller factor and three have a 25-digit factor. The
+largest first-collision ceiling is 49,804,755, on a p20 input.
+Keeping the exact starts and rounding up to B2=50M preserves
+every native factor, rank and stage.
+
+On eight paired retained misses, 50M reduces charged polynomial
+work from 7.898 to 7.005 billion units. Complete ECM CPU changes
+from 10.196 to 9.950 s, with wall from 3.030 to 2.956 s. The
+controllers include independent arithmetic and worker drain.
+The evidence charges 38.215 wall and 64.869 child CPU seconds,
+108,773,376 B peak child RSS, and 116 thermal readings with no
+warning. See `80-edwards-continuation-depth-r1`.
+
+On 32 disjoint roots, the same twelve Hessian starts split
+seven of 16 p20 roots and one of 16 p25 roots. Each of the
+24 Hessian misses runs both Edwards ceilings at the same B1,
+geometry, workers and ordered charts. Both ceilings settle
+three of nine p20 and two of fifteen p25 Edwards searches with
+the same factors, ranks and stages. Across 19 shared misses,
+CPU is 23.613 s at 65M and 22.950 s at 50M, with wall of
+6.996 and 6.805 s. Mean paired CPU saving is 34.9 ms per
+miss (descriptive 95% input bootstrap interval 5.1–60.6 ms).
+The controller charges 42.950 wall and 94.374 child CPU
+seconds with 110,526,464 B peak child RSS and 160 thermal
+readings with no warning. See
+`80-edwards-continuation-depth-fresh-r1`.
+
+Three roots replay through complete Factor with six common shallow
+starts, twelve 80K/13M Hessian starts and the two measured
+Edwards ceilings. A fixed seed chooses one shared Edwards hit
+overall and one shared miss per factor stratum. All six calls finish and
+reconstruct. Both hit arms stop on Edwards curve two in stage two.
+Both misses enter the same ten-worker native SIQS recipe, image,
+and seed as their counterparts. Aggregate whole wall/CPU is
+33.125/224.614 s at 65M and 32.418/222.901 s at 50M. The
+respective ECM portions are 1.321 and 1.109 wall seconds. These
+three conditional pairs check the complete path, with scope for
+further yield and whole-cost confirmation. The controller uses
+67.498 wall and 449.365 child CPU seconds, 313,999,360 B peak
+child RSS, and 12 thermal readings with no warning. See
+`80-edwards-continuation-depth-whole-r1`.
+
 #### The mixed recipe at 60 digits with p20 factors
 
 Eight fresh 60-digit semiprimes with 20-digit smaller

@@ -369,6 +369,15 @@ and 239,489 for two p25 splits. Both mixed wave orders
 split the same three full-call p20 roots. GMP-ECM splits
 one additional input, and native linear and cubic continuation
 both reproduce it with the same ordinary Suyama start.
+The [mixed packet screen](benchmarks/RESULTS.md#ordinary-suyama-starts-inside-the-first-mixed-wave)
+reproduces that witness. Four ordinary replacements lose
+two p20 splits across 20 fresh roots. Four added starts
+keep the existing yield and increase paid CPU. The
+[50M Edwards continuation](benchmarks/RESULTS.md#edwards-continuation-at-b250-million)
+keeps 21 retained and five fresh stage-two splits.
+It lowers aggregate ECM CPU by 2.8% over 19 fresh
+shared misses. Three paired complete replays keep
+the factor and native SIQS outcomes.
 At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five
