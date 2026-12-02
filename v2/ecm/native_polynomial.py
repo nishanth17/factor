@@ -17,18 +17,20 @@ from .polynomial_options import checked_options
 
 SOURCE = Path(__file__).with_name("polynomial_native")
 NATIVE_VERSION = "f3-native-degree-one-v1"
-EXECUTIONS = (
-    "scalar",
-    "c-codec",
-    "neon-codec",
-    "c-roots",
-    "neon-roots",
-    "neon",
-    "direct",
-    "rns",
-    "rns-radix4",
-    "rns-montgomery-crt",
-)
+_EXECUTION_MODES = {
+    "scalar": 0,
+    "c-codec": 1,
+    "neon-codec": 2,
+    "c-roots": 3,
+    "neon-roots": 4,
+    "neon": 5,
+    "direct": 6,
+    "rns": 7,
+    "rns-radix4": 8,
+    "rns-montgomery-crt": 9,
+    "rns-short-root-projection": 12,
+}
+EXECUTIONS = tuple(_EXECUTION_MODES)
 COUNTERS = (
     "work",
     "packing_bytes",
@@ -248,7 +250,7 @@ class NativePolynomialKernel:
             from .native_resources import native_bulk_allowed
 
             if self.lib.f3_execution(
-                self.context, EXECUTIONS.index(execution)
+                self.context, _EXECUTION_MODES[execution]
             ):
                 raise ValueError("native polynomial execution refused")
             if self.lib.f3_poll_mode(

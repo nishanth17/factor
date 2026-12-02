@@ -1584,6 +1584,45 @@ class NativePolynomialECMTests(unittest.TestCase):
                     self.assertEqual(result.factor_stage, 2)
                     self.assertEqual(result.factor * result.cofactor, n)
 
+    def test_short_root_projection_preserves_late_stage_two_factor(self):
+        n = int(
+            "2038747383850659086033857471048036093674161362198329182976"
+            "295619405453213161697155416005126489492867"
+        )
+        sigma = (2223263475598707773,)
+        geometry = dict(
+            polynomial=(30030, 2880),
+            polynomial_extension="dickson-3",
+            stage_one="prac",
+        )
+        with (
+            Budget(seconds=6, cpu_seconds=6) as budget,
+            NativeECM(
+                250000, 56000000, budget, polynomial_codec="rns", **geometry
+            ) as baseline,
+        ):
+            if not baseline.lib.ref_wide_codecs() & (1 << WIDE_CODECS["rns"]):
+                self.skipTest("RNS packed convolution unavailable")
+            expected = baseline.run(n, sigma, budget)
+            self.assertEqual(expected.factor, 328868864393158888474283843369)
+            self.assertEqual(expected.factor_stage, 2)
+            self.assertEqual(expected.factor * expected.cofactor, n)
+            outer_work, polynomial_work = budget.used, baseline.polynomial_work
+
+        with (
+            Budget(seconds=6, cpu_seconds=6) as budget,
+            NativeECM(
+                250000,
+                56000000,
+                budget,
+                polynomial_codec="rns-short-root-projection",
+                **geometry,
+            ) as shortened,
+        ):
+            self.assertEqual(shortened.run(n, sigma, budget), expected)
+            self.assertEqual(budget.used, outer_work)
+            self.assertLess(shortened.polynomial_work, polynomial_work)
+
     def test_dickson_cancellation_binds_the_curve_checkpoint(self):
         n = MISSED_MODULUS
         sigma = [5157293332585384241]

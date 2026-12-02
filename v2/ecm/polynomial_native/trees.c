@@ -427,18 +427,36 @@ static int f3_tree_evaluate_body(f3_context *c, f3_poly *out,
         !(data = f3_temp(c, 1)) || !(next = f3_temp(c, 1)) ||
         !(reverse = f3_temp(c, 1)) || !(reciprocal = f3_temp(c, 1))) goto done;
     root = view(tree, tree->depth - 1, 0, 0);
-    if (f3_remainder(c, data, polynomial, &root, NULL) ||
-        f3_slice(c, values, data, 0, tree->degree, 0)) goto done;
-    if (c->options.evaluation) {
-        if (!inverse) {
-            if (f3_slice(c, reverse, &root, 0, root.length, 1) ||
-                f3_inverse(c, reciprocal, reverse, tree->degree)) goto done;
-            inverse = reciprocal;
+    if (f3_remainder(c, data, polynomial, &root, NULL)) goto done;
+    if (c->options.evaluation && inverse && inverse->length < tree->degree) {
+        size_t span = data->length;
+        if (c->execution != F3_RNS_SHORT_ROOT_PROJECTION_MODE || span > inverse->length) {
+            c->error = F3_INVALID;
+            goto done;
         }
-        if (inverse->length < tree->degree) { c->error = F3_INVALID; goto done; }
-        if (f3_slice(c, reverse, values, 0, tree->degree, 1) ||
-            f3_slice(c, data, inverse, 0, tree->degree, 0) ||
-            f3_window(c, next, reverse, data, 0, tree->degree) || f3_copy(c, values, next)) goto done;
+        /* Restore the zero prefix after the low product. Each of the
+         * alternating descent buffers must hold an entire tree level. */
+        if (f3_slice(c, reverse, data, 0, span, 1) ||
+            f3_slice(c, reciprocal, inverse, 0, span, 0) ||
+            f3_window(c, next, reverse, reciprocal, 0, span) ||
+            f3_resize(c, values, tree->degree)) goto done;
+        size_t prefix = tree->degree - span;
+        for (i = 0; i < prefix; ++i) mpz_set_ui(values->v[i], 0);
+        for (i = 0; i < span; ++i) mpz_set(values->v[prefix + i], next->v[i]);
+        c->counts[C_COPY] += tree->degree;
+        c->counts[C_WORK] += tree->degree;
+    } else {
+        if (f3_slice(c, values, data, 0, tree->degree, 0)) goto done;
+        if (c->options.evaluation) {
+            if (!inverse) {
+                if (f3_slice(c, reverse, &root, 0, root.length, 1) ||
+                    f3_inverse(c, reciprocal, reverse, tree->degree)) goto done;
+                inverse = reciprocal;
+            }
+            if (f3_slice(c, reverse, values, 0, tree->degree, 1) ||
+                f3_slice(c, data, inverse, 0, tree->degree, 0) ||
+                f3_window(c, next, reverse, data, 0, tree->degree) || f3_copy(c, values, next)) goto done;
+        }
     }
     for (height = tree->depth - 1; height > 0; height--) {
         if (f3_check(c)) goto done;

@@ -143,8 +143,21 @@ static int prepare_tree(f3_context *c, f3_poly *reverse)
     if (f3_build_tree(c, &c->tree, &c->roots, !c->options.evaluation_block_size))
         return c->error;
     const f3_poly *root = f3_tree_root(c->tree);
-    if (f3_slice(c, reverse, root, 0, root->length, 1) ||
-        f3_inverse(c, &c->inverse, reverse, c->degree + !c->options.tight_inverse))
+    size_t width = root->length;
+    size_t precision = c->degree + !c->options.tight_inverse;
+    if (c->execution == F3_RNS_SHORT_ROOT_PROJECTION_MODE && c->options.evaluation &&
+        !c->options.evaluation_block_size) {
+        size_t giants = c->last - c->first + 1;
+        if (giants <= c->block && giants + 1 < c->degree) {
+            /* One giant product below the baby degree needs no root
+             * reduction. Reversing it to the baby degree would introduce
+             * leading zeros, which leave only giants+1 reciprocal terms
+             * in the requested low product. */
+            precision = width = giants + 1;
+        }
+    }
+    if (f3_slice(c, reverse, root, root->length - width, width, 1) ||
+        f3_inverse(c, &c->inverse, reverse, precision))
         return c->error;
     c->ready = 1;
     return F3_OK;

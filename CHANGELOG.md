@@ -3,6 +3,12 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c short RNS root projection
+
+- Add an opt-in RNS codec that shortens the scaled root projection
+  when a single giant block fits below the baby degree. The codec
+  is bound to the paid curve prefix on checkpoint resume.
+
 ## B4c six-limb ARM64 PRAC
 
 - Offer an explicit polynomial image with a streamed six-limb Montgomery

@@ -46,6 +46,7 @@ WIDE_CODECS = {
     "rns-montgomery-crt": 9,
     "rns-short-montgomery-crt": 10,
     "rns-late-short-montgomery-crt": 11,
+    "rns-short-root-projection": 12,
 }
 POLYNOMIAL_CODECS = (
     *WIDE_CODECS,

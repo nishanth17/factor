@@ -82,6 +82,11 @@ The explicit polynomial codec `rns-late-short-montgomery-crt` enables
 shorter transforms for 30–32-byte moduli in the cubic 4,620-wheel,
 480-block layout. [Reference ECM polynomial options](ecm/reference_native/README.md#polynomial-continuation)
 
+The explicit codec `rns-short-root-projection` shortens the reciprocal
+and scaled root product for eligible single-block polynomial tiers.
+Pass it in the codec field of `ReferenceECMExecutor(polynomial_tiers=...)`.
+[Reference ECM polynomial options](ecm/reference_native/README.md#polynomial-continuation)
+
 The explicit `--prepared-abi` build option generates the reference ECM
 CFFI declarations ahead of time to reduce first-search setup cost.
 

@@ -118,6 +118,13 @@ CRT coefficients, reciprocal and trees. The team releases its tables
 after the contexts stop using them. `f3_retained_bytes` counts private
 context storage, and `f3_rns_tables_bytes` reports the shared capacity.
 
+The explicit `rns-short-root-projection` codec shortens the baby
+reciprocal when the single giant product fits below the baby degree.
+The low product has a known zero prefix from reversing the giant
+coefficients. It restores those zeros before transposed descent.
+Select `execution="rns-short-root-projection"` and scaled evaluation
+for standalone F3, or select the codec through the reference executor.
+
 ## Standalone continuation
 
 The standalone Python owner in [native_polynomial.py](../native_polynomial.py)

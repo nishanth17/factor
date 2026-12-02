@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 from v2.ecm.reference_native import sized_child
 from v2.ecm.reference_native.build import BUILD, WIDE_BUILD, build_directory
 from v2.ecm.reference_native.executor import ReferenceECMExecutor
-from v2.ecm.reference_native.owner import NativeECM
+from v2.ecm.reference_native.owner import WIDE_CODECS, NativeECM
 from v2.ecm.workers import WorkerRun
 from v2.execution.allocation import (
     ROOT_WITH_SIZED_CHILD_PRETEST,
@@ -407,6 +407,61 @@ class NativeReferencePortfolioTests(unittest.TestCase):
             factorize(
                 ((2000, 55000, 210, 23, "gmp"),), checkpoint=stopped.checkpoint
             )
+
+    @unittest.skipUnless(
+        (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
+    )
+    def test_short_root_projection_binds_factor_resume(self):
+        n = 440054034826859056921224347106145832973598799449799064289819
+        short = "rns-short-root-projection"
+        config = replace(CONFIG, ecm_tiers=((2000, 5000, 4),))
+        original = NativeECM._run
+
+        with (
+            Budget(seconds=5) as budget,
+            NativeECM(11, 47, budget, polynomial=(6, 1)) as probe,
+        ):
+            if not probe.lib.ref_wide_codecs() & (1 << WIDE_CODECS["rns"]):
+                self.skipTest("RNS packed convolution unavailable")
+
+        def stop_in_projection(owner, number, stream, budget, *args):
+            budget.cancelled = lambda: owner.read_wide_work(owner.batch) > 100
+            try:
+                return original(owner, number, stream, budget, *args)
+            finally:
+                budget.cancelled = None
+
+        def factorize(codec, **options):
+            executor = ReferenceECMExecutor(
+                seed=9,
+                polynomial_tiers=((2000, 5000, 210, 24, codec),),
+                polynomial_workers=2,
+                polynomial_extension="dickson-3",
+                stage_one="prac",
+            )
+            with Budget(seconds=5, cpu_seconds=5) as budget:
+                return factorize_bounded(
+                    n,
+                    config=config,
+                    budget=budget,
+                    ecm_executor=executor,
+                    **options,
+                )
+
+        with patch.object(NativeECM, "_run", stop_in_projection):
+            stopped = factorize(short)
+        self.assertEqual(stopped.reason, "cancelled")
+        self.assertEqual(stopped.result.reconstruct(), n)
+        (job,) = stopped.ecm_execution["jobs"]
+        (tier,) = job["tier_decisions"]
+        self.assertEqual(tier["polynomial"], [210, 24, short])
+        self.assertGreater(job["polynomial_work"], 100)
+        with self.assertRaises(ValueError):
+            factorize("rns", checkpoint=stopped.checkpoint)
+        resumed = factorize(short, checkpoint=stopped.checkpoint)
+        self.assertEqual(resumed.result, factorize("rns").result)
+        self.assertEqual(resumed.result.reconstruct(), n)
+        self.assertGreater(resumed.work_used, stopped.work_used)
 
     @unittest.skipUnless(
         (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"

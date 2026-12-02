@@ -374,6 +374,14 @@ The `"rns"` codec uses exact cyclic number-theoretic transforms for
 eligible middle product windows and direct packing elsewhere. Each
 lane retains its transform tables and scratch for one modulus. Canonical
 GMP limbs project directly into the transform's Montgomery domain.
+Select `polynomial_codec="rns-short-root-projection"` to shorten the
+root reciprocal and initial scaled product when one giant block fits
+below the baby degree. It restores the zero prefix before descending
+the same evaluation tree. Multi-block and unscaled evaluations use
+the ordinary RNS projection. Select the same codec in the final field
+of a `polynomial_tiers` entry and on checkpoint resume.
+[Matched measurements](../../benchmarks/RESULTS.md#short-root-projection-for-a-single-giant-block)
+
 The experimental `"rns-radix4"` codec keeps the same coverage and uses
 register-fused pairs of Cooley–Tukey stages for the binary transform.
 Select `polynomial_codec="rns-montgomery-crt"` to use the ordinary RNS

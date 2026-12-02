@@ -1396,6 +1396,49 @@ static void test_dickson_continuation(void)
     f3_destroy(context);
 }
 
+static void test_short_root_projection(void)
+{
+    /* Reuse both owners across a shorter reciprocal and a full reciprocal,
+     * then back again. The cubic witness is the factor from the root product. */
+    const unsigned char n[] = {0x01, 0x07, 0xdf, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf7, 0xc1};
+    unsigned char x[sizeof(n)] = {0}, z[sizeof(n)] = {0}, a24[sizeof(n)] = {0};
+    x[sizeof(n) - 1] = 3;
+    z[sizeof(n) - 1] = 1;
+    a24[sizeof(n) - 1] = 42;
+    const uint32_t blocks[] = {24, 1, 24};
+    for (unsigned scaled = 0; scaled <= 1; scaled++) {
+        const f3_options options = {.evaluation = scaled, .middle_cutoff = 32, .decode_window = 1};
+        f3_context *control = f3_create(n, sizeof(n), &options, NULL, NULL);
+        f3_context *shortened = f3_create(n, sizeof(n), &options, NULL, NULL);
+        assert(control && shortened);
+        assert(f3_execution(control, F3_RNS_MODE) == F3_OK);
+        assert(f3_execution(shortened, F3_RNS_SHORT_ROOT_PROJECTION_MODE) == F3_OK);
+        for (unsigned i = 0; i < sizeof(blocks) / sizeof(*blocks); i++) {
+            const bool eligible = scaled && blocks[i] == 24;
+            uint64_t control_before = f3_counter(control, C_WORK);
+            uint64_t short_before = f3_counter(shortened, C_WORK);
+            assert(f3_begin_extended(control, x, z, a24, 210, 500, 210, blocks[i], 3) == F3_OK);
+            assert(f3_begin_extended(shortened, x, z, a24, 210, 500, 210, blocks[i], 3) == F3_OK);
+            assert(f3_advance(control, 2, 0) == F3_OK);
+            assert(f3_advance(shortened, 2, 0) == F3_OK);
+            assert(control->inverse.length == 25 && shortened->inverse.length == (eligible ? 3u : 25u));
+            assert(control->h.length == 3 && shortened->h.length == control->h.length);
+            for (size_t j = 0; j < control->h.length; j++)
+                assert(mpz_cmp(control->h.v[j], shortened->h.v[j]) == 0);
+            assert(f3_advance(control, 0, 1) == F3_FACTOR);
+            assert(f3_advance(shortened, 0, 1) == F3_FACTOR);
+            assert(control->event == 20 && shortened->event == control->event);
+            assert(mpz_cmp_ui(control->factor, 2111) == 0);
+            assert(mpz_cmp(control->factor, shortened->factor) == 0);
+            uint64_t control_work = f3_counter(control, C_WORK) - control_before;
+            uint64_t short_work = f3_counter(shortened, C_WORK) - short_before;
+            assert(eligible ? short_work < control_work : short_work == control_work);
+        }
+        f3_destroy(shortened);
+        f3_destroy(control);
+    }
+}
+
 static void check_dickson_seed_nonunit(const unsigned char *n, size_t width)
 {
     /* x=102 is 1 modulo 101. Doubling reaches two-torsion modulo
@@ -1799,6 +1842,7 @@ int main(void)
     test_shared_rns_tables();
     test_rebound_wheel_geometry();
     test_dickson_continuation();
+    test_short_root_projection();
     test_dickson_seed_nonunit();
     test_translated_prac_headroom();
     test_translated_source();
