@@ -327,6 +327,13 @@ calls. Mixed and native SIQS fallback timings vary.
 A [fresh four-lane profile](benchmarks/RESULTS.md#cpu-and-allocation-capture-on-a-deep-100-digit-hessian-miss)
 puts deep stage-one PRAC ahead of polynomial continuation in
 active samples and verifies that retained native storage releases.
+A [streamed six-limb product](benchmarks/RESULTS.md#six-limb-prac-with-one-streamed-input)
+preserves exact native outcomes and work in ten 100-digit
+replay pairs. It saves 13.2% CPU and 11.5% wall on the six
+miss pairs. It preserves complete and bounded results in
+eight Factor pairs. The four fresh p30 pairs have smaller
+aggregate gains and one slower pair. The kernel remains
+experimental.
 A [dedicated six-limb square](benchmarks/RESULTS.md#register-resident-six-limb-square-with-row-reduction)
 lowers CPU on fixed native replays. Gains are smaller and mixed on
 four fresh bounded portfolios, so the kernel remains isolated.
@@ -406,7 +413,9 @@ preserves all 27 retained hits. The
 [independent comparison](benchmarks/RESULTS.md#independent-200k-first-wave-comparison)
 preserves ten more splits at the same ranks and stages.
 It saves 4.2% aggregate Edwards CPU across 24 shared misses
-with similar wall time. The whole Factor comparison remains open.
+with similar wall time. Six complete Factor replays match
+both splits and all four seeded SIQS handoffs, with similar
+total wall and CPU. The 250K allowance remains the control.
 At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five

@@ -3201,11 +3201,25 @@ The mean paired saving is 43.5 ms (95% bootstrap
 interval 27.0 to 62.0 ms). Aggregate wall is 6.626
 versus 6.613 s, with a mean paired difference of
 0.5 ms (−4.0 to 5.6 ms). This prices the Edwards suffix
-including native setup and release. The whole Factor
-comparison for the 200K allowance remains open.
+including native setup and release.
 The controller charges 55.363 wall and 116.817 child CPU
 seconds, with 110,428,160 B peak child RSS and 232
 clear thermal readings. See `80-edwards-200k-fresh-r1`.
+
+A whole Factor replay selects one split and two misses
+per size stratum from the component panel. The p25 hit
+uses the first Edwards wave and the p20 hit uses the
+second. Both recipes finish all six with the same exact
+factors. The four misses reach the same seeded ten-worker
+native SIQS jobs. Whole wall is 66.475 s at uniform B1
+and 66.393 s with the cheaper first wave. Whole CPU is
+453.867 and 453.848 s. The largest paired changes are
+−0.632 and +0.712 s for the candidate, on SIQS handoffs.
+The two policies have similar cost in this panel. Keep
+the uniform 250K control. The controller charges
+137.408 wall and 912.094 child CPU seconds, with
+345,227,264 B peak child RSS and 24 clear thermal
+readings. See `80-edwards-200k-factor-r1`.
 
 #### The mixed recipe at 60 digits with p20 factors
 
@@ -14979,6 +14993,74 @@ storage stays near 24.2 MB, with a small caller-owned CFFI
 packet still reachable. Controller cost is 26.745 wall and
 68.120 child CPU seconds, peak RSS 440,139,776 B in the
 instrumented campaign. See `hessian-p30-short-profile-r1`.
+
+#### Six-limb PRAC with one streamed input
+
+Two ARM64 prototypes keep the seven-word accumulator
+and one six-word input in registers. Each row streams
+the other input with three paired loads. Multiplication
+and Montgomery correction each accumulate the low and
+shifted high product vectors in separate carry chains.
+The accumulator is wide enough for every positive
+partial row under the existing PRAC headroom contract.
+
+An independent GMP oracle checks 69,120 raw, canonical
+and aliased cases under UBSan, including 23,040 pairs at
+the changed width. At 330, 331 and 332 bits, median
+dependent-chain CPU ratios against the current kernel
+are 0.789–0.791 for multiplication and 0.796–0.798 for
+squaring when streaming the modulus. Streaming the left
+operand gives ratios of 0.791–0.792 and 0.792–0.794.
+Both win every paired cell. The controller charges
+2.884 wall and 1.703 child CPU seconds, with
+52,772,864 B peak child RSS and 216 clear thermal
+readings. See `prac-vector-row6-kernel-r1`.
+
+The streamed-left variant runs in an isolated polynomial
+image built from `e415de1f`. The unchanged rebuild matches
+the checked image byte for byte. Five retained 100-digit
+p30 fixtures replay twice each at 500K/400M with four
+workers and identical ordered charts. Two fixtures recover
+stage-two factors at ranks nine and eleven. The other
+three exhaust 24 starts. Each pair preserves the exact
+outcome and both accepted action counts.
+
+| Native ECM panel | Rebuild wall / CPU | Streamed-left wall / CPU |
+| --- | ---: | ---: |
+| Six miss replays | 27.750 / 104.780 s | 24.562 / 90.971 s |
+| Four hit replays | 9.519 / 36.011 s | 8.208 / 30.677 s |
+
+CPU and wall decrease on all ten pairs. The controller
+charges 81.766 wall and 272.694 child CPU seconds, with
+144,736,256 B peak child RSS and 40 clear thermal readings.
+See `prac-vector-row6-native-r1`.
+
+A bounded Factor replay uses six shallow Suyama starts
+and sixteen 500K/400M starts on four fresh p30 inputs and
+two retained split fixtures. Two further parents verify the
+prime and trial-factor exits. Both images preserve the exact
+results, ordered factors and accepted work. All four fresh
+roots exhaust ECM and return the original cofactor. Both
+retained fixtures complete and both cheap parents leave
+before ECM.
+
+| Factor panel | Rebuild wall / CPU | Streamed-left wall / CPU |
+| --- | ---: | ---: |
+| Four fresh p30 roots | 8.765 / 33.537 s | 8.638 / 32.707 s |
+| Two retained split fixtures | 3.619 / 13.545 s | 3.399 / 12.492 s |
+
+Three fresh pairs have lower CPU and wall. The remaining
+EECM pair has 29.3% higher CPU and 30.1% higher wall with
+the candidate. The fresh aggregate gain is smaller than
+the fixed native result. The variant remains isolated.
+An initial run rejects the shallow image's source hash in
+the prototype checkout. The revised run loads the shared
+paired prefix from its checked checkout and keeps the
+same inputs and combined cap. The two controllers charge
+2.827/6.732 and 29.698/97.326 wall/child CPU seconds,
+with 40 clear thermal readings. Peak child RSS is
+145,440,768 B. See `prac-vector-row6-factor-r1` and
+`prac-vector-row6-factor-r2`.
 
 ### Three coordinate products in Hessian differential addition
 
