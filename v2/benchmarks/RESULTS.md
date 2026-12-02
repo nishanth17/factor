@@ -3285,6 +3285,106 @@ Controller charges are 45.516 wall and 359.422 child
 CPU seconds, with 325,910,528 B peak child RSS and
 20 clear thermal readings. See `p25-80-suffix-factor-r1`.
 
+##### Disjoint complete calls with a Hessian-prefix control
+
+Six fresh p25 and two fresh p20 semiprimes compare the
+three competitive suffixes, the shared Hessian prefix
+alone, immediate native SIQS, and pinned GMP-ECM 7.0.7.
+All ECM arms share six shallow Suyama starts. GMP-ECM
+uses twelve ordinary Suyama curves at 80K/13M and eight
+at 250K/50M. It uses its own continuation geometry and
+the same suffix Suyama assignments as Factor. The native
+policies retain the twelve Hessian starts in the first
+wide tier. Wide searches use four native lanes or four
+reference processes. All arms reaching SIQS use the same
+per-input seed, image, recipe and ten-worker configuration.
+
+| Policy | p20 ECM splits / 2 | p20 cold wall | p25 ECM splits / 6 | p25 cold wall / paid CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Hessian then Edwards | 2 | 1.181 s | 0 | 42.140 / 353.329 s |
+| Hessian then Suyama | 2 | 1.231 s | 0 | 42.463 / 355.237 s |
+| Hessian then mixed suffix | 2 | 1.134 s | 0 | 42.559 / 356.454 s |
+| Hessian prefix only | 0 | 14.813 s | 0 | 42.392 / 351.936 s |
+| GMP-ECM Suyama | 2 | 0.847 s | 2 | 30.047 / 239.318 s |
+| Immediate native SIQS | 0 | 14.217 s | 0 | 40.412 / 346.305 s |
+
+All 48 calls complete with checked factors. All three
+native suffixes avoid the same two p20 SIQS jobs. None
+splits within the six p25 roots. The p25 Suyama suffix
+adds 1.222 s of aggregate measured ECM wall over the
+Hessian-only schedule. Matched SIQS varies by a larger
+amount on some policy pairs. GMP-ECM splits both p25
+witnesses in its first wide tier, one in stage one and
+one in stage two. The reference uses different starts
+from the native Hessian tier. The sample measures case
+effects with uncertain population direction.
+
+Cold times include the fresh interpreter, setup and
+cleanup. The first verification pass stops after two
+successful calls because it counts the zero-cap SIQS
+admission probe as a curve search. The corrected run
+verifies both receipts and measures the 46 unstarted
+cells under the remaining original allowance. Combined
+controller charges are 274.376 wall and 2,271.185 child
+CPU seconds, with peak child RSS 335,314,944 B and 96
+clear thermal readings. See `p25-80-suffix-holdout-r1/r2`.
+
+###### Replaying the reference's Suyama assignments through Factor
+
+Native Factor replays all eight roots with GMP-ECM's
+six shallow, twelve first wide and eight second wide
+Suyama assignments. Numerical bounds and four wide
+workers match. The engines use their own continuations.
+Both complete every input and split the same four roots
+within ECM. Both p25 splits occur at the same rank and
+stage, ranks three and seven in the first wide tier.
+Replacing the Hessian prefix with the reference's deck
+reproduces the two p25 splits in Factor. All four p25
+common misses reach the same native SIQS job per input.
+
+| Group | B4c / GMP cold wall | B4c / GMP paid CPU | B4c / GMP ECM wall |
+| --- | ---: | ---: | ---: |
+| Two p20 inputs | 0.818 / 0.847 s | 0.735 / 1.013 s | 0.177 / 0.245 s |
+| Six p25 inputs | 29.256 / 30.047 s | 234.103 / 239.318 s | 1.383 / 2.801 s |
+| Four shared p25 misses | 28.520 / 29.207 s | 233.593 / 238.313 s | 1.261 / 2.552 s |
+
+On one p20 root, GMP-ECM splits at first-wide rank
+three and B4c at rank six. The independent full-modulus
+ladder reproduces the reference's stage-one point for
+rank three. The committed cubic continuation misses
+that start at 13M and 14.3M. The replay reuses the
+previously timed inputs and reference calls. Timing
+variation across SIQS jobs limits the whole-wall claim.
+Controller charges are 30.681 wall and 237.146 child
+CPU seconds, with 338,624,512 B peak child RSS and 18
+clear thermal readings. See `p25-80-suffix-matched-reference-r1`.
+
+###### Geometry of the earlier p20 split
+
+The pinned probe repeats the rank-three start with
+the same stage-one point and a fixed rectangle. Its
+automatic quadratic, forced quadratic and forced
+cubic continuations split. Forced linear misses.
+The independent prime-field oracle finds the squared
+indices 217,140 and 47,827. Their sum of squares is
+a multiple of the certified 21,560,053 point order.
+The centered quadratic and current cubic rectangles
+miss the observed collision. A quadratic arrangement
+with positive baby representatives and auxiliary
+stride 13 includes it.
+
+The arithmetic screen examines 132 layouts against
+six observed stage-two point orders. The positive
+4,620-wheel quadratic with stride 13 has collisions
+for three witnesses at 13M and all six at 14.3M.
+The largest required bound is about 14.087M and
+the candidate uses 3,345 baby and giant roots at 14.3M.
+The current cubic layout uses 2,585 roots at 13M.
+This is a fixed-witness coverage check. Native cost
+and fresh yield for the wider quadratic layout need
+direct measurement. See `p25-80-suffix-rank-gap-r1/r2/r3`
+and `stage-two-geometry-frontier-r1`.
+
 #### The mixed recipe at 60 digits with p20 factors
 
 Eight fresh 60-digit semiprimes with 20-digit smaller

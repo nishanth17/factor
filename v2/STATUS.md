@@ -542,7 +542,19 @@ find exclusive splits. All ten targeted whole Factor
 calls finish. On two p25 inputs the split avoids the
 native SIQS job and reduces whole wall from 7.10 to
 0.28 s for Suyama and from 6.45 to 0.30 s for Edwards.
-The population policy remains open.
+A [disjoint six-policy replay](benchmarks/RESULTS.md#disjoint-complete-calls-with-a-hessian-prefix-control)
+completes all 48 calls. All three suffixes split the two
+p20 inputs and miss the six p25 inputs. Pinned GMP-ECM
+splits two p25 inputs in its first wide tier, reducing
+aggregate cold wall to 30.05 s versus 40.41 s for immediate
+native SIQS and 42.14–42.56 s for the native tiered policies.
+The [matched Suyama replay](benchmarks/RESULTS.md#replaying-the-references-suyama-assignments-through-factor)
+recovers both p25 factors at the same ranks and stages
+as GMP-ECM. Native Suyama uses 29.26 s cold wall and
+1.38 s measured ECM wall versus 30.05 and 2.80 s for
+the reference. One p20 split still comes earlier in
+GMP-ECM on the matched starts.
+The short panel leaves the population policy open.
 At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five
