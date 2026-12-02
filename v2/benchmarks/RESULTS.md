@@ -16404,6 +16404,49 @@ reading returned a warning level. See
 `wide-descendant-next-family-{r1,whole-r1,cutoff-r1}`
 and `wide-descendant-extra-depth-{r1,whole-r1}`.
 
+#### Packaged four-start wide follow-up
+
+The explicit 80K/73M follow-up at `bc49211f` borrows
+one checked native image across the two plans. The
+first team and its plan close before the second opens.
+The follow-up starts only after the eight wide curves
+exhaust on a cofactor with no configured native SIQS
+recipe.
+
+| Whole replay cohort | Eight wide starts, wall / CPU | With four-start follow-up, wall / CPU |
+| --- | ---: | ---: |
+| Six retained split witnesses | 4.038 / 12.866 s | 4.808 / 15.679 s |
+| Three shared misses | 2.360 / 7.647 s | 2.741 / 9.107 s |
+| Existing native SIQS handoff | 6.771 / 43.420 s | 6.768 / 43.584 s |
+
+The follow-up completes all six retained witnesses.
+All six remain unresolved after the installed eight
+starts. The three unresolved controls preserve their
+partitions. The ready cofactor reaches the same SIQS
+seed, recipe, image and thread count in both modes.
+The prime and cheap exits bypass the wide batches.
+
+A separate-process chain interrupts the first wide
+phase after four settled starts and resumes to finish
+it. The next stop occurs with the first phase paid
+and the follow-up in flight. Starting the same
+checkpoint with a different B2 is rejected. Resuming
+with 73M recovers the exact factor at supplemental
+rank three while marking the first eight starts
+as saved. The root ledger advances from 6,829,580
+to 6,883,011 to 6,942,866 charged actions. Both
+interrupted owners close before publication.
+
+The 28 replay and checkpoint cells take 35.783
+controller wall and 141.370 child CPU seconds.
+Every thermal reading is unavailable. The
+committed-only suite runs 2,269 tests with 41 optional
+skips, passes lint and imports 329 benchmark modules.
+The 30 retained native files keep their verified
+hashes. See `qa-wide-followup-bc49211f-r1` and
+`wide-followup-packaged-r1`. The replay prices
+completion on known witnesses and three misses.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and

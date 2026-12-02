@@ -172,6 +172,12 @@ complete the four selected original parents. The explicit
 `native-siqs-72-77-child-fallback-10-workers-wide-100-followup`
 mode shares the checked image across the plans and binds
 the paid phases to a distinct checkpoint.
+The [packaged replay](benchmarks/RESULTS.md#packaged-four-start-wide-follow-up)
+finishes all six retained witnesses, preserves the existing
+native SIQS handoff and resumes both wide-search phases
+across separate processes. Committed-only `bc49211f`
+passes the 2,269-test suite with 41 optional skips, lint
+and 329 benchmark imports.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
