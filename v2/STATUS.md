@@ -1299,6 +1299,14 @@ the eight-start Hessian and GMP-ECM policies remains uncertain.
 A disjoint [mixed Hessian and Suyama comparison](benchmarks/RESULTS.md#mixed-hessian-and-ordinary-suyama-at-70-digits)
 uses 11.668 s with 15/24 p20 splits, versus 15.960 s and 11/24
 with GMP-ECM. Pure Suyama leads the six p25 guards.
+The [Edwards replacement screen](benchmarks/RESULTS.md#edwards-as-a-replacement-first-wave)
+loses three original Hessian splits and adds one on 24
+fixed p20 parents. A [fresh additional-wave comparison](benchmarks/RESULTS.md#extra-edwards-or-suyama-after-the-mixed-prefix)
+recovers one extra split with Suyama and none with Edwards.
+The longer Suyama policy leads the tested GMP-ECM schedule
+on 16 p20 parents. Neither Suyama bound adds a split on
+the next 12 fresh p20 parents. Keep the shared prefix
+as the measured control.
 The [uniform 70-digit comparison](benchmarks/RESULTS.md#uniform-70-digit-admission-and-end-to-end-comparison)
 admits 11/640 first decisions. Native Suyama, the mix and GMP-ECM
 all find the same five extra splits beyond the shallow prefix.

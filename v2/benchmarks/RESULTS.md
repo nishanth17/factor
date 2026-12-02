@@ -3118,6 +3118,160 @@ comparison charge 26.735/106.439 wall and 49.609/562.760
 child CPU seconds. See `70-p20-mixed-suyama-screen-r1`,
 `70-p20-mixed-suyama-rank-gap-r1` and `70-p20-mixed-suyama-factor-r1`.
 
+##### Edwards as a replacement first wave
+
+The committed `4dadf7b6` image replays all 24 p20
+inputs and their original eight Suyama suffix curves.
+The original four Hessian charts remain the control.
+Both challengers use the same four new mapped JKL
+Edwards charts per input. At 25K/13M the Edwards
+wave has a separate plan and borrows the same checked
+image as the later 80K/13M Suyama owner. At 80K/13M
+both families share a single native team. The internal
+wall and CPU include plan creation, checked chart mapping
+and both owner boundaries when reached.
+
+| First wave, then eight Suyama starts | Target splits | ECM wall / CPU |
+| --- | ---: | ---: |
+| Four Hessian at 80K | 15/24 | 3.690 / 9.592 s |
+| Four Edwards at 25K | 13/24 | 3.498 / 8.733 s |
+| Four Edwards at 80K | 13/24 | 3.729 / 9.727 s |
+
+The Hessian control replays all factors and ranks.
+Both Edwards policies preserve the same 12 splits,
+lose three Hessian splits, and recover one distinct
+divisor on the first Edwards chart. The two Edwards
+bounds agree on every rank. All 72 native searches
+settle exactly. This screen retains the Hessian first
+wave and advances the cheaper Edwards range as an
+extra wave after a miss. Controller cost is 24.602 wall
+and 40.539 child CPU seconds. See
+`70-p20-edwards-suyama-mix-r1`.
+
+##### Extra Edwards or Suyama after the mixed prefix
+
+Sixteen fresh 70-digit p20 inputs and four p25 guards
+compare stopping after the four-Hessian/eight-Suyama
+prefix with four extra starts. The extra Edwards
+wave uses 25K/13M in a separate owner. The extra
+Suyama starts extend the existing 80K/13M owner.
+Native arms retain a checked image through any owner
+change. All use four lanes and the same cubic RNS
+geometry. GMP-ECM 7.0.7 runs 16 Suyama starts with
+four processes at 80K/13M and its automatic stage
+two. It shares the twelve ordinary sigmas used by
+the longest native policy.
+
+| p20 policy | Target splits | Whole Factor wall / CPU | Process wall |
+| --- | ---: | ---: | ---: |
+| Hessian/Suyama prefix | 8/16 | 16.958 / 112.441 s | 22.664 s |
+| Prefix, then four Edwards | 8/16 | 17.442 / 113.512 s | 23.049 s |
+| Prefix, then four Suyama | 9/16 | 15.914 / 102.233 s | 21.329 s |
+| GMP-ECM, sixteen Suyama | 8/16 | 19.244 / 121.060 s | 24.980 s |
+
+Both native extensions preserve all eight prefix hits.
+The eight p20 Edwards invocations on prefix misses
+settle without a split. Extra Suyama recovers a divisor
+at overall rank 15, matching the reference's ordinary
+rank 11. The longer native arm recovers all eight
+reference hits and one earlier Hessian-only hit.
+The paired mean wall saving
+with extra Suyama is 65 ms versus the prefix and 208 ms
+versus GMP-ECM, with 95% intervals of −47 to 261 ms
+and 87 to 396 ms, respectively.
+
+On the seven common misses, ECM wall is 1.078 s for
+the prefix, 1.283 s with extra Edwards, 1.391 s with
+extra Suyama and 2.461 s for GMP-ECM. All four p25
+guards reach native SIQS in every arm. Their aggregate
+wall is 8.381, 8.820, 8.665 and 9.537 s in that order.
+Extra Suyama advances as a candidate on p20 outcomes.
+All 80 calls complete and reconstruct, with matched
+checked SIQS jobs on shared misses. The controller
+uses 136.631 wall and 723.660 child CPU seconds. See
+`70-p20-edwards-suffix-whole-r1`.
+
+###### Lower stage-one bounds on the four added Suyama starts
+
+All twelve observed prefix misses replay the same four
+ordinary assignments at 80K, 60K and 40K, with cubic
+B2=13M and four workers. All bounds preserve the single
+rank-three suffix factor and all eleven misses. Common
+miss CPU is 1.618, 1.421 and 1.216 seconds, respectively.
+The median paired cost ratio at 40K is 0.762.
+
+The fresh whole-call test uses twelve p20 parents and
+four p25 guards. The 80K suffix extends the initial
+team's packet. The 40K suffix opens a second plan
+using the same checked image after a prefix miss.
+Both use the exact same ordered four extra starts.
+
+| p20 policy | Target splits | Whole Factor wall / CPU |
+| --- | ---: | ---: |
+| Hessian/Suyama prefix | 4/12 | 16.727 / 114.089 s |
+| Prefix, then four Suyama at 80K | 4/12 | 17.016 / 114.862 s |
+| Prefix, then four Suyama at 40K | 4/12 | 17.184 / 115.853 s |
+
+All four prefix splits keep their exact rank. Both
+suffixes miss each of the eight p20 targets and four
+p25 guards they reach. Across the twelve shared misses
+at both widths, ECM wall is 1.867 s for stopping,
+2.378 s at 80K, and 2.279 s at 40K. Whole-call wall
+costs are 24.000, 24.602 and 24.798 s. The cheaper
+fixed suffix preserves the observed earlier hit and
+earns no whole-call gain here. The two controllers
+charge 7.807/10.384 and 95.429/532.944 wall/child CPU
+seconds for 36 native batches and 48 exact Factor calls.
+See `70-p20-suyama-suffix-bounds-r1` and
+`70-p20-short-suyama-suffix-whole-r1`.
+
+###### CPU and storage at the second owner boundary
+
+On a fixed shared p20 miss, each measurement repeats
+the 16-start search eight times with freshly created
+owners. Clean, sampled and allocation-logged runs
+preserve every outer action, polynomial charge and
+complete miss within each arm. The 80K arm uses
+5.800 CPU seconds across its clean burst and the
+40K arm uses 6.097. CPU rises across successive
+repeats in both arms. Sampling adds 24–48% and
+allocation logging adds 64–86%, so these captures
+locate costs separately from clean comparisons.
+
+The active stacks overlap. At 80K, 1,201 of 2,624
+lane samples include PRAC and 1,236 include
+continuation. At 40K, the corresponding counts are
+1,042 and 1,314 of 2,588. The main thread waits
+in 632 of 699 and 623 of 713 snapshots. The
+second plan adds 14.7 ms of measured owner-open CPU
+across eight launches. Both final owners hold about
+6.76 MB attributed to continuation, including about
+3.63 MB under the baby tree and 1.73 MB under RNS
+retaining paths. These capacities overlap. The largest
+compact-level slab path retains 960 KiB across 40
+allocations. Both native images release all tracked
+blocks on close. PyPy reachable storage grows by
+roughly 145–149 KB while retained. In the 40K arm
+the CFFI data-object count returns from 42 to 22
+after close, while one loaded binding remains reachable
+through a dictionary.
+
+A separate interleaved replay takes the eight shared
+p20 misses from the complete-call panel. Each arm
+has a fresh interpreter and times the entire native
+search through owner and image close. All sixteen
+batches settle the same sixteen starts per input.
+The 40K arm uses 6.009 CPU and 2.268 wall seconds,
+versus 6.306 and 2.338 at 80K, with a median paired
+CPU ratio of 0.957. Including the common prefix and
+owner boundary reduces the relative saving measured
+on the isolated suffix. The paired whole-factorization
+evidence keeps the 12-start prefix as the control. The profiling and
+clean replay controllers use 23.878/58.680 and
+7.233/14.650 wall/child CPU seconds. See
+`70-p20-suffix-owner-profile-r1` and
+`70-p20-suffix-owner-clean-r1`.
+
 ##### Native Suyama inputs in the mixed packet
 
 Commit `fe58ffb9` accepts ordinary Suyama parameters alongside
