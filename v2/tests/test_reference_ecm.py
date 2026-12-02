@@ -1405,12 +1405,10 @@ class NativePolynomialECMTests(unittest.TestCase):
         self.assertEqual(snapshot(), (15, list(expected)))
 
     def test_square_13_recovers_and_binds_interrupted_search(self):
-        n = int(
-            "1672618867082782046234562859932059967715306736370565671935"
-            "74656760301781"
-        )
-        sigma = (8303376727071852541,) * 2
         factor = 3053943815831407871807921
+        cofactor = 5476914337493884368968179138598262273375625918272946661
+        n = factor * cofactor
+        sigma = (8303376727071852541,) * 2
         bounds = (80_000, 32_500_000)
         options = dict(polynomial=(9240, 960), stage_one="prac")
 
