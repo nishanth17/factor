@@ -573,6 +573,15 @@ four known splits. They cost more native CPU on
 The matched one-block profile retains about 1.58 MB
 more native continuation storage and shows more
 relative time in reciprocal construction.
+[Reusing the 48-lane cubic recurrence](benchmarks/RESULTS.md#reusing-the-cubic-recurrence-across-the-13m-blocks)
+keeps the 720-row layout and preserves the exact
+states and retries in both later blocks. Native
+miss CPU falls by 3.4% at 70 digits and 1.0% at 80.
+All ten whole Factor pairs complete. Variation in
+the shared SIQS jobs dominates the whole-wall
+differences. The observed recurrence retains
+98,304 B for the saved and pending snapshots.
+Reuse remains experimental.
 The [eight-curve Hessian policy](benchmarks/RESULTS.md#a-second-ecm-wave-at-70-digits)
 finds six splits and leads paid wall on another 70-digit panel. A
 [24-input holdout](benchmarks/RESULTS.md#fresh-second-wave-confirmation-at-70-digits)

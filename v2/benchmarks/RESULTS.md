@@ -3965,6 +3965,75 @@ release at close. Reachable PyPy heap stays near
 33.545 child CPU seconds, peak child RSS 416,677,888 B.
 See `f3-wider-giants-profile-r1`.
 
+##### Reusing the cubic recurrence across the 13M blocks
+
+The isolated 80K/13M image keeps the 720, 720 and
+425 giant rows. At the last complete 48-lane group
+of each full block it saves the three varying affine
+differences and their shared third difference.
+The next block advances a private copy. The pending
+snapshot publishes with the polynomial and row index
+only after the whole block succeeds. Recovery uses
+its original independent seeds. The two timing arms
+select reseeding and reuse within the same library.
+The reseeding arm reproduces the settled control work.
+
+On one fixture at each width, the two paths export
+the same canonical polynomial at all three boundaries.
+Both later blocks cancel after 140 polls and retry
+with the same output and completed row index.
+The four known stage-two splits retain their exact
+divisor and rank. Each of the eight common misses
+runs three waves per arm and saves 141,264 counted
+polynomial work units per 12-curve wave with reuse.
+
+| Native miss batches | Reseeded wall / CPU | Reused wall / CPU |
+| --- | ---: | ---: |
+| 70 digits, twelve batches | 2.885 / 10.248 s | 2.818 / 9.902 s |
+| 80 digits, twelve batches | 3.294 / 12.108 s | 3.275 / 11.985 s |
+
+Ten separate parents from the prior mixed-policy and
+Hessian-prefix panels replay both complete Factor paths.
+Both policies use the same shallow tier, ordered chart
+records, actual native SIQS recipes and saved seeds.
+All 20 calls reconstruct fully. The complete costs
+include chart preparation.
+
+| Whole Factor replay | Reseeded wall / CPU | Reused wall / CPU | Recorded ECM wall |
+| --- | ---: | ---: | ---: |
+| Eight 70-digit parents | 5.810 / 41.326 s | 6.122 / 41.195 s | 0.780 to 0.718 s |
+| Two 80-digit parents | 6.629 / 50.031 s | 6.191 / 49.862 s | 0.272 to 0.268 s |
+
+On one 70-digit miss, matched SIQS time rises from
+0.902 to 1.275 s. On the 80-digit miss it falls from
+6.200 to 5.765 s. These two handoffs dominate
+the respective whole-wall differences. The native
+saving warrants keeping the prototype for further
+work. The whole-call results leave reseeding as
+the packaged control.
+
+The controllers charge 25.478/59.829 and
+29.212/186.508 wall/child CPU seconds.
+See `f3-13m-cursor-r1` and `f3-13m-cursor-whole-r1`.
+
+On one matched 70-digit miss, six clean waves use
+2.032 s CPU with reseeding and 1.979 s with reuse.
+The first reuse sample attaches after the work ends.
+Starting the search after the sampler's attachment
+message captures all four active lanes per arm.
+Sampling adds about 2.5–2.7% CPU on the same work.
+Among 878 and 803 active lane observations, cubic
+seeding appears in 44 and 16 stacks, respectively.
+The saved differences retain 98,304 B along their
+allocation path. Total live continuation increases
+from 6,762,844 to 6,857,216 B. All tracked native
+continuation storage releases on close.
+The heap observer adds 75% and 54% CPU, respectively.
+The revised analysis reuses its completed captures.
+See `f3-13m-cursor-profile-r1` and
+`f3-13m-cursor-sample-r2` for 17.400 wall and
+26.820 child CPU seconds combined.
+
 ##### Uniform 70-digit admission and end-to-end comparison
 
 On the committed `fe58ffb9` image, the first ECM allocation
