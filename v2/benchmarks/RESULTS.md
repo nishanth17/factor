@@ -15582,6 +15582,35 @@ child CPU seconds, peak child RSS 330,579,968 bytes.
 All 80 thermal readings show no recorded warning.
 See `f3-short-root-projection-fresh-r1`.
 
+##### Committed codec replay
+
+Committed `d87ce84c` exposes the projection as the
+explicit `rns-short-root-projection` codec. Six
+retained 100-digit p30 Factor pairs compare that
+codec with ordinary `rns` in one checked six-limb
+image. Both codecs keep the same Hessian and EECM
+stage-two splits, four exact unresolved inputs,
+ordered results and accepted outer actions.
+Accepted polynomial work falls from 17.955 to
+17.798 billion units. Aggregate Factor wall/CPU
+is 8.793/32.543 s and 8.673/32.341 s, respectively.
+Four of the six pairs favor the projection in CPU.
+These repeated inputs verify the packaged code path
+and give descriptive timing. The controller charges
+22.724 wall and 69.958 child CPU seconds with 24
+clear thermal readings. See `f3-packaged-root-projection-r1`.
+
+Committed-only checks rebuild 30 reference images
+and validate the native arithmetic under UBSan,
+lint, 329 benchmark imports and both projection
+regressions. The full test run reports 2,289 tests
+with 41 optional skips and one fixture setup error.
+The reused SIQS manifest points to a prior checkout.
+Rebuilding that recipe from the current archive
+allows the two omitted DLP tests to pass separately,
+for 2,291 total tests with 41 optional skips across
+both runs.
+
 ##### Keeping the zero prefix implicit through the first tree level
 
 An isolated follow-up shifts both top-level child

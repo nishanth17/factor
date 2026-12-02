@@ -401,6 +401,17 @@ preserves all outcomes and uses 1.3% less CPU on
 16 bounded 100-digit calls. The four 80-digit
 pairs retain matching native SIQS jobs and show
 mixed complete timing.
+The [explicit RNS projection codec](ecm/reference_native/README.md#polynomial-continuation)
+at `d87ce84c` binds the choice to checked plans and resume.
+Committed-only validation covers 30 reference builds,
+native arithmetic under UBSan, lint, 329 benchmark imports
+and 2,291 tests with 41 optional skips. Two native SIQS
+fixture tests run separately with a checkout-local build
+after the full run reports a stale compiler path in the
+reused SIQS manifest.
+The [same-image replay](benchmarks/RESULTS.md#committed-codec-replay)
+keeps two stage-two splits and four bounded misses, with
+0.88% less accepted polynomial work.
 A [dedicated six-limb square](benchmarks/RESULTS.md#register-resident-six-limb-square-with-row-reduction)
 lowers CPU on fixed native replays. Gains are smaller and mixed on
 four fresh bounded portfolios, so the kernel remains isolated.
