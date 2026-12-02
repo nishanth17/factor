@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from ..qs.auto import (
     admit,
+    direct_siqs_70_child,
     late_reference_short_descendant,
     native_input,
     off_anchor_siqs_child,
@@ -50,7 +51,7 @@ class NativeSIQSPretest:
             if self.original is not None and off_anchor_siqs_child(
                 n, self.original, mode
             ):
-                if (
+                if direct_siqs_70_child(n, self.original, mode) or (
                     mode in LATE_CHILD_FALLBACK_MODES
                     and len(str(n)) in LATE_FALLBACK_CHILD_WIDTHS
                 ):

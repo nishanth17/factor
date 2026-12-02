@@ -2,6 +2,7 @@
 
 from ..execution.allocation import (
     CHILD_61_PRETEST,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA_SIQS70,
     EXPANDED_CHILD_PRETEST,
     EXTENDED_RANGE_CHILD_PRETEST_MODES,
     EXTENDED_SHORT_CHILD_MODES,
@@ -115,8 +116,28 @@ def _off_anchor_recipe(n, mode):
     return _OFF_ANCHOR_RECIPES.get(digits)
 
 
+def _direct_siqs_70_input(n, mode):
+    return (
+        mode == DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA_SIQS70
+        and type(n) is int
+        and 10**69 <= n < 10**70
+        and n & 1
+    )
+
+
+def direct_siqs_70_child(n, original, mode):
+    """Recognize the calibrated 70-digit fallback under the explicit mode."""
+    return (
+        _direct_siqs_70_input(n, mode)
+        and original is not None
+        and 10**79 <= abs(original) < 10**80
+    )
+
+
 def off_anchor_siqs_child(n, original, mode=OFF_ANCHOR_CHILD_PRETEST):
     """Recognize a supported odd cofactor below the original input."""
+    if direct_siqs_70_child(n, original, mode):
+        return True
     if (
         mode in SIZED_CHILD_SHORT_FALLBACK_MODES
         and n < 10**48
@@ -156,11 +177,16 @@ def admit(
 
     from ..execution.budget import Budget
 
+    # The measured 70-digit fallback reuses the complete anchor recipe.
+    calibrated_child = off_anchor_child and _direct_siqs_70_input(
+        n, off_anchor_mode
+    )
     off_anchor = None
     if off_anchor_child:
-        off_anchor = _off_anchor_recipe(n, off_anchor_mode)
-        if off_anchor is None:
-            return None, "unsupported-off-anchor-child"
+        if not calibrated_child:
+            off_anchor = _off_anchor_recipe(n, off_anchor_mode)
+            if off_anchor is None:
+                return None, "unsupported-off-anchor-child"
     elif short_child:
         if not (_short_siqs_input(n) or _siqs_61_input(n)):
             return None, "unsupported-short-child"
@@ -190,7 +216,7 @@ def admit(
         validate_manifest,
     )
 
-    if short_child or off_anchor_child:
+    if (short_child or off_anchor_child) and not calibrated_child:
         from .native_siqs import NativeSIQSConfig
         from .native_siqs.recipes import SelectedRecipe
 

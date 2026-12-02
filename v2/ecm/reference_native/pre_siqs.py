@@ -9,6 +9,8 @@ from ...execution.allocation import (
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN,
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24,
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA_SIQS70,
+    DIRECT_SIQS_ECM_SUYAMA_SUFFIX_MODES,
     DIRECT_SIQS_ECM_WIDE,
     DIRECT_SIQS_ECM_WIDE_CUBIC,
     LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
@@ -41,6 +43,9 @@ PREFIX_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA: (
         "reference-native-direct-siqs-before-rns33-hessian-24-suyama-24-v1"
     ),
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA_SIQS70: (
+        "reference-native-direct-siqs-before-rns33-hessian-24-suyama-24-70-v1"
+    ),
 }
 CUBIC_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC: "reference-native-direct-siqs-cubic-v1",
@@ -58,11 +63,14 @@ CUBIC_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA: (
         "reference-native-direct-siqs-rns33-hessian-24-suyama-24-v1"
     ),
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA_SIQS70: (
+        "reference-native-direct-siqs-rns33-hessian-24-suyama-24-70-v1"
+    ),
 }
 HESSIAN_QUOTAS = {
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN: 16,
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24: 24,
-    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA: 24,
+    **dict.fromkeys(DIRECT_SIQS_ECM_SUYAMA_SUFFIX_MODES, 24),
 }
 WIDE_MODES = (DIRECT_SIQS_ECM_WIDE, DIRECT_SIQS_ECM_WIDE_CUBIC)
 WIDE_TIER = (10_000, 554_000, 600_000)
@@ -206,7 +214,7 @@ def _run_tail(
         original = int(lineage.split("/", 1)[0])
         sigmas += followup_sigmas(n, seed, original, sigmas)
     suffix = ()
-    if mode == DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA:
+    if mode in DIRECT_SIQS_ECM_SUYAMA_SUFFIX_MODES:
         suffix = hessian_suffix_sigmas(n, seed, original, sigmas)
     bounds, codec = SUYAMA_32K_BOUNDS, CURSOR_32K_CODEC
     if (

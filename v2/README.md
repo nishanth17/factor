@@ -337,6 +337,13 @@ curve prefix without rebuilding the completed chart packet. On resume,
 untouched descendants retain automatic native SIQS admission when eligible.
 [Fresh suffix measurements](benchmarks/RESULTS.md#fresh-suyama-suffix-after-the-24-chart-wave).
 
+Append `-with-70-digit-fallback` to that allocation to also admit proper
+odd 70-digit descendants of 80-digit inputs after their usual ECM
+schedule exhausts. Automatic SIQS uses the calibrated ten-worker numeric
+recipe. The option retains the caller's fallback reserves and has its own
+direct ECM checkpoint identity.
+[70-digit fallback measurements](benchmarks/RESULTS.md#70-digit-native-siqs-after-the-direct-ecm-split).
+
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
 the same reference executor to also hand odd 41-, 46-, 47- and 48-digit
 proper descendants of 70-digit parents directly to the four-worker short

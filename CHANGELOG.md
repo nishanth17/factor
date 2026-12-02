@@ -28,6 +28,8 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Offer an explicit 24-start Suyama wave after the 24 Hessian
   charts. It reuses the cubic owner and its own checkpoint
   resumes after the paid curves and charts.
+- Offer a separate 70-digit descendant fallback after the existing
+  ECM schedule, using the calibrated native SIQS recipe.
 
 ## B4c prepared winning-curve follow-up
 

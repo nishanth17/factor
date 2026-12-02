@@ -24,8 +24,8 @@ from .ecm.programs import (
 )
 from .execution.allocation import (
     ALLOCATION_VERSION,
-    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA,
     DIRECT_SIQS_ECM_MODES,
+    DIRECT_SIQS_ECM_SUYAMA_SUFFIX_MODES,
     LATE_CHILD_REFERENCE_ECM_32K_MODES,
     LATE_CHILD_REFERENCE_ECM_MODES,
     LATE_CHILD_REFERENCE_ECM_PAIRED24_MODES,
@@ -2117,8 +2117,7 @@ def _factorize_bounded(
         checkpoint is not None
         and automatic_native_qs
         and config.allocation is not None
-        and config.allocation.mode
-        == DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA
+        and config.allocation.mode in DIRECT_SIQS_ECM_SUYAMA_SUFFIX_MODES
     )
     # An already active ECM stage has paid against its earlier allowance.
     # Recreate the relative pretest only for untouched stages and descendants.

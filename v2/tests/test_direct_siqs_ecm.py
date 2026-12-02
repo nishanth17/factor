@@ -1,5 +1,6 @@
 """Check the opt-in ECM prefix at the native relation handoff."""
 
+import os
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -20,6 +21,8 @@ from v2.execution.allocation import (
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN,
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24,
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA_SIQS70,
+    DIRECT_SIQS_ECM_SUYAMA_SUFFIX_MODES,
     DIRECT_SIQS_ECM_WIDE,
     DIRECT_SIQS_ECM_WIDE_CUBIC,
     LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
@@ -94,6 +97,35 @@ class DirectSIQSECMTests(unittest.TestCase):
                 return_value=((Mock(), SimpleNamespace(digits=79)), None),
             )
         )
+
+    def test_70_digit_fallback_preserves_descendant_ecm(self):
+        from v2.execution.native_qs_pretest import NativeSIQSPretest
+        from v2.qs.auto import off_anchor_siqs_child
+
+        mode = DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA_SIQS70
+        child, parent = 10**69 + 1, 10**79 + 2
+        self.assertTrue(off_anchor_siqs_child(child, parent, mode))
+        self.assertTrue(off_anchor_siqs_child(child, -parent, mode))
+        self.assertFalse(off_anchor_siqs_child(child - 1, parent, mode))
+        self.assertFalse(off_anchor_siqs_child(child, 10**78 + 1, mode))
+        self.assertFalse(
+            off_anchor_siqs_child(
+                child, parent, DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA
+            )
+        )
+
+        cfg = config(mode).for_input(parent)
+        pretest = NativeSIQSPretest(cfg.allocation, original=parent)
+        with (
+            Budget() as budget,
+            patch("v2.execution.native_qs_pretest.admit") as admit,
+        ):
+            ledger, reason = pretest.for_stage(
+                "ecm", {"n": child}, cfg, budget
+            )
+            self.assertIs(ledger, budget)
+            self.assertIsNone(reason)
+        admit.assert_not_called()
 
     def test_hessian_setup_preserves_a_proper_denominator_factor(self):
         from v2.ecm.reference_native.hessian_followup import _chart_record
@@ -804,6 +836,56 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
         "ARM64 direct 33-byte short-product image",
     )
     def test_hessian_suyama_resume_skips_both_settled_waves(self):
+        for mode in DIRECT_SIQS_ECM_SUYAMA_SUFFIX_MODES:
+            with self.subTest(mode=mode):
+                self._check_hessian_suyama_resume(mode)
+
+    @unittest.skipUnless(
+        os.environ.get("FACTOR_QS_AUTO_NATIVE") == "1",
+        "selected native SIQS images",
+    )
+    def test_70_digit_native_siqs_follows_the_paid_descendant_ecm(self):
+        parent = int(
+            "1560469333214754837949363821677255472920"
+            "0518963903107730542673812884211618342484"
+        )
+        residual = int(
+            "454620423308239742201259978906752219"
+            "3484618710932664395302078141029807"
+        )
+        self.assertEqual(parent % residual, 0)
+        mode = DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA_SIQS70
+        with Budget(
+            seconds=15, cpu_seconds=80, rss_bytes=1100 << 20
+        ) as budget:
+            result = portfolio.factorize_bounded(
+                parent,
+                config=config(mode),
+                seed=7781326954020047709,
+                budget=budget,
+            )
+        self.assertTrue(result.result.complete, result.reason)
+        self.assertEqual(result.result.reconstruct(), parent)
+        paid_ecm = next(
+            i
+            for i, event in enumerate(result.events)
+            if event.get("n") == residual
+            and event["stage"] == "handoff"
+            and event["from_stage"] == "ecm"
+            and event["outcome"] == "schedule_exhausted"
+        )
+        relation = next(
+            i
+            for i, event in enumerate(result.events)
+            if event.get("n") == residual
+            and event["stage"] == "siqs"
+            and event.get("recipe") == "70"
+        )
+        self.assertLess(paid_ecm, relation)
+        self.assertEqual(result.events[relation]["threads"], 10)
+        self.assertGreater(result.events[relation]["stats"]["positions"], 0)
+
+    def _check_hessian_suyama_resume(self, mode):
         from v2.ecm.reference_native import hessian_followup
 
         parent = int(
@@ -811,7 +893,6 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
             "5386593425397978459557929720054819574139"
         )
         child, seed = parent // 39, 1554419548290027470
-        mode = DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA
         run = NativeECM.run
         stream_digest = (
             "067a5485157323c0f2e6b1e868f061acfeac68a3d0c607beaf9d95d76d4ff17a"
@@ -853,6 +934,9 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
                 saved, DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24
             )
         )
+        for other in DIRECT_SIQS_ECM_SUYAMA_SUFFIX_MODES:
+            if other != mode:
+                self.assertFalse(pre_siqs.is_checkpoint(saved, other))
         state = saved["payload"]["search"]
         self.assertEqual(state["phase"], "suyama_suffix")
         self.assertEqual(state["records"], "")
