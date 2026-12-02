@@ -890,6 +890,15 @@ settled misses.
 preserves ordered recovery and resume. Most
 discarded work remains on the observed hits,
 and whole-call cost is similar.
+The [nested Hessian comparison](benchmarks/RESULTS.md#eight-sixteen-and-twenty-four-hessian-charts-before-siqs)
+finds one, six and ten splits at eight, sixteen
+and twenty-four charts on 120 disjoint misses.
+The explicit 24-chart allowance in `f6d29605`
+passes 2,260 committed-only tests with 41 skips,
+lint and 329 benchmark imports.
+The public replay reproduces all five extra
+splits and resumes the rank-18 case after three
+paid chart records in a fresh process.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

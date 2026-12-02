@@ -10953,6 +10953,108 @@ same native builds. See `tentative-factor-suffix-r1`,
 27.442/126.654 and 18.529/114.848 wall/child CPU
 seconds with 108 clear thermal checks.
 
+###### Eight, sixteen and twenty-four Hessian charts before SIQS
+
+The comparison keeps the 140 paired prefix and
+32 ordinary cubic starts fixed. All Hessian
+arms use eight workers and 32K/3M. The 8-chart
+arm takes the first eight of the existing
+16-chart draw. The 24-chart arm appends eight
+distinct entries sampled from the remaining
+eleven. Each longer packet preserves the
+shorter packet byte for byte. All comparisons
+use the exact same child and seed within pairs.
+
+| Post-Suyama cohort | 8 charts | 16 charts | 24 charts |
+| --- | ---: | ---: | ---: |
+| Two earlier natural panels, 100 misses | 4 splits | 5 splits | 6 splits |
+| Separate archived natural panel, 120 misses | 1 split | 6 splits | 10 splits |
+
+The separate panel starts with all 130 archived
+direct admissions. Ten split in the first 32
+ordinary starts and never open charts. On the
+110 shared misses, average retained Hessian
+wall/CPU is 31.1/193.0, 62.2/387.2 and
+93.2/581.1 ms for the three quotas. The 24-minus-16
+paired mean difference is 31.0 ms wall and
+193.8 ms CPU. Descriptive 95% bootstrap intervals
+are 30.3–31.8 and 189.5–199.1 ms respectively.
+Extra charts preserve every successful prefix.
+
+Every changed endpoint in both datasets runs
+through complete Factor under the two affected
+quotas. One seeded shared miss tests all three.
+All 25 calls finish and reconstruct, preserving
+the first native SIQS job on common misses.
+
+| Selected changed outcomes | Shorter whole wall / CPU | Longer whole wall / CPU |
+| --- | ---: | ---: |
+| Six splits at ranks 9–16 | 34.326 / 290.628 s | 2.690 / 11.518 s |
+| Five splits at ranks 17–24 | 27.565 / 224.170 s | 2.183 / 10.165 s |
+
+The four extra holdout splits alone save 21.151 s
+whole wall in their paired replays. The 110 holdout
+misses spend 3.408 s additional target ECM wall
+in aggregate with the 24-chart quota. These are
+separate measurements of the avoided jobs and the
+cost on misses. The selected whole replays price
+their demonstrated outcomes. Whole-population
+completion rates and elapsed gains remain open.
+
+See `direct-hessian-quota-r1`, `-whole-r1`,
+`-holdout-r1` and `-holdout-whole-r1`. The
+controllers charge 34.299/188.599, 29.082/233.923,
+39.009/221.972 and 59.576/452.339 wall/child CPU
+seconds, with 158 clear thermal observations.
+
+The explicit 24-chart option at `f6d29605` passes
+the committed-only 2,260-test suite with 41 optional
+skips, lint and 329 benchmark imports. It reuses
+the same 30 native images. Native interruption
+tests cover chart setup and active suffix resume
+under both 16- and 24-chart checkpoint identities.
+
+Eight ordinary package calls reproduce all five
+added 24-chart splits, a 16-chart contrast, and the
+seeded universal miss under both quotas. All eight
+finish and reconstruct. The five successful
+24-chart calls total 2.147 s wall. A separate fresh
+process resumes after three paid chart records,
+prepares 21 more and recovers the rank-18 factor.
+The resume verifier checks both saved and new job
+records. The original verifier expected only one
+record and rejected the completed replay. The
+corrected verifier uses the same paid evidence.
+
+See `qa-direct-cubic-hessian-f6d29605-r1` and
+`direct-hessian-24-packaged-r1/r2`. The committed
+checks charge 356.656/514.856 wall/child CPU s.
+Whole package and resume calls charge
+21.873/154.877 s, with 20 clear thermal readings.
+
+A fixed 33-byte miss profiles both package quotas.
+Every observed and clean call settles its exact
+164,992 or 192,496 outer actions and independently
+checked polynomial work. Among active lane frames,
+translated PRAC rises from 1,019/4,848 to 1,493/4,795,
+while polynomial continuation accounts for
+2,105/4,848 and 2,027/4,795. Packed multiplication is
+present in about one quarter of active frames in
+each arm. Sample shares are inclusive.
+
+The retained native continuation is 8,944,445 B
+in both arms, including 3,034,286 B under product
+trees and 986,752 B in reusable buffers. Both
+release on close. Reachable PyPy heap grows by
+58.3 and 62.2 KB from ready to retained. Foreign
+cdata drops from 41 to 22 records on close at
+the longer quota. Sampling adds 3.2% and 10.5% CPU,
+while four-repeat heap logging adds 46.9% and 43.3%.
+Clean costs and diagnostic costs are separate.
+See `direct-hessian-24-profile-r1`, charging
+26.011/118.635 wall/child CPU s and 16 clear
+thermal readings.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

@@ -22,6 +22,9 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Offer an explicit 16-chart Hessian follow-up after the 32 Suyama
   starts. The same native owner runs both families. The new checkpoint
   preserves paid curves and prepared charts across interruptions.
+- Offer a separate 24-chart Hessian allocation. It extends the
+  existing ordered packet with eight distinct unused charts and binds
+  the larger quota to its own checkpoint identity.
 
 ## B4c prepared winning-curve follow-up
 
