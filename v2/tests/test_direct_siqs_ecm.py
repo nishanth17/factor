@@ -872,10 +872,12 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
             return run(owner, n, sigmas, budget, **kwargs)
 
         factor = 154072940519170433386981
+        siqs_seeds = []
 
-        def pause_at_descendant(state, *_):
+        def pause_at_descendant(state, _config, _budget, generator, *_):
             self.assertNotIn("siqs_seed", state["current"])
             self.assertEqual(state["current"]["n"] * factor, child)
+            siqs_seeds.append(generator.getrandbits(63))
             raise BudgetExhaustedError("cancelled")
 
         with (
@@ -914,6 +916,20 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
         self.assertEqual(
             suffix["incurred_actions"], extension["incurred_actions"]
         )
+
+        with (
+            Budget(seconds=8) as budget,
+            patch.object(
+                portfolio,
+                "_advance_native_qs",
+                side_effect=pause_at_descendant,
+            ) as uninterrupted_siqs,
+        ):
+            portfolio.factorize_bounded(
+                parent, config=config(mode), seed=seed, budget=budget
+            )
+        uninterrupted_siqs.assert_called_once()
+        self.assertEqual(siqs_seeds[0], siqs_seeds[1])
 
     @unittest.skipUnless(
         (

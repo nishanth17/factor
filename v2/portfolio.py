@@ -2120,6 +2120,10 @@ def _factorize_bounded(
         and config.allocation.mode
         == DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA
     )
+    # An already active ECM stage has paid against its earlier allowance.
+    # Recreate the relative pretest only for untouched stages and descendants.
+    restored = state["current"] if resume_native_qs else None
+    active_ecm = restored if restored and restored["stage"] == "ecm" else None
     qs_execution = dict(backend="not-engaged", reason="SIQS-not-reached")
 
     reason = "exhausted"
@@ -2136,7 +2140,7 @@ def _factorize_bounded(
             enable_pretest = config._off_anchor_siqs
         else:
             enable_pretest = config.siqs is not None
-        if native_qs and enable_pretest:
+        if (native_qs or resume_native_qs) and enable_pretest:
             from .execution.native_qs_pretest import NativeSIQSPretest
 
             native_pretest = NativeSIQSPretest(allocation, original=n)
@@ -2211,7 +2215,7 @@ def _factorize_bounded(
                 ):
                     _handoff(state, config, budget, current["pending_handoff"])
                     continue
-                if optional and allocation is not None and native_pretest:
+                if optional and native_pretest and current is not active_ecm:
                     ledger, selected = native_pretest.for_stage(
                         stage, current, config, budget
                     )
