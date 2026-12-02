@@ -401,6 +401,17 @@ keeps the four retained splits and a fresh stage-one
 split at their original ranks. The first eight charts
 use 250K/13M and the other eight retain 410K/56M.
 The 15 fresh shared misses use 14.3% less CPU.
+The [ordered chart-tier API](ecm/reference_native/README.md#ordered-chart-records)
+at `8bbed96f` runs both explicit schedules through the
+normal Factor executor. It binds the cofactor, tier and
+ordered packet across pretest clipping and resume.
+Committed-only validation passes 2,294 tests with 41
+optional skips, lint and 329 ordinary benchmark imports.
+Both schedules reproduce a 100-digit split and a
+bounded miss through the installed API.
+A [smaller-wheel pilot](benchmarks/RESULTS.md#smaller-cubic-wheels-in-the-short-opening)
+speeds the retained rank-two split and raises costs
+on four shared misses. Keep wheel 30,030 as the control.
 A [short root projection](benchmarks/RESULTS.md#short-root-projection-for-a-single-giant-block)
 cuts the reciprocal and convolution widths when a
 single giant block fits below the baby degree.

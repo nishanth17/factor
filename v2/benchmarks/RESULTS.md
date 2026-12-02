@@ -15656,6 +15656,38 @@ The two controllers charge 85.012 wall and 270.533
 child CPU seconds, with 96 clear thermal readings.
 See `p30-short-opening-r1/{pilot,fresh}`.
 
+The ordered chart-tier API at `8bbed96f` reproduces the
+fresh split and a bounded miss through both schedules.
+The wide packets and counts match. The shared shallow
+plans use their normal manifest stream. The committed
+checkout passes 2,294 tests with 41 optional skips,
+lint and 329 ordinary runner imports. Validation also
+checks exact packet binding, clipping and resume.
+
+##### Smaller cubic wheels in the short opening
+
+Replace only the 250K/13M opening geometry in the
+installed chart schedule. The three wheels use the
+same bounds, ordered curves and four lanes. Independent
+field enumeration finds the retained rank-two factor
+with each geometry within 13M. All three replays keep
+that factor and exhaust the four sampled misses. The
+complete costs include chart preparation.
+
+| Wheel / block | Baby / giant roots | Four shared misses, wall / CPU | Rank-two split, wall / CPU |
+| --- | ---: | ---: | ---: |
+| 30,030 / 2,880 | 2,880 / 426 | 5.622 / 20.240 s | 0.346 / 0.835 s |
+| 11,550 / 1,200 | 1,200 / 1,105 | 5.928 / 21.523 s | 0.228 / 0.645 s |
+| 13,860 / 1,440 | 1,440 / 921 | 5.817 / 21.220 s | 0.229 / 0.641 s |
+
+Both smaller baby trees reduce the selected split's
+elapsed time and increase total cost on the sampled
+misses. The tested layouts also change the giant
+roots and collision bounds. Keep the current geometry
+as the opening control. The controller charges 22.702
+wall and 69.328 child CPU seconds with 30 clear thermal
+readings. See `p30-opening-geometry-r1`.
+
 #### Modeling adjacent prime powers at the current bounds
 
 A separate operation census samples 24 existing
