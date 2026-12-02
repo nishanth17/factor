@@ -424,8 +424,9 @@ stage-two hit. Live continuation storage falls from
 whole Factor misses have similar CPU and higher
 aggregate wall with the reversal. Profiles show
 less tree descent and more packed GMP FFT work
-in the chunked remainder. The candidate remains
-experimental.
+in the chunked remainder. One wider reduction
+cuts charged polynomial work and has mixed
+timings. Both variants remain experimental.
 A [short root projection](benchmarks/RESULTS.md#short-root-projection-for-a-single-giant-block)
 cuts the reciprocal and convolution widths when a
 single giant block fits below the baby degree.

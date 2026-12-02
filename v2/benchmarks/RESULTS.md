@@ -15800,6 +15800,24 @@ child CPU seconds, with 405,504,000 B peak child
 RSS and 28 clear thermal readings. See
 `p30-reverse-resultant-profile-r1`.
 
+An isolated follow-up replaces the chunks with one
+monic reduction and reuses its reciprocal for the
+giant-tree projection. All six paired outcomes
+match, including the stage-two factor and
+saturation. The four native miss packets each
+run twice. Wider division reduces polynomial
+work per batch from 2.67–2.72 to 1.64–1.66 billion
+at the same native action count. Active wall and
+CPU move from 4.066/15.144 to 3.794/14.698 s.
+Three of the four miss packets use more CPU
+with the wider division. Cold process wall
+increases from 5.311 to 5.469 s. Keep both
+reversed evaluators experimental and retain the current
+packaged evaluator. The controller charges
+17.530 wall and 41.505 child CPU seconds, with
+101,187,584 B peak child RSS and 24 clear thermal
+readings. See `p30-reverse-resultant-wide-r1`.
+
 #### Modeling adjacent prime powers at the current bounds
 
 A separate operation census samples 24 existing
