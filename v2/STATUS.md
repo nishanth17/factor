@@ -359,8 +359,15 @@ mixed and five GMP-ECM splits. The
 [single-wave p20 comparison](benchmarks/RESULTS.md#one-ecm-wave-at-60-and-70-digits)
 keeps immediate SIQS ahead on 60-digit wall, while all
 tested pretests improve the 70-digit totals. On a disjoint
-70-digit panel the [eight-curve Hessian policy](benchmarks/RESULTS.md#a-second-ecm-wave-at-70-digits)
-finds six splits and leads paid wall. A
+low-bound [four-curve comparison](benchmarks/RESULTS.md#lower-cost-first-waves-at-60-and-70-digits),
+25K native Suyama leads matched GMP-ECM at 60 digits.
+Immediate SIQS leads the fresh complete calls at that width.
+At 70 digits, 25K mapped JKL Edwards splits two of 12 fresh
+p20 inputs and leads the aggregate with uncertain paired wall
+direction. The 60-digit native-only factor has the same
+stage-one point and a cubic collision in Factor's rectangle.
+The [eight-curve Hessian policy](benchmarks/RESULTS.md#a-second-ecm-wave-at-70-digits)
+finds six splits and leads paid wall on another 70-digit panel. A
 [24-input holdout](benchmarks/RESULTS.md#fresh-second-wave-confirmation-at-70-digits)
 finds six additional Hessian splits in the second wave
 and confirms lower wall than four Hessian curves. The

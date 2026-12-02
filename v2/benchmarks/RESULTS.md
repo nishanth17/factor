@@ -2861,6 +2861,96 @@ All 64 calls reconstruct with no resource stops. The
 controller takes 49.138 wall and 253.891 child CPU seconds.
 See `p20-single-wave-factor-r1`.
 
+#### Lower-cost first waves at 60 and 70 digits
+
+All arms use the committed `4dadf7b6` execution image.
+The pilot takes eight 60-digit and four 70-digit
+semiprimes with 20-digit smaller factors, balanced by
+nonzero residue modulo three. ECM policies have one
+four-curve wave. The low-bound recipes use 25K/13M.
+The Hessian control uses 80K/13M. All native waves
+use wheel 6,930, block 720, cubic RNS and four lanes.
+GMP-ECM 7.0.7 uses four processes and its automatic
+continuation at 25K/13M. Both ordinary Suyama arms
+receive the same sigmas in the same order.
+
+| Pilot recipe | 60-digit splits | 60-digit Factor wall / CPU | 70-digit splits | 70-digit Factor wall / CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Immediate SIQS | 0/8 | 2.015 / 10.276 s | 0/4 | 7.158 / 53.285 s |
+| Native Suyama | 2/8 | 1.928 / 8.584 s | 1/4 | 5.859 / 41.941 s |
+| GMP-ECM Suyama | 2/8 | 2.195 / 9.572 s | 1/4 | 5.986 / 41.977 s |
+| Suyama-11 quotient | 0/8 | 2.884 / 12.024 s | 0/4 | 7.585 / 55.287 s |
+| Mapped JKL Edwards | 0/8 | 2.438 / 12.000 s | 2/4 | 3.815 / 26.274 s |
+| Translated Hessian | 2/8 | 2.229 / 9.856 s | 2/4 | 4.297 / 29.350 s |
+
+Both ordinary Suyama arms agree on each pilot rank.
+The mapped Edwards and translated Hessian waves share
+one 70-digit hit and split one distinct input each.
+The pilot advances ordinary Suyama at 60 digits and
+mapped JKL Edwards at 70 digits.
+
+Each confirmation takes 12 disjoint semiprimes with
+new curves at its declared width. The 60-digit control
+matches native and reference assignments. The 70-digit
+controls compare the mapped Edwards wave with Hessian,
+reference Suyama and immediate SIQS.
+
+| Width | Recipe | Splits | Factor wall / CPU | Process wall |
+| ---: | --- | ---: | ---: | ---: |
+| 60 | Immediate SIQS | 0/12 | 3.433 / 17.639 s | 7.563 s |
+| 60 | Native Suyama | 1/12 | 3.569 / 17.484 s | 7.627 s |
+| 60 | GMP-ECM Suyama | 0/12 | 4.042 / 19.975 s | 8.077 s |
+| 70 | Mapped JKL Edwards | 2/12 | 19.038 / 135.543 s | 23.713 s |
+| 70 | GMP-ECM Suyama | 1/12 | 20.825 / 150.604 s | 25.541 s |
+| 70 | Translated Hessian | 1/12 | 21.007 / 151.636 s | 25.621 s |
+| 70 | Immediate SIQS | 0/12 | 21.873 / 162.020 s | 26.617 s |
+
+At 60 digits, ordinary native Suyama saves a mean
+39.5 ms per parent versus GMP-ECM (paired 95%
+interval 20.5–71.4 ms). Its whole-call lead over
+immediate SIQS is unconfirmed. At 70 digits the
+Edwards policy shares one hit with both ECM controls
+and avoids SIQS on one additional input. Mean savings
+versus GMP-ECM and immediate SIQS are 149 ms and
+236 ms per parent, with paired intervals of −22 to
+467 ms and −66 to 552 ms. The mapped Edwards wave
+remains an experimental 70-digit candidate.
+
+All 156 whole calls complete and reconstruct. Each
+input retains the same SIQS image, recipe, seed and
+ten-worker setting across misses. The pilot and two
+confirmations cost 75.045/335.406, 24.324/67.619 and
+103.538/619.026 controller wall/child CPU seconds.
+All 312 thermal readings report no warning. See
+`p20-cheap-family-wave-r1` and the two width-specific
+`p20-cheap-family-confirm-r1` receipts.
+
+##### The same-start 60-digit native split
+
+The disjoint 60-digit panel includes one native
+stage-two split at rank four. The same reference
+start reaches the identical stage-one point and
+misses. At 25K/13M the pinned reference chooses
+degree two with wheel 4,620, secondary stride 13,
+512 roots per block, six blocks and first index −7.
+It also misses with forced degrees one and three on
+that rectangle. The linear native replay misses and
+the cubic native replay repeats the exact divisor.
+
+Independent prime-field arithmetic finds the cubic
+collision at Factor's giant index 1,600,830 and baby
+index 43. Switching the cubic sign still yields a
+different valid collision in Factor's rectangle.
+Neither sign collides in the reference rectangle.
+The root indices explain this native-only split with
+unchanged stage-one work. The first diagnostics
+parser fails on the negative index after preserving
+the reference miss. Its result and charge carry
+forward into the corrected replay. Controller charges
+are 0.058/0.037 and 1.311/1.229 wall/child CPU
+seconds. See `p20-cheap-family-native-witness-r1` and
+`-r2`.
+
 #### A second ECM wave at 70 digits
 
 Eight disjoint 70-digit p20 inputs test four and eight
