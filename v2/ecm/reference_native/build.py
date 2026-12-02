@@ -29,6 +29,8 @@ PADDED_RESIDUE_SOURCE = "residue_arm64_padded.c"
 CANONICAL_RESIDUE_SOURCE = "residue_arm64_canonical.c"
 VECTOR_POINT_SOURCE = "point_arm64_vector4.c"
 VECTOR_PRAC_SOURCE = "prac_vector_row4.S"
+VECTOR5_POINT_SOURCE = "point_arm64_vector5.c"
+VECTOR5_PRAC_SOURCE = "prac_vector_row5.S"
 PACKED_CURVE_SOURCE = "curve_arm64_packed4.c"
 PAIRED_TERM_SOURCE = "paired_term4.S"
 FUSED_WHEEL210_SOURCE = "curve_arm64_fused210.c"
@@ -126,6 +128,7 @@ def build_directory(
     padded_zero_word=False,
     canonical_four_limb=False,
     vector_row4=False,
+    vector_row5=False,
     packed_paired4=False,
     short_point_radix=False,
     fused_wheel210=False,
@@ -138,6 +141,14 @@ def build_directory(
     directory = BUILD
     if vector_row4 and not canonical_four_limb:
         raise ValueError("vector rows require canonical four-limb ECM")
+    if vector_row5 and (
+        not polynomial
+        or not arm64_prac
+        or padded_point_radix
+        or canonical_four_limb
+    ):
+        raise ValueError("five-limb vector rows require ARM64 polynomial PRAC")
+    variant = Path("vector-row5") if vector_row5 else Path()
     if packed_paired4 and not vector_row4:
         raise ValueError("packed paired terms require the vector rows")
     if short_point_radix and not packed_paired4:
@@ -179,7 +190,7 @@ def build_directory(
         )
         if direct_short_33:
             image += "-direct-33"
-        return directory / "prac-arm64" / image
+        return directory / "prac-arm64" / image / variant
     if padded_zero_word and not padded_point_radix:
         raise ValueError(
             "zero-word arithmetic requires the padded point radix"
@@ -221,7 +232,9 @@ def build_directory(
         directory /= "prac-arm64"
     if f2_curves:
         directory /= "f2-curves"
-    return directory / "polynomial" if polynomial else directory
+    if polynomial:
+        directory /= "polynomial"
+    return directory / variant
 
 
 def library_name(*, polynomial=False, f2_curves=False):
@@ -237,6 +250,7 @@ def source_hashes(
     padded_zero_word=False,
     canonical_four_limb=False,
     vector_row4=False,
+    vector_row5=False,
     packed_paired4=False,
     short_point_radix=False,
     fused_wheel210=False,
@@ -278,6 +292,9 @@ def source_hashes(
         )
     if vector_row4:
         for name in (VECTOR_POINT_SOURCE, VECTOR_PRAC_SOURCE):
+            hashes[name] = sha(SOURCE / name)
+    if vector_row5:
+        for name in (VECTOR5_POINT_SOURCE, VECTOR5_PRAC_SOURCE):
             hashes[name] = sha(SOURCE / name)
     if packed_paired4:
         for name in (PACKED_CURVE_SOURCE, PAIRED_TERM_SOURCE):
@@ -333,6 +350,7 @@ def main():
     parser.add_argument("--padded-zero-word", action="store_true")
     parser.add_argument("--canonical-four-limb", action="store_true")
     parser.add_argument("--vector-row4", action="store_true")
+    parser.add_argument("--vector-row5", action="store_true")
     parser.add_argument("--packed-paired4", action="store_true")
     parser.add_argument("--short-point-radix", action="store_true")
     parser.add_argument("--fused-wheel210", action="store_true")
@@ -364,6 +382,7 @@ def main():
         padded_zero_word=args.padded_zero_word,
         canonical_four_limb=args.canonical_four_limb,
         vector_row4=args.vector_row4,
+        vector_row5=args.vector_row5,
         packed_paired4=args.packed_paired4,
         short_point_radix=args.short_point_radix,
         fused_wheel210=args.fused_wheel210,
@@ -402,10 +421,12 @@ def main():
         units = tuple(
             residue_source if name == "residue.c" else name for name in units
         )
-    if args.vector_row4:
+    if args.vector_row4 or args.vector_row5:
+        point_source = (
+            VECTOR5_POINT_SOURCE if args.vector_row5 else VECTOR_POINT_SOURCE
+        )
         units = tuple(
-            VECTOR_POINT_SOURCE if name == "point.c" else name
-            for name in units
+            point_source if name == "point.c" else name for name in units
         )
     if args.packed_paired4:
         curve_source = PACKED_CURVE_SOURCE
@@ -486,6 +507,8 @@ def main():
         compiled.append(SOURCE / ARM64_PRAC_FIRST_ROW_SOURCE)
     if args.vector_row4:
         compiled.append(SOURCE / VECTOR_PRAC_SOURCE)
+    if args.vector_row5:
+        compiled.append(SOURCE / VECTOR5_PRAC_SOURCE)
     if args.packed_paired4:
         compiled.append(SOURCE / PAIRED_TERM_SOURCE)
 
@@ -552,6 +575,8 @@ def main():
             manifest["canonical_four_limb"] = True
         if args.vector_row4:
             manifest["vector_row4"] = True
+        if args.vector_row5:
+            manifest["vector_row5"] = True
         if args.packed_paired4:
             manifest["packed_paired4"] = True
         if args.short_point_radix:

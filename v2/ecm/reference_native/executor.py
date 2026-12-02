@@ -68,6 +68,7 @@ class ReferenceECMExecutor:
         paired_in_polynomial_image=False,
         sized_child_short_transforms=False,
         reuse_checked_image=False,
+        vector_row5=False,
     ):
         self.seed = integer(seed, "method seed", 0, 2**256 - 1)
         self.workers = integer(workers, "workers", 1, MAX_WORKERS)
@@ -133,6 +134,13 @@ class ReferenceECMExecutor:
                 raise ValueError("duplicate polynomial tier bounds")
             geometry[b1, b2] = (wheel, block, codec)
         self.polynomial_tiers = tuple(sorted(geometry.items()))
+        if type(vector_row5) is not bool:
+            raise TypeError("vector_row5 requires a boolean")
+        if vector_row5 and (not geometry or stage_one != "prac-arm64"):
+            raise ValueError(
+                "five-limb vector rows require ARM64 polynomial PRAC"
+            )
+        self.vector_row5 = vector_row5
         options = {}
         if polynomial_options is not None:
             if not isinstance(polynomial_options, Mapping):
@@ -263,6 +271,8 @@ class ReferenceECMExecutor:
             identity.append({"paired_image": "polynomial"})
         if self.sized_child_short_transforms:
             identity.append({"sized_child_short_transforms": True})
+        if self.vector_row5:
+            identity.append({"vector_row5": True})
         return digest(identity)
 
     @property
@@ -434,6 +444,8 @@ class ReferenceECMExecutor:
                     polynomial_extension=self.polynomial_extension,
                 )
                 decision["polynomial"] = list(geometry)
+                if self.vector_row5:
+                    settings["vector_row5"] = decision["vector_row5"] = True
                 if settings_override := tier_options.get((b1, b2)):
                     settings["polynomial_options"] = dict(settings_override)
                     decision["polynomial_options"] = dict(settings_override)

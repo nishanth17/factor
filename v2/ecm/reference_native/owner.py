@@ -173,6 +173,7 @@ def _build(
     padded_zero_word=False,
     canonical_four_limb=False,
     vector_row4=False,
+    vector_row5=False,
     packed_paired4=False,
     short_point_radix=False,
     fused_wheel210=False,
@@ -196,6 +197,8 @@ def _build(
     )
     if vector_row4:
         options["vector_row4"] = True
+    if vector_row5:
+        options["vector_row5"] = True
     if packed_paired4:
         options["packed_paired4"] = True
     if short_point_radix:
@@ -229,6 +232,7 @@ def _build(
             and manifest.get("canonical_four_limb", False)
             is canonical_four_limb
             and manifest.get("vector_row4", False) is vector_row4
+            and manifest.get("vector_row5", False) is vector_row5
             and manifest.get("packed_paired4", False) is packed_paired4
             and manifest.get("short_point_radix", False) is short_point_radix
             and manifest.get("fused_wheel210", False) is fused_wheel210
@@ -429,6 +433,7 @@ class NativeECM:
         paired_wheel=210,
         paired_in_polynomial_image=False,
         edwards_source=False,
+        vector_row5=False,
         _image=None,
     ):
         require_integer(workers, "ECM workers", 1)
@@ -454,6 +459,12 @@ class NativeECM:
         variable_base = curve_family == "suyama" or f2_family is not None
         if stage_one not in STAGE_ONE_PROGRAMS:
             raise ValueError("unknown native ECM stage-one program")
+        if type(vector_row5) is not bool:
+            raise TypeError("vector_row5 requires a boolean")
+        if vector_row5 and (polynomial is None or stage_one != "prac-arm64"):
+            raise ValueError(
+                "five-limb vector rows require ARM64 polynomial PRAC"
+            )
         if stage_one in CANONICAL_PRAC_PROGRAMS and (
             polynomial is not None
             or paired_in_polynomial_image
@@ -589,6 +600,8 @@ class NativeECM:
             image_options["strict_repacked600"] = True
         if edwards_source:
             image_options["edwards_source"] = True
+        if vector_row5:
+            image_options["vector_row5"] = True
         self._image = _image
         open_image = _build if _image is None else _image.borrow
         self.ffi, self.lib, self.build = open_image(

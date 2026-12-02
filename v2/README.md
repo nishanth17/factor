@@ -67,6 +67,12 @@ Add `--padded-zero-word` to that build and select
 zero modulus word. This choice has a separate checked image and checkpoint
 identity.
 
+For explicit polynomial tiers on macOS ARM64, build with
+`--prac-arm64 --polynomial --vector-row5` and select
+`stage_one="prac-arm64", vector_row5=True` on the owner or reference
+executor. The option uses a separate five-limb PRAC kernel and binds
+its image on resume. [Build and resume details](ecm/reference_native/README.md#five-limb-prac-carry-chains)
+
 The explicit polynomial codec `rns-late-short-montgomery-crt` enables
 shorter transforms for 30–32-byte moduli in the cubic 4,620-wheel,
 480-block layout. [Reference ECM polynomial options](ecm/reference_native/README.md#polynomial-continuation)

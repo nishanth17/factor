@@ -124,6 +124,26 @@ the selected stage-one option and image. Verify the checked-in kernels with
 `pypy3 -B -m v2.ecm.reference_native.generate_prac_arm64 --check`.
 [Montgomery multiplication algorithms](https://www.microsoft.com/en-us/research/wp-content/uploads/1996/01/j37acmon.pdf)
 
+### Five-limb PRAC carry chains
+
+Build with `--prac-arm64 --polynomial --vector-row5` and select
+`stage_one="prac-arm64", vector_row5=True` on `NativeECM` or
+`ReferenceECMExecutor`. The executor applies this image to its explicit
+polynomial tiers. The five-limb multiplication and squaring calls in PRAC
+use an unrolled Montgomery row with separate carry chains for the low and
+shifted high words. The normal PRAC headroom check governs dispatch. Other
+limb widths and affine stage-two arithmetic use their existing kernels.
+
+The image lives under `prac-arm64/polynomial/vector-row5` and its build
+identity binds saved searches. Use the same image and executor option when
+resuming. Add `--edwards-source` to the build and `edwards_source=True` to
+the owner to use native Edwards setup with this kernel. Verify the generated
+assembly with
+`pypy3 -B -m v2.ecm.reference_native.generate_prac_vector_row5 --check`.
+[Matched measurements](../../benchmarks/RESULTS.md#five-limb-prac-with-separate-carry-chains)
+
+### Padded point radix
+
 For the five-word point radix, build with both `--prac-arm64` and
 `--padded-point-radix`, then select `stage_one="prac-arm64-padded"` on
 `NativeECM` or `ReferenceECMExecutor`. Build the polynomial variant with

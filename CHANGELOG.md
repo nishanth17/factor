@@ -3,6 +3,11 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c five-limb ARM64 PRAC
+
+- Offer an explicit polynomial image with unrolled five-limb carry chains.
+  The native owner and portfolio executor bind the selected image to resume.
+
 ## B4c native Edwards curve source
 
 - Add an explicit scalar and pthread source for ordered twisted Edwards
