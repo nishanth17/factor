@@ -141,6 +141,18 @@ rules and honor the caller’s pretest allowance. Use
 `mode="native-siqs-72-77-child-fallback-10-workers"` to run the same late
 handoff with ten SIQS workers at those six widths.
 
+Use `mode="native-siqs-72-77-child-fallback-10-workers-wide-100"`
+with `ReferenceECMExecutor(seed=seed, workers=4, stage_one="prac-arm64")`
+for the experimental 100-digit extension. After the standard
+140-curve schedule exhausts on the first proper odd cofactor
+of at least 72 digits, it tries eight Suyama curves at 80K/130M
+with cubic RNS continuation. The original input must have
+100 digits. A hit uses the normal divisor recovery and
+descendant dispatch. A miss uses the existing handoff if the
+cofactor qualifies. The extension shares the current work, wall,
+CPU, and memory allowances. Resume carries the paid prefix and
+the native continuation state.
+
 Use `mode="native-siqs-72-77-child-reference-ecm"` with automatic
 whole-native ECM to try the B4c reference engine on odd 72–77-digit
 descendants of 80-digit inputs. It uses eight workers, ARM64 PRAC and

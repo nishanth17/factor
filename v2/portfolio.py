@@ -32,6 +32,7 @@ from .execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_TAIL,
     NATIVE_CHILD_PRETEST_MODES,
     ROOT_WITH_SIZED_CHILD_PRETEST_MODES,
+    WIDE_100_DESCENDANT_PRETEST,
     ECMAllocation,
     HandoffRequiredError,
     PretestBudget,
@@ -793,6 +794,25 @@ def _advance(
                             reference=ecm_executor,
                             allowance=allowance,
                         )
+            if (
+                config.allocation is not None
+                and config.allocation.mode == WIDE_100_DESCENDANT_PRETEST
+            ):
+                from functools import partial
+
+                from .ecm.reference_native import wide_descendant
+
+                include = wide_descendant.matches(
+                    n, state["original"], config.ecm_tiers
+                ) and not any(
+                    job.get("reason") == WIDE_100_DESCENDANT_PRETEST
+                    for job in state.get("ecm_execution", {}).get("jobs", ())
+                )
+                run = partial(
+                    wide_descendant.run,
+                    reference=ecm_executor,
+                    include=include,
+                )
             outcome = run(
                 int(n),
                 config=config,
@@ -1981,6 +2001,22 @@ def _factorize_bounded(
             raise ValueError(
                 "sized child pretest requires a reference ECM executor"
             )
+    wide_100_descendant = (
+        config.allocation is not None
+        and config.allocation.mode == WIDE_100_DESCENDANT_PRETEST
+    )
+    if wide_100_descendant:
+        from .ecm.reference_native.executor import ReferenceECMExecutor
+
+        if not isinstance(ecm_executor, ReferenceECMExecutor) or (
+            ecm_executor.identity
+            != ReferenceECMExecutor(
+                seed=ecm_executor.seed, workers=4, stage_one="prac-arm64"
+            ).identity
+        ):
+            raise ValueError(
+                "wide 100-digit pretest requires the four-worker PRAC executor"
+            )
     if (
         config.allocation is not None
         and config.allocation.mode in LATE_CHILD_REFERENCE_ECM_MODES
@@ -2117,12 +2153,28 @@ def _factorize_bounded(
         checkpoint is not None
         and automatic_native_qs
         and config.allocation is not None
-        and config.allocation.mode in DIRECT_SIQS_ECM_SUYAMA_SUFFIX_MODES
+        and (
+            wide_100_descendant
+            or config.allocation.mode in DIRECT_SIQS_ECM_SUYAMA_SUFFIX_MODES
+        )
     )
     # An already active ECM stage has paid against its earlier allowance.
     # Recreate the relative pretest only for untouched stages and descendants.
     restored = state["current"] if resume_native_qs else None
-    active_ecm = restored if restored and restored["stage"] == "ecm" else None
+    active_ecm = (
+        restored
+        if restored
+        and restored["stage"] == "ecm"
+        and (not wide_100_descendant or "worker_checkpoint" in restored)
+        else None
+    )
+    if (
+        wide_100_descendant
+        and restored
+        and restored["stage"] == "siqs"
+        and state.get("qs_execution", {}).get("collection_discarded")
+    ):
+        raise ValueError("cannot resume a discarded native SIQS collection")
     qs_execution = dict(backend="not-engaged", reason="SIQS-not-reached")
 
     reason = "exhausted"
