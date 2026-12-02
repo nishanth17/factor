@@ -11275,7 +11275,8 @@ of −39 to 494 ms under input resampling. The CPU
 difference is 1.385 s (−0.443 to 4.174 s) and the
 cold process wall difference is 178 ms (−42 to
 477 ms). These historical differences include the
-surrounding configuration change.
+surrounding configuration change. The matched
+automatic replay below isolates the added wave.
 
 The census and paired controllers charge 215.459/632.454
 and 757.258/6,174.074 wall/child CPU seconds, respectively.
@@ -11284,6 +11285,43 @@ thermal readings are clear. See
 `direct-hessian-suyama-whole-fresh-r1` for the census and
 `direct-hessian-suyama-whole-fresh-r2` for the five
 whole-call batches.
+
+###### Matched automatic Factor replay of the Suyama suffix
+
+Both arms construct their parent configurations with
+automatic ECM and SIQS selection. The executable is
+`750b3629`, whose production sources also pass the
+full committed-only check at `4892d386`. The replay
+retains exactly the 60 frozen handoffs and four route
+controls from the preceding comparison. The two
+experiments share inputs and use separate timing
+receipts. All 128 calls complete and reconstruct.
+
+| Matched allocation | Additional splits | Complete conditional calls | Factor wall / CPU | Cold process wall |
+| --- | ---: | ---: | ---: | ---: |
+| 24 Hessian charts | 0 | 60/60 | 376.092 / 3,039.849 s | 386.642 s |
+| 24 Hessian charts, then 24 Suyama starts | 2 | 60/60 | 364.690 / 2,967.083 s | 375.213 s |
+
+Curves seven and twelve preserve the two original
+rank and stage outcomes. They bypass those target
+SIQS jobs. Their combined whole wall is 12.856 s
+under the baseline and 1.230 s with the suffix. The
+58 shared misses preserve the target SIQS recipe and
+seed. They add a mean of 3.9 ms elapsed and 487 ms
+CPU per whole call.
+
+The paired mean saving is 190 ms wall per eligible
+handoff, with a 95% interval of −52 to 507 ms
+under input resampling. Mean CPU saving is 1.213 s
+(−0.750 to 4.060 s). The cold mean saving is 190 ms
+(−51 to 504 ms). The two changed search outcomes
+carry the aggregate saving. The overall speed
+effect remains uncertain at this sample size.
+
+The five controllers charge 769.036 wall and
+6,038.455 child CPU seconds. Peak child RSS is
+320,389,120 B, and all 256 thermal readings are
+clear. See `direct-hessian-suyama-whole-fresh-r3`.
 
 ###### Equal 80-start allowances against GMP-ECM
 
@@ -11395,6 +11433,59 @@ The two matched controllers charge 16.323/69.644
 and 13.471/33.810 wall/child CPU seconds with 56
 clear thermal readings. See
 `anchor70-after-direct-suyama-fresh-r1` and `-fresh-r2`.
+
+###### Installed 70-digit descendant fallback
+
+The explicit `-with-70-digit-fallback` allocation uses
+the calibrated ten-worker numeric recipe after ECM
+exhausts on an odd 70-digit descendant of an 80-digit
+parent. This allocation has distinct paired and cubic
+ECM checkpoint identities. The committed code at
+`67d690b4` passes lint, 329 benchmark imports, digest
+checks for 30 retained native libraries, and the full
+2,263-test suite with 41 skips. The resume regression
+interrupts just before native SIQS and verifies its
+seed and exact factorization after resumption.
+
+The installed replay preserves the exact early
+divisor on eight prototype parents. It reproduces
+both original recoveries and finishes 8/8 versus 6/8,
+with the extra native job restricted to the two ECM
+misses. Whole wall is 5.840 versus 5.812 s and CPU
+is 25.226 versus 17.094 s, option and prior allocation.
+
+A disjoint holdout contains 18 parents selected by the
+70-digit composite quotient of an observed early ECM
+split from the independent 3,072-parent census. There
+are eleven even originals and seven odd originals.
+Both arms use identical automatic parent selection,
+alternating run order and a shared finite allowance.
+All 36 calls reconstruct.
+
+| Allocation | Complete parents | Native 70-digit jobs | Aggregate whole wall / CPU |
+| --- | ---: | ---: | ---: |
+| Prior Suyama suffix | 9/18 | 0 | 18.433 / 59.848 s |
+| Suyama suffix with 70-digit fallback | 18/18 | 9 | 19.962 / 107.988 s |
+
+The nine added jobs follow exhausted descendant ECM.
+Five recoveries follow plan exhaustion in the prior
+allocation on even parents. Four follow a memory
+stop on odd parents. The nine shared completions
+all finish without the extra native job, with
+3.050 versus 3.028 wall seconds in aggregate.
+The additional resource costs cover the completed
+recoveries. This evidence measures the conditional
+70-digit cohort of the explicit allocation.
+
+Committed QA charges 370.265 wall and 587.096
+child CPU seconds. The exact package replay and
+disjoint holdout charge 14.273/44.695 and
+44.401/173.260 wall/child CPU seconds, with
+184,516,608 and 206,159,872 B peak child RSS.
+All 104 replay and holdout thermal observations
+are clear. See `anchor70-after-direct-suyama-packaged-r1`,
+`anchor70-after-direct-suyama-confirm-r1-a`, and
+`anchor70-after-direct-suyama-confirm-r2-b`.
 
 ###### Selective baby normalization in paired stage two
 

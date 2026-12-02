@@ -926,9 +926,11 @@ adds two exact splits on 60 new 78–79-digit handoffs.
 Both options complete every parent. The recorded Factor
 wall totals of 370.382 and 359.632 s compare distinct
 parent configurations because the suffix helper fixed
-the automatic settings before dispatch. The corrected
-same-settings replay has completed its first 12 pairs,
-with four route controls and 48 pairs still outstanding.
+the automatic settings before dispatch. The
+[matched automatic replay](benchmarks/RESULTS.md#matched-automatic-factor-replay-of-the-suyama-suffix)
+reproduces both extra splits and completes every parent.
+Whole Factor wall is 376.092 versus 364.690 s, and the
+paired wall and CPU intervals span zero.
 The [80-start reference comparison](benchmarks/RESULTS.md#equal-80-start-allowances-against-gmp-ecm)
 uses the same automatic parent settings in both arms.
 Factor and GMP-ECM split 66 of 80 screened handoffs
@@ -941,6 +943,12 @@ existing 70-digit native SIQS recipe. On seven other
 parents, the fallback after descendant ECM finishes
 7/7 instead of 6/7 and sends only the missed cofactor
 to SIQS. Immediate SIQS uses more aggregate CPU.
+The [installed 70-digit fallback](benchmarks/RESULTS.md#installed-70-digit-descendant-fallback)
+reproduces both prototype recoveries. On 18 disjoint
+parents it completes all 18 versus nine with the
+prior allocation. It opens only after descendant
+ECM exhausts. The committed code passes 2,263 tests
+with 41 skips, lint, and 329 benchmark imports.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
