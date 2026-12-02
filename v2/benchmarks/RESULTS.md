@@ -3183,6 +3183,30 @@ independent split-yield measurement. Controller cost is
 22.147 wall and 49.605 child CPU seconds, with 102 clear
 thermal checks. See `80-edwards-200k-feasibility-r1`.
 
+##### Independent 200K first-wave comparison
+
+On the checked `e415de1f` image, 48 fresh 80-digit
+semiprimes share six shallow Suyama starts and twelve
+80K/13M Hessian starts. Half have 20-digit smaller factors
+and half have 25-digit smaller factors. The 34 that reach
+Edwards replay the same eight EECM charts in both
+allocations with four workers and B2=50M. Both allocations
+return the same eight p20 and two p25 splits at identical
+curve ranks and stages.
+
+Across 24 shared misses, reducing B1 from 250K to 200K
+on the first four starts lowers total Edwards CPU from
+24.990 to 23.946 s. Twenty-two pairs use less CPU.
+The mean paired saving is 43.5 ms (95% bootstrap
+interval 27.0 to 62.0 ms). Aggregate wall is 6.626
+versus 6.613 s, with a mean paired difference of
+0.5 ms (−4.0 to 5.6 ms). This prices the Edwards suffix
+including native setup and release. The whole Factor
+comparison for the 200K allowance remains open.
+The controller charges 55.363 wall and 116.817 child CPU
+seconds, with 110,428,160 B peak child RSS and 232
+clear thermal readings. See `80-edwards-200k-fresh-r1`.
+
 #### The mixed recipe at 60 digits with p20 factors
 
 Eight fresh 60-digit semiprimes with 20-digit smaller
@@ -12124,6 +12148,27 @@ The verified `4892d386` automatic comparison charges
 readings. See `direct-suyama-hessian-80-reference-whole-r3`
 and its seven batch receipts. The fixed counterpart is
 `direct-suyama-hessian-80-reference-whole-r1`.
+
+###### Edwards after the completed 80-start handoff search
+
+A sample from the 3,072-parent uniform census contains twelve
+78-digit and twelve 79-digit targets. The draw uses observed
+admission and paid exhaustion, with no Edwards outcomes
+available at selection. The current `e415de1f` package
+replays all 140 earlier ordinary starts and the 32 ordinary,
+24 Hessian and 24 further ordinary starts at the direct handoff.
+All 24 targets again exhaust the existing allowance.
+
+Eight fresh EECM starts at 250K/50M with four workers yield
+zero additional splits. The extra wave, including owner setup
+and release, uses 9.089 s wall and 34.033 s CPU in total, or
+0.379 s wall and 1.418 s CPU per admitted target. This is a
+component screen on the remaining targets. There is no split
+to replay through the complete portfolio. Keep the existing
+handoff for this candidate. The controller charges 32.595 wall
+and 130.379 child CPU seconds, with 128,155,648 B peak child
+RSS and 48 clear thermal readings. See
+`direct-edwards-after-80-starts-r1`.
 
 ###### 70-digit native SIQS after the direct ECM split
 

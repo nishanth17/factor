@@ -402,8 +402,11 @@ fresh panel. Four cheaper late starts lose three retained
 splits. A 125K first wave loses one fresh rank-two split and
 adds a native SIQS job in the complete replay. An exact
 boundary replay requires B1=198,179. A 200K first wave
-preserves all 27 retained hits and yields a small CPU
-saving on fixed misses, with independent yield still open.
+preserves all 27 retained hits. The
+[independent comparison](benchmarks/RESULTS.md#independent-200k-first-wave-comparison)
+preserves ten more splits at the same ranks and stages.
+It saves 4.2% aggregate Edwards CPU across 24 shared misses
+with similar wall time. The whole Factor comparison remains open.
 At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five
@@ -1136,6 +1139,10 @@ Factor and GMP-ECM split 66 of 80 screened handoffs
 and each finish 79 parents. On 14 shared misses,
 mean ECM wall is 0.456 versus 0.723 s. Whole-call
 wall totals are 135.783 versus 139.508 s.
+An [extra Edwards wave](benchmarks/RESULTS.md#edwards-after-the-completed-80-start-handoff-search)
+finds zero splits on 24 ordinary targets after live exhaustion
+of the existing recipe. It adds 0.379 s wall and 1.418 s
+CPU per target. The explicit handoff recipe remains the control.
 A [routing prototype](benchmarks/RESULTS.md#70-digit-native-siqs-after-the-direct-ecm-split)
 completes the shared unresolved parent with the
 existing 70-digit native SIQS recipe. On seven other
