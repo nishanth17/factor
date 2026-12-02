@@ -85,7 +85,13 @@ reduces wall from 34.992 to 21.946 s on three reused SIQS
 handoffs with ten workers. On six retained targets, eight
 250K/130M starts avoid one 76-digit SIQS job and complete one
 previously unresolved 92-digit cofactor. Native and GMP-ECM
-find the same two divisors. A disjoint admission trial remains.
+find the same two divisors.
+A [prospective descendant trial](benchmarks/RESULTS.md#prospective-wide-ecm-after-exhaustion-on-natural-100-digit-descendants)
+finds three additional splits in 30 fresh eligible paths. The
+paired handoff replay avoids one 79-digit SIQS job. Two additional
+witnesses finish previously unresolved parents. Reducing B1 to
+80K with B2 at 130M preserves those splits on the reused sample
+and cuts shared miss CPU from 51.491 to 30.807 s.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic

@@ -15569,6 +15569,60 @@ feasibility and leave the split rate and net effect on fresh
 admissions open. See `natural100-wide-siqs-workers-r1`,
 `natural100-wide-ecm-suffix-r1` and `natural100-wide-ecm-whole-r1`.
 
+#### Prospective wide ECM after exhaustion on natural 100-digit descendants
+
+The checked `67d690b4` image follows 52 previously unused
+100-digit parents selected by their first ECM width and one
+cheap exit. The first exhausted proper odd descendant at
+72–100 digits is the sole extension target. This yields 30
+targets, seven with a native SIQS admission and 23 without
+one. All 53 paths preserve exact reconstruction and settle
+without resource stops. Four admitted and eight unresolved
+whole-call pairs are frozen before the suffix experiment.
+
+Eight 250K/130M Suyama starts add three stage-two splits
+in the 30 eligible paths, one of seven before SIQS and two
+of 23 without fallback. The observed ranks are two at 79
+digits, one at 93 and three at 94. The same seed rule is
+used as in the preceding pilot. All batches settle and
+spend 14.200 wall / 54.011 CPU seconds.
+
+| Whole-call cohort | Factor completions, control / extension | Factor wall, control / extension | Factor CPU, control / extension |
+| --- | ---: | ---: | ---: |
+| Four frozen native handoffs | 4/4 / 4/4 | 31.087 / 20.051 s | 213.232 / 126.986 s |
+| Eight frozen targets without fallback | 0/8 / 0/8 | 3.198 / 7.067 s | 8.734 / 23.686 s |
+| Two additional split witnesses | 0/2 / 2/2 | 0.716 / 1.190 s | 2.025 / 3.773 s |
+
+The 79-digit case completes in 0.574 s with the extension
+versus 15.178 s through SIQS under the control. The other
+three native handoff cases take longer with the extension.
+They keep the same ten-worker recipe and marked positions
+differ by less than 0.06% per case. The median paired wall
+difference in the four handoff cases favors the control by
+0.506 s. The two additional witnesses both expose 21-digit
+divisors. Their complements are probable primes. These two
+witnesses are selected after the component splits, apart
+from the frozen twelve complete-call pairs.
+
+On five retained stage-two hits from both studies, fixed
+polynomial geometry at 80K/130M recovers all five divisors.
+The 79-digit hit moves to rank five. At 250K/13M three
+divisors recur, and at 80K/13M two recur. Repricing 80K/130M
+on all 30 prospective targets preserves the same three
+splits and all 27 shared misses. Paid miss wall / CPU
+is 8.044 / 30.807 s, versus 13.522 / 51.491 s at 250K/130M.
+A whole-call replay reproduces the three changed outcomes
+within 0.55 s each and the exact downstream results on two
+miss guards. The reduced B1 recipe was chosen after observing
+these paths and needs disjoint evidence for adoption.
+
+The 53-parent frontier, 30 suffixes and 28 paired Factor
+calls charge 32.563, 20.353 and 71.742 controller wall seconds,
+respectively. All checks reconstruct and all thermal readings
+are unavailable. See `natural100-wide-ecm-prospective-r1`,
+`natural100-wide-ecm-confirm-r1`, `natural100-wide-hit-depth-r1`
+and the two `natural100-wide-lower-b1` runs.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
