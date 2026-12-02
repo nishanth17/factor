@@ -3313,6 +3313,121 @@ guard inputs per policy. Controller cost is 33.449 wall
 and 68.154 child CPU seconds. See
 `70-child64-allowance-r1`.
 
+###### Stage-one depth under the same 64-digit grant
+
+The explicit sized-and-extended-short portfolio at
+`4dadf7b6` runs the 28 reserved 64-digit admissions
+from the 1,024-parent census. The affected child keeps
+48,000 work units, six shallow Suyama starts, scalar wide
+Suyama, and the 13M cubic RNS geometry. Wide B1 varies.
+The benchmark binds all arms to the existing ordered
+sigmas because changing the manifest bounds would also
+change its ordinary curve stream. The confirmation holds
+out whole inputs from bound selection. Some of the parents
+previously exercised fixed-work arithmetic changes.
+
+| Stage | Wide B1 | Target splits | Wide starts settled | Whole Factor wall / CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Eight-parent pilot | 80K | 5/8 | 20 | 3.543 / 9.285 s |
+| Eight-parent pilot | 60K | 5/8 | 26 | 3.999 / 10.590 s |
+| Eight-parent pilot | 40K | 6/8 | 35 | 3.145 / 6.842 s |
+| Twenty reserved parents | 80K | 13/20 | 49 | 10.173 / 25.883 s |
+| Twenty reserved parents | 40K | 13/20 | 87 | 10.011 / 24.526 s |
+
+All 70 complete calls, including two 65-digit guards in
+each pilot arm, reconstruct without resource stops.
+The 40K pilot split at wide rank ten also succeeds at 80K
+in a direct stage-two replay. The current grant settles five
+wide starts on that parent. The reserved panel splits the same
+13 inputs, with a different divisor on one. At its first
+wide start, 80K alone finds the divisor in stage two.
+The fourth start gives the other divisor under both bounds,
+in stage one at 80K and stage two at 40K.
+
+The seven confirmed common misses each reach the same
+SIQS handoff. Their target ECM CPU grows from 1.530 to
+1.882 s at 40K. Mean whole Factor wall saving at 40K
+is 8.1 ms per reserved parent (paired 95% bootstrap
+interval from −36.4 to 62.2 ms). Both policies remain at
+20/20 completions. The additional
+starts and changed per-curve coverage leave 80K as the
+sized policy's control.
+
+The pilot, confirmation and direct witness runs charge
+23.157/46.622, 32.147/61.528 and 0.942/0.873 controller
+wall/child CPU seconds. All 152 thermal queries return
+unavailable readings. See `70-child64-b1-race-r1`,
+`70-child64-b1-confirm-r1` and `70-child64-b1-witness-r1`.
+
+###### Shorter stage two on the paid 64-digit prefixes
+
+Replay the 24 80K calls that reached the wide tier,
+using exactly their settled Suyama prefix and the
+same wheel 6,930, block 720 and Dickson cubic RNS
+configuration. Four shallow hits stay outside the
+affected tier. All bounds recover the same 14
+proper divisors at the same rank and stage.
+
+| B2 | CPU across 24 batches | CPU across ten shared misses | Median paired miss ratio |
+| ---: | ---: | ---: | ---: |
+| 13M | 2.006 s | 1.558 s | 1.000 |
+| 9.75M | 1.870 s | 1.444 s | 0.926 |
+| 6.5M | 1.728 s | 1.330 s | 0.848 |
+
+The shorter window advances to whole-call confirmation
+on a separate census. The fixed-prefix screen prices
+stage-two work on the observed ECM paths. It charges
+16.406 controller wall and 15.599 child CPU seconds
+for 72 batches. All 144 attempted thermal observations
+return unavailable. See `70-child64-b2-window-r1`.
+
+###### Shorter stage two on new complete 64-digit paths
+
+All 23 first 64-digit admissions from a separate 640-root
+census run through the original 70-digit parents. Both
+arms retain B1=80K, the checked 48,000-unit grant and
+the existing assignment stream. The shorter window is
+scoped to the admitted wide owner. The existing SIQS
+configuration is shared.
+
+| Wide B2 | Target splits | Complete parents | Whole Factor wall / CPU | Target ECM CPU |
+| ---: | ---: | ---: | ---: | ---: |
+| 13M | 16/23 | 23/23 | 9.652 / 22.920 s | 2.095 s |
+| 6.5M | 16/23 | 23/23 | 11.011 / 26.406 s | 2.198 s |
+
+One of the 16 shared splits moves from wide rank one
+to rank three. Another stays at rank one and returns
+a smaller proper divisor. The latter changes the next
+SIQS job from 43 to 53 digits. Both original parents
+finish with identical prime factorizations under both
+bounds.
+
+The seven common misses consume a combined 1.164 s
+more whole wall at 6.5M, including 0.093 s more target
+ECM CPU. They all settle five wide curves and use the
+same 64-digit native SIQS jobs. Variation in measured
+downstream time accounts for most of the increase,
+with timing attribution unresolved. Mean paired whole
+wall increases by 59.1 ms at 6.5M (95% bootstrap
+interval 8.8–115.6 ms). The shorter window does not
+advance. All 46 calls reconstruct and settle without
+a resource stop. Controller cost is 34.893 wall and
+62.620 child CPU seconds. All 92 requested thermal
+readings return unavailable. See `70-child64-b2-whole-r1`.
+
+Independent integer ladders enumerate both missing
+prime-field collisions. The first-row thresholds are
+B2=7,550,235 for the rank-one split and B2=11,431,035
+for the prime missing from the partial divisor. Native
+replays a unit below and at each boundary reproduce
+both thresholds. B2=9.75M restores the first rank and
+still omits the second prime. This explains the measured
+coverage differences and identifies a lower bound for
+preserving both starts at this geometry. The eight
+field and native checks charge 1.591 controller wall
+and 1.499 child CPU seconds. All 16 thermal queries
+return unavailable. See `70-child64-b2-boundary-r1`.
+
 ###### Four-limb Montgomery work on the capped wide tier
 
 Two independent 64-digit cofactors exhaust the measured

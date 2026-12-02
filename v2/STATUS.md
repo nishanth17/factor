@@ -1314,6 +1314,16 @@ explicit mode. The full suite passes with 2,181 tests and 41 skips.
 A [lower-cap comparison](benchmarks/RESULTS.md#lower-ecm-allowances-at-64-digits)
 finds four additional ECM splits under the current 64-digit
 allowance, with uncertain paired whole-call wall direction.
+A [matched B1 trial](benchmarks/RESULTS.md#stage-one-depth-under-the-same-64-digit-grant)
+finds the same splits on 20 reserved parents at 40K and 80K.
+The 40K option settles more starts and spends more ECM
+CPU on common misses. A [short B2 screen](benchmarks/RESULTS.md#shorter-stage-two-on-the-paid-64-digit-prefixes)
+preserves all 14 retained split ranks at 6.5M and lowers
+common-miss component CPU by 14.7%. On a separate set of
+23 first 64-digit admissions, 6.5M changes two target
+outcomes and uses more whole-call time. The same-start
+search needs B2=11,431,035 to retain the later witnessed
+prime. Keep 13M for the current sized policy.
 The [four-limb first row](benchmarks/RESULTS.md#four-limb-montgomery-work-on-the-capped-wide-tier)
 uses the same exact Montgomery reduction as the five- and
 six-limb startup paths. It saves 2.5% on two fixed 64-digit
