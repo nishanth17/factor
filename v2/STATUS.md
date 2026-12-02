@@ -1032,6 +1032,12 @@ parents from a uniform draw of 512. It replaces a
 overall timing effect is uncertain. Repeating two
 shared SIQS jobs under a fixed allocation confirms
 different downstream partitions at the same seed.
+A [same-start reference replay](benchmarks/RESULTS.md#first-paired-gcd-batch-on-the-independent-second-factor-witness)
+finds both factors in one GMP-ECM result. Factor's
+two collisions occupy different paired GCD batches.
+A wider first batch reproduces the combined split
+and preserves 98 disjoint stage-two outcomes, with
+mixed whole-call evidence. It remains experimental.
 A [matched direct-handoff comparison](benchmarks/RESULTS.md#complete-ecm-to-siqs-comparison-at-78-and-79-digits)
 at 78–79 digits finds much lower whole cost with
 the tested ECM prefixes. All 96 calls complete.

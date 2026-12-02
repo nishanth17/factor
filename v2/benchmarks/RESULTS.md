@@ -10304,6 +10304,60 @@ wall and 192.233 child CPU seconds in total. All
 `prepared-winning-holdout-r2/{census,whole}`, and
 `prepared-winning-siqs-aa-r1`.
 
+###### First paired GCD batch on the independent second-factor witness
+
+Independent field ladders reproduce the stage-one
+points for both prime divisors on the same Suyama curve.
+Their prime orders are 2,447 and 7,537. In the paired
+210-wheel scan at 2K/81K their first collisions are
+records 46 and 485, in GCD batches one and four.
+Native replay returns the first divisor on the original
+cofactor and the second on its quotient. The quotient
+misses at B2=7,536 and splits at 7,537. Pinned GMP-ECM
+7.0.7 returns their product at 2K/81K with either linear
+or automatic continuation. Both probes reproduce the
+independent affine stage-one points modulo each prime.
+
+An isolated prepared image increases only the first
+packed 210-wheel batch at 2K/81K from 128 to 512
+terms. The existing dense recovery buffer already
+holds 512 four-limb terms. Later batches use 128
+terms. The wider image returns the same product as
+GMP-ECM at the original stage and winning curve rank.
+The single native curve pays 819 actions for the
+combined divisor versus 435 for the earlier divisor
+alone. The existing active-owner replay pays another
+822 actions on the quotient.
+
+Five retained 72–76-digit miss packets use six repeats
+of the same 30 starts and eight lanes per arm. Both
+images exhaust all 900 curves. The wider batch removes
+2,700 actions, exactly three GCD checks per curve.
+Active time is 0.16148 wall and 0.74079 CPU seconds
+for the standard image and 0.16130/0.73138 s for the
+wider one. Three paired whole Factor calls all complete.
+On the combined split, the first SIQS job falls from
+60 to 50 digits. Whole wall/CPU changes from
+0.436/0.973 s to 0.562/0.454 s on that replay. Two
+controls retain their original factors and finish with
+matching prime lists. Their timing varies.
+
+A separate 1,536-parent uniform census contributes all
+98 first prepared 2K stage-two hits. Both images run
+the same 30 assigned starts with eight lanes and return
+the same factor, rank and stage on every target. This
+panel is disjoint from the prototype cases. The summed
+target CPU is 1.1823 versus 1.1810 s and charged work
+rises from 4,987,826 to 4,997,894 actions. The wider
+first batch remains an isolated prototype.
+
+The reference, build and paired runs, and coverage
+controllers charge 13.354 wall and 20.726 child CPU
+seconds in total. All 80 thermal checks are clear.
+See `prepared-winning-reference-r1`,
+`prepared-first-gcd512-r1`, and
+`prepared-first-gcd512-coverage-r1`.
+
 ###### ECM feasibility before direct 78- and 79-digit SIQS
 
 The natural 80-digit parent draw also contains 64
