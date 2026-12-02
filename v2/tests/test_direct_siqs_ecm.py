@@ -855,14 +855,11 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
         )
         self.assertEqual(parent % residual, 0)
         mode = DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA_SIQS70
-        with Budget(
-            seconds=15, cpu_seconds=80, rss_bytes=1100 << 20
-        ) as budget:
+        options = dict(config=config(mode), seed=7781326954020047709)
+        limits = dict(seconds=15, cpu_seconds=80, rss_bytes=1100 << 20)
+        with Budget(**limits) as budget:
             result = portfolio.factorize_bounded(
-                parent,
-                config=config(mode),
-                seed=7781326954020047709,
-                budget=budget,
+                parent, budget=budget, **options
             )
         self.assertTrue(result.result.complete, result.reason)
         self.assertEqual(result.result.reconstruct(), parent)
@@ -884,6 +881,46 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
         self.assertLess(paid_ecm, relation)
         self.assertEqual(result.events[relation]["threads"], 10)
         self.assertGreater(result.events[relation]["stats"]["positions"], 0)
+
+        handoff = portfolio._handoff
+
+        def pause(state, cfg, budget, reason):
+            handoff(state, cfg, budget, reason)
+            current = state["current"]
+            if (
+                current
+                and current["n"] == residual
+                and current["stage"] == "siqs"
+            ):
+                raise BudgetExhaustedError("cancelled")
+
+        with (
+            Budget(**limits) as budget,
+            patch.object(portfolio, "_handoff", pause),
+        ):
+            stopped = portfolio.factorize_bounded(
+                parent, budget=budget, **options
+            )
+        self.assertEqual(stopped.reason, "cancelled")
+        self.assertEqual(stopped.result.reconstruct(), parent)
+        self.assertIn(residual, stopped.result.remaining)
+
+        with Budget(**limits) as budget:
+            resumed = portfolio.factorize_bounded(
+                parent, budget=budget, checkpoint=stopped.checkpoint
+            )
+        self.assertTrue(resumed.result.complete, resumed.reason)
+        self.assertEqual(resumed.result, result.result)
+        relation_event = next(
+            event
+            for event in resumed.events
+            if event.get("n") == residual
+            and event["stage"] == "siqs"
+            and event.get("recipe") == "70"
+        )
+        self.assertEqual(
+            relation_event["seed"], result.events[relation]["seed"]
+        )
 
     def _check_hessian_suyama_resume(self, mode):
         from v2.ecm.reference_native import hessian_followup
