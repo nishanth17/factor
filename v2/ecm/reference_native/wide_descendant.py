@@ -45,7 +45,7 @@ def _sigmas(n, seed, lineage):
     return tuple(generator.sample(range(6, 2**62), CURVES))
 
 
-def _resume(checkpoint, identity, budget):
+def _resume(checkpoint, identity, budget, grant_mode):
     payload = checkpoint.get("payload")
     if (
         checkpoint.get("version") != VERSION
@@ -66,11 +66,14 @@ def _resume(checkpoint, identity, budget):
     # The stored pretest ceilings are absolute on the restored root ledger.
     # Recreating relative limits here would grant more ECM on each resume.
     grant = payload["grant"]
+    budget = restore_grant(budget, grant, grant_mode)
+    return budget, grant, payload["prefix_build"], payload["search"]
+
+
+def restore_grant(budget, grant, mode):
+    """Apply the saved absolute ceilings to the current root ledger."""
     if grant is not None:
-        if (
-            not isinstance(grant, dict)
-            or grant.get("mode") != WIDE_100_DESCENDANT_PRETEST
-        ):
+        if not isinstance(grant, dict) or grant.get("mode") != mode:
             raise ValueError("invalid wide descendant ECM grant")
         try:
             policy = ECMAllocation(**grant)
@@ -81,7 +84,7 @@ def _resume(checkpoint, identity, budget):
         budget = PretestBudget(budget, policy, fallback=True)
     elif isinstance(budget, PretestBudget):
         budget = budget.budget
-    return budget, grant, payload["prefix_build"], payload["search"]
+    return budget
 
 
 def _save(identity, grant, prefix_build, search):
@@ -94,7 +97,56 @@ def _save(identity, grant, prefix_build, search):
     return dict(version=VERSION, payload=payload, digest=digest(payload))
 
 
-def run(n, *, config, budget, lineage, checkpoint, reference, include):
+def saved_prefix(config, prefix_build):
+    """Keep completed ordinary tiers visible without charging them again."""
+    return dict(
+        requested=config.ecm_kernel,
+        backend="reference-native",
+        implementation="reference-native",
+        topology="threads",
+        workers=WORKERS,
+        actual_workers=0,
+        discarded_actions=0,
+        native_entries=0,
+        build={"library_sha256": prefix_build},
+        stage_one=STAGE_ONE,
+        tier_decisions=[
+            dict(
+                tier=i,
+                b1=b1,
+                b2=b2,
+                quota=quota,
+                completed=quota,
+                progress="saved",
+            )
+            for i, (b1, b2, quota) in enumerate(TIERS)
+        ],
+    )
+
+
+def extension_receipt():
+    return dict(
+        b1=BOUNDS[0],
+        b2=BOUNDS[1],
+        quota=CURVES,
+        stage_one=STAGE_ONE,
+        polynomial=[*GEOMETRY, CODEC],
+        mathematical_stream=STREAM,
+    )
+
+
+def run(
+    n,
+    *,
+    config,
+    budget,
+    lineage,
+    checkpoint,
+    reference,
+    include,
+    _image=None,
+    _grant_mode=WIDE_100_DESCENDANT_PRETEST,
+):
     """Run the original executor and, on full exhaustion, one seeded batch."""
     identity = digest(
         [VERSION, n, lineage, reference.identity, config.ecm_tiers]
@@ -105,7 +157,7 @@ def run(n, *, config, budget, lineage, checkpoint, reference, include):
     )
     if checkpoint is not None:
         budget, grant, prefix_build, search = _resume(
-            checkpoint, identity, budget
+            checkpoint, identity, budget, _grant_mode
         )
 
     if prefix_build is None:
@@ -130,44 +182,16 @@ def run(n, *, config, budget, lineage, checkpoint, reference, include):
     else:
         # Native owners have closed. Only this invocation's work belongs
         # in the counters, while the paid prefix stays visible in the receipt.
-        execution = dict(
-            requested=config.ecm_kernel,
-            backend="reference-native",
-            implementation="reference-native",
-            topology="threads",
-            workers=WORKERS,
-            actual_workers=0,
-            discarded_actions=0,
-            native_entries=0,
-            build={"library_sha256": prefix_build},
-            stage_one=STAGE_ONE,
-            tier_decisions=[
-                dict(
-                    tier=i,
-                    b1=b1,
-                    b2=b2,
-                    quota=quota,
-                    completed=quota,
-                    progress="saved",
-                )
-                for i, (b1, b2, quota) in enumerate(TIERS)
-            ],
-        )
+        execution = saved_prefix(config, prefix_build)
 
-    execution["reason"] = WIDE_100_DESCENDANT_PRETEST
-    extension = dict(
-        b1=BOUNDS[0],
-        b2=BOUNDS[1],
-        quota=CURVES,
-        stage_one=STAGE_ONE,
-        polynomial=[*GEOMETRY, CODEC],
-        mathematical_stream=STREAM,
-    )
+    execution["reason"] = _grant_mode
+    extension = extension_receipt()
     execution["extension"] = extension
     stats = {"ecm_execution": execution}
     factor, saved = None, None
     before = budget.used
 
+    image_options = {} if _image is None else {"_image": _image}
     try:
         with NativeECM(
             *BOUNDS,
@@ -177,6 +201,7 @@ def run(n, *, config, budget, lineage, checkpoint, reference, include):
             polynomial=GEOMETRY,
             polynomial_codec=CODEC,
             polynomial_extension="dickson-3",
+            **image_options,
         ) as owner:
             result = owner.run(
                 n,

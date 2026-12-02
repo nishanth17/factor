@@ -32,7 +32,8 @@ from .execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_TAIL,
     NATIVE_CHILD_PRETEST_MODES,
     ROOT_WITH_SIZED_CHILD_PRETEST_MODES,
-    WIDE_100_DESCENDANT_PRETEST,
+    WIDE_100_DESCENDANT_FOLLOWUP,
+    WIDE_100_DESCENDANT_MODES,
     ECMAllocation,
     HandoffRequiredError,
     PretestBudget,
@@ -796,7 +797,7 @@ def _advance(
                         )
             if (
                 config.allocation is not None
-                and config.allocation.mode == WIDE_100_DESCENDANT_PRETEST
+                and config.allocation.mode in WIDE_100_DESCENDANT_MODES
             ):
                 from functools import partial
 
@@ -805,11 +806,16 @@ def _advance(
                 include = wide_descendant.matches(
                     n, state["original"], config.ecm_tiers
                 ) and not any(
-                    job.get("reason") == WIDE_100_DESCENDANT_PRETEST
+                    job.get("reason") in WIDE_100_DESCENDANT_MODES
                     for job in state.get("ecm_execution", {}).get("jobs", ())
                 )
+                selected = wide_descendant.run
+                if config.allocation.mode == WIDE_100_DESCENDANT_FOLLOWUP:
+                    from .ecm.reference_native import wide_followup
+
+                    selected = wide_followup.run
                 run = partial(
-                    wide_descendant.run,
+                    selected,
                     reference=ecm_executor,
                     include=include,
                 )
@@ -2003,7 +2009,7 @@ def _factorize_bounded(
             )
     wide_100_descendant = (
         config.allocation is not None
-        and config.allocation.mode == WIDE_100_DESCENDANT_PRETEST
+        and config.allocation.mode in WIDE_100_DESCENDANT_MODES
     )
     if wide_100_descendant:
         from .ecm.reference_native.executor import ReferenceECMExecutor

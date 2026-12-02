@@ -153,6 +153,17 @@ cofactor qualifies. The extension shares the current work, wall,
 CPU, and memory allowances. Resume carries the paid prefix and
 the native continuation state.
 
+Use `mode="native-siqs-72-77-child-fallback-10-workers-wide-100-followup"`
+with the same explicit executor to add four independently seeded Suyama
+starts at 80K/73M. The follow-up starts only after all eight 80K/130M
+curves exhaust on a cofactor without a configured native SIQS recipe.
+It uses one cubic RNS block with wheel 30,030 and a 2,432-row limit,
+under the same root resource allowances. Its separate checkpoint
+preserves the completed wide search and the follow-up's settled
+curves. A canceled in-flight curve can be retried with its earlier
+work still charged. See the
+[whole-call comparison](benchmarks/RESULTS.md#four-more-suyama-starts-on-unsupported-descendants).
+
 Use `mode="native-siqs-72-77-child-reference-ecm"` with automatic
 whole-native ECM to try the B4c reference engine on odd 72–77-digit
 descendants of 80-digit inputs. It uses eight workers, ARM64 PRAC and

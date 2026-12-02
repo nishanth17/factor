@@ -4,12 +4,13 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from v2.ecm.reference_native import wide_descendant
+from v2.ecm.reference_native import wide_descendant, wide_followup
 from v2.ecm.reference_native.build import build_directory
 from v2.ecm.reference_native.executor import ReferenceECMExecutor
 from v2.ecm.reference_native.owner import NativeECM
 from v2.ecm.workers import WorkerRun
 from v2.execution.allocation import (
+    WIDE_100_DESCENDANT_FOLLOWUP,
     WIDE_100_DESCENDANT_PRETEST,
     ECMAllocation,
     PretestBudget,
@@ -33,6 +34,24 @@ LINEAGE = f"{ROOT}/{CHILD}/1"
 MODE = WIDE_100_DESCENDANT_PRETEST
 CONFIG = PortfolioConfig(
     allocation=ECMAllocation(mode=MODE, pretest_work=2**60)
+)
+
+
+FOLLOWUP_ROOT = int(
+    "62226906317766079107400996968251947603859228494679"
+    "84928388652687420066455361932567043337123417861746"
+)
+FOLLOWUP_CHILD = int(
+    "10028511213671137044184285598757658564055962510212"
+    "025787618377946041321701055845971"
+)
+FOLLOWUP_FACTOR = 1003073985411317997389197
+FOLLOWUP_SEED = 8189566120946488049
+FOLLOWUP_LINEAGE = f"{FOLLOWUP_ROOT}/{FOLLOWUP_CHILD}/1"
+FOLLOWUP_CONFIG = PortfolioConfig(
+    allocation=ECMAllocation(
+        mode=WIDE_100_DESCENDANT_FOLLOWUP, pretest_work=2**60
+    )
 )
 
 
@@ -96,6 +115,81 @@ class WideDescendantTests(unittest.TestCase):
             )
             prefix_run.assert_not_called()
             self.assertEqual(resumed.used, 7)
+
+        self.assertEqual(output.reason, "pretest_work")
+        self.assertTrue(output.stats["pretest_handoff"])
+        self.assertIsNone(output.checkpoint)
+
+    def test_followup_restores_absolute_grant_after_paid_wide_search(self):
+        mode = WIDE_100_DESCENDANT_FOLLOWUP
+        policy = ECMAllocation(mode=mode, pretest_work=10)
+        config = PortfolioConfig(
+            allocation=policy, ecm_tiers=wide_descendant.TIERS
+        )
+        reference = ReferenceECMExecutor(
+            seed=FOLLOWUP_SEED, workers=4, stage_one="prac-arm64"
+        )
+        execution = wide_descendant.saved_prefix(config, "0" * 64)
+        extension = wide_descendant.extension_receipt()
+        extension.update(
+            build={"library_sha256": "1" * 64}, completed=8, saturated=0
+        )
+        execution.update(reason=mode, extension=extension)
+        args = dict(
+            config=config, lineage=FOLLOWUP_LINEAGE, reference=reference
+        )
+
+        def complete_wide(_, *, budget, **options):
+            budget.consume(7)
+            return WorkerRun(
+                None, "curves_exhausted", None, {"ecm_execution": execution}
+            )
+
+        def pause(_, __, budget, **options):
+            budget.consume(2)
+            raise BudgetExhaustedError("cancelled")
+
+        with (
+            Budget() as root,
+            patch.object(wide_descendant, "run", complete_wide),
+            patch.object(wide_followup, "NativeECM", pause),
+        ):
+            stopped = wide_followup.run(
+                FOLLOWUP_CHILD,
+                budget=PretestBudget(root, policy, fallback=True),
+                checkpoint=None,
+                include=True,
+                **args,
+            )
+            self.assertEqual(root.used, 9)
+            paid = {
+                k: v
+                for k, v in root.charges().items()
+                if k != "resource_version"
+            }
+
+        self.assertEqual(stopped.checkpoint["version"], wide_followup.VERSION)
+        self.assertIsNone(stopped.checkpoint["payload"]["search"])
+
+        def need_two(_, __, budget, **options):
+            budget.consume(2)
+            self.fail("Resume enlarged the original cofactor's grant.")
+
+        with (
+            Budget() as resumed,
+            patch.object(wide_descendant, "run") as wide_run,
+            patch.object(wide_followup, "NativeECM", need_two),
+        ):
+            resumed.restore_charges(**paid)
+            output = wide_followup.run(
+                FOLLOWUP_CHILD,
+                budget=resumed,
+                checkpoint=stopped.checkpoint,
+                include=False,
+                **args,
+            )
+            wide_run.assert_not_called()
+            self.assertEqual(resumed.used, 9)
 
         self.assertEqual(output.reason, "pretest_work")
         self.assertTrue(output.stats["pretest_handoff"])
@@ -261,3 +355,116 @@ class NativeWideDescendantTests(unittest.TestCase):
                 budget=budget,
                 checkpoint=aborted.checkpoint,
             )
+
+    def test_resume_four_start_followup_without_replaying_paid_wide_search(
+        self,
+    ):
+        reference = ReferenceECMExecutor(
+            seed=FOLLOWUP_SEED, workers=4, stage_one="prac-arm64"
+        )
+
+        def interrupt(b1, b2, budget, **options):
+            owner = NativeECM(b1, b2, budget, **options)
+            start = budget.used
+            root = (
+                budget.budget if isinstance(budget, PretestBudget) else budget
+            )
+            root.cancelled = lambda: root.used > start + 2_000
+            return owner
+
+        with (
+            Budget(seconds=12, cpu_seconds=25) as budget,
+            patch.object(wide_followup, "NativeECM", interrupt),
+        ):
+            stopped = factorize_bounded(
+                FOLLOWUP_ROOT,
+                config=FOLLOWUP_CONFIG,
+                ecm_executor=reference,
+                budget=budget,
+                seed=FOLLOWUP_SEED,
+            )
+
+        self.assertEqual(stopped.reason, "cancelled")
+        self.assertEqual(stopped.result.reconstruct(), FOLLOWUP_ROOT)
+        current = stopped.checkpoint["payload"]["state"]["current"]
+        self.assertEqual(current["n"], FOLLOWUP_CHILD)
+        saved = current["worker_checkpoint"]
+        self.assertEqual(saved["version"], wide_followup.VERSION)
+        self.assertIsNotNone(saved["payload"]["paid"])
+        native = saved["payload"]["search"]["payload"]
+        self.assertEqual(native["identity"]["curves"], 4)
+
+        with (
+            Budget(seconds=12, cpu_seconds=25) as budget,
+            patch.object(wide_followup, "BOUNDS", (80_000, 72_000_000)),
+            self.assertRaisesRegex(ValueError, "follow-up checkpoint"),
+        ):
+            factorize_bounded(
+                FOLLOWUP_ROOT,
+                ecm_executor=reference,
+                budget=budget,
+                checkpoint=stopped.checkpoint,
+            )
+
+        with (
+            Budget(seconds=12, cpu_seconds=25) as budget,
+            patch.object(wide_descendant, "run") as wide_run,
+        ):
+            result = factorize_bounded(
+                FOLLOWUP_ROOT,
+                ecm_executor=reference,
+                budget=budget,
+                checkpoint=stopped.checkpoint,
+            )
+            wide_run.assert_not_called()
+            self.assertGreater(budget.used, native["charges"]["work"])
+
+        self.assertTrue(result.result.complete)
+        self.assertEqual(result.result.reconstruct(), FOLLOWUP_ROOT)
+        self.assertIn(
+            FOLLOWUP_FACTOR, {f.value for f in result.result.factors}
+        )
+        executed = [
+            j for j in result.ecm_execution["jobs"] if j["n"] == FOLLOWUP_CHILD
+        ][-1]
+        wide_receipt = executed["extension"]
+        self.assertEqual(wide_receipt["progress"], "saved")
+        self.assertEqual(wide_receipt["incurred_actions"], 0)
+        self.assertEqual(wide_receipt["completed"], 8)
+        followup = wide_receipt["followup"]
+        self.assertEqual(followup["completed"], 3)
+        self.assertEqual(followup["factor_stage"], 2)
+
+    def test_followup_leaves_supported_native_siqs_child_on_its_route(self):
+        root = int(
+            "48267364602247714267196835622105825813112541199566"
+            "93333238169856827255667167713556804083497497441813"
+        )
+        target = int(
+            "5140926072935353744760247652033748572089695388"
+            "208567235591739072650413799"
+        )
+        seed = 10466625144561860740
+        reference = ReferenceECMExecutor(
+            seed=seed, workers=4, stage_one="prac-arm64"
+        )
+        with (
+            Budget(seconds=12, cpu_seconds=25) as budget,
+            patch.object(wide_followup, "NativeECM") as followup_owner,
+            patch(
+                "v2.portfolio._advance_native_qs",
+                side_effect=BudgetExhaustedError("cancelled"),
+            ),
+        ):
+            stopped = factorize_bounded(
+                root,
+                config=FOLLOWUP_CONFIG,
+                ecm_executor=reference,
+                budget=budget,
+                seed=seed,
+            )
+            followup_owner.assert_not_called()
+        self.assertEqual(stopped.result.reconstruct(), root)
+        current = stopped.checkpoint["payload"]["state"]["current"]
+        self.assertEqual((current["n"], current["stage"]), (target, "siqs"))
+        self.assertNotIn("siqs_seed", current)
