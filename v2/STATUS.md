@@ -178,6 +178,20 @@ native SIQS handoff and resumes both wide-search phases
 across separate processes. Committed-only `bc49211f`
 passes the 2,269-test suite with 41 optional skips, lint
 and 329 benchmark imports.
+A [fresh 96-parent draw](benchmarks/RESULTS.md#fresh-uniform-sample-of-the-packaged-wide-follow-up)
+runs the extra four starts on 35 targets and completes
+one additional parent through ECM. Both policies finish
+57 parents after a separate native SIQS partition
+divergence. The existing short recipe closes its
+43-digit residual in a preview. Moving the 73M switch
+after curve four preserves the measured ranks and
+lowers CPU on 27 component misses and six whole misses.
+The earlier switch remains experimental. A [73M CPU and
+allocation capture](benchmarks/RESULTS.md#profile-of-the-single-block-73m-wave)
+locates most sampled lane work in continuation and
+identifies the retained tree and CRT scratch. The
+radix-four and fixed-limb CRT variants preserve the
+fresh factor with lower aggregate component miss CPU.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic

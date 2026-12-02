@@ -16447,6 +16447,162 @@ hashes. See `qa-wide-followup-bc49211f-r1` and
 `wide-followup-packaged-r1`. The replay prices
 completion on known witnesses and three misses.
 
+#### Fresh uniform sample of the packaged wide follow-up
+
+A disjoint uniform draw of 96 positive 100-digit parents
+runs both explicit policies on committed `bc49211f` with
+18 wall seconds, 130 CPU seconds and 768 MiB per call.
+All 192 calls reconstruct and settle within the limits.
+The sample retains all earlier exits and relation jobs.
+
+| Cohort | Parents | Eight starts complete, wall / CPU | With four-start follow-up complete, wall / CPU |
+| --- | ---: | ---: | ---: |
+| Full draw | 96 | 57, 64.456 / 238.133 s | 57, 69.045 / 254.765 s |
+| Unsupported after eight | 35 | 0, 25.346 / 82.655 s | 1, 29.533 / 98.957 s |
+| Supported SIQS after eight | 3 | 3, 10.694 / 68.381 s | 3, 11.229 / 69.091 s |
+| Original wide hit | 4 | 4, 2.409 / 7.609 s | 4, 2.505 / 7.890 s |
+
+The second supplemental curve splits a 94-digit target
+at stage two. Its parent completes in 0.788 s. The
+eight-start call leaves that target unresolved in 0.564 s.
+The observed supplemental yield is 1/35. A 95%
+Wilson interval spans 0.5–14.5% on these admissions.
+The paired wall difference totals 4.589 s across
+the draw. A paired bootstrap over parents gives a
+95% interval of 2.601–6.652 s for that total at this
+sample size.
+
+In the other completion difference, neither policy
+opens a wide batch. Both run the same four-worker
+native SIQS recipe on a 68-digit cofactor with the
+same seed and image. One split leaves a 46-digit
+descendant and finishes through short SIQS. The
+other reaches a 43-digit descendant and leaves it
+unresolved. The first benchmark check stopped at
+this divergence after both cells had finished.
+The corrected controller keeps all 22 paid pairs
+from that stage and checks the first SIQS handoff
+as well as each exact terminal partition. It assigns
+no regression attribution to the unexercised
+ECM suffix.
+
+The 16-parent pilot, first main controller and
+continuation use 33.426, 46.648 and 100.599 wall
+seconds, with 92.042, 152.731 and 291.366 child CPU
+seconds. See `wide-followup-uniform-r1` and
+`wide-followup-uniform-r2`. The opt-in follow-up
+improves one completion through ECM in this draw
+and spends more whole-call time.
+
+##### The observed 43-digit SIQS branch
+
+A fresh preview admits odd 43-digit descendants to
+the existing short native SIQS image and skips ECM
+after successful admission. A recorded-partition
+replay holds the first SIQS split fixed at the observed
+68-digit boundary. It uses the actual parent, target,
+seed and checked native admission. Using the recorded
+pair omits the first collection's work for both arms.
+The preview finishes the 43-digit cofactor in the
+public portfolio, with 0.441 s paid wall including
+the earlier prefix. The control leaves it unresolved
+after 0.518 s.
+
+Three live pairs use the real first collection in
+both arms. All six calls complete. The preview sees
+the 43-digit descendant once and finishes it through
+the intended short image. Other repeats reach 46- or
+49-digit jobs. First handoff identity and exact
+reconstruction agree in every pair. These results
+establish replay and live feasibility on one retained
+parent. Controller charge is 17.492 wall and 52.223
+child CPU seconds. See `wide-followup-short43-r1`.
+
+#### Earlier 73M switch at fixed curve identities
+
+For unsupported descendants, the preview keeps the
+first four installed starts at 130M and switches the
+eight remaining starts to the one-block 73M plan.
+The packaged comparison takes eight starts at 130M
+and the last four at 73M. The full ordered stream,
+80K stage one and four native lanes are shared.
+The two plans sequentially borrow one checked image.
+
+The depth change preserves all 14 exact splits and
+three misses on the anchor panel. On 27 additional
+admissions from the fresh draw, both arms exhaust
+all 12 starts. The earlier switch reduces paid
+ECM wall from 13.984 to 12.797 s and CPU from
+46.712 to 42.740 s. The paired CPU ratio has
+median 0.923 and range 0.761–1.071.
+
+| Whole-call cohort | Packaged wall / CPU | Earlier switch wall / CPU |
+| --- | ---: | ---: |
+| Six shared misses | 5.105 / 16.998 s | 4.867 / 16.117 s |
+| Three split guards | 8.093 / 47.802 s | 8.465 / 48.937 s |
+
+The six unresolved calls retain their exact partitions.
+All three split guards complete and preserve the winning
+rank. One guard still reaches and completes the same
+75-digit SIQS job with the same native input and seed.
+The whole cost on hit paths varies, and the earlier
+switch remains a fresh-call preview. The anchor,
+fresh component and whole controllers charge 17.375,
+33.845 and 31.841 wall seconds with 46.052, 95.529
+and 134.811 child CPU seconds. See
+`wide-followup-early-clip-r1` and its whole-call replay.
+
+##### Profile of the single-block 73M wave
+
+On an exact 94-digit miss, eight repetitions of the
+ordered eight-start wave match its earlier paid actions
+and polynomial counters in all observations. Clean
+execution costs 6.972 CPU seconds. Sampling raises
+it to 10.114 and allocation logging raises it to
+9.352. The instrumented measurements localize work.
+
+Of 2,792 lane samples, 1,916 include continuation,
+842 include tree evaluation, 841 include the RNS
+window kernel and 700 include tree construction.
+These frames overlap. The hot scaled evaluation path
+runs from `f3_tree_evaluate` through `scaled_child`
+and `f3_window`. The window kernel contains
+forward and inverse modular transforms and GMP
+reduction after CRT. The `f3_packed` frame also
+includes its dispatch to RNS. The main thread has
+681 condition-wait samples out of 698.
+
+The retained native continuation holds 21.98 MB
+inclusive. The tree constructors account for 14.92 MB
+and the RNS window and binding paths account for
+4.82 MB, with overlap. In the baby tree, the largest
+slab path is `prepare_tree → f3_build_tree → prepare_level`
+with 48 allocations totalling 6.00 MiB. The RNS
+window's GMP accumulator contributes live reallocations
+through `mpz_addmul_ui`. These captures count live
+blocks and capacity. All tracked native in-use blocks
+release at close. The reachable PyPy heap increases
+by 30.9 KB across the retained run.
+
+The first observer attempt finishes its clean run
+and fails to attach the macOS sampler. It charges
+2.252 wall and 7.551 child CPU seconds. The completed
+profile charges 11.896 and 31.036, preserving earlier
+expenditure. See `wide-followup-73m-profile-r1` and
+`wide-followup-73m-profile-r2`.
+
+The checked radix-four and fixed-limb CRT codecs
+then run the same eight-start wave on six width-selected
+misses and the fresh 94-digit hit. All three codecs
+recover that factor at the same rank. The common-miss
+CPU totals are 5.133 s for packaged RNS, 4.760 for
+radix four and 4.932 for fixed-limb CRT. On the hit
+the respective CPU times are 0.898, 1.000 and 0.929 s.
+The profile motivates both changes. The small component
+panel leaves whole-call selection open. The controller
+charges 9.030 wall and 21.610 child CPU seconds. See
+`wide-followup-73m-codecs-r1`.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
