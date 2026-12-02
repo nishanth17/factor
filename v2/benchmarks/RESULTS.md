@@ -16332,6 +16332,78 @@ fresh-call preview. Controller cost is 99.335 wall
 and 601.510 child CPU seconds. All 38 thermal readings
 are unavailable. See `wide-descendant-siqs-aware-r1`.
 
+#### Four more Suyama starts on unsupported descendants
+
+Three disjoint uniform draws supplied 75 distinct proper
+descendants of 100-digit parents that had no native SIQS
+fallback and exhausted the ordinary prefix and all eight
+installed wide starts. The first six cases verify cost and
+arithmetic feasibility, and 30 disjoint cases screen a
+four-start continuation at 80K/130M. The native arms use
+four lanes and the same cubic RNS geometry. GMP-ECM 7.0.7
+runs four single-threaded processes on the same new Suyama
+starts and nominal bounds as native Suyama. The Hessian
+and mapped EECM 2-by-8 arms use independent catalogue
+draws keyed to the parent and cofactor. All cells settle.
+
+| Four additional starts | Splits in the 30-case screen | Common-miss ECM wall / CPU |
+| --- | ---: | ---: |
+| Native Suyama | 2/30 | 5.422 / 16.267 s |
+| Translated Hessian | 0/30 | 7.376 / 19.056 s |
+| Mapped EECM 2-by-8 | 0/30 | 6.844 / 17.185 s |
+| GMP-ECM Suyama | 2/30 | 8.487 / 24.371 s |
+
+Both Suyama arms find identical factors at rank three
+of the supplemental batch. The 82- and 83-digit targets
+split into 22- and 25-digit primes and probable-prime
+complements. The native whole-call preview reuses the
+first batch's checked plan and completes the two
+parents in 0.834 and 1.106 s. The installed eight-start
+search leaves both unresolved. Three whole-call miss
+guards retain their unresolved factors, with paid wall
+of 2.540 s for the extra starts and 2.129 s installed.
+
+Independent finite-field replay and native boundary
+checks first recover the two factors at B2=72,026,955
+and 9,114,105, respectively. Rounding the deeper bound
+to 73M allows all giant rows in one block at a limit of
+2,432 with wheel 30,030. Both clipped layouts retain the
+original ranks and factors. In training, three common
+misses use 1.650 CPU seconds at 130M, 1.381 at 73M with
+the original block limit, and 1.294 at 73M in one block.
+
+The frozen 73M one-block plan then runs against 130M on
+the 39 remaining admissions. All 39 outcomes match,
+including four stage-two splits at identical ranks.
+Across the 35 common misses, ECM uses 3.057 wall /
+11.200 CPU seconds at 73M and 3.823 / 14.198 seconds
+at 130M. The paired CPU ratio has median 0.791 and
+range 0.719–0.866.
+
+| Whole-call cohort | Installed eight wall / CPU | Extra four at 130M wall / CPU | Extra four at 73M wall / CPU |
+| --- | ---: | ---: | ---: |
+| Four held-out split witnesses | 2.557 / 8.349 s | 3.528 / 11.918 s | 3.478 / 11.637 s |
+| Three held-out shared misses | 2.379 / 7.732 s | 2.781 / 9.352 s | 2.755 / 9.106 s |
+
+Both follow-up plans complete all four witnesses. The
+installed search leaves them unresolved. All three
+miss controls remain unresolved. The 73M preview
+closes the first team and opens a separately checked
+plan before launching the last four starts. The
+relatively small whole-call differences price that
+actual ownership path. The completion finding uses
+the original parents of selected held-out hits.
+It does not establish a population wall-time gain
+or a global curve-family ranking.
+
+The pilot, 30-case screen, first whole replay,
+boundary check, 73M training, 39-case holdout and
+held-out whole replay use 120.743 controller wall
+and 263.388 child CPU seconds in total. No thermal
+reading returned a warning level. See
+`wide-descendant-next-family-{r1,whole-r1,cutoff-r1}`
+and `wide-descendant-extra-depth-{r1,whole-r1}`.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and

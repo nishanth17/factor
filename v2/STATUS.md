@@ -161,6 +161,16 @@ admitted hit guards and two initially unsupported splits.
 SIQS collection variation dominates the whole-call
 comparison on the three shared misses. The preview
 remains experimental.
+Four supplemental Suyama starts recover two splits
+on 30 previously exhausted unsupported descendants,
+matching GMP-ECM at lower common-miss CPU. Hessian
+and mapped EECM miss in this panel. A [73M one-block
+follow-up](benchmarks/RESULTS.md#four-more-suyama-starts-on-unsupported-descendants)
+preserves all four splits from 130M on 39 disjoint
+admissions with 21% lower ECM miss CPU. Both previews
+complete the four selected original parents. Whole
+timing prices the extra setup, and the packaged
+allocation still needs a checkpointable implementation.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
