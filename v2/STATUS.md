@@ -140,8 +140,15 @@ component CPU on three matched misses with distinct
 continuations. Independent arithmetic locates the
 94-digit witness's first covered giant row at B2=111,576,465.
 A single 112M plan preserves all six known hits and lowers
-CPU on six shared misses. Independent yield and whole-call
-checks for that bound are open.
+CPU on six shared misses. The
+[fresh comparison](benchmarks/RESULTS.md#fresh-whole-call-evidence-at-112m)
+finds the same stage-two split and SIQS handoff at both
+bounds on 28 new admissions. Whole CPU improves at 112M
+on the six unsupported misses. Full-coverage two-block
+geometry matches clipped component cost. A separate
+whole-call panel leaves the alternate layouts experimental.
+The clipped checkpoint retains its paid prefix across
+processes and rejects a changed B2.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic

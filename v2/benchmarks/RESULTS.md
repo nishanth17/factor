@@ -16147,6 +16147,103 @@ CPU seconds. The cutoffs come from the known witnesses.
 Untouched stage-two yield and whole-call costs at 112M
 remain open. See `wide-descendant-b2-112m-r1`.
 
+#### Fresh whole-call evidence at 112M
+
+The next disjoint 72-parent uniform draw produces 28 first
+wide admissions. Three have an initial native SIQS fallback
+and 25 have none. The other 44 parents give 27 earlier ECM
+completions, eleven cheap completions, one prime, and five
+other relation arrivals. The survey fixes the whole-call
+panel before either wide bound is applied.
+
+Both bounds split the same 97-digit descendant on curve six
+at stage two. They expose the same 22-digit prime and
+75-digit native SIQS job. There are 27 shared misses and no
+resource stops. Through the next relation boundary or final
+exhaustion, the 25 initially unsupported paths cost
+18.684/60.504 wall/CPU at 130M and 17.797/57.386 at 112M.
+Their median CPU ratio is 0.952 (0.844–1.176). The three
+already eligible paths cost 2.227/6.470 and 2.083/5.977,
+respectively. These timings include the paid original
+prefix and end before collection.
+
+| Whole-call cohort | 130M wall / CPU | 112M wall / CPU | Complete at each bound |
+| --- | ---: | ---: | ---: |
+| Six unsupported misses | 4.021 / 12.747 s | 3.813 / 12.018 s | 0/6 |
+| Two already eligible native SIQS handoffs | 11.107 / 71.670 s | 11.091 / 70.637 s | 2/2 |
+| New stage-two split and SIQS handoff | 7.064 / 44.341 s | 7.124 / 44.202 s | 1/1 |
+
+All six unsupported whole calls use less CPU at 112M,
+with median ratio 0.940 and observed range 0.929–0.970.
+The three handoffs preserve the cofactor, native image,
+recipe, threads and seed. The prime, cheap and earlier
+ECM guards skip the suffix. All 24 calls reconstruct.
+The new split is added to the frozen whole-call panel as
+a separately identified witness.
+
+Independent x-only projection finds the earliest of
+27 cubic collisions for that actual winning curve at giant
+1,771,770 and baby 14,713. The centered interval admits that
+row at B2=1,756,755. A native replay misses at 1,756,754
+and splits at the threshold and at 32.5M, at the original
+curve-six rank. The witness establishes a cheap route
+to the observed divisor.
+
+The survey, paired admission replays, whole calls and
+independent collision check charge 37.341/62.438,
+58.572/146.972, 51.342/262.200 and 1.544/2.931 controller
+wall/child CPU seconds. See `wide-descendant-112m-fresh-r1`
+and `wide-descendant-112m-fresh-hit-r1`.
+
+A separate exact six-miss geometry comparison puts the
+112M costs against the full-coverage two-block variant.
+It also checks the two retained 94-digit splits at every
+geometry. All variants reproduce both divisors and ranks.
+
+| B2 and giant block limit | ECM miss wall / CPU |
+| --- | ---: |
+| 130M, 2,160 | 1.518 / 5.794 s |
+| 130M, 2,880 | 1.463 / 5.558 s |
+| 112M, 2,160 | 1.461 / 5.546 s |
+| 112M, 1,864 | 1.438 / 5.454 s |
+| 112M, 2,880 | 1.462 / 5.549 s |
+
+The balanced 112M variant leads aggregate cost on this
+small panel. The full-coverage layout with two blocks
+comes within 12 ms CPU of the 112M clipping comparison
+with the original block setting. See
+`wide-descendant-112m-geometry-r1` (17.832 wall and
+43.280 child CPU seconds).
+
+The geometry finalists then run in whole Factor on six
+unsupported parents withheld from the earlier whole-call
+and geometry timing, the remaining native handoff, and
+the fresh split witness. All 24 calls retain the same
+ordered outcomes, exact reconstruction and native handoffs.
+The 130M/2,880 and 112M/1,864 arms have similar whole costs.
+
+| Cohort | 130M / 2,160 wall / CPU | 130M / 2,880 wall / CPU | 112M / 1,864 wall / CPU |
+| --- | ---: | ---: | ---: |
+| Six unsupported misses | 4.157 / 13.352 s | 4.326 / 13.826 s | 4.329 / 13.738 s |
+| Remaining native handoff | 7.887 / 50.152 s | 7.552 / 49.372 s | 7.741 / 49.385 s |
+| Fresh split witness | 7.064 / 44.301 s | 7.078 / 44.279 s | 7.017 / 44.281 s |
+
+Matched CPU ratios on the unsupported misses have medians
+0.973 and 0.963 for the two candidates. The aggregate values
+show no whole-call improvement for the alternate layouts on
+those paths. Neither geometry separates clearly in total
+cost, so both stay experimental. The whole comparison
+charges 64.849 wall and 329.828 child CPU seconds. See
+`wide-descendant-112m-geometry-whole-r1`.
+
+A fresh-process 112M checkpoint verifies four paid starts,
+closes the first owner, and resumes to the retained stage-two
+factor on curve seven without replaying the original prefix.
+The same outer checkpoint identity rejects a 130M native
+plan. The restored ledger advances from 6,005,693 to 6,060,617
+actions. The three cells charge 1.059 wall and 1.984 child
+CPU seconds. See `wide-descendant-112m-resume-r1`.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
