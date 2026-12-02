@@ -102,6 +102,10 @@ measured native SIQS pairs take longer with the extra work.
 Matched 80K/130M stage-two searches find the same fresh
 rank-seven divisor as GMP-ECM. Radix-four RNS is slightly
 cheaper in the common-miss component panel.
+A [two-block continuation trial](benchmarks/RESULTS.md#two-giant-blocks-for-the-wide-descendant-continuation)
+preserves the retained rank-seven split and lowers CPU
+from 11.201 to 10.390 s across ten withheld misses.
+Whole-call and resume checks are open.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic

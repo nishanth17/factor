@@ -15704,7 +15704,7 @@ RNS window kernel. These groups overlap the polynomial
 product dispatcher. The controller spends 712 of 726 main
 thread samples waiting. Heap captures attribute 25.44 MB
 of live allocations inclusively to stage two, with 14.52 MB
-under baby-tree construction and 5.56 MB on RNS paths.
+under tree construction and 5.56 MB on RNS paths.
 All tracked native allocations release at owner close.
 The retained PyPy heap grows by about 42 KB.
 
@@ -15728,6 +15728,38 @@ codec. The result motivates testing transform and tree
 geometry together on fresh paths. See
 `wide-descendant-random-r1`, `wide-descendant-profile-r1`
 and `wide-descendant-transform-r1`.
+
+#### Two giant blocks for the wide descendant continuation
+
+At 80K/130M with wheel 30,030, the installed block size of
+2,160 processes 4,327 giant rows as 2,160, 2,160 and seven.
+Blocks of 2,880 and 1,447 retain the same covered rows and
+remove one product and remainder pass. The candidate retains
+ordinary RNS and the compact baby tree. A two-case layout
+screen favored that combination over the tested radix-four,
+flat, small-kernel and grouped-evaluation variants.
+
+On six training misses, baseline and repeated baseline CPU
+are 6.057 and 5.989 s. A balanced two-block split uses 5.979 s
+and the 2,880-row candidate uses 5.962 s. The selected shape
+keeps the exact rank-seven factor on the retained hit.
+
+On ten width-stratified targets withheld from geometry
+tuning, both variants exhaust the same eight starts in each
+call with identical outcomes and no resource stops.
+
+| Maximum giant block | Wall | CPU | Charged polynomial work |
+| ---: | ---: | ---: | ---: |
+| 2,160 | 2.919 s | 11.201 s | 15.632 billion |
+| 2,880 | 2.714 s | 10.390 s | 12.923 billion |
+
+The 2,880-row arm uses less CPU in nine pairs. Its median
+paired CPU ratio is 0.942, with observed ratios from 0.781
+to 1.078. All ten pairs are misses, so this prices only the
+ECM component. Confirm whole Factor costs, peak storage and
+the resumable boundary before changing the explicit recipe.
+The three stages consume 27.775 controller wall and 71.726
+child CPU seconds. See `wide-descendant-geometry-r1`.
 
 ## B4c F3 option and radix-four screens
 
