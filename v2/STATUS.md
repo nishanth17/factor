@@ -378,6 +378,14 @@ keeps 21 retained and five fresh stage-two splits.
 It lowers aggregate ECM CPU by 2.8% over 19 fresh
 shared misses. Three paired complete replays keep
 the factor and native SIQS outcomes.
+The [matched CPU and live heap capture](benchmarks/RESULTS.md#cpu-and-retained-storage-in-the-edwards-wave)
+finds that the 50M wave spends most active lane samples
+in stage-one PRAC and retains about 1.47 MB less native
+continuation storage than at 65M. An [isolated five-limb carry
+schedule](benchmarks/RESULTS.md#five-limb-prac-with-separate-carry-chains)
+passes the GMP oracle and lowers complete Edwards-wave miss
+CPU by 12.7% against an unchanged rebuild. Complete Factor
+replays keep the checked factors, ranks and SIQS handoffs.
 At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five

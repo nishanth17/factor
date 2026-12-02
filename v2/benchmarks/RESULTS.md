@@ -2958,6 +2958,100 @@ further yield and whole-cost confirmation. The controller uses
 child RSS, and 12 thermal readings with no warning. See
 `80-edwards-continuation-depth-whole-r1`.
 
+##### CPU and retained storage in the Edwards wave
+
+Six repeated eight-curve p25 misses at each ceiling preserve the
+exact action and polynomial charges across clean, sampled and
+heap-observed calls. At 50M, 1,799 of 2,844 lane samples include
+stage-one PRAC. The five-limb product appears in 1,246 of those
+PRAC samples and in a further 29 continuation samples.
+Continuation appears on 968 samples, including 464 tree
+evaluation and 381 exact transform samples, with overlapping
+paths. The main thread waits on a condition in 692 of 711
+samples. At 65M the corresponding stage-one, continuation
+and full lane counts are 1,642, 1,157 and 2,864.
+
+| Ceiling | Clean CPU | Sampled CPU | Heap-observed CPU | Retained native continuation |
+| --- | ---: | ---: | ---: | ---: |
+| 65M | 5.061 s | 8.230 s | 10.149 s | 22.508 MB |
+| 50M | 8.470 s | 9.540 s | 9.156 s | 21.040 MB |
+
+Work is fixed within each ceiling. CPU also drifts across the
+six waves in some sessions. The observations localize work and
+storage. Use the earlier interleaved clean comparison to price
+the ceiling. At 50M the live tree path accounts for 14.43 MB
+and the RNS window and binding paths for 4.52 MB, inclusively.
+GMP reallocations retain 8.16 MB across several of those paths.
+The plan retains 557 KB throughout the run. All tracked plan,
+team and continuation memory releases on close. The reachable
+PyPy heap grows by 36.5 KB after work and the CFFI CData count
+falls from 42 to 22 at close. The full malloc-event export
+hits its 64 MiB file cap after the worker's computation.
+Live snapshots and CPU profiles complete independently.
+Controller cost is 24.744 wall and 62.247 child CPU seconds,
+with 417,759,232 B peak child RSS and 14 clear thermal
+readings. See `80-edwards-continuation-profile-r1`.
+
+##### Five-limb PRAC with separate carry chains
+
+Two generated ARM64 variants add each Montgomery row as its
+low and shifted-high word vectors. The nonnegative partial
+sums fit six accumulator words under the incumbent N < R/16
+and operand-range contract. The five-limb routine reloads
+the inverse once per correction row to leave enough registers
+for the products. The unrolled variant avoids the loop's
+address and branch dependencies. The independent GMP oracle
+under UBSan checks 69,120 raw, canonical and aliasing cases,
+including 23,040 at the changed width. At 263, 264 and 265
+bits, median candidate/control dependent-chain ratios are
+0.865–0.873 for the unrolled version and 0.870–0.873 for the
+loop. All 108 timing cells settle with matching residues.
+See `prac-vector-row5-kernel-r1`, which uses 2.754 wall and
+1.608 child CPU seconds with 216 clear thermal readings.
+
+The unrolled candidate then runs the complete 250K/50M
+Edwards wave on six retained misses and two retained
+stage-two splits. Each sample runs twice in counterbalanced
+order against the installed image and an unchanged rebuild.
+The unchanged rebuild has the installed image's exact hash.
+The candidate changes only the ARM64 product reached by the
+polynomial PRAC point code. All 48 waves preserve the factor,
+stage, rank and both accepted work counts.
+
+| Image | Wall on 12 miss replays | CPU on 12 miss replays |
+| --- | ---: | ---: |
+| Installed | 6.461 s | 20.056 s |
+| Unchanged rebuild | 6.621 s | 20.227 s |
+| Unrolled candidate | 5.832 s | 17.652 s |
+
+CPU improves on all twelve paired miss replays versus the
+rebuild, with a median ratio of 0.860 and a range of
+0.789–0.941. These are fixed-wave comparisons. The controller
+uses 42.995 wall and 86.212 child CPU seconds with 96 clear
+thermal readings. See `prac-vector-row5-edwards-r1`.
+
+An end-to-end replay selects two stage-two hits and two misses
+outside that eight-input arithmetic panel. All eight calls
+complete with matching accepted ECM work and matching factors,
+ranks and seeded SIQS handoffs. The installed and candidate
+totals are 35.137/236.222 and 34.603/233.190 wall/CPU seconds.
+Their ECM portions take 1.786 and 1.738 wall seconds. The
+candidate reduces the CPU charge on all four pairs. The p25
+hit initially takes 0.618 versus 0.323 wall seconds despite
+using 0.917 versus 0.978 CPU seconds.
+
+Four more counterbalanced pairs on each original hit preserve
+all outcomes and paid search work. Candidate/installed median
+whole-wall ratios are 0.935 for p25 and 0.907 for p20.
+The longest p25 candidate/control ratio in these replays is
+0.961. The corresponding median CPU ratios are 0.891 and
+0.885. The initial elapsed delay does not repeat in this
+small fixed-hit panel. The two whole-call controllers charge
+73.106/472.673 and 13.041/26.976 wall/child CPU seconds, with
+48 clear thermal readings. The arithmetic remains in an
+isolated image. See `prac-vector-row5-edwards-whole-r1` and
+`prac-vector-row5-edwards-hit-followup-r1`.
+
 #### The mixed recipe at 60 digits with p20 factors
 
 Eight fresh 60-digit semiprimes with 20-digit smaller
