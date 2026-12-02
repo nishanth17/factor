@@ -3221,6 +3221,70 @@ the uniform 250K control. The controller charges
 345,227,264 B peak child RSS and 24 clear thermal
 readings. See `80-edwards-200k-factor-r1`.
 
+##### Curve-family choice after a twelve-start Hessian prefix
+
+The checked five-limb ARM64 image at `8bbed96f` runs
+twelve independent Hessian charts at 80K/13M on 48
+fresh 80-digit semiprimes. Six of 16 p20 roots and two
+of 32 p25 roots split in that prefix. The rest run four
+eight-start suffixes at 250K/50M with four native lanes
+and the same cubic continuation. Mapped EECM and
+Hessian use independent catalogue assignments.
+The mixed packet uses the first four Edwards and
+first four ordinary Suyama starts from the pure arms.
+
+| Suffix | p20 splits / 10 | p25 splits / 30 | Shared p25 miss wall / CPU |
+| --- | ---: | ---: | ---: |
+| Mapped EECM 2-by-8 | 4 | 2 | 4.272 / 16.385 s |
+| Ordinary Suyama | 6 | 4 | 4.250 / 16.384 s |
+| Additional Hessian | 5 | 1 | 5.026 / 19.476 s |
+| Four Edwards, then four Suyama | 2 | 3 | 4.301 / 16.401 s |
+
+The timing column covers the same 24 p25 misses,
+including packet setup with a retained plan owner.
+Suyama gains three p25 splits and loses one relative
+to Edwards. The mixed suffix gains one and keeps
+both Edwards splits. Additional Hessian finds a
+separate p25 split and uses 18.9% more shared miss
+CPU. Suyama's mean paired CPU saving versus Edwards
+is below 0.1 ms (descriptive 95% bootstrap interval
+−9.7 to +12.1 ms). The split counts support pricing
+the alternatives through Factor and leave the best
+population policy open. All 48 component cells settle.
+The controller charges 43.539 wall and 136.954 child
+CPU seconds with 111,312,896 B peak child RSS and 96
+clear thermal readings.
+See `p25-80-suffix-family-r1`.
+
+A whole Factor replay compares Edwards and Suyama
+on five selected roots from the screen. Both arms
+start with six shallow curves before the common
+Hessian prefix. The replay samples one exclusive
+split in each direction at both smaller-factor sizes
+and a shared p25 miss. All ten calls finish with exact
+factors. The shared miss uses the same native SIQS
+image, recipe, seed and ten workers. The four exclusive
+splits stay in ECM at the original suffix ranks.
+
+| Selected outcome | Edwards complete wall | Suyama complete wall |
+| --- | ---: | ---: |
+| p25 Suyama-only split | 7.101 s | 0.283 s |
+| p25 Edwards-only split | 0.296 s | 6.450 s |
+| p25 shared miss | 6.867 s | 7.333 s |
+| p20 Suyama-only split | 5.582 s | 0.459 s |
+| p20 Edwards-only split | 0.350 s | 8.335 s |
+
+Complete Factor wall includes chart encoding and
+excludes interpreter startup. On the shared miss,
+the recorded SIQS stage accounts for 0.438 s
+of the 0.466 s elapsed difference. The outcome-selected
+panel verifies the SIQS cost in both directions. The
+mixed suffix, immediate SIQS and pinned GMP-ECM need
+a disjoint complete-call comparison to choose a policy.
+Controller charges are 45.516 wall and 359.422 child
+CPU seconds, with 325,910,528 B peak child RSS and
+20 clear thermal readings. See `p25-80-suffix-factor-r1`.
+
 #### The mixed recipe at 60 digits with p20 factors
 
 Eight fresh 60-digit semiprimes with 20-digit smaller

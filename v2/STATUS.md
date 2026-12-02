@@ -532,6 +532,17 @@ It saves 4.2% aggregate Edwards CPU across 24 shared misses
 with similar wall time. Six complete Factor replays match
 both splits and all four seeded SIQS handoffs, with similar
 total wall and CPU. The 250K allowance remains the control.
+A [four-recipe suffix screen](benchmarks/RESULTS.md#curve-family-choice-after-a-twelve-start-hessian-prefix)
+holds the 250K/50M continuation fixed after the common
+Hessian prefix. On 30 p25 admissions, ordinary Suyama
+finds four splits, mixed Edwards/Suyama three, Edwards
+two and Hessian one. Suyama and Edwards use effectively
+equal CPU on the 24 shared misses. Both pure families
+find exclusive splits. All ten targeted whole Factor
+calls finish. On two p25 inputs the split avoids the
+native SIQS job and reduces whole wall from 7.10 to
+0.28 s for Suyama and from 6.45 to 0.30 s for Edwards.
+The population policy remains open.
 At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five
