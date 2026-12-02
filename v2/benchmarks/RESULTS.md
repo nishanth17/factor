@@ -15388,6 +15388,31 @@ sample establishes one in-band observation at these widths.
 The existing opt-in mode continues to take a caller-supplied
 allowance. The rule remains a benchmark prototype.
 
+#### Current short SIQS timing boundary
+
+The committed executable at `67d690b4` replays the earlier embedded
+100-digit parent with B4c and two selected natural 60-digit parents
+with automatic B4a. Immediate and after-ECM short SIQS both complete
+all three. The ranged control completes one, exhausts its schedule
+on the 47-digit descendant of the 100-digit parent and exceeds the
+384 MiB RSS grant on the 60-digit parent after exhausting ECM on its
+46-digit descendant.
+
+For the 100-digit case, the control takes 1.089 s and the immediate
+and after-ECM arms take 0.217 and 1.075 s. The 63-digit ancestor has
+identical recorded stage events. Both new arms use the same 47-digit
+SIQS image, four workers and seed. The 46-digit rescue takes 0.163
+versus 0.827 s with immediate and after-ECM handoff. On the other
+60-digit parent, ECM already splits the 47-digit target. Immediate
+SIQS also completes in 0.172 s, versus 0.225 s for the ranged control.
+
+All nine calls reconstruct and independently checked prime labels
+agree. The controller charges 6.796 wall and 11.241 child CPU seconds.
+Thermal readings are unavailable. This is a selected-path feasibility
+replay. A fresh cohort must price the tradeoff between bypassing
+useful ECM and avoiding its misses. See
+`short-descendant-timing-boundary-r1` in the local receipts.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
