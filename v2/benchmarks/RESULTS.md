@@ -10838,6 +10838,64 @@ are 36.982/151.421, 10.340/50.512 and 12.177/85.493
 wall/child CPU seconds. All 118 thermal queries
 report clear status.
 
+###### Worker count and opening batches for the Hessian follow-up
+
+The current two-wave package replays the same
+32 Suyama and 16 Hessian assignments at 32K/3M.
+The pilot uses 18 misses, all five Hessian
+splits and four earlier Suyama hits. Four, six,
+seven, eight and ten workers run the same orders.
+Two-worker controls cover one miss per image
+width. Eight workers run twice per input. A
+separate eight-worker arm opens the chart wave
+with four records and then submits the remaining
+12 in the same owner, resulting in batches of
+four, eight and four. All 191 calls settle.
+
+| Schedule | Median paired miss wall ratio | Median paired miss CPU ratio |
+| --- | ---: | ---: |
+| Four workers | 1.226 | 0.772 |
+| Six workers | 1.270 | 0.873 |
+| Seven workers | 1.170 | 0.937 |
+| Ten workers | 1.059 | 1.030 |
+| Eight workers, four charts first | 1.047 | 0.957 |
+
+Ratios use the geometric mean of the two
+installed eight-worker controls per input.
+Every miss preserves its 164,992 actions and
+per-wave polynomial work. Hits preserve exact
+divisors, stages and ordered ranks. Four
+charts first cuts speculative actions on the
+five Hessian hits from 87,902 to 20,622 in
+aggregate. The Suyama split guards never
+prepare chart records.
+
+The two eight-worker schedules then replay 24
+disjoint natural misses. The four-chart opening
+raises mean two-wave wall by 7.5 ms (paired
+descriptive 95% interval 6.0–9.1 ms) and saves
+41.0 ms CPU (38.4–43.7 ms). The direction
+holds on all 24 misses for both endpoints.
+The change is concentrated in the chart wave.
+
+All five Hessian splits and one seeded 78-digit
+miss reproduce through twelve complete Factor
+calls. Terminal factorizations and first native
+SIQS jobs agree. On the five selected splits,
+whole wall is 2.272 versus 2.182 s, with target
+ECM wall of 0.712 versus 0.663 s. The one shared
+miss uses 5.533 versus 5.594 s whole and 0.162
+versus 0.178 s in the two measured ECM waves.
+The uniform eight-worker schedule retains its
+latency lead on the miss cohort. The four-chart
+opening remains experimental.
+
+See `direct-cubic-hessian-workers-r1`,
+`-confirm-r1` and `-whole-r1`. The controllers
+charge 33.805/164.368, 8.706/46.477 and
+17.735/112.538 wall/child CPU seconds.
+All 54 thermal checks report clear status.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
