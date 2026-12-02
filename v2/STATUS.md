@@ -111,6 +111,13 @@ factorizations. A partial native batch resumes after four
 curves and recovers the seventh-curve factor. The two-block
 geometry remains a preview. A giant-only flat tree trial
 preserves outcomes and charged work, with mixed timing.
+A [product-shape trace and short-transform comparison](benchmarks/RESULTS.md#short-products-in-the-two-block-continuation)
+finds two cheaper polynomial kernels. The isolated selector
+reduces charged work and gives no whole-call improvement
+on seven withheld paths or the retained hit and SIQS guards.
+A [binary wrap-correction prototype](benchmarks/RESULTS.md#binary-convolution-with-exact-correction-for-the-wide-products)
+preserves the same factor and cuts CPU on all five replayed
+misses. Whole-call and interruption checks are open.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic

@@ -15842,6 +15842,95 @@ The storage reuse has no convincing net timing gain and
 remains isolated. The controller uses 10.088 wall and
 20.989 child CPU seconds. See `wide-descendant-giant-flat-r1`.
 
+#### Short products in the two-block continuation
+
+A scalar recorder on 33- and 39-byte descendants traces
+37 polynomial shapes at 80K/130M with the 2,880-row block
+limit. Both cold repeats preserve the eight ordered starts,
+terminal outcomes, and F3 charges from the four-worker
+replays. Each recorder closes and publishes with zero dropped
+shapes. Summed recorded CPU exceeds clean CPU by 19.1% and
+2.7%, respectively. Shape ranks guide the next measurement.
+The uninstrumented calls supply performance comparisons.
+
+The two most expensive packed shapes on both inputs are
+the 65-by-128 middle window [64,128) and the 65-by-65 full
+monic product. Each occurs 352 or 440 times, respectively,
+per eight starts. The first product's wrapped terms land
+before coefficient 64. The second fits period 128 after
+the two leading ones are removed and restored. Against the
+GMP schoolbook oracle with maximum and seeded dense
+coefficients, ordinary RNS preserves each coefficient and
+uses 44–45% of packed CPU for the middle window and 82–85%
+for the monic product.
+
+The isolated selector stays within 33–42-byte moduli and
+the two-block geometry. Live UBSan checks verify exact
+coefficients, both operand orders in the cyclic selector,
+the monicity guard and packing at 31 and 32 bytes. Four
+affected clean ECM misses use 4.512 s CPU with the existing
+selector and 4.538 s with the two short transforms, preserving
+all outer actions. The two smaller guards keep the original
+work. The seventh-curve stage-two hit is unchanged.
+
+Seven whole Factor paths withheld from timing and tuning,
+one retained hit and one retained ten-worker SIQS handoff
+replay with matching factors, prior tiers and handoff
+identity. The seven paths without fallback use 6.446/20.228
+wall/CPU seconds with the established selector and
+7.749/21.963 with the short transforms. F3 work falls from
+8.669 to 5.860 billion units. Median paired CPU ratio is
+1.014, with observed ratios from 0.969 to 1.836. One
+35-byte pair contributes 1.622 of the 1.734 s CPU increase.
+The retained hit and SIQS handoff show no whole-call gain.
+The selector stays experimental.
+
+The census, direct products, first live check, corrected
+live check and whole replays charge 9.484/8.952,
+0.612/0.335, 3.547/3.205, 9.114/18.553 and
+45.113/184.916 controller wall/child CPU seconds,
+respectively. The first live harness rejected a legitimate
+31-byte guard because its input check started at 32 bytes.
+It had already checked both affected moduli. The corrected
+harness reuses that exact library and checks both lower
+guards before timing. See `wide-descendant-shapes-r1`,
+`wide-descendant-short-products-r1/r2` and
+`wide-descendant-short-products-whole-r1`.
+
+#### Binary convolution with exact correction for the wide products
+
+The same census finds two recurring products of length
+4,327 with a selected Good–Thomas period of 6,144. Both
+operands fit a 4,096-term cyclic transform. Each of the
+231 high coefficients wraps to one distinct low index.
+An isolated RNS implementation computes those high
+coefficients from a 512-term product of the reversed
+231-coefficient suffixes. It subtracts the wrapped
+contributions and restores the high coefficients needed
+by the full-product caller.
+
+GMP schoolbook checks cover the 1,448-by-2,880 full product
+and the 1,447-by-2,881 low window [0,2880) on both recorded
+moduli. Maximal and seeded dense coefficients agree at
+every requested index. The binary correction uses 74–81%
+of the mixed-period CPU in the direct timed products.
+Both strategies use the same reconstruction basis. This
+stage uses 4.565 wall and 3.837 child CPU seconds including
+the isolated native build.
+
+Two counterbalanced four-worker replays at each of five
+75–97-digit misses and the retained hit preserve all
+ordered starts, exact results and outer actions on misses.
+Using each case's two-run mean, total miss CPU falls from
+5.205 to 5.072 s and total miss wall is 1.365 and 1.364 s.
+Paired CPU ratios across the misses range from 0.941 to
+0.995, with median 0.975. The retained factor still
+settles at curve seven in stage two. The controller uses
+11.820 wall and 29.590 child CPU seconds. The result
+advances the candidate to disjoint whole-call, cancellation
+and checkpoint checks. See `wide-descendant-wrap-correction-r1`
+and `wide-descendant-wrap-batch-r1`.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
