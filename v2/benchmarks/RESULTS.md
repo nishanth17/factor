@@ -15688,6 +15688,118 @@ as the opening control. The controller charges 22.702
 wall and 69.328 child CPU seconds with 30 clear thermal
 readings. See `p30-opening-geometry-r1`.
 
+##### CPU and retained allocations in the 13M opening
+
+One retained miss replays the same eight Hessian
+charts four times per geometry and observation mode.
+Each geometry preserves its own actions, saturation
+count and polynomial work. All four native lanes
+appear in the CPU stacks. The smaller wheel reduces
+inclusive tree-evaluation observations from 468 to
+266, packed products from 596 to 404, and RNS windows
+from 248 to 161. The counters overlap. The largest
+arithmetic stack group in both layouts is the
+six-limb PRAC product. The main thread spends most
+of the sampled interval waiting for the native lanes.
+
+| Four complete native batches | Wheel 30,030 | Wheel 13,860 |
+| --- | ---: | ---: |
+| Clean wall / CPU | 1.535 / 6.099 s | 1.950 / 7.735 s |
+| CPU-sampled wall / CPU | 2.088 / 7.155 s | 1.829 / 6.717 s |
+| Heap-observed wall / CPU | 1.634 / 6.479 s | 1.476 / 5.848 s |
+| Live continuation after the batches | 20,411,904 B | 13,053,850 B |
+| Baby-tree paths within the continuation | 12,877,619 B | 8,764,334 B |
+| Compact coefficient capacity within the tree | 8,270,336 B | 4,346,941 B |
+
+The observer reverses the CPU ranking. The current
+wheel also increases from 0.992 to 2.081 CPU seconds
+between the first and fourth identical clean batches.
+The reported stacks identify the work and the heap
+captures identify live ownership. This panel leaves
+timing attribution uncertain. Live native continuation
+paths clear on owner close. The reachable PyPy graph
+grows by about 33–35 KB between ready and retained,
+with about 0.4 KB released at close. The owner path
+measurement describes retained storage and overlaps
+GMP limb allocations. The controller charges 20.337
+wall and 48.779 child CPU seconds with 434,864,128 B
+peak child RSS. See `p30-opening-profile-r1`.
+
+##### Evaluating the 13M opening at the giant roots
+
+The 30,030 wheel has 2,880 baby roots and 426
+giant roots in the 250K/13M opening. An isolated
+image stores only the root of the baby product tree
+and retains the giant tree. Chunked monic division
+reduces the baby polynomial modulo the giant product.
+The product of its values at the giant roots equals
+the original resultant up to sign. The same GCD
+therefore tests the same root pairs. Saturation
+rebuilds the original tree and uses the existing
+ordered recovery. An integer oracle checks 64 cases
+with composite moduli and different chunk boundaries.
+
+All seven native pairs preserve the exact ordered
+outcomes. The retained rank-two stage-two factor
+and the known-prime saturation agree. The more
+balanced 13,860 wheel keeps the old orientation
+and exactly the same charged work. The four opening
+misses use three batches per arm with a retained
+owner. Their native action count stays at 176,384
+per batch. The polynomial-work counter increases
+from about 1.33 billion to 2.67–2.72 billion per
+batch under the chunked reduction.
+
+| Scope | Current wall / CPU | Reversed wall / CPU |
+| --- | ---: | ---: |
+| Twelve active native miss batches | 7.663 / 28.378 s | 5.826 / 22.972 s |
+| Four complete Factor miss calls | 6.627 / 24.330 s | 7.142 / 24.299 s |
+| One complete rank-two hit | 0.290 / 0.836 s | 0.241 / 0.676 s |
+
+Whole calls include chart preparation and use the
+same shallow prefix and deep suffix. The two images
+keep the same exact results and route. Two whole
+misses cost more CPU and two cost less. The active
+native opening result establishes a component
+opportunity. The whole-call result keeps the reversal
+experimental. The controller charges 42.749 wall
+and 120.805 child CPU seconds with a 116,539,392 B
+peak child RSS and 48 clear thermal readings. See
+`p30-reverse-resultant-r1`.
+
+The follow-up profiles the miss whose active native
+opening improved while its complete call regressed.
+On four active batches, clean CPU is 5.986 s for
+the current tree and 7.812 s for the reversal.
+CPU sampling gives 7.619 and 6.930 s. Heap
+observation gives 6.839 and 5.575 s. Every mode
+preserves its layout's exact work and outcome.
+Inclusive tree-evaluation frames fall from 397 to
+89 and RNS windows from 221 to 113. The reversal
+shows 144 reduction frames and 157 GMP FFT frames,
+versus 1 and 16 for the current tree. The scopes
+overlap. Live continuation storage falls from
+20,411,904 to 11,813,581 B, and coefficient-level
+capacity from 8,270,336 to 1,761,536 B. Both
+images release the native continuation at close.
+The reachable PyPy graph stays near 27 MB in both.
+
+Coarse clocks around the three native waves on the
+same complete Factor miss give 2.977 versus 2.783
+opening CPU seconds across two calls. The suffix
+uses 7.306 versus 7.395, and whole CPU including
+chart preparation is 10.573 versus 10.479 s. The
+two clean calls per arm use 10.323 versus 11.127
+whole CPU seconds. A same-case saving remains
+unresolved. The lower retained storage is measured
+directly. The next arithmetic question is whether
+one wider reduction can replace the repeated packed
+reductions without losing that storage benefit.
+The controller charges 34.850 wall and 94.873
+child CPU seconds, with 405,504,000 B peak child
+RSS and 28 clear thermal readings. See
+`p30-reverse-resultant-profile-r1`.
+
 #### Modeling adjacent prime powers at the current bounds
 
 A separate operation census samples 24 existing

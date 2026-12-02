@@ -412,6 +412,20 @@ bounded miss through the installed API.
 A [smaller-wheel pilot](benchmarks/RESULTS.md#smaller-cubic-wheels-in-the-short-opening)
 speeds the retained rank-two split and raises costs
 on four shared misses. Keep wheel 30,030 as the control.
+A [matched CPU and heap diagnostic](benchmarks/RESULTS.md#cpu-and-retained-allocations-in-the-13m-opening)
+locates the smaller wheel's retained-storage savings
+in compact tree coefficients and shows fewer sampled
+tree-evaluation and transform stacks. Observation
+reverses the clean CPU ranking on the single miss.
+[Reversing the resultant](benchmarks/RESULTS.md#evaluating-the-13m-opening-at-the-giant-roots)
+preserves the original root pairs and retained
+stage-two hit. Live continuation storage falls from
+20.4 to 11.8 MB on the observed miss. The four
+whole Factor misses have similar CPU and higher
+aggregate wall with the reversal. Profiles show
+less tree descent and more packed GMP FFT work
+in the chunked remainder. The candidate remains
+experimental.
 A [short root projection](benchmarks/RESULTS.md#short-root-projection-for-a-single-giant-block)
 cuts the reciprocal and convolution widths when a
 single giant block fits below the baby degree.
