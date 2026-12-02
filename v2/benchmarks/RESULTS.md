@@ -16016,6 +16016,137 @@ how often either allowance earns that cost. See
 `natural100-wide-handoff-quota-r1` and
 `natural100-wide-handoff-tail-cost-r1`.
 
+#### Shorter stage-two bounds for the wide descendant search
+
+Six known stage-two divisors replay with the installed
+eight starts, B1=80K, the 30,030 wheel and a 2,160-row
+block limit. At B2=32,507,474 the last permitted centered
+giant index gives 1,080 rows. Cutoffs at 64,939,874,
+86,561,474 and 97,372,274 permit 2,160, 2,880 and 3,240
+rows. The installed 130M bound gives 4,327.
+
+All four lower bounds preserve the same five divisors and
+winning ranks, including curve five at 79 digits and curve
+seven in the newer 94-digit case. The earlier 94-digit
+case `100-060` misses at all four lower bounds and splits at
+rank three at 130M. A two-wave candidate uses 130M for the
+first four starts and 32,507,474 for the remaining four.
+It retains all six known divisors and ranks. The native
+image is reused across waves. Each wave closes its own
+plan and workers before the next starts.
+
+A fresh uniform draw of 56 100-digit parents yields 20
+wide admissions, three with a matching native SIQS
+handoff and 17 without one. There are also ten cheap
+completions, 17 earlier ECM completions, eight other
+relation arrivals and one unaffected unresolved parent.
+None stops under the census budget. All three schedules
+find the same proper divisor on curve two of one 92-digit
+admission. It is a stage-one split, so the fresh cohort
+prices miss cost and provides no additional discriminating
+stage-two hit.
+
+| B2 schedule, eight starts | Splits | 19 common misses wall / CPU |
+| --- | ---: | ---: |
+| 130M throughout | 1/20 | 5.386 / 20.617 s |
+| 32.5M throughout | 1/20 | 3.858 / 14.625 s |
+| Four at 130M, four at 32.5M | 1/20 | 4.895 / 18.096 s |
+
+The median paired CPU ratios are 0.707 for all-short
+and 0.865 for the deep-first schedule. The ranges are
+0.581–0.834 and 0.784–1.213. The depth screen, census,
+two-wave witness replay and fresh suffix panel charge
+10.970/24.463, 29.972/48.968, 4.392/10.043 and
+26.899/65.201 controller wall/child CPU seconds,
+respectively. See `wide-descendant-b2-r1` and
+`wide-descendant-b2-schedule-r1`.
+
+Whole Factor replays take eight width-selected no-fallback
+misses and the outer two native SIQS admissions from the
+20-case panel. Replays also check the fresh stage-one hit
+and the retained 79- and 94-digit stage-two hits.
+
+| Whole-call cohort | 130M wall / CPU | 32.5M wall / CPU | Deep-first wall / CPU | No suffix wall / CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Eight no-fallback misses | 5.437 / 17.374 s | 5.053 / 15.675 s | 5.528 / 17.319 s | — |
+| Two native SIQS handoffs | 16.623 / 107.247 s | 16.246 / 106.353 s | 16.299 / 106.486 s | 15.701 / 104.123 s |
+
+All no-fallback misses retain the same unresolved cofactors.
+The two handoffs complete in every arm with the same native
+SIQS input, seed, recipe and workers. Marked positions stay
+within 0.077% in each case. Both narrower recipes preserve
+the 79-digit completion and the fresh stage-one completion.
+The retained 94-digit parent completes at 130M and deep-first
+in 0.482 and 0.475 s. All-short leaves it unresolved. The
+deep-first preview shows no aggregate wall saving on the
+eight misses. The two-wave controller uses separate
+plan and worker ownership and is priced with this cost.
+All 41 calls settle. The controller charges 98.412 wall
+and 500.431 child CPU seconds. See
+`wide-descendant-b2-schedule-whole-r1`.
+
+A separate four-worker component check prices the two
+single-bound schedules against pinned GMP-ECM. Each arm
+uses the same sigma stream and nominal bounds. GMP-ECM
+uses four reference processes and its own continuation.
+Three common misses at 77, 83 and 95 digits give these
+totals.
+
+| B2 | Factor ECM wall / CPU | GMP-ECM wall / CPU |
+| ---: | ---: | ---: |
+| 32,507,474 | 0.590 / 2.234 s | 0.962 / 3.201 s |
+| 130,000,000 | 0.957 / 3.668 s | 1.585 / 5.633 s |
+
+All four arms find the same retained valid divisor on
+curve two in the separate 92-digit guard. These timings
+price the tested schedules at equal labels and starts.
+The controller charges 8.521 wall and 19.686 child CPU
+seconds. See `wide-descendant-b2-reference-r1`.
+
+The retained-team prototype swaps the immutable bound
+plan after the native batch has drained. The same four
+threads, lane scratch and modulus-specific transforms serve
+both waves. Between 296,328 and 361,864 bytes of shared RNS
+tables remain live across each transition. The median plan
+swap costs 2.965 ms CPU. Six matched misses preserve each
+wave's polynomial work and total actions. CPU is 5.826 s
+with separate teams and 5.839 s with one retained team.
+Wall is 1.558 and 1.546 s, respectively. Both stage-two
+guards keep their divisors and ranks. This comparison
+gives no clear cost advantage for retaining the team.
+The controller charges 7.462 wall and 18.403 child CPU
+seconds. See `wide-descendant-b2-retained-r1`.
+
+An independent x-only stage-one ladder and cubic root
+projection identifies the first matching giant row for the
+two coverage guards. Curve five at 79 digits collides at
+giant 3,003,000 and baby 6,053. The earlier 94-digit
+case collides at giant 111,591,480 and baby 11,411 on
+curve three. Those rows enter the centered continuation at
+nominal B2 values of 2,987,985 and 111,576,465 respectively.
+Native runs at one below and exactly at each predicted
+threshold confirm the divisor first appears at that boundary
+on the tested stream. The proof uses the known prime divisors
+only to diagnose coverage. Its controller charges 2.252 wall
+and 3.807 child CPU seconds. See
+`wide-descendant-b2-collisions-r1`.
+
+Rounding the higher threshold up to 112M retains all six
+known splits with a single plan and the same eight starts.
+It gives 3,728 rows in two blocks of 2,160 and 1,568.
+The 130M control covers 4,327 rows in three blocks.
+Six width-stratified shared misses use 1.629/6.215 wall/CPU
+at 112M and 1.762/6.748 at 130M. Every CPU pair favors
+112M, with a median ratio of 0.904 and a range of
+0.891–0.988. Charged F3 work rises from 10.407 to 11.425
+billion because the changed block shapes take different
+polynomial product paths. Those counters describe work
+within each schedule. Clean timing prices the comparison.
+The paired controller uses 10.485 wall and 25.508 child
+CPU seconds. The cutoffs come from the known witnesses.
+Untouched stage-two yield and whole-call costs at 112M
+remain open. See `wide-descendant-b2-112m-r1`.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and

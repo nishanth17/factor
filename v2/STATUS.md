@@ -127,6 +127,21 @@ on three new wide SIQS handoffs finds no extra ECM splits.
 All complete, with higher wall after four or eight starts.
 The earlier fifth-start 79-digit split still establishes a
 real benefit on an observed path.
+A [shorter B2 screen](benchmarks/RESULTS.md#shorter-stage-two-bounds-for-the-wide-descendant-search)
+preserves five of six retained stage-two splits at 32.5M.
+Keeping 130M on the first four starts retains all six.
+Both challengers find the same split as the installed
+schedule on 20 fresh wide admissions and use less CPU on
+the shared misses. At 94 digits the whole-call comparison
+confirms a lost split under all-short and a completion
+with two waves. Skipping the suffix is fastest at both
+observed SIQS handoffs. Both single bounds lead GMP-ECM
+component CPU on three matched misses with distinct
+continuations. Independent arithmetic locates the
+94-digit witness's first covered giant row at B2=111,576,465.
+A single 112M plan preserves all six known hits and lowers
+CPU on six shared misses. Independent yield and whole-call
+checks for that bound are open.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
