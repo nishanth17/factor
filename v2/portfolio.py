@@ -24,6 +24,7 @@ from .ecm.programs import (
 )
 from .execution.allocation import (
     ALLOCATION_VERSION,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA,
     DIRECT_SIQS_ECM_MODES,
     LATE_CHILD_REFERENCE_ECM_32K_MODES,
     LATE_CHILD_REFERENCE_ECM_MODES,
@@ -2112,6 +2113,13 @@ def _factorize_bounded(
         config.allocation is not None
         and config.allocation.mode in DIRECT_SIQS_ECM_MODES
     )
+    resume_native_qs = (
+        checkpoint is not None
+        and automatic_native_qs
+        and config.allocation is not None
+        and config.allocation.mode
+        == DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA
+    )
     qs_execution = dict(backend="not-engaged", reason="SIQS-not-reached")
 
     reason = "exhausted"
@@ -2230,12 +2238,17 @@ def _factorize_bounded(
                         ecm_executor.release_for_siqs(budget)
                 native_done = False
                 if stage == "siqs":
-                    native_at_boundary = native_qs
+                    # Keep the new opt-in allocation on its native route
+                    # after a checkpoint, including newly split descendants.
+                    # A paid SIQS seed already owns its relation engine.
+                    native_at_boundary = native_qs or (
+                        resume_native_qs and "siqs_seed" not in current
+                    )
                     if direct_siqs_ecm:
                         saved = current.get("direct_siqs_ecm")
                         # Resume before native SIQS only if its one-shot trial
                         # has never taken the target's seed.
-                        native_at_boundary = native_qs or (
+                        native_at_boundary = native_at_boundary or (
                             automatic_native_qs
                             and saved is not None
                             and "siqs_seed" not in current

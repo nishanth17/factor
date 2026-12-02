@@ -812,9 +812,6 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
         )
         child, seed = parent // 39, 1554419548290027470
         mode = DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA
-        settings = dict(
-            config=config(mode), seed=seed, lineage=f"{parent}/{child}/1"
-        )
         run = NativeECM.run
         stream_digest = (
             "067a5485157323c0f2e6b1e868f061acfeac68a3d0c607beaf9d95d76d4ff17a"
@@ -843,11 +840,13 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
             Budget(seconds=8) as budget,
             patch.object(NativeECM, "run", interrupt),
         ):
-            stopped = pre_siqs.run(
-                child, budget=budget, checkpoint=None, **settings
+            stopped = portfolio.factorize_bounded(
+                parent, config=config(mode), seed=seed, budget=budget
             )
         self.assertEqual(stopped.reason, "cancelled")
-        saved = stopped.checkpoint
+        saved = stopped.checkpoint["payload"]["state"]["current"][
+            "direct_siqs_ecm"
+        ]
         self.assertTrue(pre_siqs.is_checkpoint(saved, mode))
         self.assertFalse(
             pre_siqs.is_checkpoint(
@@ -859,7 +858,7 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
         self.assertEqual(state["records"], "")
         native = state["native"]
         self.assertTrue(3 <= native["payload"]["completed"] < 16)
-        stopped_extension = stopped.stats["ecm_execution"]["extension"]
+        stopped_extension = stopped.ecm_execution["jobs"][-1]["extension"]
         self.assertEqual(stopped_extension["hessian"]["completed"], 24)
         self.assertGreater(
             stopped_extension["suyama_suffix"]["incurred_actions"], 0
@@ -872,22 +871,35 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
             self.assertGreaterEqual(budget.used, state["charges"]["work"])
             return run(owner, n, sigmas, budget, **kwargs)
 
+        factor = 154072940519170433386981
+
+        def pause_at_descendant(state, *_):
+            self.assertNotIn("siqs_seed", state["current"])
+            self.assertEqual(state["current"]["n"] * factor, child)
+            raise BudgetExhaustedError("cancelled")
+
         with (
             Budget(seconds=8) as budget,
             patch.object(NativeECM, "run", resume),
             patch.object(NativeECM, "run_charts") as charts,
             patch.object(hessian_followup, "_prepare") as prepare,
+            patch.object(
+                portfolio,
+                "_advance_native_qs",
+                side_effect=pause_at_descendant,
+            ) as next_siqs,
         ):
-            resumed = pre_siqs.run(
-                child, budget=budget, checkpoint=saved, **settings
+            resumed = portfolio.factorize_bounded(
+                parent, budget=budget, checkpoint=stopped.checkpoint
             )
             self.assertGreater(budget.used, state["charges"]["work"])
         charts.assert_not_called()
         prepare.assert_not_called()
-        self.assertEqual(resumed.divisor, 154072940519170433386981)
-        self.assertEqual(child % resumed.divisor, 0)
-        self.assertIsNone(resumed.checkpoint)
-        extension = resumed.stats["ecm_execution"]["extension"]
+        next_siqs.assert_called_once()
+        self.assertEqual(resumed.result.reconstruct(), parent)
+        self.assertIn(factor, resumed.result.remaining)
+        self.assertEqual(resumed.reason, "cancelled")
+        extension = resumed.ecm_execution["jobs"][-1]["extension"]
         self.assertEqual(extension["progress"], "saved")
         self.assertEqual(extension["hessian"]["progress"], "saved")
         self.assertEqual(extension["hessian"]["incurred_actions"], 0)

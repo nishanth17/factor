@@ -333,7 +333,8 @@ Append `-direct-cubic-rns33-32-curves-hessian-24-suyama-24` to
 also try 24 independent Suyama starts at 32K/3M after all 24
 Hessian charts miss. The third wave uses the same owner and
 fallback reserves. A distinct checkpoint resumes its settled
-curve prefix without rebuilding the completed chart packet.
+curve prefix without rebuilding the completed chart packet. On resume,
+untouched descendants retain automatic native SIQS admission when eligible.
 [Fresh suffix measurements](benchmarks/RESULTS.md#fresh-suyama-suffix-after-the-24-chart-wave).
 
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
