@@ -57,6 +57,8 @@ ref_plan *ref_plan_create_prac(uint32_t, uint32_t, uint32_t, uint32_t,
                              uint32_t, unsigned);
 ref_plan *ref_plan_create_dickson3(uint32_t, uint32_t, uint32_t, uint32_t,
                                   unsigned, unsigned);
+ref_plan *ref_plan_create_square13(uint32_t, uint32_t, uint32_t, uint32_t,
+                                  unsigned, unsigned);
 void ref_plan_destroy(ref_plan *);
 ref_batch *ref_batch_create(void);
 void ref_batch_destroy(ref_batch *);

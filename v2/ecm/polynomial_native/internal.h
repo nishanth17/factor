@@ -137,4 +137,12 @@ uint64_t f3_now(f3_context *, int);
 unsigned f3_trace_enter(f3_context *, unsigned);
 void f3_trace_leave(f3_context *, unsigned);
 
+/* Choose the representative congruent to 1 modulo 6 from the two signs
+ * of an odd, coprime wheel offset. The caller supplies a wheel divisible
+ * by 210. */
+static inline uint32_t f3_square_baby(uint32_t wheel, uint32_t offset)
+{
+    return (offset % 6 == 1 ? offset : wheel - offset) * F3_SQUARE_STRIDE;
+}
+
 #endif

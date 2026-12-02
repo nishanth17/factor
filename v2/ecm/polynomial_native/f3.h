@@ -31,6 +31,7 @@ enum {
 };
 
 enum { F3_TREE_NESTED = 0, F3_TREE_FLAT, F3_TREE_COMPACT };
+enum { F3_SQUARE_13 = 2, F3_SQUARE_STRIDE = 13 };
 enum {
     F3_DIRECT_MODE = 6, F3_RNS_MODE, F3_RNS_RADIX4_MODE, F3_RNS_MONTGOMERY_CRT_MODE,
     F3_RNS_SHORT_MONTGOMERY_CRT_MODE, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE,
@@ -86,7 +87,10 @@ uint64_t f3_heap_counter(const f3_context *context, unsigned category);
 int f3_begin(f3_context *context, const unsigned char *x,
              const unsigned char *z, const unsigned char *a24,
              uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block);
-/* Degrees one and three match the linear and Dickson continuations. */
+/* Degree one uses linear indices. Degree two uses squared indices and a
+ * secondary stride of 13. Degree three uses Dickson cubics. Both nonlinear
+ * continuations require a wheel divisible by 210. Degree two also requires
+ * a wheel coprime to 13. */
 int f3_begin_extended(f3_context *context, const unsigned char *x,
                      const unsigned char *z, const unsigned char *a24,
                      uint32_t b1, uint32_t b2, uint32_t wheel, uint32_t block,

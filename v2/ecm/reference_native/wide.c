@@ -35,7 +35,7 @@ int ref_plan_wide_defaults(const ref_plan *plan, f3_options *options)
 int ref_plan_set_wide_options(ref_plan *plan, const f3_options *options)
 {
     if (!plan || !plan->wheel || plan->wide_options || !f3_valid_options(options) ||
-        (plan->dickson3 && options->giant_reuse)) return REF_ECM_ERROR;
+        ((plan->dickson3 || plan->square13) && options->giant_reuse)) return REF_ECM_ERROR;
     plan->wide_options = malloc(sizeof(*options));
     if (!plan->wide_options) return REF_ECM_ALLOCATION;
     *plan->wide_options = *options;
@@ -120,9 +120,10 @@ ref_status ref_wide_begin(ref_batch *batch)
     } else {
         ref_decode(temporary, &batch->a24.encoded, &batch->mod);
         export_fixed(bytes[2], width, temporary);
+        unsigned degree = plan->square13 ? F3_SQUARE_13 : (plan->dickson3 ? 3 : 1);
         status = f3_begin_extended(batch->wide, bytes[0], bytes[1], bytes[2],
                                    plan->b1, plan->wide_b2, plan->wheel, plan->block,
-                                   plan->dickson3 ? 3 : 1);
+                                   degree);
     }
     if (status == F3_OK) {
         return REF_ECM_MORE;

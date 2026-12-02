@@ -78,7 +78,9 @@ static int begin_curve(f3_context *c, const unsigned char *x,
         wheel < 6 || wheel > b1 || wheel > 100000 || (wheel & 1) ||
         b1 > 2000000 || b1 >= b2 || b2 > 1000000000 || !block || block > 8192) return F3_INVALID;
     if (extension != 1 &&
-        (extension != 3 || wheel % 210 || c->options.giant_reuse)) return F3_INVALID;
+        ((extension != 3 && extension != F3_SQUARE_13) ||
+         wheel % 210 || c->options.giant_reuse)) return F3_INVALID;
+    if (extension == F3_SQUARE_13 && wheel % F3_SQUARE_STRIDE == 0) return F3_INVALID;
     if (atomic_exchange(&c->busy, 1)) return F3_BUSY;
     c->extension = extension;
     c->error = 0; c->begun = c->ready = c->terminal = 0;
@@ -108,8 +110,18 @@ static int begin_curve(f3_context *c, const unsigned char *x,
     mpz_set_ui(c->factor, 0);
     c->b1 = b1; c->b2 = b2; c->wheel = wheel; c->block = block;
     c->degree = degree;
-    c->first = (b1 + 1 + wheel / 2) / wheel;
-    c->last = (b2 + wheel / 2) / wheel;
+    if (extension == F3_SQUARE_13) {
+        /* A prime beyond B1 is coprime to both strides. Write it as
+         * k*wheel +/- baby with a positive baby less than 13*wheel.
+         * Squaring permits a negative k to be reflected, and k cannot
+         * be zero or a multiple of 13. Include the full margin at each end. */
+        uint32_t margin = wheel * F3_SQUARE_STRIDE;
+        c->first = b1 + 1 > margin ? (b1 + wheel - margin) / wheel : 1;
+        c->last = (b2 + margin) / wheel;
+    } else {
+        c->first = (b1 + 1 + wheel / 2) / wheel;
+        c->last = (b2 + wheel / 2) / wheel;
+    }
     c->next = c->first;
     c->begun = 1;
 done:
@@ -230,7 +242,7 @@ static int prepare(f3_context *c)
 static int giants(f3_context *c, f3_poly *out, f3_poly *cursor,
                     uint32_t start, uint32_t stop, int reuse)
 {
-    if (c->extension == 3) return f3_cubic_roots(c, out, start, stop);
+    if (c->extension != 1) return f3_cubic_roots(c, out, start, stop);
 
     size_t mark = c->scratch.used, count = stop - start, offset = 1, i;
     uint32_t k;
@@ -285,8 +297,14 @@ static int block(f3_context *c)
     if (!(roots = f3_temp(c, 1)) || !(cursor = f3_temp(c, 0)) ||
         !(reduced = f3_temp(c, 1)) || !(product = f3_temp(c, 1)) ||
         !(updated = f3_temp(c, 1))) goto done;
-    if (giants(c, roots, cursor, c->next, stop, c->options.giant_reuse) ||
-        f3_build_tree(c, &c->working_tree, roots, 0)) goto done;
+    if (giants(c, roots, cursor, c->next, stop, c->options.giant_reuse)) goto done;
+    if (!roots->length) {
+        /* A one-row quadratic block can contain an omitted giant only. */
+        c->next = stop;
+        c->counts[C_BLOCKS]++;
+        goto done;
+    }
+    if (f3_build_tree(c, &c->working_tree, roots, 0)) goto done;
     root = f3_tree_root(c->working_tree); baby = f3_tree_root(c->tree);
     if (f3_remainder(c, reduced, root, baby, &c->inverse)) goto done;
     if (c->options.small_kernels && c->h.length == 1 && mpz_cmp_ui(c->h.v[0], 1) == 0) {
@@ -336,21 +354,32 @@ static int finish_body(f3_context *c)
         c->counts[C_RECOVERY]++; c->counts[C_WORK]++;
         mpz_gcd(arithmetic->v[1], values->v[i], c->n); c->counts[C_GCD]++;
         if (mpz_cmp_ui(arithmetic->v[1], 1) > 0 && mpz_cmp(arithmetic->v[1], c->n) < 0) {
-            f3_found(c, arithmetic->v[1], 21, c->babies[i], 0); goto done;
+            uint32_t baby = c->extension == F3_SQUARE_13 ?
+                f3_square_baby(c->wheel, c->babies[i]) : c->babies[i];
+            f3_found(c, arithmetic->v[1], 21, baby, 0); goto done;
         }
         saturated[i] = mpz_cmp(arithmetic->v[1], c->n) == 0;
     }
     for (start = c->first; start <= c->last; start = stop) {
         stop = start + c->block; if (stop > c->last + 1) stop = c->last + 1;
         if (giants(c, roots, cursor, start, stop, 0)) goto done;
-        for (k = start; k < stop; k++) for (j = 0; j < c->degree; j++) if (saturated[j]) {
-            if (f3_check(c)) goto done;
-            c->counts[C_RECOVERY]++; c->counts[C_WORK]++;
-            mpz_sub(arithmetic->v[0], c->roots.v[j], roots->v[k - start]);
-            mpz_gcd(arithmetic->v[1], arithmetic->v[0], c->n); c->counts[C_GCD]++;
-            if (mpz_cmp_ui(arithmetic->v[1], 1) > 0 && mpz_cmp(arithmetic->v[1], c->n) < 0) {
-                f3_found(c, arithmetic->v[1], 22, (uint64_t)k * c->wheel, c->babies[j]); goto done;
+        /* Replay the same compact root order as the product tree. */
+        size_t giant = 0;
+        for (k = start; k < stop; k++) {
+            if (c->extension == F3_SQUARE_13 && k % F3_SQUARE_STRIDE == 0) continue;
+            for (j = 0; j < c->degree; j++) if (saturated[j]) {
+                if (f3_check(c)) goto done;
+                c->counts[C_RECOVERY]++; c->counts[C_WORK]++;
+                mpz_sub(arithmetic->v[0], c->roots.v[j], roots->v[giant]);
+                mpz_gcd(arithmetic->v[1], arithmetic->v[0], c->n); c->counts[C_GCD]++;
+                if (mpz_cmp_ui(arithmetic->v[1], 1) > 0 && mpz_cmp(arithmetic->v[1], c->n) < 0) {
+                    uint32_t baby = c->extension == F3_SQUARE_13 ?
+                        f3_square_baby(c->wheel, c->babies[j]) : c->babies[j];
+                    f3_found(c, arithmetic->v[1], 22, (uint64_t)k * c->wheel, baby);
+                    goto done;
+                }
             }
+            ++giant;
         }
     }
     c->event = 23; c->terminal = c->error = F3_SATURATED;

@@ -1,10 +1,11 @@
-/* Dickson cubics for Factor's polynomial continuation. The x-only
+/* Quadratic and Dickson cubic roots for Factor's polynomial continuation. The x-only
  * input lifts using a quadratic twist. Baby and giant roots then
  * share the same invertible affine x-coordinate map. */
 #include "internal.h"
 #include "../reference_native/prac_residue.h"
 
 #include <stdbool.h>
+#include <stdlib.h>
 
 enum { CUBIC_LANES = 48, CUBIC_DEGREE = 3 };
 
@@ -378,10 +379,11 @@ static int seed(f3_context *c, cubic_curve *curve, cubic_progression *out,
     cubic_powers powers;
     powers.points[0] = curve->base;
     powers.known = 1;
-    for (unsigned d = 0; d <= CUBIC_DEGREE; ++d) {
+    unsigned degree = c->extension;
+    for (unsigned d = 0; d <= degree; ++d) {
         cubic_progression *work = &polynomials[d];
         work->position = first;
-        work->degree = CUBIC_DEGREE - d;
+        work->degree = degree - d;
         /* Bounds keep every argument near 10^9. Cubic differences fit
          * signed 128 bits even at the largest admitted wheel. */
         __int128 net[CUBIC_DEGREE + 1];
@@ -389,7 +391,18 @@ static int seed(f3_context *c, cubic_curve *curve, cubic_progression *out,
             __int128 values[CUBIC_DEGREE + 1];
             for (unsigned j = 0; j <= d; ++j) {
                 __int128 x = first + (__int128)e * step + (__int128)j * stride;
-                values[j] = x * (x * x - 3);
+                if (degree == F3_SQUARE_13) {
+                    if (coprime) {
+                        /* The seeds stay in a single residue class mod 6.
+                         * Reflect that whole progression, including its
+                         * extrapolated positions past the wheel. */
+                        if (x % 6 != 1) x = c->wheel - x;
+                        x *= F3_SQUARE_STRIDE;
+                    }
+                    values[j] = x * x;
+                } else {
+                    values[j] = x * (x * x - 3);
+                }
             }
             for (unsigned j = 0; j < d; ++j) differences(values, d - j);
             net[e] = values[0];
@@ -404,20 +417,29 @@ static int seed(f3_context *c, cubic_curve *curve, cubic_progression *out,
 
     for (uint32_t position = first; position < stop; position += step) {
         if (f3_check(c)) return c->error;
-        if (!coprime || gcd_word(position, stride) == 1) {
+        bool selected = coprime ? gcd_word(position, stride) == 1 :
+            degree != F3_SQUARE_13 || (position / c->wheel) % F3_SQUARE_STRIDE != 0;
+        if (selected) {
             if (*lanes == CUBIC_LANES) return c->error = F3_INVALID;
             cubic_progression *work = &out[(*lanes)++];
             work->position = position;
-            work->degree = CUBIC_DEGREE;
-            for (unsigned d = 0; d <= CUBIC_DEGREE; ++d) {
+            work->degree = degree;
+            for (unsigned d = 0; d <= degree; ++d) {
                 work->point[d] = polynomials[d].point[0];
             }
         }
-        if (advance(c, curve, polynomials, CUBIC_DEGREE + 1, stop, step)) {
+        if (advance(c, curve, polynomials, degree + 1, stop, step)) {
             return c->error;
         }
     }
     return F3_OK;
+}
+
+static int by_position(const void *left, const void *right)
+{
+    uint32_t a = ((const cubic_progression *)left)->position;
+    uint32_t b = ((const cubic_progression *)right)->position;
+    return (a > b) - (a < b);
 }
 
 int f3_cubic_roots(f3_context *c, f3_poly *out, uint32_t first_giant,
@@ -425,17 +447,39 @@ int f3_cubic_roots(f3_context *c, f3_poly *out, uint32_t first_giant,
 {
     /* Publish in the same order as the evaluator and saturation replay. */
     bool babies = first_giant == 0;
+    bool square = c->extension == F3_SQUARE_13;
     unsigned phase = c->observed ? f3_trace_enter(c, P_POINTS) : 0;
-    uint32_t stride = babies ? 210 : CUBIC_LANES * c->wheel;
+    /* A quadratic giant lane advances by a multiple of 13 rows, keeping
+     * included and omitted residues in separate lanes. */
+    unsigned lane_span = square ?
+        CUBIC_LANES / F3_SQUARE_STRIDE * F3_SQUARE_STRIDE : CUBIC_LANES;
+    uint32_t stride = babies ? 210 : lane_span * c->wheel;
     uint32_t stop = babies ? c->wheel / 2 : stop_giant * c->wheel;
     size_t expected = babies ? c->degree : stop_giant - first_giant;
+    if (square && !babies) {
+        expected -= (stop_giant - 1) / F3_SQUARE_STRIDE -
+                    (first_giant - 1) / F3_SQUARE_STRIDE;
+        if (!expected) {
+            int status = f3_resize(c, out, 0);
+            f3_trace_leave(c, phase);
+            return status;
+        }
+    }
     cubic_progression work[CUBIC_LANES];
     unsigned lanes = 0, written = 0;
     cubic_curve curve;
     mpz_init(curve.scratch);
     if (initialize(c, &curve) || f3_resize(c, out, expected)) goto done;
     if (babies) {
-        if (seed(c, &curve, work, &lanes, 1, 2, stride, stride, true)) goto done;
+        if (square) {
+            /* The 5 mod 6 offsets are reflected within their own lanes.
+             * Restore wheel order for tree construction and replay. */
+            if (seed(c, &curve, work, &lanes, 1, 6, stride, stride, true) ||
+                seed(c, &curve, work, &lanes, 5, 6, stride, stride, true)) goto done;
+            qsort(work, lanes, sizeof(*work), by_position);
+        } else if (seed(c, &curve, work, &lanes, 1, 2, stride, stride, true)) {
+            goto done;
+        }
     } else {
         uint32_t start = first_giant * c->wheel;
         uint32_t lane_stop = start + stride;

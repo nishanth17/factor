@@ -73,7 +73,8 @@ WIDE_OPTION_MAXIMUM = {
     "middle_cutoff": 256,
     "packed_cache_bytes": 64 * 1024 * 1024,
 }
-WIDE_EXTENSIONS = ("linear", "dickson-3")
+SQUARE_EXTENSION = "square-13"
+WIDE_EXTENSIONS = ("linear", "dickson-3", SQUARE_EXTENSION)
 F2_CURVES = ("suyama11-quotient", "gkl4-quotient", "cd")
 F2_MAX_BITS = 384
 F2_MAX_CURVES = 1024
@@ -113,6 +114,7 @@ MAX_WORKERS = 16
 # owner can reconstruct plans and resume the unprocessed sigma suffix.
 CHECKPOINT_VERSION = "reference-ecm-scalar-v1"
 F2_CHECKPOINT_VERSION = "reference-ecm-f2-source-v1"
+SQUARE_CHECKPOINT_VERSION = "reference-ecm-square-13-v1"
 
 
 @dataclass(frozen=True)
@@ -521,11 +523,13 @@ class NativeECM:
         if polynomial_extension != "linear" and (
             polynomial is None or not variable_base
         ):
-            raise ValueError("Dickson cubics require polynomial Suyama curves")
+            raise ValueError(
+                "nonlinear continuation requires polynomial Montgomery curves"
+            )
         options = normalize_wide_options(polynomial_options)
         if options and polynomial is None:
             raise ValueError("polynomial options require explicit geometry")
-        if polynomial_extension == "dickson-3" and dict(options).get(
+        if polynomial_extension != "linear" and dict(options).get(
             "giant_reuse"
         ):
             raise ValueError("giant reuse requires linear continuation")
@@ -561,8 +565,10 @@ class NativeECM:
                 raise ValueError("unsupported polynomial ECM geometry")
             if polynomial_extension != "linear" and wheel % 210:
                 raise ValueError(
-                    "Dickson cubics require a wheel multiple of 210"
+                    "nonlinear continuation requires a wheel multiple of 210"
                 )
+            if polynomial_extension == SQUARE_EXTENSION and wheel % 13 == 0:
+                raise ValueError("square-13 requires a wheel coprime to 13")
             if cubic_cursor_32k and (
                 (b1, b2, wheel, block) != (32_000, 3_000_000, 4620, 480)
                 or polynomial_extension != "dickson-3"
@@ -586,6 +592,8 @@ class NativeECM:
             if f2_family is not None
             else CHECKPOINT_VERSION
         )
+        if polynomial_extension == SQUARE_EXTENSION:
+            self.checkpoint_version = SQUARE_CHECKPOINT_VERSION
         self.source_progress = None
         self.stage_one = stage_one
         self.paired_wheel = paired_wheel
@@ -651,7 +659,11 @@ class NativeECM:
                     raise BackendUnavailableError(
                         "polynomial ECM codec is unavailable"
                     )
-            if polynomial_extension == "dickson-3":
+            if polynomial_extension == SQUARE_EXTENSION:
+                self.plan = self.lib.ref_plan_create_square13(
+                    b1, b2, wheel, block, codec, prac
+                )
+            elif polynomial_extension == "dickson-3":
                 self.plan = self.lib.ref_plan_create_dickson3(
                     b1, b2, wheel, block, codec, prac
                 )

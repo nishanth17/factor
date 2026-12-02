@@ -7,6 +7,7 @@ from contextlib import ExitStack
 from dataclasses import asdict, replace
 
 from ....ecm.reference_native.executor import ReferenceECMExecutor
+from ....ecm.reference_native.owner import WIDE_EXTENSIONS
 from ....ecm.workers import ECMExecutor
 from ....execution.allocation import (
     CHILD_61_PRETEST,
@@ -142,7 +143,7 @@ def main():
     parser.add_argument("--polynomial-workers", type=int, default=1)
     parser.add_argument(
         "--polynomial-extension",
-        choices=("linear", "dickson-3"),
+        choices=WIDE_EXTENSIONS,
         default="linear",
     )
     parser.add_argument(

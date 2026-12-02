@@ -391,6 +391,20 @@ the ordinary RNS projection. Select the same codec in the final field
 of a `polynomial_tiers` entry and on checkpoint resume.
 [Matched measurements](../../benchmarks/RESULTS.md#short-root-projection-for-a-single-giant-block)
 
+Select `polynomial_extension="square-13"` for the positive quadratic
+continuation. It squares the baby and giant indices before scalar
+multiplication. The baby stride is 13, and giant rows divisible by 13
+are omitted. Use a wheel divisible by 210 and coprime to 13 with a
+Montgomery starting point. For the measured 80-digit schedule, set
+`polynomial=(9240, 960)` at `B1=80000`, `B2=32500000`, and use
+`polynomial_codec="rns-short-root-projection"`. The portfolio API accepts
+the same extension with `polynomial_tiers=((80000, 32500000, 9240, 960,
+"rns-short-root-projection"),)`. Set `polynomial_workers=4` for the measured
+team. The square search binds its own versioned checkpoint identity and
+settles the ordered curve prefix before handoff. Giant reuse and translated
+cubic charts require their existing dedicated continuations.
+[Wide quadratic measurements](../../benchmarks/RESULTS.md#wider-quadratic-geometry-on-fresh-starts)
+
 The experimental `"rns-radix4"` codec keeps the same coverage and uses
 register-fused pairs of Cooley–Tukey stages for the binary transform.
 Select `polynomial_codec="rns-montgomery-crt"` to use the ordinary RNS

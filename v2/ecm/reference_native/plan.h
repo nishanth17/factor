@@ -49,6 +49,7 @@ struct ref_plan {
     struct f3_options *wide_options;
     bool dickson3;
     ref_curve_family family;
+    bool square13;
 };
 
 static inline bool ref_sigma_valid(const ref_plan *plan, uint64_t sigma)

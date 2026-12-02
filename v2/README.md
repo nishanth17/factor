@@ -87,6 +87,10 @@ and scaled root product for eligible single-block polynomial tiers.
 Pass it in the codec field of `ReferenceECMExecutor(polynomial_tiers=...)`.
 [Reference ECM polynomial options](ecm/reference_native/README.md#polynomial-continuation)
 
+Select `polynomial_extension="square-13"` with explicit polynomial tiers
+to use the positive quadratic continuation on Montgomery points.
+[Geometry and resume](ecm/reference_native/README.md#polynomial-continuation)
+
 The explicit `--prepared-abi` build option generates the reference ECM
 CFFI declarations ahead of time to reduce first-search setup cost.
 

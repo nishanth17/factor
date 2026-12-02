@@ -1343,6 +1343,119 @@ class NativeLateShortRnsTests(unittest.TestCase):
     (WIDE_BUILD / "manifest.json").is_file(), "polynomial native ECM build"
 )
 class NativePolynomialECMTests(unittest.TestCase):
+    def test_square_13_preserves_remainder_across_an_empty_giant_block(self):
+        from v2.ecm.native_polynomial import binding
+        from v2.ecm.polynomial_arithmetic import PolynomialKernel
+
+        n, wheel = (1 << 61) - 1, 210
+        curve = setup_curve(n, 127)
+        x, z = curve.point
+        x = x * pow(z, -1, n) % n
+        coefficient = 4 * curve.a24 - 2
+        twist = x * (x * (x + coefficient) + 1) % n
+        shift = coefficient * pow(3, -1, n) % n
+        with Budget() as budget:
+            kernel = PolynomialKernel(n, budget)
+
+            def product(indices):
+                result = [1]
+                for index in indices:
+                    u, v = scalar_multiply(index**2, x, 1, n, curve.a24)
+                    root = twist * (u * pow(v, -1, n) + shift) % n
+                    result = kernel.multiply(result, [(-root) % n, 1])
+                return result
+
+            babies = [13 * j for j in range(1, wheel, 6) if gcd(j, wheel) == 1]
+            giants = [k * wheel for k in range(1, 15) if k % 13]
+            expected = kernel.remainder(product(giants), product(babies))
+        ffi, lib, _ = binding()
+        options = ffi.new("f3_options *", {"middle_cutoff": 32})
+        context = lib.f3_create(
+            n.to_bytes(8, "big"), 8, options, ffi.NULL, ffi.NULL
+        )
+        self.assertNotEqual(context, ffi.NULL)
+        self.addCleanup(lib.f3_destroy, context)
+
+        def snapshot():
+            cursor, ready = ffi.new("uint32_t *"), ffi.new("unsigned *")
+            self.assertEqual(lib.f3_state(context, cursor, ready), lib.F3_OK)
+            self.assertEqual(ready[0], 1)
+            size = lib.f3_output_bytes(context)
+            output = ffi.new("unsigned char[]", size)
+            self.assertEqual(lib.f3_output(context, output, size), lib.F3_OK)
+            coefficients = [
+                int.from_bytes(ffi.buffer(output + i, 8), "big")
+                for i in range(0, size, 8)
+            ]
+            return cursor[0], coefficients
+
+        point = tuple(value.to_bytes(8, "big") for value in (x, 1, curve.a24))
+        self.assertEqual(
+            lib.f3_begin_extended(
+                context, *point, 210, 231, wheel, 1, lib.F3_SQUARE_13
+            ),
+            lib.F3_OK,
+        )
+        self.assertEqual(lib.f3_advance(context, 12, 0), lib.F3_OK)
+        cursor, before = snapshot()
+        self.assertEqual(cursor, 13)
+        self.assertEqual(lib.f3_advance(context, 1, 0), lib.F3_OK)
+        self.assertEqual(snapshot(), (14, before))
+        self.assertEqual(lib.f3_advance(context, 1, 0), lib.F3_OK)
+        self.assertEqual(snapshot(), (15, list(expected)))
+
+    def test_square_13_recovers_and_binds_interrupted_search(self):
+        n = int(
+            "1672618867082782046234562859932059967715306736370565671935"
+            "74656760301781"
+        )
+        sigma = (8303376727071852541,) * 2
+        factor = 3053943815831407871807921
+        bounds = (80_000, 32_500_000)
+        options = dict(polynomial=(9240, 960), stage_one="prac")
+
+        with Budget(seconds=6, cpu_seconds=6) as budget:
+            with NativeECM(
+                *bounds, budget, polynomial_extension="square-13", **options
+            ) as owner:
+                budget.cancelled = (
+                    lambda: owner.read_wide_work(owner.batch) > 30_000
+                )
+                stopped = owner.run(n, sigma, budget)
+            self.assertEqual(
+                (stopped.reason, stopped.cofactor), ("cancelled", n)
+            )
+            self.assertEqual(stopped.completed, 0)
+
+        with Budget(seconds=6, cpu_seconds=6) as budget:
+            with NativeECM(
+                *bounds, budget, polynomial_extension="dickson-3", **options
+            ) as owner:
+                with self.assertRaisesRegex(ValueError, "checkpoint identity"):
+                    owner.run(n, sigma, budget, checkpoint=stopped.checkpoint)
+            with NativeECM(
+                *bounds, budget, polynomial_extension="square-13", **options
+            ) as owner:
+                resumed = owner.run(
+                    n, sigma, budget, checkpoint=stopped.checkpoint
+                )
+            self.assertEqual(
+                (resumed.factor, resumed.factor_stage), (factor, 2)
+            )
+            self.assertEqual(resumed.factor * resumed.cofactor, n)
+
+        with (
+            Budget(seconds=6, cpu_seconds=6) as budget,
+            NativeECM(
+                *bounds,
+                budget,
+                workers=2,
+                polynomial_extension="square-13",
+                **options,
+            ) as owner,
+        ):
+            self.assertEqual(owner.run(n, sigma, budget), resumed)
+
     def test_mixed_charts_resume_only_the_unsettled_records(self):
         n = 137 * 1009
         skip = chart_record(n, 0, 3) + chart_record(n, 1, 3)

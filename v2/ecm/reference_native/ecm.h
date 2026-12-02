@@ -87,6 +87,10 @@ ref_plan *ref_plan_create_prac(uint32_t b1, uint32_t b2, uint32_t paired_wheel,
  * must be a multiple of 210. Select the PRAC stage-one program with prac=1. */
 ref_plan *ref_plan_create_dickson3(uint32_t b1, uint32_t b2, uint32_t wheel,
                                   uint32_t block, unsigned codec, unsigned prac);
+/* Explicit square continuation for Montgomery points. The wheel must
+ * be divisible by 210 and coprime to 13. */
+ref_plan *ref_plan_create_square13(uint32_t b1, uint32_t b2, uint32_t wheel,
+                                  uint32_t block, unsigned codec, unsigned prac);
 /* Polynomial builds expose the existing F3 settings. Configure a plan
  * at most once before publishing it to a batch or worker team. */
 int ref_plan_wide_defaults(const ref_plan *plan, struct f3_options *options);

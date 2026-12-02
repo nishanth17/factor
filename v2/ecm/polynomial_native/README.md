@@ -111,6 +111,11 @@ affine baby and giant roots, reduces one giant block at a time against
 the baby product, and uses exact composite-ring checks to recover
 factors from nonunit normalization or a saturated evaluation. Its
 scratch and product trees belong to one modulus-specific context.
+The C entry point `f3_begin_extended` accepts `F3_SQUARE_13` for
+positive quadratic indices. A wheel multiple of 210 supplies the
+baby representative congruent to 1 modulo 6. The coprime stride 13
+scales that representative, with divisible giant rows omitted both
+in evaluation and saturation recovery.
 
 An RNS pthread team shares one immutable twiddle table for each prime
 and binary length it uses. Each lane retains its own transform buffers,

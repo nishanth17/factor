@@ -744,8 +744,15 @@ size_t f3_rns_period(const f3_context *c, const f3_poly *a, const f3_poly *b,
         if (period) return period;
     }
 
+    /* The quadratic tree creates balanced medium products. The usual
+     * cyclic bounds still prove each requested window. */
+    bool quadratic_medium = c->extension == F3_SQUARE_13 &&
+        c->width >= 33 && c->width <= 34 &&
+        a->length >= 440 && a->length <= 481 &&
+        b->length >= 440 && b->length <= 481;
     if (a->length < RNS_MIN_SHORT_OPERAND || b->length < RNS_MIN_SHORT_OPERAND ||
-        (a->length < RNS_MIN_COEFFICIENTS && b->length < RNS_MIN_COEFFICIENTS) ||
+        (!quadratic_medium && a->length < RNS_MIN_COEFFICIENTS &&
+         b->length < RNS_MIN_COEFFICIENTS) ||
         a->length > RNS_MAX_LENGTH || b->length > RNS_MAX_LENGTH ||
         start >= stop || stop > full) {
         return 0;

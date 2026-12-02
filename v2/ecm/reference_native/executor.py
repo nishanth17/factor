@@ -25,6 +25,7 @@ from .owner import (
     PAIRED_WHEELS,
     POLYNOMIAL_CODECS,
     PRAC_PROGRAMS,
+    SQUARE_EXTENSION,
     WIDE_EXTENSIONS,
     WIDE_MAX_B1,
     WIDE_MAX_B2,
@@ -40,6 +41,7 @@ GEOMETRY_VERSION = "reference-native-portfolio-paired-geometry-v1"
 POLYNOMIAL_TEAM_VERSION = "reference-native-portfolio-polynomial-team-v1"
 STAGE_ONE_VERSION = "reference-native-portfolio-stage-one-v1"
 EXTENSION_VERSION = "reference-native-portfolio-polynomial-extension-v1"
+SQUARE_VERSION = "reference-native-portfolio-square-13-v1"
 F2_VERSION = "reference-native-portfolio-f2-source-v1"
 PRETEST_PREFIX_VERSION = "reference-native-portfolio-pretest-prefix-v1"
 CHILD_PRETEST_PREFIX_VERSION = "reference-native-portfolio-child-prefix-v1"
@@ -132,8 +134,10 @@ class ReferenceECMExecutor:
                 raise ValueError("invalid polynomial tier geometry or codec")
             if polynomial_extension != "linear" and wheel % 210:
                 raise ValueError(
-                    "Dickson cubics require a wheel multiple of 210"
+                    "nonlinear continuation requires a wheel multiple of 210"
                 )
+            if polynomial_extension == SQUARE_EXTENSION and wheel % 13 == 0:
+                raise ValueError("square-13 requires a wheel coprime to 13")
             if (b1, b2) in geometry:
                 raise ValueError("duplicate polynomial tier bounds")
             geometry[b1, b2] = (wheel, block, codec)
@@ -162,7 +166,7 @@ class ReferenceECMExecutor:
                         "polynomial options require explicit tier bounds"
                     )
                 overrides = normalize_wide_options(settings)
-                if polynomial_extension == "dickson-3" and dict(overrides).get(
+                if polynomial_extension != "linear" and dict(overrides).get(
                     "giant_reuse"
                 ):
                     raise ValueError(
@@ -173,7 +177,7 @@ class ReferenceECMExecutor:
         self.polynomial_options = tuple(sorted(options.items()))
         if polynomial_extension != "linear" and not self.polynomial_tiers:
             raise ValueError(
-                "Dickson cubics require explicit polynomial tiers"
+                "nonlinear continuation requires explicit polynomial tiers"
             )
         self.polynomial_workers = integer(
             polynomial_workers, "polynomial workers", 1, MAX_WORKERS
@@ -257,6 +261,8 @@ class ReferenceECMExecutor:
 
     @property
     def _version(self):
+        if self.polynomial_extension == SQUARE_EXTENSION:
+            return SQUARE_VERSION
         if self._chart_tiers:
             return CHART_TIER_VERSION
         if self.native_child_pretest_curve_limits:
