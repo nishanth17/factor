@@ -32,7 +32,7 @@ from .execution.allocation import (
     LATE_CHILD_REFERENCE_ECM_TAIL,
     NATIVE_CHILD_PRETEST_MODES,
     ROOT_WITH_SIZED_CHILD_PRETEST_MODES,
-    WIDE_100_DESCENDANT_FOLLOWUP,
+    WIDE_100_DESCENDANT_FOLLOWUP_MODES,
     WIDE_100_DESCENDANT_MODES,
     ECMAllocation,
     HandoffRequiredError,
@@ -810,7 +810,10 @@ def _advance(
                     for job in state.get("ecm_execution", {}).get("jobs", ())
                 )
                 selected = wide_descendant.run
-                if config.allocation.mode == WIDE_100_DESCENDANT_FOLLOWUP:
+                if (
+                    config.allocation.mode
+                    in WIDE_100_DESCENDANT_FOLLOWUP_MODES
+                ):
                     from .ecm.reference_native import wide_followup
 
                     selected = wide_followup.run

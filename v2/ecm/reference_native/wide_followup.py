@@ -40,7 +40,7 @@ def _save(identity, grant, paid, search):
     return dict(version=VERSION, payload=payload, digest=digest(payload))
 
 
-def _resume(checkpoint, identity, budget):
+def _resume(checkpoint, identity, budget, mode):
     payload = checkpoint.get("payload")
     if (
         checkpoint.get("version") != VERSION
@@ -74,11 +74,11 @@ def _resume(checkpoint, identity, budget):
     ):
         raise ValueError("invalid settled wide descendant work")
 
-    budget = wide.restore_grant(budget, grant, WIDE_100_DESCENDANT_FOLLOWUP)
+    budget = wide.restore_grant(budget, grant, mode)
     return budget, grant, paid, search
 
 
-def _saved_execution(config, paid):
+def _saved_execution(config, paid, mode):
     execution = wide.saved_prefix(config, paid["prefix_build"])
     wide_receipt = wide.extension_receipt()
     wide_receipt.update(
@@ -89,20 +89,19 @@ def _saved_execution(config, paid):
         build={"library_sha256": paid["wide_build"]},
         incurred_actions=0,
     )
-    execution.update(
-        reason=WIDE_100_DESCENDANT_FOLLOWUP, extension=wide_receipt
-    )
+    execution.update(reason=mode, extension=wide_receipt)
     return {"ecm_execution": execution}
 
 
 def run(n, *, config, budget, lineage, checkpoint, reference, include):
     """Preserve the paid eight-start batch before the optional four starts."""
+    mode = config.allocation.mode
     options = dict(
         config=config,
         lineage=lineage,
         reference=reference,
         include=include,
-        _grant_mode=WIDE_100_DESCENDANT_FOLLOWUP,
+        _grant_mode=mode,
     )
 
     identity = digest(
@@ -126,12 +125,18 @@ def run(n, *, config, budget, lineage, checkpoint, reference, include):
             STREAM,
         ]
     )
+    if mode != WIDE_100_DESCENDANT_FOLLOWUP:
+        # Keep the original mode's serialized identity. The short fallback
+        # binds its allocation separately even when both ECM plans match.
+        identity = digest([identity, mode])
     paid, search = None, None
     grant = (
         asdict(budget.policy) if isinstance(budget, PretestBudget) else None
     )
     if checkpoint is not None:
-        budget, grant, paid, search = _resume(checkpoint, identity, budget)
+        budget, grant, paid, search = _resume(
+            checkpoint, identity, budget, mode
+        )
 
     with _CheckedImage() as image:
         if paid is None:
@@ -150,14 +155,12 @@ def run(n, *, config, budget, lineage, checkpoint, reference, include):
 
             stats = initial.stats
             execution = stats["ecm_execution"]
-            if execution.get("reason") != WIDE_100_DESCENDANT_FOLLOWUP:
+            if execution.get("reason") != mode:
                 return initial
             from ...qs.auto import off_anchor_siqs_child
 
             original = int(lineage.split("/", 1)[0])
-            if off_anchor_siqs_child(
-                n, original, WIDE_100_DESCENDANT_FOLLOWUP
-            ):
+            if off_anchor_siqs_child(n, original, mode):
                 return initial
 
             extension = execution["extension"]
@@ -168,7 +171,7 @@ def run(n, *, config, budget, lineage, checkpoint, reference, include):
             )
             search = None
         else:
-            stats = _saved_execution(config, paid)
+            stats = _saved_execution(config, paid, mode)
             execution = stats["ecm_execution"]
 
         followup = dict(

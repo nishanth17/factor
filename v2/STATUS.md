@@ -183,7 +183,10 @@ runs the extra four starts on 35 targets and completes
 one additional parent through ECM. Both policies finish
 57 parents after a separate native SIQS partition
 divergence. The existing short recipe closes its
-43-digit residual in a preview. Moving the 73M switch
+43-digit residual. The explicit `-wide-100-followup-short`
+variant extends checked short SIQS admission to odd proper
+descendants of 100-digit inputs from 120 bits through
+45 digits. Moving the 73M switch
 after curve four preserves the measured ranks and
 lowers CPU on 27 component misses and six whole misses.
 The earlier switch remains experimental. A [73M CPU and

@@ -15,6 +15,10 @@ below record decisions in their dated scope; later entries may supersede routes.
   It shares one checked image across the two plans and
   resumes after the already paid search phases.
 
+- Offer a separate wide follow-up with direct native SIQS on
+  admitted odd descendants of 100-digit roots from 120 bits
+  through 45 digits. It uses the existing four-worker short image.
+
 ## B4c direct ECM before 78–79 digit SIQS
 
 - Add an opt-in 140-curve ARM64 ECM prefix at the automatic SIQS

@@ -9,6 +9,7 @@ from ..qs.auto import (
     native_input,
     off_anchor_siqs_child,
     short_siqs_child,
+    wide_short_descendant,
 )
 from .allocation import (
     IMMEDIATE_SHORT_DESCENDANT_WIDTHS,
@@ -21,6 +22,7 @@ from .allocation import (
     ROOT_WITH_SIZED_CHILD_PRETEST_MODES,
     SHORT_DESCENDANT_PRETEST_MODES,
     SIZED_CHILD_PRETEST,
+    WIDE_100_DESCENDANT_FOLLOWUP_SHORT,
     PretestBudget,
     sized_root_child_work,
 )
@@ -107,6 +109,10 @@ class NativeSIQSPretest:
             or (
                 mode in LATE_CHILD_REFERENCE_ECM_SHORT_MODES
                 and late_reference_short_descendant(n, self.original)
+            )
+            or (
+                mode == WIDE_100_DESCENDANT_FOLLOWUP_SHORT
+                and wide_short_descendant(n, self.original)
             )
         ):
             # A zero wall ceiling hands off before preparing an ECM plan.

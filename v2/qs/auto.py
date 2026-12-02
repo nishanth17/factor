@@ -19,6 +19,8 @@ from ..execution.allocation import (
     SHORT_CHILD_PRETEST,
     SHORT_DESCENDANT_PRETEST_MODES,
     SIZED_CHILD_SHORT_FALLBACK_MODES,
+    WIDE_100_DESCENDANT_FOLLOWUP,
+    WIDE_100_DESCENDANT_FOLLOWUP_SHORT,
     sized_root_child_work,
 )
 
@@ -32,6 +34,7 @@ _EXPANDED_CHILD_RECIPES = _OFF_ANCHOR_RECIPES | {
 
 
 _EXTENDED_RANGE_CHILD_RECIPES = {42: ("short", 4), 71: ("larger", 4)}
+_WIDE_SHORT_LIMIT = 10**45
 
 
 def native_input(n):
@@ -49,9 +52,19 @@ def _siqs_61_input(n):
     return type(n) is int and n & 1 and 10**60 <= n < 10**61
 
 
-def _extended_short_siqs_input(n):
+def _extended_short_siqs_input(n, *, upper=10**44):
     # The short image starts at 120 bits, partway through 36 digits.
-    return type(n) is int and n & 1 and 2**119 <= n < 10**44
+    return type(n) is int and n & 1 and 2**119 <= n < upper
+
+
+def wide_short_descendant(n, original):
+    """Recognize the added short route on a child of a 100-digit root."""
+    return (
+        original is not None
+        and 10**99 <= abs(original) < 10**100
+        and _extended_short_siqs_input(n, upper=_WIDE_SHORT_LIMIT)
+        and n < abs(original)
+    )
 
 
 def late_reference_short_descendant(n, original):
@@ -77,6 +90,11 @@ def short_siqs_child(n, original, mode=SHORT_CHILD_PRETEST):
 def _off_anchor_recipe(n, mode):
     if type(n) is not int or n <= 2 or not n & 1:
         return None
+    if (
+        mode == WIDE_100_DESCENDANT_FOLLOWUP_SHORT
+        and _extended_short_siqs_input(n, upper=_WIDE_SHORT_LIMIT)
+    ):
+        return "short", 4
     if mode in EXTENDED_SHORT_CHILD_MODES and _extended_short_siqs_input(n):
         return "short", 4
     digits = len(str(n))
@@ -155,6 +173,11 @@ def off_anchor_siqs_child(n, original, mode=OFF_ANCHOR_CHILD_PRETEST):
         and not late_reference_short_descendant(n, original)
     ):
         mode = LATE_CHILD_REFERENCE_ECM
+    if (
+        mode == WIDE_100_DESCENDANT_FOLLOWUP_SHORT
+        and not wide_short_descendant(n, original)
+    ):
+        mode = WIDE_100_DESCENDANT_FOLLOWUP
     return n < abs(original) and _off_anchor_recipe(n, mode) is not None
 
 

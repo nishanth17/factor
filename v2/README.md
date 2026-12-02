@@ -164,6 +164,14 @@ curves. A canceled in-flight curve can be retried with its earlier
 work still charged. See the
 [whole-call comparison](benchmarks/RESULTS.md#four-more-suyama-starts-on-unsupported-descendants).
 
+Use
+`mode="native-siqs-72-77-child-fallback-10-workers-wide-100-followup-short"`
+to add the checked four-worker short SIQS image for odd proper descendants
+of 100-digit inputs, from 120 bits through 45 decimal digits. Successful
+native admission sends these descendants directly to SIQS. An unavailable
+image permits the original ECM search. The wide curve plans are the same
+as the follow-up mode, and the short allocation has a separate saved identity.
+
 Use `mode="native-siqs-72-77-child-reference-ecm"` with automatic
 whole-native ECM to try the B4c reference engine on odd 72–77-digit
 descendants of 80-digit inputs. It uses eight workers, ARM64 PRAC and
