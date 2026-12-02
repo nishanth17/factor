@@ -872,6 +872,11 @@ recovers all five known Hessian splits.
 Four matched complete calls take 1.874 s
 total with the follow-up and 22.462 s
 with 32 Suyama starts.
+A [matched-quota comparison with GMP-ECM](benchmarks/RESULTS.md#packaged-hessian-route-against-matched-quota-gmp-ecm)
+finds two Hessian splits on 44 previously
+admitted Suyama misses. GMP-ECM finds zero
+there. Both added splits avoid 79-digit SIQS
+through complete Factor calls.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

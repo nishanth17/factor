@@ -10731,6 +10731,58 @@ clean and diagnostic repetitions, with 16
 clear thermal checks. The clean and complete
 replays price the option separately.
 
+###### Packaged Hessian route against matched-quota GMP-ECM
+
+All 44 distinct 78–79-digit targets from the later natural
+post-32 cohort replay the complete ECM allowance at the
+direct SIQS handoff. Each target exhausted the native
+paired prefix and 32 Suyama starts on admission to that
+cohort. The committed Hessian route and pinned GMP-ECM
+7.0.7 share the same Suyama starts and nominal bounds
+through that prefix. Factor then runs 16 independent
+Hessian starts. GMP-ECM takes the already frozen Suyama
+starts 33–48. Both arms have eight workers and choose
+their own stage-two continuation geometry.
+
+| Direct ECM policy on 44 targets | Splits | Target ECM wall / CPU | Mean wall / CPU on 42 shared misses |
+| --- | ---: | ---: | ---: |
+| Packaged Factor with Hessian | 2 | 13.659 / 76.078 s | 0.312 / 1.742 s |
+| GMP-ECM with Suyama | 0 | 22.451 / 133.092 s | 0.510 / 3.031 s |
+
+Both Factor splits return a 21-digit divisor from a
+79-digit cofactor, at Hessian ranks two in stage two
+and four in stage one. On shared misses the paired
+mean GMP-ECM minus Factor difference is 198 ms wall
+and 1,289 ms CPU. Descriptive paired bootstrap 95%
+intervals are 183–210 and 1,192–1,368 ms, respectively.
+This comparison conditions on exhausting the native
+prefix and Suyama wave. It measures these two allocation
+policies and leaves general reference coverage and
+population completion rates open.
+
+The complete Factor fixture exchanges only the
+direct ECM search on the observed child. Both changed
+parents and one seeded shared miss at each width replay
+under both arms. All eight calls complete and reconstruct.
+Each result pair agrees on the prime factorization.
+
+| Selected full replays | Factor with Hessian wall / CPU | GMP-ECM at the direct handoff wall / CPU |
+| --- | ---: | ---: |
+| Two added splits | 0.978 / 3.770 s | 12.084 / 98.293 s |
+| Two shared misses | 10.235 / 85.470 s | 10.509 / 87.635 s |
+
+The added splits avoid two 79-digit SIQS jobs. One
+parent finishes without SIQS and the other uses a
+59-digit SIQS job. The two shared misses keep their
+first SIQS job, recipe and seed. The whole replay
+selects both changed outcomes and prices their actual
+downstream consequences.
+
+See `direct-cubic-hessian-reference-r1` and
+`direct-cubic-hessian-reference-whole-r1`, with controller
+charges of 38.205/211.082 and 35.165/276.383 wall/child
+CPU seconds. All 38 thermal queries report clear status.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
