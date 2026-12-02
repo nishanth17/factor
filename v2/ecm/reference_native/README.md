@@ -142,6 +142,22 @@ assembly with
 `pypy3 -B -m v2.ecm.reference_native.generate_prac_vector_row5 --check`.
 [Matched measurements](../../benchmarks/RESULTS.md#five-limb-prac-with-separate-carry-chains)
 
+### Six-limb PRAC carry chains
+
+Build with `--prac-arm64 --polynomial --vector-row6` and select
+`stage_one="prac-arm64", vector_row6=True` on `NativeECM` or
+`ReferenceECMExecutor`. The executor uses the image on its explicit
+polynomial tiers. For six-limb PRAC products within the existing headroom
+bound, the kernel keeps the modulus in registers and streams the other
+operand. It sums the low and shifted high products in separate carry chains.
+
+The image lives under `prac-arm64/polynomial/vector-row6`. Build with
+`--vector-row5 --vector-row6` and set both Python options for the combined
+image under `prac-arm64/polynomial/vector-row5/vector-row6`. Resume with the
+same image and options. Verify the generated six-limb assembly with
+`pypy3 -B -m v2.ecm.reference_native.generate_prac_vector_row6 --check`.
+[Matched measurements](../../benchmarks/RESULTS.md#six-limb-prac-with-one-streamed-input)
+
 ### Padded point radix
 
 For the five-word point radix, build with both `--prac-arm64` and

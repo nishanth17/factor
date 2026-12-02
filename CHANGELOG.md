@@ -3,6 +3,12 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c six-limb ARM64 PRAC
+
+- Offer an explicit polynomial image with a streamed six-limb Montgomery
+  product. The owner and executor can combine it with the five-limb image
+  and bind the requested build to resume.
+
 ## B4c five-limb ARM64 PRAC
 
 - Offer an explicit polynomial image with unrolled five-limb carry chains.

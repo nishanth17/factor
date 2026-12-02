@@ -73,6 +73,11 @@ For explicit polynomial tiers on macOS ARM64, build with
 executor. The option uses a separate five-limb PRAC kernel and binds
 its image on resume. [Build and resume details](ecm/reference_native/README.md#five-limb-prac-carry-chains)
 
+Build with `--prac-arm64 --polynomial --vector-row6` and select
+`stage_one="prac-arm64", vector_row6=True` for the separate six-limb kernel.
+Select both vector options for the combined image.
+[Build and resume details](ecm/reference_native/README.md#six-limb-prac-carry-chains)
+
 The explicit polynomial codec `rns-late-short-montgomery-crt` enables
 shorter transforms for 30–32-byte moduli in the cubic 4,620-wheel,
 480-block layout. [Reference ECM polynomial options](ecm/reference_native/README.md#polynomial-continuation)
