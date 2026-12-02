@@ -192,6 +192,29 @@ suffix rules. The team calls the source in assignment order on the
 stepping thread and searches prepared curves on its pthread lanes.
 The caller supplies the chart and its point provenance.
 
+### Native Edwards curve source
+
+Add `--edwards-source` to the build command and select
+`NativeECM(..., edwards_source=True)`. The option builds into a separate
+image directory. It supports scalar and pthread Suyama plans with paired
+or polynomial continuation.
+
+`run_edwards(n, records, budget, checkpoint=...)` accepts an immutable
+`bytes` buffer of 1–4,096 records. Each record contains the canonical
+residues `(d, a, X, Y, Z)` of the twisted Edwards model
+`a*x² + y² = 1 + d*x²*y²`, in five unsigned big-endian fields of the
+modulus width. The caller supplies the curve and point provenance.
+The native source checks the setup guards in order and maps the resulting
+projective Montgomery point. It uses `(Z+Y : Z−Y)` to save a modular
+inversion. Each reached record consumes a native setup action. A setup
+factor is reported at stage zero.
+
+Resume with the original records, bounds and image. The checkpoint binds
+the complete input buffer and the settled prefix. Only the unsearched
+suffix enters the native source after restoration. C callers can use
+[edwards_source.h](edwards_source.h) and retain the record buffer and
+source through drain or abandonment.
+
 ### F2 quotient and Cd tiers
 
 Build a separate image with `--f2-curves`. Combine it with `--polynomial`

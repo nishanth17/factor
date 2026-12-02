@@ -11,7 +11,13 @@ from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .abi import BINDING_FILE, CDEF, CDEF_SHA256
+from .abi import (
+    BINDING_FILE,
+    CDEF,
+    CDEF_SHA256,
+    EDWARDS_CDEF,
+    EDWARDS_CDEF_SHA256,
+)
 
 SOURCE = Path(__file__).resolve().parent
 BUILD = SOURCE / "build"
@@ -239,8 +245,12 @@ def source_hashes(
     short_32k_products=False,
     cubic_cursor_32k=False,
     direct_short_33=False,
+    edwards_source=False,
 ):
     hashes = {name: sha(SOURCE / name) for name in (*C_SOURCES, *HEADERS)}
+    if edwards_source:
+        for name in ("edwards_source.c", "edwards_source.h"):
+            hashes[name] = sha(SOURCE / name)
     if polynomial:
         hashes["wide.c"] = sha(SOURCE / "wide.c")
         hashes.update(
@@ -316,6 +326,7 @@ def main():
     parser.add_argument("--gmp-prefix", required=True, type=Path)
     parser.add_argument("--polynomial", action="store_true")
     parser.add_argument("--f2-curves", action="store_true")
+    parser.add_argument("--edwards-source", action="store_true")
     parser.add_argument("--prepared-abi", action="store_true")
     parser.add_argument("--prac-arm64", dest="arm64_prac", action="store_true")
     parser.add_argument("--padded-point-radix", action="store_true")
@@ -368,6 +379,9 @@ def main():
         )
     except ValueError as error:
         parser.error(str(error))
+    if args.edwards_source:
+        build /= "edwards-source"
+        options["edwards_source"] = True
     filename = library_name(
         polynomial=args.polynomial, f2_curves=args.f2_curves
     )
@@ -413,6 +427,8 @@ def main():
             curve_source if name == "curve.c" else name for name in units
         )
     compiled = [SOURCE / name for name in units]
+    if args.edwards_source:
+        compiled.append(SOURCE / "edwards_source.c")
     flags = []
     if args.fused_wheel210:
         flags.append("-Dref_curve_action=ref_fused210_curve_action")
@@ -526,6 +542,8 @@ def main():
         }
         if args.f2_curves:
             manifest["f2_curves"] = True
+        if args.edwards_source:
+            manifest["edwards_source"] = True
         if args.padded_point_radix:
             manifest["padded_point_radix"] = True
         if args.padded_zero_word:
@@ -557,7 +575,7 @@ def main():
 
             binding = temporary / BINDING_FILE
             builder = FFI()
-            builder.cdef(CDEF)
+            builder.cdef(EDWARDS_CDEF if args.edwards_source else CDEF)
             builder.set_source("_factor_reference_ecm_abi", None)
             # Keep the library path as the build command's only stdout line.
             with redirect_stdout(StringIO()):
@@ -565,7 +583,9 @@ def main():
             manifest["abi_binding"] = {
                 "file": BINDING_FILE,
                 "sha256": sha(binding),
-                "declarations_sha256": CDEF_SHA256,
+                "declarations_sha256": (
+                    EDWARDS_CDEF_SHA256 if args.edwards_source else CDEF_SHA256
+                ),
             }
         if source_hashes(**options) != sources:
             raise RuntimeError("native source changed during the build")

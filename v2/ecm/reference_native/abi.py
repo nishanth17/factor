@@ -84,3 +84,18 @@ unsigned ref_team_peak_workers(const ref_team *);
 uint64_t ref_team_discarded_actions(const ref_team *);
 """
 CDEF_SHA256 = sha256(CDEF.encode()).hexdigest()
+
+EDWARDS_CDEF = (
+    CDEF
+    + """
+typedef struct ref_edwards_source ref_edwards_source;
+unsigned ref_edwards_source_abi(void);
+int ref_edwards_batch_begin(ref_edwards_source **, ref_batch *,
+    const ref_plan *, const unsigned char *, size_t, const unsigned char *,
+    size_t, size_t);
+int ref_edwards_team_begin(ref_edwards_source **, ref_team *, const ref_plan *,
+    const unsigned char *, size_t, const unsigned char *, size_t, size_t);
+void ref_edwards_source_destroy(ref_edwards_source *);
+"""
+)
+EDWARDS_CDEF_SHA256 = sha256(EDWARDS_CDEF.encode()).hexdigest()

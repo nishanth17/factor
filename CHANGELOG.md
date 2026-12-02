@@ -3,6 +3,12 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c native Edwards curve source
+
+- Add an explicit scalar and pthread source for ordered twisted Edwards
+  records. It performs checked projective Montgomery setup in C and
+  resumes from the settled record prefix.
+
 ## B4c wide ECM on 100-digit descendants
 
 - Add an opt-in eight-curve 80K/130M continuation after the

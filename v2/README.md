@@ -85,6 +85,9 @@ for caller-supplied two-torsion charts and Dickson continuation.
 The direct owner accepts [ordered chart records](ecm/reference_native/README.md#ordered-chart-records)
 to mix Montgomery charts, translated charts and Suyama parameters in
 a single pthread batch.
+The explicit [Edwards source image](ecm/reference_native/README.md#native-edwards-curve-source)
+maps ordered twisted Edwards points to Montgomery coordinates inside
+scalar or pthread setup. Saved searches bind the original records.
 
 The [F2 curve packages](ecm/native/README.md#explicit-f2-curve-packages)
 are available as a separate explicit native build. Checked stage-one exports

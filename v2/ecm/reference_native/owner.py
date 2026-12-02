@@ -15,7 +15,14 @@ from ...execution.allocation import PretestBudget
 from ...execution.budget import BudgetExhaustedError
 from ...execution.resources import RESOURCE_VERSION
 from ...execution.worker_contract import digest, integer
-from .abi import BINDING_FILE, CDEF, CDEF_SHA256, MAX_BINDING_BYTES
+from .abi import (
+    BINDING_FILE,
+    CDEF,
+    CDEF_SHA256,
+    EDWARDS_CDEF,
+    EDWARDS_CDEF_SHA256,
+    MAX_BINDING_BYTES,
+)
 from .build import build_directory, library_name, sha, source_hashes
 
 MAX_B2 = 10_000_000
@@ -121,12 +128,12 @@ class SearchResult:
 
 
 @cache
-def _ffi():
+def _ffi(edwards_source=False):
     """Retain the parsed ABI declarations independently of library handles."""
     from cffi import FFI
 
     ffi = FFI()
-    ffi.cdef(CDEF)
+    ffi.cdef(EDWARDS_CDEF if edwards_source else CDEF)
     return ffi
 
 
@@ -139,11 +146,11 @@ def _prepared_ffi(payload):
     return namespace["ffi"]
 
 
-def _checked_binding(directory, metadata):
+def _checked_binding(directory, metadata, declarations_sha256=CDEF_SHA256):
     if (
         not isinstance(metadata, dict)
         or metadata.get("file") != BINDING_FILE
-        or metadata.get("declarations_sha256") != CDEF_SHA256
+        or metadata.get("declarations_sha256") != declarations_sha256
     ):
         raise ValueError("native ECM binding metadata changed")
     with (directory / BINDING_FILE).open("rb") as binding:
@@ -174,6 +181,7 @@ def _build(
     short_32k_products=False,
     cubic_cursor_32k=False,
     direct_short_33=False,
+    edwards_source=False,
 ):
     """Fail explicitly before work if the checked build cannot be used."""
     options = dict(
@@ -201,6 +209,9 @@ def _build(
     directory = build_directory(
         **options, padded_point_radix=padded_point_radix
     )
+    if edwards_source:
+        directory /= "edwards-source"
+        options["edwards_source"] = True
     library_path = directory / library_name(
         polynomial=polynomial, f2_curves=f2_curves
     )
@@ -226,6 +237,7 @@ def _build(
             and manifest.get("short_32k_products", False) is short_32k_products
             and manifest.get("cubic_cursor_32k", False) is cubic_cursor_32k
             and manifest.get("direct_short_33", False) is direct_short_33
+            and manifest.get("edwards_source", False) is edwards_source
             and manifest["sources"] == source_hashes(**options)
             and sha(gmp) == manifest["gmp_sha256"]
             and sha(library_path) == manifest["library_sha256"]
@@ -239,7 +251,11 @@ def _build(
 
     if "abi_binding" in manifest:
         try:
-            payload = _checked_binding(directory, manifest["abi_binding"])
+            payload = _checked_binding(
+                directory,
+                manifest["abi_binding"],
+                EDWARDS_CDEF_SHA256 if edwards_source else CDEF_SHA256,
+            )
             ffi = _prepared_ffi(payload)
         except (
             ImportError,
@@ -256,7 +272,7 @@ def _build(
 
     try:
         if ffi is None:
-            ffi = _ffi()
+            ffi = _ffi(True) if edwards_source else _ffi()
         library = ffi.dlopen(str(library_path))
     except (ImportError, OSError) as error:
         raise BackendUnavailableError(
@@ -265,6 +281,10 @@ def _build(
     if (
         library.ref_abi() != 1
         or library.ref_wide_supported() != polynomial
+        or (
+            edwards_source
+            and getattr(library, "ref_edwards_source_abi", lambda: 0)() != 1
+        )
         or (
             f2_curves
             and getattr(library, "ref_f2_source_abi", lambda: 0)() != 1
@@ -408,6 +428,7 @@ class NativeECM:
         stage_one="prime-powers",
         paired_wheel=210,
         paired_in_polynomial_image=False,
+        edwards_source=False,
         _image=None,
     ):
         require_integer(workers, "ECM workers", 1)
@@ -419,6 +440,12 @@ class NativeECM:
         require_integer(b2, "B2", b1)
         if curve_family not in CURVE_FAMILIES:
             raise ValueError("unknown native ECM curve family")
+        if type(edwards_source) is not bool:
+            raise TypeError("edwards_source requires a boolean")
+        if edwards_source and curve_family != "suyama":
+            raise ValueError(
+                "Edwards input requires a variable-base Suyama plan"
+            )
         f2_family = (
             F2_CURVES.index(curve_family)
             if curve_family in F2_CURVES
@@ -529,6 +556,7 @@ class NativeECM:
         self.polynomial_extension = polynomial_extension
         self.polynomial_options = options
         self.curve_family = curve_family
+        self.edwards_source = edwards_source
         self.f2_family = f2_family
         self.checkpoint_version = (
             F2_CHECKPOINT_VERSION
@@ -559,6 +587,8 @@ class NativeECM:
             image_options["repacked_wheel630"] = True
         if stage_one == STRICT600_PRAC_PROGRAM:
             image_options["strict_repacked600"] = True
+        if edwards_source:
+            image_options["edwards_source"] = True
         self._image = _image
         open_image = _build if _image is None else _image.borrow
         self.ffi, self.lib, self.build = open_image(
@@ -770,6 +800,44 @@ class NativeECM:
                 record_size=record_size,
             )
 
+    def run_edwards(self, n, records, budget, *, checkpoint=None):
+        """Map ordered canonical (d, a, X, Y, Z) records in native setup."""
+        self._check_modulus(n)
+        if not self.edwards_source:
+            raise ValueError(
+                "select the Edwards source image for these records"
+            )
+        if type(records) is not bytes:
+            raise TypeError("expected immutable Edwards record bytes")
+        record_size = 5 * ((n.bit_length() + 7) // 8)
+        count, remainder = divmod(len(records), record_size)
+        if remainder or not 1 <= count <= MAX_CURVES:
+            raise ValueError(
+                f"expected 1..{MAX_CURVES} complete Edwards records"
+            )
+
+        with self.lock:
+            if self.lib is None:
+                raise RuntimeError("reference ECM owner is closed")
+            identity = self._identity(n, count, sha256(records).hexdigest())
+            identity["edwards_source_version"] = 1
+            completed, saturated = 0, 0
+            if checkpoint is not None:
+                completed, saturated = _restore(
+                    checkpoint, identity, budget, self.checkpoint_version
+                )
+            return self._run(
+                n,
+                records,
+                budget,
+                identity,
+                completed,
+                saturated,
+                None,
+                record_size=record_size,
+                edwards=True,
+            )
+
     def _identity(self, n, count, stream_identity):
         identity = dict(
             build=self.build,
@@ -807,6 +875,7 @@ class NativeECM:
         source_stream,
         *,
         record_size=None,
+        edwards=False,
     ):
         ffi, library = self.ffi, self.lib
         batch = self.batch
@@ -817,6 +886,7 @@ class NativeECM:
         self.polynomial_work = self.discarded_polynomial_work = 0
         self.source_progress = None
         source = ffi.NULL
+        edwards_source = ffi.NULL
         chart_buffer = None
         pretest = isinstance(budget, PretestBudget)
         work_ceiling = budget.policy.pretest_work if pretest else None
@@ -843,15 +913,38 @@ class NativeECM:
                 # borrowed suffix, including on stops and failed admission.
                 chart_buffer = ffi.from_buffer("const unsigned char[]", stream)
                 offset = start * record_size
-                status = library.ref_team_begin_charts_bytes(
-                    batch,
-                    self.plan,
-                    encoded,
-                    len(encoded),
-                    chart_buffer + offset,
-                    len(stream) - offset,
-                    count - start,
-                )
+                if edwards:
+                    begin_edwards = (
+                        library.ref_edwards_batch_begin
+                        if self.workers == 1
+                        else library.ref_edwards_team_begin
+                    )
+                    with ffi.new("ref_edwards_source **") as pointer:
+                        status = begin_edwards(
+                            pointer,
+                            batch,
+                            self.plan,
+                            encoded,
+                            len(encoded),
+                            chart_buffer + offset,
+                            len(stream) - offset,
+                            count - start,
+                        )
+                        edwards_source = pointer[0]
+                    if status == -3:
+                        raise MemoryError(
+                            "native Edwards source allocation failed"
+                        )
+                else:
+                    status = library.ref_team_begin_charts_bytes(
+                        batch,
+                        self.plan,
+                        encoded,
+                        len(encoded),
+                        chart_buffer + offset,
+                        len(stream) - offset,
+                        count - start,
+                    )
             elif self.f2_family is None:
                 with ffi.new("uint64_t[]", stream[start:]) as sigmas:
                     status = self.begin(
@@ -975,6 +1068,8 @@ class NativeECM:
             else:
                 self.peak_workers = int(work > 0)
             self.abandon(batch)
+            if edwards_source != ffi.NULL:
+                library.ref_edwards_source_destroy(edwards_source)
             if chart_buffer is not None:
                 ffi.release(chart_buffer)
             if source != ffi.NULL:
