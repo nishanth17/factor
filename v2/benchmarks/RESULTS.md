@@ -15306,10 +15306,8 @@ added Suyama suffix, at ranks 17, 19 and 20 in
 the wide wave. Independent field enumeration
 and adjacent native checks locate the respective
 first B2 rows at 585,585, 705,705 and 45,780,735.
-Another test needs an equal-allowance Suyama
-control and a pinned GMP-ECM arm to price the
-contribution of the family prefix and the reference
-comparison on fresh inputs.
+The next comparison fixes the quota and includes
+native Suyama and pinned GMP-ECM.
 
 All 64 calls reconstruct. The campaign charges
 150.939 controller wall and 494.039 child CPU
@@ -15318,6 +15316,99 @@ three exact boundary checks add 6.633 wall and
 6.553 child CPU seconds. See
 `p30-56m-prospective-r1` and
 `p30-56m-prospective-witness-r1`.
+
+#### Equal 20-start p30 policies against pinned GMP-ECM
+
+All four bounded Factor calls on each of 24 fresh
+100-digit p30 parents use the same six shallow
+Suyama assignments and a 20-start wide allowance
+at nominal B1/B2=500K/56M. Twelve parents fall in
+each nonzero smaller-prime residue class modulo
+three. The two mixed policies replace the first 16
+ordinary assignments with Hessian or mapped EECM
+2-by-8 charts. All four policies retain the same
+four ordinary suffix assignments. Native Suyama and
+GMP-ECM use the same 20 wide sigma values. The
+native arms use four threads, the compact cubic
+geometry and a checked six-limb image. Pinned
+GMP-ECM 7.0.7 uses four single-threaded processes
+and its automatic continuation. The Suyama arms
+share curve assignments and nominal bounds. Each
+uses its own continuation geometry and coverage.
+
+| Wide policy | Fresh completions | Whole wall / CPU | Wall / CPU on 21 shared misses |
+| --- | ---: | ---: | ---: |
+| Hessian + Suyama | 2/24 | 46.930 / 175.512 s | 41.524 / 155.531 s |
+| EECM + Suyama | 1/24 | 38.569 / 142.659 s | 34.054 / 126.032 s |
+| Native Suyama | 0/24 | 39.578 / 144.885 s | 34.681 / 126.959 s |
+| GMP-ECM Suyama | 0/24 | 92.180 / 359.619 s | 80.789 / 315.151 s |
+
+All three completions are exclusive stage-two hits
+in the family prefix. Hessian wins twice at rank
+16, and Edwards wins at rank 14. The exact paired
+completion p-values versus native Suyama are 0.50
+and 1.00. On shared misses, Hessian costs 1.361
+more CPU seconds per root on average (descriptive
+paired 95% bootstrap interval 1.163–1.538).
+EECM costs 0.044 fewer (interval −0.257 to +0.110).
+Native Suyama saves 57.1% wall and 59.7% CPU on
+the shared misses versus pinned GMP-ECM. The mean
+paired CPU saving is 8.962 s (interval 8.668–9.298).
+The two retained Suyama guards complete at the
+same rank and stage in all four arms. All 104 cells
+reconstruct without a resource stop. Controller
+charge is 279.821 wall and 931.125 child CPU seconds,
+with peak child RSS 121,536,512 bytes and 208 clear
+thermal readings. See `p30-56m-family-reference-r1`.
+
+Independent field enumeration and adjacent native
+replays find the first necessary B1 values in the
+tested 250K–500K range. The two new Hessian splits
+require 408,763 and 316,453. At those B1 values,
+the first B2 rows are 34,699,665 and 25,900,875.
+The new Edwards split survives at 250K and needs
+B2=55,480,425 there. The retained late Suyama
+guard survives at 250K with B2=45,780,735.
+Exact boundary work adds 13.932 controller wall
+and 13.809 child CPU seconds. See
+`p30-56m-depth-witness-r1`.
+
+#### Family-specific stage-one bounds at 56M
+
+The 410K Hessian mix retains all five earlier split
+guards assigned to it. The 250K Edwards mix keeps
+three of five. A separate ordinary Suyama guard
+also misses at 250K. The three lost assignments
+require B1=306,587 (Edwards), 371,387 (the Edwards
+mix's Suyama suffix), and 314,339 (standalone
+Suyama) at B2=56M. Exact field collisions and native
+replays immediately below and at each B1 confirm
+the losses. The two controllers charge 17.920
+wall and 17.741 child CPU seconds. See
+`p30-56m-depth-guards-r1` and
+`p30-56m-depth-losses-r1`.
+
+The next paired full-call replay prices 410K for
+Hessian and 375K for EECM against the respective
+500K mix, with the same geometry, four lanes and
+20 ordered starts. Each shorter bound preserves
+its measured family split and the 375K arm also
+retains the Suyama suffix split that 250K lost.
+All three completions preserve exact factor, rank
+and stage.
+
+| Mixed policy | Shared misses | 500K wall / CPU | Lower B1 wall / CPU |
+| --- | ---: | ---: | ---: |
+| Hessian at 410K | 3 | 6.168 / 23.427 s | 5.039 / 19.091 s |
+| EECM at 375K | 3 | 4.959 / 18.556 s | 3.991 / 14.858 s |
+
+The lower bounds use 18.5% and 19.9% less CPU
+on the selected misses. They provide cost estimates
+for a fresh quota and coverage test. The selection
+contains earlier witnesses and reused misses.
+Controller charge is 35.293 wall and 111.377 child
+CPU seconds, with 36 clear thermal readings. See
+`p30-56m-depth-price-r1`.
 
 #### Allocation and CPU at the two 56M wheel sizes
 

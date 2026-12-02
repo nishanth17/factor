@@ -374,8 +374,18 @@ retained Suyama cases. In a [32-parent prospective comparison](benchmarks/RESULT
 the compact recipe completes three parents against zero for
 the 400M control and saves 15.5% whole CPU. The three
 added Suyama splits reproduce at their exact continuation
-boundaries. An equal-allowance Suyama and GMP-ECM comparison
-on fresh p30 parents remains open.
+boundaries. An [equal 20-start trial](benchmarks/RESULTS.md#equal-20-start-p30-policies-against-pinned-gmp-ecm)
+on 24 further parents finds two Hessian and one
+Edwards completion, all at different roots. Native
+and GMP-ECM Suyama exhaust all 24 under the tested
+allowance. Native Suyama saves 59.7% CPU across
+the 21 shared misses. Exact replays place the two
+Hessian B1 thresholds above 250K, while the new
+Edwards and retained Suyama witnesses survive at 250K.
+Three earlier guards miss at 250K. [Family-specific bounds](benchmarks/RESULTS.md#family-specific-stage-one-bounds-at-56m)
+of 410K for Hessian and 375K for Edwards preserve three
+replayed Factor completions and reduce shared miss CPU by
+18.5% and 19.9%. Fresh completion and quota tuning follow.
 A [dedicated six-limb square](benchmarks/RESULTS.md#register-resident-six-limb-square-with-row-reduction)
 lowers CPU on fixed native replays. Gains are smaller and mixed on
 four fresh bounded portfolios, so the kernel remains isolated.
