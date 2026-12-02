@@ -15062,6 +15062,88 @@ with 40 clear thermal readings. Peak child RSS is
 145,440,768 B. See `prac-vector-row6-factor-r1` and
 `prac-vector-row6-factor-r2`.
 
+Two more counterbalanced pairs per fresh root preserve
+all four bounded outcomes and both accepted work counts.
+The candidate is faster on all eight repeats. Median
+candidate/rebuild ratios are 0.879 wall and 0.876 CPU.
+The earlier slow EECM input has repeat CPU ratios of
+0.603 and 0.896, showing substantial variation on that
+input. The controller charges 40.251 wall
+and 137.912 child CPU seconds with 32 clear thermal
+readings. See `prac-vector-row6-repeat-r1`.
+
+Clean, sampled and heap-observed runs of that EECM
+wave all settle 664,704 actions and 5,302,241,834
+polynomial work units. All four lanes are visible.
+The new product appears on 1,223 sampled lane stacks,
+including carry accumulation and register restore.
+Missing immediate PRAC callers in some sampled stacks
+limit comparisons of inclusive stage-one counts across
+images. Continuation appears on 1,179 candidate lane
+stacks, including 679 tree evaluation and 546 exact
+transform stacks. Those paths overlap. The coordinator
+waits on a condition in 684 of 701 sampled stacks.
+Sampling adds 27–90% CPU in the paired diagnostic
+and allocation observation adds 43–93%. Use the clean
+counterbalanced runs to price the change.
+
+Both builds retain 51.80 MB below the continuation.
+Baby-tree paths contribute 32.41 MB and transform paths
+14.89 MB inclusively. The 0.90 MB twiddle tables are
+shared across lanes. All tracked native allocations release
+at close. The PyPy heap retains about 29.27 MB and the
+candidate's CFFI CData count falls from 42 to 22 on close.
+The controller charges 23.073 wall and 57.171 child CPU
+seconds, with 477,315,072 B peak child RSS and twelve
+clear thermal readings. See `prac-vector-row6-profile-r1`.
+
+Commit `02c75a5e` packages the same instructions in the
+explicit `--vector-row6` image. A separate combined image
+also accepts `--vector-row5`. The checked scalar test
+recovers the same six-limb stage-two divisor in both new
+images and in the standard build. The pthread owner
+resumes after the canceled two-chart prefix, rejects the
+combined image for that saved checkpoint and preserves
+the paid work. The executor binds the option to its
+polynomial tiers.
+
+Committed-only checks preserve 42 earlier assets and
+verify both new images and their prepared bindings.
+The focused checks pass 35 tests, 69,120 GMP oracle cases
+under UBSan, the native arithmetic fixture, lint and 329
+benchmark runner imports. The full suite runs 2,289 tests
+with 41 optional skips. Controller costs are
+24.186/21.330 and 440.025/758.473 wall/child CPU seconds.
+See `qa-six-limb-vector-02c75a5e-r1-focused` and `-full`.
+
+#### Exact cubic boundaries for the retained p30 splits
+
+Five stage-two splits from four 100-digit p30 roots at
+500K/400M are replayed with the same charts and wheel
+60,060. An independent field ladder enumerates the exact
+Dickson baby and giant coordinates modulo each recovered
+prime factor. The checked six-limb image exhausts each
+single-chart search immediately below its first collision
+row and recovers the factor when that row enters.
+
+| Family | First required B2 |
+| --- | ---: |
+| Hessian | 23,753,730 |
+| EECM 2-by-8 | 13,123,110 |
+| EECM 2-by-8 | 810,810 |
+| Hessian | 16,906,890 |
+| Hessian | 13,063,050 |
+
+All five collisions fit B2=24M. This establishes feasible
+coverage of the retained winning charts. The split yield
+and whole-call cost on fresh inputs remain open. The
+first run rejects chart submission through a scalar owner.
+The revised run uses a native team and retains the
+original input freeze and total cap. The two controllers
+charge 4.334/4.309 and 21.870/21.739 wall/child CPU
+seconds with 34 clear thermal readings. See
+`p30-cubic-boundary-r1` and `-r2`.
+
 ### Three coordinate products in Hessian differential addition
 
 In the translated Hessian chart, compute the direct products

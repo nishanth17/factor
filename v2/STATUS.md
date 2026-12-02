@@ -332,8 +332,19 @@ preserves exact native outcomes and work in ten 100-digit
 replay pairs. It saves 13.2% CPU and 11.5% wall on the six
 miss pairs. It preserves complete and bounded results in
 eight Factor pairs. The four fresh p30 pairs have smaller
-aggregate gains and one slower pair. The kernel remains
-experimental.
+aggregate gains and one slower pair. Eight counterbalanced
+repeats on those roots favor the candidate, with median
+whole-call savings of 12.1% wall and 12.4% CPU.
+The [explicit six-limb image](ecm/reference_native/README.md#six-limb-prac-carry-chains)
+at `02c75a5e` can be built on its own or combined with
+the five-limb option. Committed-only verification covers
+checked image selection, exact factor recovery and paid
+resume. The full suite runs 2,289 tests with 41 optional
+skips and verifies 48 native assets.
+An [exact continuation replay](benchmarks/RESULTS.md#exact-cubic-boundaries-for-the-retained-p30-splits)
+places all five retained 500K/400M p30 collisions below 24M.
+Native boundary checks preserve each recovered divisor.
+Fresh yield at the shorter bound remains open.
 A [dedicated six-limb square](benchmarks/RESULTS.md#register-resident-six-limb-square-with-row-reduction)
 lowers CPU on fixed native replays. Gains are smaller and mixed on
 four fresh bounded portfolios, so the kernel remains isolated.
