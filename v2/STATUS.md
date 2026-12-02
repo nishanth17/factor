@@ -154,8 +154,13 @@ keeps two early collision witnesses with the original wheel.
 Fresh enriched ECM calls find three of five splits from
 the installed depth and use 31% less CPU on common
 misses. The lost coverage leaves the shallow depth
-experimental. The next whole-call comparison can price the
-suffix conditional on actual native SIQS admission.
+experimental. A [SIQS-aware whole-call preview](benchmarks/RESULTS.md#shorter-wide-ecm-after-checked-siqs-admission)
+takes 32.5M only after checking native admission and keeps
+130M otherwise. All 19 calls complete. It preserves two
+admitted hit guards and two initially unsupported splits.
+SIQS collection variation dominates the whole-call
+comparison on the three shared misses. The preview
+remains experimental.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic

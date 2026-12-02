@@ -16282,6 +16282,56 @@ anchor and enriched controllers charge 16.098/32.042 and
 16.849/40.808 wall/child CPU seconds. See the two receipts
 under `wide-descendant-shallow-r1`.
 
+#### Shorter wide ECM after checked SIQS admission
+
+A fresh-call preview on the committed `76f155a5` image
+runs the unchanged ordinary ECM prefix. At full prefix
+exhaustion on the actual cofactor, it checks whether the
+installed SIQS recipe can load, closes the unstarted owner,
+and searches the same eight suffix starts. It selects
+32,507,474 after admission and retains 130M when the
+cofactor has no native SIQS route. The probe consumes no
+SIQS seed. The control searches 130M without the probe.
+The immediate control omits the suffix before SIQS.
+
+All 19 calls on seven retained parents complete and
+reconstruct. The three common misses retain the same
+native SIQS cofactor, seed, threads, recipe and library.
+The 76- and 79-digit hit guards keep their exact factor
+and rank, each avoiding native SIQS. Both initially
+unsupported guards retain 130M and the original splits.
+The 97-digit guard reaches the same 75-digit native SIQS
+job after the split.
+
+| Whole-call cohort | Installed wall / CPU | Admission-aware wall / CPU | Immediate SIQS wall / CPU |
+| --- | ---: | ---: | ---: |
+| Three admitted ECM misses | 16.601 / 108.689 s | 17.614 / 114.927 s | 18.330 / 118.980 s |
+| Two admitted hit guards | 1.290 / 3.724 s | 1.197 / 3.336 s | 22.625 / 152.741 s |
+| Two initially unsupported hit guards | 8.202 / 47.723 s | 7.582 / 46.022 s | — |
+
+The native admission checks cost 7.4–15.8 ms wall on
+the five supported cases. On the 72-digit miss, SIQS
+collection uses 14.023, 20.483 and 26.656 worker CPU
+seconds in the table's arm order. The total marked
+positions span just 0.034%. This collection variation
+dominates the whole-call CPU difference across the
+three misses. Removing recorded SIQS collection and
+postprocessing CPU leaves 6.200/5.500/4.196 CPU seconds
+across the misses. The remainder includes SIQS setup
+and other work as well as ECM and the admission probe.
+
+The hit guards establish a benefit to retaining some
+ECM coverage on these paths. They were selected using
+known hits. In three earlier disjoint uniform draws on
+this image, 130M adds zero splits on ten initially
+SIQS-eligible targets and three on 78 unsupported ones.
+The small eligible count leaves the natural break-even
+open. Whole-call timing on the known paths does not
+select a depth, so the admission-aware mode stays a
+fresh-call preview. Controller cost is 99.335 wall
+and 601.510 child CPU seconds. All 38 thermal readings
+are unavailable. See `wide-descendant-siqs-aware-r1`.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
