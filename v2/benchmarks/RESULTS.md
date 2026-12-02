@@ -3499,6 +3499,155 @@ charges are 21.906 wall and 46.152 child CPU seconds,
 with 83,492,864 B peak child RSS and 192 clear thermal
 readings. See `positive-quadratic-ntt-fresh-r1`.
 
+###### Four-curve quadratic waves within a cubic schedule
+
+The checked transform image runs each of four ordered
+quartets through both layouts on 36 p20 and twelve p25
+fresh 80-digit semiprimes. Each quartet shares its four
+Suyama starts. Cubic uses B2=13M and positive quadratic
+uses B2=14.3M with the medium transform enabled. B1 is
+80K. Earliest verified outcomes in the quartets give the
+ordered split for each candidate. The table sums search
+wall and CPU on 29 shared misses with retained owners.
+
+| Sixteen-start schedule | p20 / p25 splits | Shared-miss wall / CPU |
+| --- | ---: | ---: |
+| All cubic | 19 / 0 | 3.624 / 14.149 s |
+| First four quadratic | 19 / 0 | 3.683 / 14.421 s |
+| Last four quadratic | 19 / 0 | 3.706 / 14.451 s |
+| First and last four quadratic | 19 / 0 | 3.765 / 14.722 s |
+| All quadratic | 19 / 0 | 3.915 / 15.319 s |
+
+All policies agree on the fresh split ranks. On the two
+retained witnesses, the first quartet captures the rank-
+three improvement and the last captures the exclusive
+rank-15 split. Together they use 4.0% more miss CPU than
+cubic, versus 8.3% with all sixteen quadratic. Independent
+owner preparation and tier boundaries are priced below.
+All 400 fixed and fresh quartets settle. Controller
+charges are 19.502 wall and 56.215 child CPU seconds.
+See `quadratic-wave-allocation-r1`.
+
+Four whole Factor inputs compare all-cubic,
+the two quadratic quartets and all-quadratic directly.
+All twelve calls include the same six shallow starts
+and reproduce the predicted wide ranks. The mixed
+schedule uses three checked wide tiers. Both quadratic
+policies avoid SIQS on the original exclusive split,
+at rank 15. Both move the other split to rank three.
+
+| Input | Cubic | Two quadratic quartets | All quadratic |
+| --- | ---: | ---: | ---: |
+| Retained exclusive p20 split | 8.370 s | 0.475 s | 0.461 s |
+| Retained earlier p20 split | 0.386 s | 0.361 s | 0.362 s |
+| Shared p20 miss | 5.244 s | 5.298 s | 5.101 s |
+| Shared p25 miss | 7.305 s | 7.334 s | 7.439 s |
+
+The table reports cold wall including interpreter and
+cleanup. Both shared misses use the same ten-worker
+SIQS recipe, image and seed across arms. Their ECM wall
+totals are 0.286/0.334/0.311 s, so the mixed schedule's
+retained-quartet cost advantage does not carry through
+this two-input replay. The three tiers open and close
+their owners separately. The study leaves both mixed
+and all-quadratic layouts experimental. Controller
+charges are 49.991 wall and 369.849 child CPU seconds.
+See `quadratic-wave-factor-r1`.
+
+##### Fresh Hessian and Suyama openings at 80K/13M
+
+The checked five-limb cubic image tests the first three
+Hessian quartets and the first four ordinary Suyama
+quartets on 64 fresh 80-digit semiprimes. The native
+combinations retain each family's first assigned
+starts. Pinned GMP-ECM tests the same twelve ordinary
+starts, at the same nominal bounds, with its automatic
+continuation. Native calls use four lanes and the
+reference uses four single-threaded processes. Setup
+and searches are charged. The native recipe costs
+below sum the ordered quartets after owner preparation.
+
+| Opening | p20 splits / 24 | p25 splits / 40 | CPU on six p20 shared misses | CPU on 40 p25 shared misses |
+| --- | ---: | ---: | ---: | ---: |
+| Twelve Hessian | 10 | 0 | 2.618 s | 17.644 s |
+| Twelve Suyama | 13 | 0 | 2.291 s | 15.337 s |
+| Eight Hessian then four Suyama | 11 | 0 | 2.484 s | 16.743 s |
+| Eight Suyama then four Hessian | 12 | 0 | 2.361 s | 15.968 s |
+| Sixteen Suyama | 16 | 0 | 3.054 s | 20.491 s |
+| GMP-ECM on twelve Suyama | 13 | 0 | 4.618 s | 30.672 s |
+
+Twelve Suyama starts gain five splits and lose two
+versus Hessian on p20. Native Suyama and GMP-ECM split
+the same thirteen roots. Twelve ranks agree. On the
+remaining case, the reference splits in stage two of
+curve four and native splits in stage one of curve
+five. Four additional Suyama starts pick up three p20
+factors in stage two. None of the openings splits any
+of the forty p25 roots. On those misses, native twelve
+Suyama starts save 13.1% CPU versus Hessian and 50.0%
+versus GMP-ECM. These are component costs and observed
+outcomes for the declared sample. Controller charges
+are 40.025 wall and 116.062 child CPU seconds with
+97,435,648 B peak child RSS and 128 clear thermal
+readings. See `opening-family-wave-r1`.
+
+###### Complete calls on the changed opening outcomes
+
+The public Factor path replays three p20 cases selected
+for different opening outcomes and one sampled p25
+common miss. Every ECM arm starts with six shared cheap
+curves. The 12- and 16-start Suyama arms retain the same
+first twelve wide starts as the reference. Both wide
+families use the original ordered deck, four workers
+and the frozen 80K/13M bounds. Immediate native SIQS
+has a zero ECM curve allowance. All eighteen calls
+finish with checked factors. Every shared miss reaches
+the same seeded ten-worker SIQS job across its arms.
+
+| Selected outcome | Hessian 12 | Native Suyama 12 | Native Suyama 16 | GMP-ECM 12 | Immediate SIQS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Shared Suyama split | 6.803 s | — | 0.366 s | 0.394 s | 6.744 s |
+| Hessian-only split | 0.390 s | — | 5.948 s | 6.080 s | 5.940 s |
+| Suyama split at rank 15 | 7.015 s | 6.868 s | 0.477 s | 6.918 s | 6.701 s |
+| Shared p25 miss | 5.998 s | 5.868 s | 5.972 s | 6.040 s | 5.725 s |
+
+Times include launch, exact factoring and cleanup.
+On the rank-15 hit, four additional starts avoid the
+SIQS job and save 6.39 s versus twelve native Suyama
+starts. The Hessian-only and Suyama-only cases show
+complementary coverage with the tested decks. The p25
+control prices a real miss. The selected cases do not
+estimate aggregate policy yield or a population speedup.
+The run uses 90.602 wall and 758.548 child CPU seconds,
+with 312,442,880 B peak child RSS and 36 clear thermal
+readings. See `opening-family-factor-r1`.
+
+###### Recovering the reference's rank-four split
+
+The rank-four Suyama start on the shared hit has the
+same independently verified stage-one affine point.
+GMP-ECM splits it automatically and with forced
+quadratic. Its forced linear and forced cubic controls
+miss. The quadratic collision uses indices 5,248,320
+and 13,507. Their squared sum is a multiple of the
+verified prime point order 44,576,969. Both native
+cubic bounds, 13M and 14.3M, miss the same start.
+The native positive quadratic plan splits it with
+B2=5.25M. Its exact 3M replay exhausts.
+
+With the original sixteen Suyama starts, the mixed
+Factor schedule uses quadratic on the opening and
+closing quartets and settles at rank four in 0.347 s
+cold wall. The existing cubic schedule settles at rank
+five in 0.366 s. The pinned reference settles at rank
+four in 0.394 s. These are individual complete calls.
+The shorter positive bound earns a separate fresh
+comparison. The degree and bound checks charge a
+combined 2.846 wall and 2.946 child CPU seconds,
+including the first diagnostic that submitted the full
+deck in place of the single curve. See
+`opening-family-gap-r1` and `opening-family-quadratic-r1/r2`.
+
 #### The mixed recipe at 60 digits with p20 factors
 
 Eight fresh 60-digit semiprimes with 20-digit smaller

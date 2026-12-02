@@ -570,6 +570,25 @@ reduces quadratic miss CPU by 5.5% on a disjoint
 stages. It still uses 8.9% more CPU than cubic on the
 18 shared misses. The wider continuation remains
 experimental.
+A [sixteen-start comparison](benchmarks/RESULTS.md#four-curve-quadratic-waves-within-a-cubic-schedule)
+uses quadratic for the first and last four starts.
+It reproduces both retained wins and all 19 split ranks
+from 48 fresh inputs. The two quadratic quartets reduce
+retained miss overhead from 8.3% to 4.0% versus cubic.
+Three separate native tiers erase that advantage on the
+two complete shared misses. The mixed policy remains
+experimental.
+The [fresh opening comparison](benchmarks/RESULTS.md#fresh-hessian-and-suyama-openings-at-80k13m)
+finds 13 of 24 p20 splits on twelve matched Suyama starts
+with both native and GMP-ECM. Twelve Hessian finds ten
+and sixteen native Suyama finds sixteen. All openings
+exhaust on the 40 p25 roots. Targeted complete calls
+confirm complementary Hessian and Suyama hits. The
+rank-15 Suyama split avoids SIQS and takes 0.48 s versus
+6.87 s with twelve starts.
+The positive quadratic plan reproduces the reference's
+rank-four split at B2=5.25M on the same curve. The mixed
+Factor schedule at 14.3M settles at that rank in 0.347 s.
 At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five
