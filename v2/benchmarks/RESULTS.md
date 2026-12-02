@@ -3099,6 +3099,90 @@ pairs and the median ratio is 0.895. Wall is 3.616 versus
 CPU seconds, with 64 clear thermal readings. See
 `packaged-five-limb-edwards-wave-r1`.
 
+#### Edwards depth and breadth after the Hessian prefix
+
+The checked five-limb image with native Edwards setup prices
+four allowances at B2=50M. Each of 32 disjoint inputs has
+six shallow starts followed by the same twelve 80K/13M
+Hessian starts. Six p20 inputs settle in that common work.
+Ten p20 and sixteen p25 admissions then compare the four
+ordered suffixes. The deep waves use B1=250K and the cheap
+waves use B1=80K. The extra-front option keeps all eight
+deep assignments and draws four different cheap starts.
+
+| Ordered suffix | p20 hits of 10 | p25 hits of 16 | CPU on 19 common misses |
+| --- | ---: | ---: | ---: |
+| Eight deep | 6 | 1 | 20.870 s |
+| Four deep, four cheap | 6 | 1 | 17.049 s |
+| Four deep, eight cheap | 6 | 1 | 23.739 s |
+| Four cheap, eight deep | 6 | 1 | 28.136 s |
+
+The four options split the same seven inputs. Changing
+the final four starts to 80K saves 18.3% CPU on the fresh
+shared misses. Its separate retained guard loses three of ten
+known late splits, one p20 at rank six and two p25 at ranks
+seven and eight. The unchanged numerical control had
+previously reproduced all ten at B2=50M. The two 12-start
+policies spend more CPU on the common misses and add no
+fresh splits. The cells validate exact factors, selected
+owners and ordered work limits. See
+`80-edwards-allocation-race-r1`. The controller spends 75.807
+wall and 172.261 child CPU seconds, with 292 clear thermal readings.
+
+##### Moderate depth on the first four starts
+
+The reverse comparison uses B1=125K for the first four
+Edwards starts, then 250K for the same last four at B2=50M.
+It preserves all 26 retained splits. On 32 disjoint roots,
+eight p20 and fifteen p25 cases reach the suffix. Eight
+250K starts split five of the p20 cases and one p25.
+The moderate-first schedule preserves four p20 splits and
+the p25 split. It also moves one shared p20 split from
+rank one to two. On 17 common misses, CPU is 17.716 versus
+15.772 s and wall is 4.691 versus 4.370 s. The controller
+uses 47.541 wall and 98.553 child CPU seconds, with 208
+clear thermal readings. See `80-edwards-early-depth-r1`.
+
+Four outcome-scoped replays use the same explicit Factor
+executor and native SIQS jobs. All eight calls finish and
+reconstruct. The fresh rank-two split takes 0.382 s with
+uniform 250K and 17.389 s with the cheaper first wave,
+which spends 16.900 s in SIQS. The two shared misses
+take 26.110 versus 28.367 s with substantial SIQS
+variation. The shared hit takes 0.530 versus 0.496 s.
+This comparison retains the full-depth control. The
+first launch exits before ECM in an older checkout
+whose executor lacks the five-limb flag. It charges
+0.304 wall and 0.281 child CPU seconds. The corrected
+runner binds the verified checkout and uses the same
+frozen panel. See `80-edwards-early-depth-factor-r1`
+and `-r2`. The completed run charges 76.344 wall and
+491.396 child CPU seconds, with 16 clear thermal readings.
+
+On the lost chart, the prime 198,179 extends stage one
+enough to reach the independent cubic collision at giant
+540,540 and baby 5,219. The packaged owner exhausts on
+the same chart at B1=198,178 and returns the exact
+stage-two divisor at B1=198,179, with B2=50M in both
+calls. See `80-edwards-early-depth-witness-r1`, which
+charges 6.200 wall and 6.182 child CPU seconds.
+
+##### Witness-guided 200K first wave
+
+Rounding the required prime up to B1=200K for the first
+four starts and retaining B1=250K for the last four preserves
+the known 27 factors, ranks and stages. The wider bound
+restores the fresh rank-two split. Both schedules use the
+same five-limb image, B2=50M and four workers. On six
+retained misses with two counterbalanced pairs each, the
+split-depth allowance takes 12.644 versus 13.006 CPU
+seconds for the uniform 250K control. Eleven of twelve
+pairs use less CPU. Aggregate wall is 3.519 versus
+3.457 s. The 200K branch remains a candidate for
+independent split-yield measurement. Controller cost is
+22.147 wall and 49.605 child CPU seconds, with 102 clear
+thermal checks. See `80-edwards-200k-feasibility-r1`.
+
 #### The mixed recipe at 60 digits with p20 factors
 
 Eight fresh 60-digit semiprimes with 20-digit smaller

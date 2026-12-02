@@ -396,6 +396,14 @@ assets. The packaged Edwards image uses 7.4% less CPU on
 12 matched miss replays. Whole-call replays preserve the
 same ECM hits and seeded SIQS jobs. SIQS timing varies on
 the two shared misses.
+The [Edwards allowance comparisons](benchmarks/RESULTS.md#edwards-depth-and-breadth-after-the-hessian-prefix)
+find no extra split from either 12-start schedule on the
+fresh panel. Four cheaper late starts lose three retained
+splits. A 125K first wave loses one fresh rank-two split and
+adds a native SIQS job in the complete replay. An exact
+boundary replay requires B1=198,179. A 200K first wave
+preserves all 27 retained hits and yields a small CPU
+saving on fixed misses, with independent yield still open.
 At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five
