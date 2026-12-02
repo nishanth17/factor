@@ -362,7 +362,14 @@ prefix. It finds complementary p20 splits through full
 Factor calls and loses the p25 four-input confirmation.
 A fixed suffix replay preserves all ten p20 splits at
 80K/65M. A fresh four-root comparison preserves all four
-whole results with one later suffix hit. At 60 digits,
+whole results with one later suffix hit. A
+[fresh bounds and order trial](benchmarks/RESULTS.md#edwards-bounds-and-mixed-wave-order-on-fresh-80-digit-inputs)
+preserves five p20 splits at 80K and needs B1 of 99,349
+and 239,489 for two p25 splits. Both mixed wave orders
+split the same three full-call p20 roots. GMP-ECM splits
+one additional input, and native linear and cubic continuation
+both reproduce it with the same ordinary Suyama start.
+At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five
 mixed and five GMP-ECM splits. The

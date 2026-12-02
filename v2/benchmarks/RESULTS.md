@@ -2797,6 +2797,85 @@ bound with a changed hit rank. The eight settled calls use
 3.470 controller wall and 5.515 child CPU seconds. See
 `80-eecm-lower-b1-factor-r1`.
 
+#### Edwards bounds and mixed-wave order on fresh 80-digit inputs
+
+Sixteen new 80-digit semiprimes cover eight p20 and eight p25
+factors, balanced by their nonzero residues modulo three. Each
+runs three independent four-lane native ECM waves on the current
+checked executable `1dd49f77`. Twelve independent Hessian starts
+use 80K/13M. The same eight mapped EECM 2-by-8 starts run at
+80K/65M and 250K/65M with the same cubic wheel and block.
+Times include wave setup and cleanup.
+
+| Smaller factor | Hessian splits and CPU | Edwards 80K splits and CPU | Edwards 250K splits and CPU | Splits from either family at each Edwards bound |
+| --- | ---: | ---: | ---: | ---: |
+| p20 | 5/8, 4.643 s | 5/8, 4.115 s | 5/8, 6.465 s | 7/8 at both bounds |
+| p25 | 0/8, 6.613 s | 0/8, 6.159 s | 2/8, 9.421 s | 0/8 at 80K, 2/8 at 250K |
+
+At p20, the lower Edwards bound preserves all five splits at
+36.4% lower aggregate CPU. Two splits complement Hessian at both
+bounds. At p25, both splits at 250K occur in stage two and disappear
+at 80K. The trial uses the deeper bound for all roots to retain
+the stage-one coverage required by both witnessed splits.
+A component estimate of first-wave order is uncertain in both
+small strata. The 48 component calls settle with no resource
+stops. Controller cost is 22.976 wall and 47.557 child CPU seconds,
+114,229,248 B peak child RSS, and 96 thermal readings with no
+warning. The first launcher had an import-path error before
+admission. Use `PYTHONPATH=. pypy3 -B` with the local
+`80-edwards-wave-order-r1.py probe` runner.
+
+Eight disjoint roots then compare both orders of the same twelve
+Hessian starts at 80K/13M and eight mapped Edwards starts at
+250K/65M. Both policies share the six-start Suyama prefix. The
+GMP-ECM 7.0.7 arm uses the same prefix and twenty ordinary starts
+at 80K/13M. The three arms use a single worker in the shallow
+prefix, up to four in the later ECM search and the same seeded
+ten-worker native SIQS job when ECM exhausts.
+
+| Smaller factor | Policy | ECM splits | Whole Factor wall / CPU |
+| --- | --- | ---: | ---: |
+| p20 | Hessian first | 3/4 | 11.242 / 80.371 s |
+| p20 | Edwards first | 3/4 | 15.649 / 105.017 s |
+| p20 | GMP-ECM | 4/4 | 1.114 / 3.160 s |
+| p25 | Hessian first | 0/4 | 57.731 / 398.993 s |
+| p25 | Edwards first | 0/4 | 58.302 / 398.452 s |
+| p25 | GMP-ECM | 0/4 | 58.156 / 400.557 s |
+
+Both native orders split the same three p20 roots. Starting with
+the only family that splits helps on one root for each order.
+The shared p20 miss accounts for 4.311 s of the 4.408 s aggregate
+wall difference despite using the same SIQS recipe, seed and
+library. GMP-ECM avoids that handoff with a first-curve stage-two
+split. The 95% within-panel interval for the mean savings from
+Edwards first spans −3.236 to 0.093 s per p20 root. The p25 misses spend
+about two seconds per arm in ECM over all four calls. All 24 calls
+complete and reconstruct. The controller charges 210.372 wall and
+1,394.383 child CPU seconds, with 333,758,464 B peak child RSS and
+48 thermal readings with no warning. See `80-edwards-wave-order-r1.py
+whole`.
+
+Two retained p25 witnesses reproduce in an independent prime-field
+ladder and the native polynomial image. At the first target,
+the stage-one prime 239,489 enables the cubic collision at giant
+35,825,790 and baby 8,599. The other target has four collisions,
+including giant 14,144,130 and baby 9,487 once B1 reaches 99,349.
+Native single-start replays immediately below and at each
+threshold go from exhaustion to the exact stage-two factor.
+Both retain the 65M ceiling and the original geometry. See
+`80-edwards-p25-depth-witness-r1`, which charges 3.782 wall and
+3.742 child CPU seconds.
+
+For the extra GMP-ECM p20 split, the independent ladder agrees
+with the exported stage-one x-coordinate modulo the proper
+factor. Replaying that same Suyama start at 80K/13M finds the
+same factor in both native linear and native cubic continuation.
+The cubic collision uses giant 12,813,570 and baby 1,279.
+The two mixed arms assigned different starts in that tier.
+This witness supports testing a small ordinary Suyama prefix
+alongside the specialized families at a matched numerical cost.
+See `80-edwards-order-reference-witness-r1`.
+
 #### The mixed recipe at 60 digits with p20 factors
 
 Eight fresh 60-digit semiprimes with 20-digit smaller
