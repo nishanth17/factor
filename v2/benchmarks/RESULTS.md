@@ -11055,6 +11055,96 @@ See `direct-hessian-24-profile-r1`, charging
 26.011/118.635 wall/child CPU s and 16 clear
 thermal readings.
 
+###### Packaged 24-chart Hessian allowance against 56 GMP-ECM starts
+
+Committed-only `f6d29605` and GMP-ECM 7.0.7
+use the same 140 paired-prefix assignments and
+initial 32 cubic Suyama starts at the same nominal
+bounds. Factor then takes 24 independent Hessian
+charts. GMP-ECM takes 24 further frozen Suyama
+starts. These extend its earlier 48-start stream
+on the repeated targets. Each engine selects its
+own continuation and uses eight workers. The
+scope conditions on actual handoffs whose native
+prefix and 32 starts exhausted.
+
+| Post-Suyama cohort | Factor splits | GMP-ECM splits | Shared splits | Mean ECM wall / CPU on shared misses |
+| --- | ---: | ---: | ---: | ---: |
+| 44 previous matched targets | 3 | 1 | 0 | 0.364 / 2.028 s Factor, 0.585 / 3.484 s GMP-ECM |
+| 120 disjoint natural targets | 10 | 10 | 7 | 0.386 / 2.210 s Factor, 0.598 / 3.689 s GMP-ECM |
+| 164 combined | 13 | 11 | 7 | 0.380 / 2.161 s Factor, 0.594 / 3.633 s GMP-ECM |
+
+All matched searches settle. The shared hits yield
+the same exact divisors. For the 147 shared misses,
+Factor minus GMP-ECM paired mean changes are
+−215 ms wall (descriptive 95% interval −224 to
+−205 ms) and −1,472 ms CPU (−1,534 to −1,406 ms).
+The 120-target independent comparison shows complementary
+yield at equal curve quota.
+
+All eleven GMP-ECM winners are in the additional
+Suyama assignments, outside the shared 32. A native
+single-curve replay at the same nominal bounds
+recovers all eleven exact divisors at the same stages.
+An independent integer ladder agrees with the reference
+stage-one coordinate on all ten stage-two successes.
+The reference-only splits in this panel are available
+from additional curve assignments in either engine.
+
+All ten result contrasts and two seeded shared misses
+replay in Factor. Only the targeted ECM search is
+swapped in the reference arm. All 24 calls complete
+with identical factorizations within pairs.
+
+| Selected full replays | Factor with 24 Hessian charts | GMP-ECM at the direct handoff |
+| --- | ---: | ---: |
+| Six Factor-only splits, wall / CPU | 2.836 / 12.187 s | 35.615 / 298.218 s |
+| Four GMP-ECM-only splits, wall / CPU | 21.855 / 184.284 s | 2.927 / 15.026 s |
+| Two shared misses, wall / CPU | 15.415 / 122.213 s | 15.416 / 123.276 s |
+
+The winning policy avoids the original 78- or
+79-digit SIQS job on each contrasting pair. The
+shared misses reach the same SIQS recipe and seed.
+Their target ECM wall sums are 0.777 and 1.163 s.
+The selected whole comparison prices realized different
+outcomes and the two common controls.
+
+See `direct-hessian-24-reference-r1`, `-witness-r1`
+and `-whole-r1`. Controller charges are
+168.430/952.208, 1.777/1.685 and 98.221/758.980
+wall/child CPU seconds, with 142 clear thermal
+observations.
+
+###### Complementary Suyama starts after the 24-chart wave
+
+An isolated retained-owner fixture appends the
+frozen ordinary suffix only after 32 Suyama and
+24 Hessian starts have exhausted. On the four
+reference-only witnesses, 8, 16 and 24 extra
+starts recover one, three and four exact
+divisors. Twelve sampled common misses charge
+mean elapsed of 27.7, 55.8 and 84.0 ms for the
+three suffix lengths. Mean CPU is 177.4, 359.1
+and 541.3 ms. All curve starts are the same
+ordered prefix of the reference-only suffix.
+
+A full Factor replay appends 24 starts on the same
+owner at the detected child. All ten calls
+complete and reconstruct. On the four selected
+splits, the additional suffix reduces total whole
+wall/CPU from 20.856/169.769 s to 2.261/10.142 s.
+All four avoid the original native SIQS job.
+The seeded common miss retains its first SIQS
+job and spends 0.360 versus 0.428 s in target ECM,
+with separate whole-call variation. These are
+witness and cost checks on selected inputs. The
+additional wave remains an experimental allocation.
+
+See `direct-hessian-24-suyama-suffix-feasibility-r1`
+and `-whole-r1`. The controllers charge
+6.745/37.714 and 39.310/290.058 wall/child CPU
+seconds, with 32 clear thermal readings.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications

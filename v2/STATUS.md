@@ -899,6 +899,15 @@ lint and 329 benchmark imports.
 The public replay reproduces all five extra
 splits and resumes the rank-18 case after three
 paid chart records in a fresh process.
+[At 56 total cubic starts](benchmarks/RESULTS.md#packaged-24-chart-hessian-allowance-against-56-gmp-ecm-starts),
+Factor and GMP-ECM each find ten splits on
+120 disjoint handoffs, with three exclusive
+to each policy. Factor has lower elapsed
+and CPU cost on their 107 shared misses.
+An [experimental native Suyama suffix](benchmarks/RESULTS.md#complementary-suyama-starts-after-the-24-chart-wave)
+recovers the four reference-only witnesses
+after the installed Hessian wave and avoids
+their original SIQS jobs.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
