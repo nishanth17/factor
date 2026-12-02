@@ -3,6 +3,13 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c wide ECM on 100-digit descendants
+
+- Add an opt-in eight-curve 80K/130M continuation after the
+  140-curve B4c schedule exhausts on the first eligible
+  descendant. Checkpoints retain the paid prefix and the
+  original pretest allowance across resume.
+
 ## B4c direct ECM before 78–79 digit SIQS
 
 - Add an opt-in 140-curve ARM64 ECM prefix at the automatic SIQS

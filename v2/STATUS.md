@@ -92,6 +92,10 @@ paired handoff replay avoids one 79-digit SIQS job. Two additional
 witnesses finish previously unresolved parents. Reducing B1 to
 80K with B2 at 130M preserves those splits on the reused sample
 and cuts shared miss CPU from 51.491 to 30.807 s.
+The [opt-in wide descendant policy](benchmarks/RESULTS.md#installed-wide-100-digit-descendant-policy)
+delivers the eight starts at 80K/130M and preserves the paid
+prefix and pretest grant on resume. Five installed replays
+reproduce the tested splits and misses.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic

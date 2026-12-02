@@ -15623,6 +15623,41 @@ are unavailable. See `natural100-wide-ecm-prospective-r1`,
 `natural100-wide-ecm-confirm-r1`, `natural100-wide-hit-depth-r1`
 and the two `natural100-wide-lower-b1` runs.
 
+#### Installed wide 100-digit descendant policy
+
+`17f1da13` adds the explicit wide-descendant allocation for
+the existing four-worker ARM64 reference executor. The first
+proper odd descendant of at least 72 digits gets eight
+80K/130M Suyama starts after exhausting the standard
+140-curve prefix. The checked cubic continuation keeps the
+existing native SIQS route on a miss. Resume retains the
+settled prefix, cofactor grant and native batch identity.
+
+The committed `76f155a5` image executes all three focused
+checks, lint and 329 benchmark imports. The 2,266-test suite
+passes 2,224 with 41 optional skips. Its only error is a denied
+`ps` process query in the existing RSS observer test. That
+test passes under a scoped rerun from the same image. The
+native library inventory retains all 30 previous hashes.
+The checks verify a mid-batch resume of the real 79-digit hit
+at rank five, the original pretest work ceiling, and the seed
+at a resumed native SIQS boundary.
+
+A live replay on that image uses the installed policy without
+benchmark routing. The three previously measured changes at
+79, 94 and 93 digits complete in 0.451, 0.463 and 0.567 s.
+The 73- and 97-digit misses preserve the earlier exact
+outcomes. The 73-digit job uses the same native SIQS build,
+seed, recipe and ten workers. Every replay reconstructs and
+preserves the original settled ECM tiers. The controller uses
+8.689 wall and 40.602 child CPU seconds. The first replay
+runner selected an older Python image and stopped before any
+paid factorization. A new runner identity retains that charge
+and verifies the correct committed image before dispatch.
+See `qa-wide-descendant-76f155a5-r1-{focused,full}`,
+`qa-wide-descendant-observer-r1` and
+`wide-descendant-packaged-r2`.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and
