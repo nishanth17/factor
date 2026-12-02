@@ -10248,6 +10248,62 @@ The controller uses 40.402 wall and 50.982 child
 CPU seconds. This is a package replay of the same
 selected parents.
 
+###### Independent winning-curve replay before SIQS
+
+A new uniform draw of 512 80-digit parents finds 24
+first ordinary prepared 2K splits with a composite
+quotient of at least 60 digits. The census uses the
+observed ordered prefix and base-2 compositeness witness.
+It retains four primes, 120 preprocessing completions,
+and all other first boundary outcomes. Selection stops
+before any optional curve or SIQS relation collection.
+
+All 24 eligible parents run both installed allocation
+modes from committed `d87ce84c`. Both complete and
+reconstruct exactly in all 24 pairs. Without a second
+divisor, the first native SIQS modulus, seed, recipe,
+image and worker count are identical in all 23 pairs.
+
+| Prepared allocation | Additional splits | Complete | Factor wall / CPU | Cold process wall |
+| --- | ---: | ---: | ---: | ---: |
+| Standard | 0 | 24/24 | 18.565 / 53.171 s | 23.862 s |
+| One winning-curve replay | 1 | 24/24 | 19.855 / 52.929 s | 25.310 s |
+
+The added 10-digit divisor is found in stage two of the
+same curve. It replaces a 60-digit SIQS job with a
+50-digit job and lowers that parent's whole Factor
+wall from 0.631 to 0.324 s. The 24 extra curves use
+24.35 ms wall, 25.97 ms CPU and 146,320 actions.
+Median added wall and CPU per attempt are 1.044 and
+1.108 ms. The mean paired whole-wall saving is −53.8 ms
+(95% bootstrap interval −175.8 to 48.0 ms). Mean paired
+CPU saving is 10.1 ms (−176.1 to 246.9 ms). The fresh
+panel confirms another useful split and leaves the
+overall timing effect uncertain.
+
+Five of the common misses take different downstream
+routes after their shared first SIQS job. Two account
+for 1.75 s of the increase. Two repetitions of the
+standard policy on each of those parents record the
+exact SIQS split and positions. The first 60-digit
+job returns 43- and 18-digit pieces in one call and
+26- and 35-digit pieces in the other. The first
+64-digit job returns 36- and 29-digit pieces in one
+call and 15- and 49-digit pieces in the other. The
+first job's positions vary by less than 0.05% in
+both cases. Each first split reconstructs. Both
+pairs finish with identical prime factors. This
+diagnostic establishes partition variation with a
+fixed ECM policy and identical seeded SIQS settings.
+
+The two-pair feasibility pilot, full census, 24-pair
+comparison and four-case diagnostic charge 98.422
+wall and 192.233 child CPU seconds in total. All
+156 thermal checks are clear. See
+`prepared-winning-holdout-r1/pilot`,
+`prepared-winning-holdout-r2/{census,whole}`, and
+`prepared-winning-siqs-aa-r1`.
+
 ###### ECM feasibility before direct 78- and 79-digit SIQS
 
 The natural 80-digit parent draw also contains 64

@@ -1024,6 +1024,14 @@ mode is explicit and has its own resume identity.
 Committed-only `233b4b30` passes 2,243 tests with
 41 skips, lint, 328 benchmark imports and checks
 of all 29 retained native images.
+The [independent winning-curve holdout](benchmarks/RESULTS.md#independent-winning-curve-replay-before-siqs)
+finds one additional factor on 24 first eligible
+parents from a uniform draw of 512. It replaces a
+60-digit SIQS job with a 50-digit job and saves
+0.307 s on that parent. All 24 pairs complete. The
+overall timing effect is uncertain. Repeating two
+shared SIQS jobs under a fixed allocation confirms
+different downstream partitions at the same seed.
 A [matched direct-handoff comparison](benchmarks/RESULTS.md#complete-ecm-to-siqs-comparison-at-78-and-79-digits)
 at 78–79 digits finds much lower whole cost with
 the tested ECM prefixes. All 96 calls complete.
