@@ -3375,6 +3375,68 @@ are 0.058/0.037 and 1.311/1.229 wall/child CPU
 seconds. See `p20-cheap-family-native-witness-r1` and
 `-r2`.
 
+##### Preserving the 60-digit split coverage at lower stage-two cost
+
+The committed `8bbed96f` image uses four Suyama
+starts at B1=25K, wheel 6,930, block 720 and the
+short root projection codec. The pilot replays the
+20 prior 60-digit p20 inputs at 3M and 13M. Both
+bounds preserve all three rank-and-stage witnesses.
+Independent prime-field ladders place their first
+giant centers at 1,129,590, 1,566,180 and 1,600,830.
+Across 17 common misses, paid ECM wall and CPU
+fall from 0.465/1.508 to 0.322/0.985 s. The
+smaller bound uses one block of 430 giant roots.
+The larger bound uses three blocks.
+
+The frozen fresh draw has 24 independent 60-digit
+semiprimes with 20-digit smaller factors, balanced
+by residue modulo three. ECM arms use the same
+four sigmas. Native arms keep the same codec and
+four lanes. Pinned GMP-ECM 7.0.7 uses four
+single-threaded processes and automatic stage two.
+All 96 calls complete and reconstruct. Common
+misses use the same per-input SIQS image, seed,
+recipe and ten workers.
+
+| Policy | ECM splits | Factor wall / CPU | Fresh-process wall |
+| --- | ---: | ---: | ---: |
+| Immediate native SIQS | 0/24 | 6.236 / 33.684 s | 14.428 s |
+| Native 25K/3M | 2/24 | 6.387 / 33.155 s | 14.728 s |
+| Native 25K/13M | 4/24 | 6.501 / 32.335 s | 15.193 s |
+| GMP-ECM 25K/3M | 1/24 | 7.071 / 36.127 s | 15.588 s |
+
+Native 3M saves a paired mean 28.5 ms Factor wall
+per parent against GMP-ECM (descriptive 95%
+bootstrap interval 16.6–44.8 ms). Against
+immediate SIQS it adds a mean 6.3 ms (paired
+interval from 14.9 ms savings to 21.6 ms added).
+On 20 shared misses immediate SIQS costs 5.274 s
+wall against 5.698 s with native 3M and 6.022 s
+with native 13M. The long native policy has
+the lowest aggregate CPU on the fresh panel.
+
+Independent ladder results agree with the exported
+GMP-ECM stage-one residues on all four long native
+winning starts. The two lost 3M hits first enter
+the native cubic rectangle at exact B2 bounds
+7,633,395 and 9,157,995. Adjacent native replays
+miss immediately below each bound and return the
+original stage-two factor and rank at the boundary.
+A 10M cap covers both in two blocks. Component
+replays retain all four fresh factors and use
+0.195/0.618 wall/CPU seconds on eight sampled
+shared misses versus 0.221/0.697 s at 13M.
+This is a component result on reused inputs.
+Immediate SIQS leads the measured whole-call
+wall totals among the fresh arms.
+
+The pilot, fresh and boundary controllers charge
+8.103/8.928, 62.754/169.761 and 5.480/6.637
+wall/child CPU seconds with 328 clear thermal
+readings. See `p20-short-opening-60-r1/{pilot,fresh}`
+and `p20-60-two-blocks-r1`.
+
 #### A second ECM wave at 70 digits
 
 Eight disjoint 70-digit p20 inputs test four and eight

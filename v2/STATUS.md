@@ -546,6 +546,13 @@ At 70 digits, 25K mapped JKL Edwards splits two of 12 fresh
 p20 inputs and leads the aggregate with uncertain paired wall
 direction. The 60-digit native-only factor has the same
 stage-one point and a cubic collision in Factor's rectangle.
+A [fresh 60-digit bound comparison](benchmarks/RESULTS.md#preserving-the-60-digit-split-coverage-at-lower-stage-two-cost)
+finds two 25K/3M native splits and four at 13M on
+24 p20 inputs. Native 3M leads same-bound GMP-ECM,
+and immediate SIQS has the lowest aggregate wall.
+Both lost 3M hits reproduce at exact wider thresholds.
+A 10M cap preserves the four fresh ranks and reduces
+native CPU on eight replayed shared misses.
 The [eight-curve Hessian policy](benchmarks/RESULTS.md#a-second-ecm-wave-at-70-digits)
 finds six splits and leads paid wall on another 70-digit panel. A
 [24-input holdout](benchmarks/RESULTS.md#fresh-second-wave-confirmation-at-70-digits)
