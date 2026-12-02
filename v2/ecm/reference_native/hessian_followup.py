@@ -42,7 +42,7 @@ def _chart_record(curve, n, width):
     )
 
 
-def _prepare(records, n, width, original, seed, budget):
+def _prepare(records, n, width, original, seed, budget, *, quota):
     from .hessian_catalogue import CHARTS
 
     encoded = json.dumps([SAMPLING, "hessian", original, n, seed]).encode(
@@ -50,6 +50,12 @@ def _prepare(records, n, width, original, seed, budget):
     )
     rng = Random(int.from_bytes(sha256(encoded).digest(), "big"))
     charts = rng.sample(CHARTS, QUOTA)
+    if quota > QUOTA:
+        # Sample the original prefix before drawing any extra charts. A
+        # larger direct sample can change which rows occupy the prefix.
+        used = set(charts)
+        remaining = [curve for curve in CHARTS if curve not in used]
+        charts.extend(rng.sample(remaining, quota - QUOTA))
     prepared = len(records) // (2 + 4 * width)
     for curve in charts[prepared:]:
         budget.consume(0)
@@ -57,7 +63,7 @@ def _prepare(records, n, width, original, seed, budget):
         budget.record_incurred_work(1)
 
 
-def _restore(saved, size, budget):
+def _restore(saved, size, budget, quota):
     if saved is None:
         return "suyama", None, bytearray(), None
 
@@ -72,7 +78,7 @@ def _restore(saved, size, budget):
         or build is not None
         and (not isinstance(build, str) or len(build) != 64)
         or not isinstance(encoded, str)
-        or len(encoded) > 2 * size * QUOTA
+        or len(encoded) > 2 * size * quota
         or len(encoded) % (2 * size)
         or native is not None
         and (not isinstance(native, dict) or build is None)
@@ -91,7 +97,7 @@ def _restore(saved, size, budget):
         and (
             build is None
             or native is not None
-            and len(records) != size * QUOTA
+            and len(records) != size * quota
         )
         or any(
             records[index] != 1 or records[index + 1] not in (1, 2, 4)
@@ -112,6 +118,7 @@ def run_extension(
     *,
     original,
     seed,
+    quota,
     bounds,
     stage_one,
     codec,
@@ -121,7 +128,7 @@ def run_extension(
     """Keep one owner live and save progress in the currently paid phase."""
     width = (n.bit_length() + 7) // 8
     size = 2 + 4 * width
-    phase, build, records, native = _restore(search, size, budget)
+    phase, build, records, native = _restore(search, size, budget, quota)
     before = budget.used
     extension = dict(
         b1=bounds[0],
@@ -169,8 +176,10 @@ def run_extension(
                 # Chart conversion starts only after the primary miss.
                 # The immutable packet is retained in the checkpoint once
                 # the owner starts publishing its ordered chart suffix.
-                if len(records) < size * QUOTA:
-                    _prepare(records, n, width, original, seed, budget)
+                if len(records) < size * quota:
+                    _prepare(
+                        records, n, width, original, seed, budget, quota=quota
+                    )
                 previous_entries = owner.entries
                 result = owner.run_charts(
                     n, bytes(records), budget, checkpoint=native
@@ -197,7 +206,7 @@ def run_extension(
     if phase == "hessian":
         hessian.setdefault("progress", reason)
         hessian.update(
-            quota=QUOTA,
+            quota=quota,
             prepared=len(records) // size,
             catalogue=CATALOGUE_ID,
             incurred_actions=budget.used - hessian_start,

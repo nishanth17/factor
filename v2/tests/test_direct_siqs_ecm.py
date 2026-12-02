@@ -18,6 +18,7 @@ from v2.execution.allocation import (
     DIRECT_SIQS_ECM_CUBIC_RNS33,
     DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES,
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24,
     DIRECT_SIQS_ECM_WIDE,
     DIRECT_SIQS_ECM_WIDE_CUBIC,
     LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
@@ -58,6 +59,13 @@ HESSIAN_PARENT = int(
 HESSIAN_CHILD = HESSIAN_PARENT // 66
 HESSIAN_SEED = 9149558671843598997
 HESSIAN_FACTOR = 28637839998965969763613
+EXTENDED_HESSIAN_PARENT = int(
+    "2365777986484688955031111519511006515246"
+    "2804572744775630360587180313302341084624"
+)
+EXTENDED_HESSIAN_CHILD = EXTENDED_HESSIAN_PARENT // 176
+EXTENDED_HESSIAN_SEED = 10041634190971272572
+EXTENDED_HESSIAN_FACTOR = 1532382779871346683193
 
 
 def config(mode=LATE_CHILD_REFERENCE_ECM_PREPARED_72_79, **kwargs):
@@ -94,6 +102,29 @@ class DirectSIQSECMTests(unittest.TestCase):
         self.assertEqual(_chart_record(curve, 15, 1), b"\x01\x02\x03\0\0\0")
         curve = ((1, 15), (1, 2), (1, 1))
         self.assertEqual(_chart_record(curve, 15, 1), b"\x01\x04\x0f\0\0\0")
+
+    def test_extended_hessian_preserves_the_original_chart_packet(self):
+        from v2.ecm.reference_native.hessian_followup import _prepare
+
+        n, parent = EXTENDED_HESSIAN_CHILD, EXTENDED_HESSIAN_PARENT
+        width = (n.bit_length() + 7) // 8
+        packets = [bytearray(), bytearray()]
+        for quota, packet in zip((16, 24), packets, strict=True):
+            with Budget() as budget:
+                _prepare(
+                    packet,
+                    n,
+                    width,
+                    parent,
+                    EXTENDED_HESSIAN_SEED,
+                    budget,
+                    quota=quota,
+                )
+                self.assertEqual(budget.used, quota)
+        size = 2 + 4 * width
+        self.assertEqual(len(packets[0]), 16 * size)
+        self.assertEqual(len(packets[1]), 24 * size)
+        self.assertTrue(packets[1].startswith(packets[0]))
 
     def test_existing_prepared_policy_leaves_the_direct_handoff_alone(self):
         with (
@@ -627,15 +658,39 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
         "ARM64 direct 33-byte short-product image",
     )
     def test_hessian_resume_keeps_prepared_charts_and_the_native_suffix(self):
+        configurations = (
+            (
+                DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN,
+                HESSIAN_PARENT,
+                HESSIAN_CHILD,
+                HESSIAN_SEED,
+                HESSIAN_FACTOR,
+                16,
+                11,
+            ),
+            (
+                DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24,
+                EXTENDED_HESSIAN_PARENT,
+                EXTENDED_HESSIAN_CHILD,
+                EXTENDED_HESSIAN_SEED,
+                EXTENDED_HESSIAN_FACTOR,
+                24,
+                18,
+            ),
+        )
+        for fixture in configurations:
+            with self.subTest(mode=fixture[0]):
+                self._check_hessian_resume(*fixture)
+
+    def _check_hessian_resume(
+        self, mode, parent, child, seed, factor, quota, rank
+    ):
         from v2.ecm.reference_native import hessian_followup
 
-        mode = DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN
         settings = dict(
-            config=config(mode),
-            seed=HESSIAN_SEED,
-            lineage=f"{HESSIAN_PARENT}/{HESSIAN_CHILD}/1",
+            config=config(mode), seed=seed, lineage=f"{parent}/{child}/1"
         )
-        record_size = 2 + 4 * ((HESSIAN_CHILD.bit_length() + 7) // 8)
+        record_size = 2 + 4 * ((child.bit_length() + 7) // 8)
         mapped = Mock(wraps=hessian_followup._chart_record)
         with (
             Budget(
@@ -644,7 +699,7 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
             patch.object(hessian_followup, "_chart_record", mapped),
         ):
             stopped = pre_siqs.run(
-                HESSIAN_CHILD, budget=budget, checkpoint=None, **settings
+                child, budget=budget, checkpoint=None, **settings
             )
         self.assertEqual(stopped.reason, "cancelled")
         saved = stopped.checkpoint
@@ -654,6 +709,12 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
                 saved, DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES
             )
         )
+        other = (
+            DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN
+            if quota == 24
+            else DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24
+        )
+        self.assertFalse(pre_siqs.is_checkpoint(saved, other))
         preparing = saved["payload"]["search"]
         self.assertEqual(preparing["phase"], "hessian")
         self.assertEqual(
@@ -693,15 +754,15 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
             patch.object(hessian_followup, "_chart_record", mapped),
         ):
             stopped = pre_siqs.run(
-                HESSIAN_CHILD, budget=budget, checkpoint=saved, **settings
+                child, budget=budget, checkpoint=saved, **settings
             )
         ordinary.assert_not_called()
-        self.assertEqual(mapped.call_count, 13)
+        self.assertEqual(mapped.call_count, quota - 3)
         self.assertEqual(stopped.reason, "cancelled")
         active = stopped.checkpoint["payload"]["search"]
         self.assertEqual(active["phase"], "hessian")
         self.assertTrue(active["records"].startswith(preparing["records"]))
-        self.assertTrue(0 < active["native"]["payload"]["completed"] < 11)
+        self.assertTrue(0 < active["native"]["payload"]["completed"] < rank)
         self.assertGreater(
             active["charges"]["work"], preparing["charges"]["work"]
         )
@@ -712,7 +773,7 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
             patch.object(hessian_followup, "_prepare") as prepare,
         ):
             resumed = pre_siqs.run(
-                HESSIAN_CHILD,
+                child,
                 budget=budget,
                 checkpoint=stopped.checkpoint,
                 **settings,
@@ -720,11 +781,12 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
             self.assertGreater(budget.used, active["charges"]["work"])
         ordinary.assert_not_called()
         prepare.assert_not_called()
-        self.assertEqual(resumed.divisor, HESSIAN_FACTOR)
+        self.assertEqual(resumed.divisor, factor)
         extension = resumed.stats["ecm_execution"]["extension"]
         self.assertEqual(extension["progress"], "saved")
         self.assertEqual(extension["completed"], 32)
-        self.assertEqual(extension["hessian"]["completed"], 11)
+        self.assertEqual(extension["hessian"]["completed"], rank)
+        self.assertEqual(extension["hessian"]["quota"], quota)
         self.assertEqual(extension["hessian"]["factor_stage"], 2)
 
     @unittest.skipUnless(

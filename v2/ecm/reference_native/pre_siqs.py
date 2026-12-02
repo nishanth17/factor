@@ -7,6 +7,7 @@ from ...execution.allocation import (
     DIRECT_SIQS_ECM_CUBIC_RNS33,
     DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES,
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24,
     DIRECT_SIQS_ECM_WIDE,
     DIRECT_SIQS_ECM_WIDE_CUBIC,
     LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
@@ -33,6 +34,9 @@ PREFIX_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN: (
         "reference-native-direct-siqs-before-rns33-hessian-v1"
     ),
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24: (
+        "reference-native-direct-siqs-before-rns33-hessian-24-v1"
+    ),
 }
 CUBIC_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC: "reference-native-direct-siqs-cubic-v1",
@@ -44,6 +48,13 @@ CUBIC_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN: (
         "reference-native-direct-siqs-rns33-hessian-v1"
     ),
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24: (
+        "reference-native-direct-siqs-rns33-hessian-24-v1"
+    ),
+}
+HESSIAN_QUOTAS = {
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN: 16,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24: 24,
 }
 WIDE_MODES = (DIRECT_SIQS_ECM_WIDE, DIRECT_SIQS_ECM_WIDE_CUBIC)
 WIDE_TIER = (10_000, 554_000, 600_000)
@@ -175,8 +186,11 @@ def _run_tail(
 
     version = CUBIC_VERSIONS[mode]
     sigmas = tail_sigmas(n, seed, lineage)
-    hessian = mode == DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN
-    extended = mode == DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES or hessian
+    hessian_quota = HESSIAN_QUOTAS.get(mode)
+    extended = (
+        mode == DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES
+        or hessian_quota is not None
+    )
     if extended:
         # The direct handoff binds the original parent in its lineage.
         # Submit both waves together so the polynomial owner stays live.
@@ -199,7 +213,7 @@ def _run_tail(
         WORKERS,
         sigmas,
     ]
-    if hessian:
+    if hessian_quota is not None:
         from . import hessian_followup
 
         identity_fields.append(hessian_followup.CATALOGUE_ID)
@@ -258,7 +272,7 @@ def _run_tail(
     before = budget.used
     stats, saved = {"ecm_execution": execution}, None
     try:
-        if hessian:
+        if hessian_quota is not None:
             factor, reason, search, extension, handoff = (
                 hessian_followup.run_extension(
                     n,
@@ -266,6 +280,7 @@ def _run_tail(
                     budget,
                     original=original,
                     seed=seed,
+                    quota=hessian_quota,
                     bounds=bounds,
                     codec=codec,
                     stage_one=STAGE_ONE,

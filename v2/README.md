@@ -324,6 +324,11 @@ the paid Suyama prefix, any completed chart setup and the ordered
 Hessian suffix. The caller's SIQS time and CPU reserves apply throughout.
 [Hessian follow-up measurements](benchmarks/RESULTS.md#curve-diversity-after-32-settled-suyama-misses).
 
+Append `-direct-cubic-rns33-32-curves-hessian-24` to use the first
+16 Hessian charts followed by eight distinct charts from the same
+catalogue. This allowance has its own checkpoint identity and uses
+the same native images and SIQS reserves.
+
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
 the same reference executor to also hand odd 41-, 46-, 47- and 48-digit
 proper descendants of 70-digit parents directly to the four-worker short
