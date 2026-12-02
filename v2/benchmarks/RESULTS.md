@@ -11213,17 +11213,16 @@ seeds. The 12 package calls charge 26.289 wall and
 174.173 child CPU seconds, with 24 clear thermal
 observations and 263,159,808 B peak child RSS.
 
-Scoped committed-only verification passes 28 ECM
-handoff and SIQS CLI tests, lint, 329 benchmark imports
-and identity checks on 30 retained libraries. The
-earlier full run on `be001628` completes 2,261 tests
-with 41 skips and one error in the new test's receipt
-lookup. The scoped run includes the corrected test
-and the descendant seed fix. The package replay checks
-known endpoints before the independent comparison.
+The full committed-only verification at `4892d386`
+passes 2,261 tests with 41 skips, including the native
+resume and seed regression. Lint, 329 benchmark imports
+and identity checks on 30 retained libraries pass.
+The controller charges 361.735 wall and 523.763 child
+CPU seconds. The package replay checks known endpoints
+before the independent comparison.
 
 See `direct-hessian-suyama-packaged-r3` and
-`qa-direct-cubic-hessian-750b3629-r1`.
+`qa-direct-cubic-hessian-4892d386-r1`.
 
 ###### Fresh complete Factor comparison of the installed Suyama suffix
 
@@ -11244,10 +11243,23 @@ digits. Four route controls cover a prefix split, a
 prime, an early completion and a different SIQS
 width. All 128 calls complete and reconstruct.
 
+A later configuration audit found a difference
+outside the compared ECM handoff. The suffix helper
+replaced an already normalized configuration, which
+fixed the surrounding ECM tiers to 32 starts at
+2,000/147,396 and cleared automatic SIQS selection.
+The 24-chart control retained automatic parent
+settings. The recorded whole-call costs compare
+those two complete configurations. The exact
+handoff outcomes retain their measured 140/32/24
+prefix and two new splits. A matched automatic
+replay is needed to isolate the whole-call effect
+of the added wave.
+
 | Allocation | Additional splits | Complete conditional calls | Factor wall / CPU | Cold process wall |
 | --- | ---: | ---: | ---: | ---: |
-| 24 Hessian charts | 0 | 60/60 | 370.382 / 3,113.292 s | 380.365 s |
-| 24 Hessian charts, then 24 Suyama starts | 2 | 60/60 | 359.632 / 3,030.182 s | 369.665 s |
+| 24 Hessian charts, automatic parent settings | 0 | 60/60 | 370.382 / 3,113.292 s | 380.365 s |
+| 24 Hessian charts, 24 more Suyama starts, fixed parent settings | 2 | 60/60 | 359.632 / 3,030.182 s | 369.665 s |
 
 The stage-two hit at added curve seven reduces its
 whole Factor wall from 5.130 to 0.574 s. The stage-one
@@ -11257,14 +11269,13 @@ The 58 shared misses preserve that job's recipe and
 seed. Their added mean whole-call wall/CPU costs
 are 15.4/308.5 ms.
 
-The paired mean saving is 179 ms wall per admitted
-handoff, with a 95% interval of −39 to 494 ms under
-input resampling. Mean CPU saving is 1.385 s (−0.443
-to 4.174 s), and mean cold process wall saving is
-178 ms (−42 to 477 ms). The direct trial confirms
-complementary splits. The expected saving remains
-uncertain at this sample size, with the allocation
-available as an explicit option.
+The mean paired wall difference is 179 ms in favor
+of the suffix configuration, with a 95% interval
+of −39 to 494 ms under input resampling. The CPU
+difference is 1.385 s (−0.443 to 4.174 s) and the
+cold process wall difference is 178 ms (−42 to
+477 ms). These historical differences include the
+surrounding configuration change.
 
 The census and paired controllers charge 215.459/632.454
 and 757.258/6,174.074 wall/child CPU seconds, respectively.
@@ -11273,6 +11284,117 @@ thermal readings are clear. See
 `direct-hessian-suyama-whole-fresh-r1` for the census and
 `direct-hessian-suyama-whole-fresh-r2` for the five
 whole-call batches.
+
+###### Equal 80-start allowances against GMP-ECM
+
+A frozen sample of 80 first direct handoffs from the
+2,560-parent census is disjoint from the earlier GMP-ECM
+comparisons. Selection uses the actual 78–79-digit
+relation boundary, with 36 targets at 78 digits and 44
+at 79 digits. Both Factor arms use the same automatic
+parent configuration. Each reached tier uses up to
+eight native lanes or reference processes. The reference is pinned
+GMP-ECM 7.0.7 and supplies only the measured handoff.
+
+The first 140 starts use the same manifest and nominal
+bounds, with each engine's continuation. The 80-start
+tier keeps the same first 32 Suyama starts at 32K/3M.
+Factor then tries 24 Hessian charts followed by 24 more
+Suyama starts. GMP-ECM runs the same extra 24 Suyama
+starts followed by 24 distinct ordinary starts. This
+comparison varies chart coverage, continuation and
+ownership while holding the numeric allowance fixed.
+
+| Automatic parent recipe | ECM splits | Complete Factor | Whole wall / CPU | Mean ECM wall / CPU on 14 shared misses |
+| --- | ---: | ---: | ---: | ---: |
+| Factor native | 66/80 | 79/80 | 135.783 / 881.935 s | 0.456 / 2.567 s |
+| GMP-ECM 7.0.7 at the handoff | 66/80 | 79/80 | 139.508 / 905.439 s | 0.723 / 4.571 s |
+
+Sixty-four target splits return the same proper divisor
+and two return different proper divisors before identical
+complete results. Three native splits reach the 32K tier.
+The hit on added Suyama curve 12 matches GMP-ECM
+curve 44, with the same divisor in stage one. The
+14 shared misses use the same first SIQS recipe and
+seed. Both policies leave the same 70-digit descendant
+unresolved on one parent, with no resource stop.
+
+The paired mean whole-wall saving is 46.6 ms per parent
+(95% interval 1.2 to 85.3 ms). Whole CPU saves
+294 ms (47 to 525 ms). On shared misses, the ECM-only
+wall saving is 267 ms (247 to 287 ms). The mean whole
+wall interval on that subset spans zero after SIQS.
+Cold wall totals are 148.725 versus 152.503 s.
+
+A preceding fixed-parent run on the same identities
+uses 32 ordinary starts at 2,000/147,396 in the
+surrounding portfolio and clears automatic SIQS
+selection. Its two arms share that configuration.
+It repeats all 80 target outcomes and spends
+131.542 versus 135.047 s in whole Factor. Its mean
+whole-wall interval spans zero. Each recipe is a
+separate comparison on the same parents.
+
+The verified `4892d386` automatic comparison charges
+304.579 wall and 1,813.923 child CPU seconds, with
+306,036,736 B peak child RSS and 320 clear thermal
+readings. See `direct-suyama-hessian-80-reference-whole-r3`
+and its seven batch receipts. The fixed counterpart is
+`direct-suyama-hessian-80-reference-whole-r1`.
+
+###### 70-digit native SIQS after the direct ECM split
+
+Both equal-quota schedules leave the same proper
+70-digit composite after a shared early ECM split of
+an even 80-digit parent. Automatic root SIQS selection
+uses the signed input's oddness before preprocessing.
+The explicit descendant route admits the 79-digit
+child but lacks the 70-digit recipe at the next
+split. The same remaining cofactor survives the
+usual descendant ECM, with no resource stop.
+
+An isolated route connects that boundary to the
+existing ten-worker numeric SIQS recipe. It preserves
+the first ECM divisor and reconstructs the full parent.
+Calling native SIQS after the existing ECM schedule
+completes in 1.612 wall and 9.599 CPU seconds.
+Applying the configured zero ECM pretest cap before
+the same seeded SIQS job completes in 0.911 wall and
+6.593 CPU seconds. The current route stops unresolved
+at 0.828 wall and 3.191 CPU seconds. Two separate
+controls preserve native relation routes and factors.
+
+This initial replay charges 18.052 wall and 118.075
+child CPU seconds, with 14 clear thermal readings.
+See `anchor70-after-direct-suyama-r2`.
+
+Seven further 80-digit parents outside the reference
+cohort have a composite 70-digit quotient after their
+observed direct ECM split. Three originals are even and
+four are odd. Both tests use the same seven parents
+with alternating arm order and the same finite root
+grant. The first ECM divisor and exact reconstruction
+are preserved in every call.
+
+| Descendant route | Complete parents | Whole wall / CPU | Matched current wall / CPU |
+| --- | ---: | ---: | ---: |
+| Immediate calibrated native SIQS | 7/7 | 7.635 / 52.070 s | 5.488 / 14.639 s |
+| Existing ECM, then calibrated native SIQS | 7/7 | 4.901 / 16.633 s | 5.099 / 13.994 s |
+
+Both current arms complete 6/7. Both new paths finish
+the same additional parent, whose current route hits
+its memory cap. The immediate recipe runs on all
+seven and spends more on each of the six current
+completions. The after-ECM recipe opens only on the
+missed 70-digit cofactor. Six parents finish without
+that added job. Keep the tested ECM schedule before
+the new fallback when preparing an explicit option.
+Its whole-call effects need wider confirmation.
+
+The two matched controllers charge 16.323/69.644
+and 13.471/33.810 wall/child CPU seconds with 56
+clear thermal readings. See
+`anchor70-after-direct-suyama-fresh-r1` and `-fresh-r2`.
 
 ###### Selective baby normalization in paired stage two
 

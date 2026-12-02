@@ -918,11 +918,29 @@ The [installed opt-in suffix](benchmarks/RESULTS.md#installed-suyama-suffix-and-
 reproduces the six splits and both shared misses.
 A fresh process resumes after eight paid Suyama curves
 and retains the downstream native SIQS recipe and seed.
+The final committed-only run passes 2,261 tests with
+41 skips, lint, 329 benchmark imports and the digest
+checks for 30 retained native libraries.
 The [paired whole-call comparison](benchmarks/RESULTS.md#fresh-complete-factor-comparison-of-the-installed-suyama-suffix)
 adds two exact splits on 60 new 78–79-digit handoffs.
-Both options complete every parent. Aggregate Factor
-wall falls from 370.382 to 359.632 s. The paired mean
-wall and CPU intervals span zero.
+Both options complete every parent. The recorded Factor
+wall totals of 370.382 and 359.632 s compare distinct
+parent configurations because the suffix helper fixed
+the automatic settings before dispatch. The corrected
+same-settings replay has completed its first 12 pairs,
+with four route controls and 48 pairs still outstanding.
+The [80-start reference comparison](benchmarks/RESULTS.md#equal-80-start-allowances-against-gmp-ecm)
+uses the same automatic parent settings in both arms.
+Factor and GMP-ECM split 66 of 80 screened handoffs
+and each finish 79 parents. On 14 shared misses,
+mean ECM wall is 0.456 versus 0.723 s. Whole-call
+wall totals are 135.783 versus 139.508 s.
+A [routing prototype](benchmarks/RESULTS.md#70-digit-native-siqs-after-the-direct-ecm-split)
+completes the shared unresolved parent with the
+existing 70-digit native SIQS recipe. On seven other
+parents, the fallback after descendant ECM finishes
+7/7 instead of 6/7 and sends only the missed cofactor
+to SIQS. Immediate SIQS uses more aggregate CPU.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)
