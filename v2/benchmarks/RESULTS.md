@@ -15756,10 +15756,91 @@ call with identical outcomes and no resource stops.
 The 2,880-row arm uses less CPU in nine pairs. Its median
 paired CPU ratio is 0.942, with observed ratios from 0.781
 to 1.078. All ten pairs are misses, so this prices only the
-ECM component. Confirm whole Factor costs, peak storage and
-the resumable boundary before changing the explicit recipe.
-The three stages consume 27.775 controller wall and 71.726
-child CPU seconds. See `wide-descendant-geometry-r1`.
+ECM component. The three stages consume 27.775 controller
+wall and 71.726 child CPU seconds. See
+`wide-descendant-geometry-r1`.
+
+The whole-call replay compares that frozen geometry with
+the installed route on the same checked native image.
+It replays the four native SIQS handoffs from the uniform
+draw, six no-fallback misses from the geometry holdout,
+the retained stage-two hit and two earlier-exit guards.
+All 26 calls reproduce the exact outcome and paid ECM
+tier prefix. Each SIQS pair preserves its cofactor, seed,
+recipe, library and ten-worker team. Marked sieve positions
+differ by at most 0.022% within a pair.
+
+| Cohort | Complete in both | Installed wall / CPU | Two-block wall / CPU |
+| --- | ---: | ---: | ---: |
+| Six no-fallback misses | 0/6 | 3.967 / 12.823 s | 3.856 / 12.344 s |
+| Four native SIQS handoffs | 4/4 | 32.712 / 220.320 s | 33.642 / 225.612 s |
+| Retained seventh-curve hit | 1/1 | 0.655 / 2.151 s | 0.634 / 2.070 s |
+
+The six no-fallback pairs have a median CPU ratio of
+0.970 and a range of 0.920–0.977. Their largest process
+RSS is 120.91 MB for the installed geometry and 119.21 MB
+for two blocks. One 78-digit SIQS pair accounts for the
+aggregate wall increase. The other three pairs differ by
+at most 93 ms each. The SIQS work is comparable and the
+whole-call aggregate offers no demonstrated improvement
+for that group. Both earlier-exit guards bypass the suffix.
+The whole-call controller uses 83.407 wall and 483.230
+child CPU seconds. Thermal telemetry is unavailable.
+
+The native checkpoint settles four curves, closes the
+owner, rejects mismatched geometry and resumes to the same
+verified stage-two factor at rank seven. The 140-start
+prefix and prior grant remain saved. The first checker's
+report expected one job record after resume, and failed
+after the resumed run produced separate canceled and
+completed records. The corrected checker verifies both
+records. The first and second checkers charge 0.630/1.613
+and 0.637/1.619 wall/child CPU seconds, respectively.
+See `wide-descendant-two-block-whole-r1/r2`. The new
+geometry remains a measured preview.
+
+The two-block CPU and heap capture repeats the same
+94-digit miss used in the original profile. All observers
+replay the same ten batches with identical ordered
+outcomes and charges. Clean, sampled and malloc-logged
+batch CPU totals are 12.360, 14.056 and 16.837 s. Clean
+batch CPU ranges from 0.619 to 1.603 s, so these captures
+price observer perturbation and attribute the remaining
+work. The interleaved clean trials supply speed comparisons.
+
+Stage two appears on 2,095 of 2,820 lane samples, including
+957 RNS-window, 810 tree-build and 759 scaled-evaluation
+samples. The categories overlap. Tree products call
+forward and inverse passes, project GMP limbs into the
+prime basis, then accumulate and reduce coefficients.
+The main thread waits on 689 of 705 samples. Retained
+allocation groups attribute 24.08 MB inclusively to
+stage two, with 14.90 MB under tree construction and
+6.97 MB along RNS buffer and coefficient paths. The
+retained stacks include reads and copies of the tree
+coefficients through the evaluator. These native
+allocations release on close. Reachable PyPy objects grow
+by 44.8 kB between ready and retained snapshots. The
+next arithmetic screen should prioritize the product
+shapes in the RNS windows. The capture charges 15.900
+wall and 47.669 child CPU seconds. See
+`wide-descendant-two-block-profile-r1`.
+
+#### Rolling flat storage for wide giant trees
+
+An isolated image reuses two flat coefficient buffers for
+the root-only giant tree and retains the compact baby
+tree and logical copy charges. Its source hashes differ
+only for `trees.c`, with the same GMP and prepared bindings.
+It preserves the charged polynomial work on all six misses
+and the factor at rank seven. At the two-block geometry,
+miss wall / CPU is 1.970 / 6.973 s for nested storage and
+2.224 / 6.926 s for flat storage. The flat CPU median
+ratio is 0.964, with worse CPU on two cases. Its busiest
+process peaks at 104.84 MB, versus 107.07 MB for nested.
+The storage reuse has no convincing net timing gain and
+remains isolated. The controller uses 10.088 wall and
+20.989 child CPU seconds. See `wide-descendant-giant-flat-r1`.
 
 ## B4c F3 option and radix-four screens
 
