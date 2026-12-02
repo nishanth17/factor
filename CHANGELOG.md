@@ -19,6 +19,9 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Offer an explicit 32-curve cubic allowance. A single native
   owner runs the original 16 starts followed by 16 independent
   Suyama starts, with ordered resume across both waves.
+- Offer an explicit 16-chart Hessian follow-up after the 32 Suyama
+  starts. The same native owner runs both families. The new checkpoint
+  preserves paid curves and prepared charts across interruptions.
 
 ## B4c prepared winning-curve follow-up
 

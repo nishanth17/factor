@@ -317,6 +317,13 @@ stream, including progress into the second wave. The original SIQS
 time and CPU reserves apply across both waves.
 [Family and allowance measurements](benchmarks/RESULTS.md#curve-family-coverage-after-the-direct-cubic-wave).
 
+Append `-direct-cubic-rns33-32-curves-hessian` to try 16 independent
+Hessian charts after all 32 Suyama curves are exhausted. The same native
+owner and 32K/3M continuation serve both waves. The checkpoint preserves
+the paid Suyama prefix, any completed chart setup and the ordered
+Hessian suffix. The caller's SIQS time and CPU reserves apply throughout.
+[Hessian follow-up measurements](benchmarks/RESULTS.md#curve-diversity-after-32-settled-suyama-misses).
+
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
 the same reference executor to also hand odd 41-, 46-, 47- and 48-digit
 proper descendants of 70-digit parents directly to the four-worker short

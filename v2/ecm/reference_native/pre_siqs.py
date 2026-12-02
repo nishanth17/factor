@@ -6,6 +6,7 @@ from ...execution.allocation import (
     DIRECT_SIQS_ECM_CUBIC,
     DIRECT_SIQS_ECM_CUBIC_RNS33,
     DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN,
     DIRECT_SIQS_ECM_WIDE,
     DIRECT_SIQS_ECM_WIDE_CUBIC,
     LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
@@ -29,6 +30,9 @@ PREFIX_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES: (
         "reference-native-direct-siqs-before-rns33-32-curves-v1"
     ),
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN: (
+        "reference-native-direct-siqs-before-rns33-hessian-v1"
+    ),
 }
 CUBIC_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC: "reference-native-direct-siqs-cubic-v1",
@@ -36,6 +40,9 @@ CUBIC_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC_RNS33: "reference-native-direct-siqs-rns33-v1",
     DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES: (
         "reference-native-direct-siqs-rns33-32-curves-v1"
+    ),
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN: (
+        "reference-native-direct-siqs-rns33-hessian-v1"
     ),
 }
 WIDE_MODES = (DIRECT_SIQS_ECM_WIDE, DIRECT_SIQS_ECM_WIDE_CUBIC)
@@ -168,7 +175,8 @@ def _run_tail(
 
     version = CUBIC_VERSIONS[mode]
     sigmas = tail_sigmas(n, seed, lineage)
-    extended = mode == DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES
+    hessian = mode == DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN
+    extended = mode == DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES or hessian
     if extended:
         # The direct handoff binds the original parent in its lineage.
         # Submit both waves together so the polynomial owner stays live.
@@ -179,20 +187,23 @@ def _run_tail(
         mode == DIRECT_SIQS_ECM_CUBIC_RNS33 or extended
     ) and n.bit_length() > 256:
         codec = DIRECT_SHORT_33_CODEC
-    identity = digest(
-        [
-            version,
-            n,
-            seed,
-            lineage,
-            bounds,
-            GEOMETRY,
-            codec,
-            STAGE_ONE,
-            WORKERS,
-            sigmas,
-        ]
-    )
+    identity_fields = [
+        version,
+        n,
+        seed,
+        lineage,
+        bounds,
+        GEOMETRY,
+        codec,
+        STAGE_ONE,
+        WORKERS,
+        sigmas,
+    ]
+    if hessian:
+        from . import hessian_followup
+
+        identity_fields.append(hessian_followup.CATALOGUE_ID)
+    identity = digest(identity_fields)
     search = None
     if checkpoint is None:
         prefix_build = execution["build"]["library_sha256"]
@@ -247,16 +258,34 @@ def _run_tail(
     before = budget.used
     stats, saved = {"ecm_execution": execution}, None
     try:
-        factor, reason, search, extension = run_extension(
-            n,
-            sigmas,
-            budget,
-            bounds=bounds,
-            codec=codec,
-            stage_one=STAGE_ONE,
-            search=search,
-            execution=execution,
-        )
+        if hessian:
+            factor, reason, search, extension, handoff = (
+                hessian_followup.run_extension(
+                    n,
+                    sigmas,
+                    budget,
+                    original=original,
+                    seed=seed,
+                    bounds=bounds,
+                    codec=codec,
+                    stage_one=STAGE_ONE,
+                    search=search,
+                    execution=execution,
+                )
+            )
+            if handoff:
+                stats["pretest_handoff"] = True
+        else:
+            factor, reason, search, extension = run_extension(
+                n,
+                sigmas,
+                budget,
+                bounds=bounds,
+                codec=codec,
+                stage_one=STAGE_ONE,
+                search=search,
+                execution=execution,
+            )
     except HandoffRequiredError as error:
         # A fallback reserve is a one-way handoff, including on tail resume.
         # The owner closes before this return, as it does on a settled miss.
@@ -273,7 +302,10 @@ def _run_tail(
             incurred_actions=budget.used - before,
         )
     else:
-        if reason not in ("factor", "curves_exhausted"):
+        if not stats.get("pretest_handoff") and reason not in (
+            "factor",
+            "curves_exhausted",
+        ):
             # An interruption before opening the cubic owner still leaves
             # the paired prefix paid. The native checkpoint owns its stream
             # and build once there is active cubic progress to restore.

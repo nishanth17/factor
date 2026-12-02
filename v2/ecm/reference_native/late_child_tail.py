@@ -280,23 +280,30 @@ def run_extension(
                 result.reason,
                 result.checkpoint,
             )
-            execution["native_entries"] += owner.entries
-            execution["discarded_actions"] += owner.discarded_actions
-            execution["actual_workers"] = max(
-                execution["actual_workers"], owner.peak_workers
-            )
-            extension.update(
-                completed=result.completed,
-                saturated=result.saturated,
-                progress=reason,
-                factor_stage=result.factor_stage,
-                build={"library_sha256": owner.build},
-                polynomial_work=owner.polynomial_work,
-                discarded_polynomial_work=owner.discarded_polynomial_work,
-            )
+            record_extension_progress(execution, extension, owner, result)
     except BudgetExhaustedError as error:
         reason = str(error)
         extension["progress"] = "stopped-before-search"
 
     extension["incurred_actions"] = budget.used - before
     return factor, reason, search, extension
+
+
+def record_extension_progress(
+    execution, extension, owner, result, *, previous_entries=0
+):
+    """Record the native wave and omit entries charged by a prior wave."""
+    execution["native_entries"] += owner.entries - previous_entries
+    execution["discarded_actions"] += owner.discarded_actions
+    execution["actual_workers"] = max(
+        execution["actual_workers"], owner.peak_workers
+    )
+    extension.update(
+        completed=result.completed,
+        saturated=result.saturated,
+        progress=result.reason,
+        factor_stage=result.factor_stage,
+        build={"library_sha256": owner.build},
+        polynomial_work=owner.polynomial_work,
+        discarded_polynomial_work=owner.discarded_polynomial_work,
+    )

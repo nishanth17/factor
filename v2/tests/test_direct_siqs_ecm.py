@@ -17,6 +17,7 @@ from v2.execution.allocation import (
     DIRECT_SIQS_ECM_CUBIC,
     DIRECT_SIQS_ECM_CUBIC_RNS33,
     DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN,
     DIRECT_SIQS_ECM_WIDE,
     DIRECT_SIQS_ECM_WIDE_CUBIC,
     LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
@@ -50,6 +51,13 @@ FOLLOWUP_PARENT = int(
 FOLLOWUP_CHILD = FOLLOWUP_PARENT // 174
 FOLLOWUP_SEED = 11648063961183815970
 FOLLOWUP_FACTOR = 20979465210969684239173
+HESSIAN_PARENT = int(
+    "7585653180681524684336790477311423068109"
+    "6725836321449212809434237507505269512962"
+)
+HESSIAN_CHILD = HESSIAN_PARENT // 66
+HESSIAN_SEED = 9149558671843598997
+HESSIAN_FACTOR = 28637839998965969763613
 
 
 def config(mode=LATE_CHILD_REFERENCE_ECM_PREPARED_72_79, **kwargs):
@@ -77,6 +85,15 @@ class DirectSIQSECMTests(unittest.TestCase):
                 return_value=((Mock(), SimpleNamespace(digits=79)), None),
             )
         )
+
+    def test_hessian_setup_preserves_a_proper_denominator_factor(self):
+        from v2.ecm.reference_native.hessian_followup import _chart_record
+
+        # A later proper factor takes precedence over an earlier saturation.
+        curve = ((1, 15), (1, 3), (1, 1))
+        self.assertEqual(_chart_record(curve, 15, 1), b"\x01\x02\x03\0\0\0")
+        curve = ((1, 15), (1, 2), (1, 1))
+        self.assertEqual(_chart_record(curve, 15, 1), b"\x01\x04\x0f\0\0\0")
 
     def test_existing_prepared_policy_leaves_the_direct_handoff_alone(self):
         with (
@@ -595,3 +612,245 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
             [r["progress"] for r in execution["tier_decisions"]],
             ["saved"] * 3,
         )
+
+    @unittest.skipUnless(
+        (
+            build_directory(
+                arm64_prac=True,
+                polynomial=True,
+                short_32k_products=True,
+                cubic_cursor_32k=True,
+                direct_short_33=True,
+            )
+            / "manifest.json"
+        ).is_file(),
+        "ARM64 direct 33-byte short-product image",
+    )
+    def test_hessian_resume_keeps_prepared_charts_and_the_native_suffix(self):
+        from v2.ecm.reference_native import hessian_followup
+
+        mode = DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN
+        settings = dict(
+            config=config(mode),
+            seed=HESSIAN_SEED,
+            lineage=f"{HESSIAN_PARENT}/{HESSIAN_CHILD}/1",
+        )
+        record_size = 2 + 4 * ((HESSIAN_CHILD.bit_length() + 7) // 8)
+        mapped = Mock(wraps=hessian_followup._chart_record)
+        with (
+            Budget(
+                seconds=8, cancelled=lambda: mapped.call_count == 3
+            ) as budget,
+            patch.object(hessian_followup, "_chart_record", mapped),
+        ):
+            stopped = pre_siqs.run(
+                HESSIAN_CHILD, budget=budget, checkpoint=None, **settings
+            )
+        self.assertEqual(stopped.reason, "cancelled")
+        saved = stopped.checkpoint
+        self.assertTrue(pre_siqs.is_checkpoint(saved, mode))
+        self.assertFalse(
+            pre_siqs.is_checkpoint(
+                saved, DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES
+            )
+        )
+        preparing = saved["payload"]["search"]
+        self.assertEqual(preparing["phase"], "hessian")
+        self.assertEqual(
+            len(bytes.fromhex(preparing["records"])), 3 * record_size
+        )
+        self.assertIsNone(preparing["native"])
+        self.assertEqual(
+            stopped.stats["ecm_execution"]["extension"]["hessian"][
+                "incurred_actions"
+            ],
+            3,
+        )
+
+        run_charts = NativeECM.run_charts
+
+        def interrupt(owner, n, records, budget, **kwargs):
+            step, armed, cancelled = owner.step, False, False
+
+            def cancel_after_progress(*args):
+                nonlocal armed, cancelled
+                status = step(*args)
+                if armed:
+                    cancelled = True
+                if args[-1].completed:
+                    armed = True
+                return status
+
+            owner.step = cancel_after_progress
+            budget.budget.cancelled = lambda: cancelled
+            return run_charts(owner, n, records, budget, **kwargs)
+
+        mapped.reset_mock()
+        with (
+            Budget(seconds=8) as budget,
+            patch.object(NativeECM, "run") as ordinary,
+            patch.object(NativeECM, "run_charts", interrupt),
+            patch.object(hessian_followup, "_chart_record", mapped),
+        ):
+            stopped = pre_siqs.run(
+                HESSIAN_CHILD, budget=budget, checkpoint=saved, **settings
+            )
+        ordinary.assert_not_called()
+        self.assertEqual(mapped.call_count, 13)
+        self.assertEqual(stopped.reason, "cancelled")
+        active = stopped.checkpoint["payload"]["search"]
+        self.assertEqual(active["phase"], "hessian")
+        self.assertTrue(active["records"].startswith(preparing["records"]))
+        self.assertTrue(0 < active["native"]["payload"]["completed"] < 11)
+        self.assertGreater(
+            active["charges"]["work"], preparing["charges"]["work"]
+        )
+
+        with (
+            Budget(seconds=8) as budget,
+            patch.object(NativeECM, "run") as ordinary,
+            patch.object(hessian_followup, "_prepare") as prepare,
+        ):
+            resumed = pre_siqs.run(
+                HESSIAN_CHILD,
+                budget=budget,
+                checkpoint=stopped.checkpoint,
+                **settings,
+            )
+            self.assertGreater(budget.used, active["charges"]["work"])
+        ordinary.assert_not_called()
+        prepare.assert_not_called()
+        self.assertEqual(resumed.divisor, HESSIAN_FACTOR)
+        extension = resumed.stats["ecm_execution"]["extension"]
+        self.assertEqual(extension["progress"], "saved")
+        self.assertEqual(extension["completed"], 32)
+        self.assertEqual(extension["hessian"]["completed"], 11)
+        self.assertEqual(extension["hessian"]["factor_stage"], 2)
+
+    @unittest.skipUnless(
+        (
+            build_directory(
+                arm64_prac=True,
+                polynomial=True,
+                short_32k_products=True,
+                cubic_cursor_32k=True,
+                direct_short_33=True,
+            )
+            / "manifest.json"
+        ).is_file(),
+        "ARM64 direct 33-byte short-product image",
+    )
+    def test_hessian_setup_is_deferred_until_after_the_ordinary_wave(self):
+        from v2.ecm.reference_native import hessian_followup
+        from v2.execution.allocation import HandoffRequiredError
+
+        mode = DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN
+        with (
+            Budget(seconds=8) as budget,
+            patch.object(hessian_followup, "_prepare") as prepare,
+        ):
+            early = pre_siqs.run(
+                COVERAGE_CHILD,
+                config=config(mode),
+                budget=budget,
+                seed=COVERAGE_SEED,
+                lineage=f"{COVERAGE_PARENT}/{COVERAGE_CHILD}/1",
+                checkpoint=None,
+            )
+        prepare.assert_not_called()
+        self.assertEqual(early.divisor, COVERAGE_FACTOR)
+        self.assertNotIn("hessian", early.stats["ecm_execution"]["extension"])
+
+        with (
+            Budget(seconds=8) as budget,
+            patch.object(
+                hessian_followup,
+                "_prepare",
+                side_effect=HandoffRequiredError("reserved_wall"),
+            ),
+        ):
+            handed_off = pre_siqs.run(
+                HESSIAN_CHILD,
+                config=config(mode),
+                budget=budget,
+                seed=HESSIAN_SEED,
+                lineage=f"{HESSIAN_PARENT}/{HESSIAN_CHILD}/1",
+                checkpoint=None,
+            )
+        self.assertIsNone(handed_off.checkpoint)
+        self.assertTrue(handed_off.stats["pretest_handoff"])
+        extension = handed_off.stats["ecm_execution"]["extension"]
+        self.assertEqual(extension["completed"], 32)
+        self.assertEqual(extension["hessian"]["prepared"], 0)
+        self.assertEqual(extension["hessian"]["progress"], "reserved_wall")
+
+    @unittest.skipUnless(
+        (
+            build_directory(
+                arm64_prac=True,
+                polynomial=True,
+                short_32k_products=True,
+                cubic_cursor_32k=True,
+                direct_short_33=True,
+            )
+            / "manifest.json"
+        ).is_file(),
+        "ARM64 direct 33-byte short-product image",
+    )
+    def test_hessian_mode_resumes_the_ordinary_suffix(self):
+        from v2.ecm.reference_native import hessian_followup
+
+        settings = dict(
+            config=config(DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN),
+            seed=COVERAGE_SEED,
+            lineage=f"{COVERAGE_PARENT}/{COVERAGE_CHILD}/1",
+        )
+        run = NativeECM.run
+
+        def interrupt(owner, n, sigmas, budget, **kwargs):
+            if owner.b1 == 32_000:
+                step, armed, cancelled = owner.step, False, False
+
+                def cancel_after_progress(*args):
+                    nonlocal armed, cancelled
+                    status = step(*args)
+                    if armed:
+                        cancelled = True
+                    if args[-1].completed:
+                        armed = True
+                    return status
+
+                owner.step = cancel_after_progress
+                budget.budget.cancelled = lambda: cancelled
+            return run(owner, n, sigmas, budget, **kwargs)
+
+        with (
+            Budget(seconds=8) as budget,
+            patch.object(NativeECM, "run", interrupt),
+            patch.object(hessian_followup, "_prepare") as prepare,
+        ):
+            stopped = pre_siqs.run(
+                COVERAGE_CHILD, budget=budget, checkpoint=None, **settings
+            )
+        prepare.assert_not_called()
+        self.assertEqual(stopped.reason, "cancelled")
+        active = stopped.checkpoint["payload"]["search"]
+        self.assertEqual(active["phase"], "suyama")
+        self.assertEqual(active["records"], "")
+        self.assertTrue(0 < active["native"]["payload"]["completed"] < 12)
+
+        with (
+            Budget(seconds=8) as budget,
+            patch.object(hessian_followup, "_prepare") as prepare,
+        ):
+            resumed = pre_siqs.run(
+                COVERAGE_CHILD,
+                budget=budget,
+                checkpoint=stopped.checkpoint,
+                **settings,
+            )
+        prepare.assert_not_called()
+        self.assertEqual(resumed.divisor, COVERAGE_FACTOR)
+        extension = resumed.stats["ecm_execution"]["extension"]
+        self.assertEqual(extension["completed"], 12)
+        self.assertNotIn("hessian", extension)
