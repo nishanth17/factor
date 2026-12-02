@@ -66,12 +66,29 @@ class NativeDLPRejectionTests(unittest.TestCase):
         cls.addClassCleanup(temporary.cleanup)
         cls.directory = Path(temporary.name)
         library = cls.directory / "libfactor_siqs.dylib"
-        fixture = Path(__file__).parent / "native" / "dlp_base2_gate.c"
+        fixture = Path(__file__).resolve().parent / "native/dlp_base2_gate.c"
         command = list(manifest["command"])
-        # The fixture lives under tests/native, so derive the production path
-        # from the v2 directory instead of depending on the caller's cwd.
-        source = str(fixture.parents[2] / "qs/native/siqs/sieve.c")
-        command[command.index(source)] = str(fixture)
+        (sieve_index,) = (
+            i
+            for i, argument in enumerate(command)
+            if Path(argument).parts[-2:] == ("siqs", "sieve.c")
+        )
+        original = Path(command[sieve_index]).parents[1]
+        checkout = fixture.parents[2] / "qs/native"
+        # A packaged recipe can record a different checkout. Match its sources
+        # before replaying its flags against the fixture and the local C tree.
+        for name, digest in manifest["source"].items():
+            if (
+                hashlib.sha256((checkout / name).read_bytes()).hexdigest()
+                != digest
+            ):
+                raise ValueError(f"native SIQS fixture source differs: {name}")
+        for i, argument in enumerate(command):
+            path = Path(argument)
+            if path.is_relative_to(original):
+                command[i] = str(checkout / path.relative_to(original))
+
+        command[sieve_index] = str(fixture)
         command[command.index("-o") + 1] = str(library)
         identity = "-Wl,-install_name,@rpath/" + cls.directory.name
         existing = next(
