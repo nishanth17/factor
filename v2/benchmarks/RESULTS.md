@@ -3052,6 +3052,53 @@ small fixed-hit panel. The two whole-call controllers charge
 isolated image. See `prac-vector-row5-edwards-whole-r1` and
 `prac-vector-row5-edwards-hit-followup-r1`.
 
+##### Checked five-limb polynomial image
+
+Commit `e415de1f` packages the measured unrolled instructions with
+`--prac-arm64 --polynomial --vector-row5`. The owner binds the new
+library hash on resume. The executor selects that image only for
+explicit polynomial tiers when `vector_row5=True`. The exact
+factor, rank and paid prefix survive scalar execution, team
+cancellation and resume. Native Edwards setup also composes with
+the alternate kernel under a separate checked image.
+
+The committed-only check retains 36 previous asset hashes
+and adds six library, manifest and binding files. Generated
+instructions, the 69,120-case GMP oracle and the native
+arithmetic fixture pass under the focused checks. All 30
+focused tests, lint and 329 ordinary benchmark imports pass.
+The full suite runs 2,284 tests with 41 optional skips and
+verifies all 42 assets. Focused and full checks charge
+23.659/21.157 and 438.357/754.288 controller wall/child CPU
+seconds. See `qa-five-limb-vector-e415de1f-r1-focused` and
+`qa-five-limb-vector-e415de1f-r1-full`.
+
+The two hits and two misses from the isolated whole-call
+trial also replay through the packaged executor and native
+Edwards setup. All eight calls preserve the exact factors,
+ranks, accepted ECM work and selected SIQS jobs. Elapsed
+times for the two hits are 0.317/0.311 s with the standard
+image and 0.287/0.290 s with the five-limb image. Across all
+four calls, whole wall/CPU is 31.449/220.470 versus
+34.376/233.213 s. ECM wall is 1.325 versus 1.318 s.
+On the p25 miss, seeded SIQS takes 15.138 versus 17.730 s
+and collects 570,072 versus 570,209 polynomials. The mixed
+whole-cost result leaves portfolio selection open. The
+controller uses 68.124 wall and 455.887 child CPU seconds,
+with 16 clear thermal readings. See
+`packaged-five-limb-edwards-whole-r1`.
+
+With the same native Edwards source on both sides, two
+interleaved pairs per input replay the six earlier misses
+and two split guards as complete ECM waves. Both images
+preserve the factors, ranks and accepted charges. Across
+the 12 miss pairs, CPU is 13.711 versus 12.698 s, a 7.4%
+saving with the five-limb image. It uses less CPU on 11
+pairs and the median ratio is 0.895. Wall is 3.616 versus
+3.405 s. The controller uses 13.869 wall and 36.423 child
+CPU seconds, with 64 clear thermal readings. See
+`packaged-five-limb-edwards-wave-r1`.
+
 #### The mixed recipe at 60 digits with p20 factors
 
 Eight fresh 60-digit semiprimes with 20-digit smaller

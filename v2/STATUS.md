@@ -386,6 +386,16 @@ schedule](benchmarks/RESULTS.md#five-limb-prac-with-separate-carry-chains)
 passes the GMP oracle and lowers complete Edwards-wave miss
 CPU by 12.7% against an unchanged rebuild. Complete Factor
 replays keep the checked factors, ranks and SIQS handoffs.
+The [explicit five-limb image](ecm/reference_native/README.md#five-limb-prac-carry-chains)
+is available at `e415de1f`. It applies to the owner's
+polynomial plan or the executor's explicit polynomial tiers.
+Committed-only checks cover both ordinary and native Edwards
+setup, exact recovery and paid-prefix resume. The full suite
+runs 2,284 tests with 41 optional skips and verifies 42 native
+assets. The packaged Edwards image uses 7.4% less CPU on
+12 matched miss replays. Whole-call replays preserve the
+same ECM hits and seeded SIQS jobs. SIQS timing varies on
+the two shared misses.
 At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five
