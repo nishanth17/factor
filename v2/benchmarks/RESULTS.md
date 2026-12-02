@@ -3773,6 +3773,140 @@ Controller charges are 52.496 wall and 426.472 child CPU
 seconds, 328,007,680 B peak child RSS, and 20 clear
 thermal readings. See `p25-suyama-b2-whole-r1`.
 
+##### Mixing shallow and deep Suyama starts
+
+Four balanced 80-digit inputs price eight deep starts
+combined with 8, 12 or 16 shallow starts in each order.
+The pure controls use 24 starts at B2=13M or 17 at
+B2=32.5M. All starts use B1=80K. The median control
+CPU average is 0.758 s. Twelve shallow starts give the
+closest match in both orders at 0.739–0.740 s. A serial
+native control at 32.5M uses median 0.753 s CPU and
+0.753 s wall, versus 0.784 s CPU and 0.236 s wall for
+four native workers. The four-process GMP-ECM control
+uses 1.237 s median CPU and 0.368 s median wall.
+
+The frozen layouts use a new draw of 48 p25 and eight
+p20 inputs. Each arm uses the same uniformly sampled
+Suyama starts by rank. The two mixed arms assign their
+eight deep curves to different ordinals. The pinned
+GMP-ECM reference uses the same 17 starts at 80K/32.5M
+as the pure native deep policy.
+
+| Policy | p25 splits / 48 | p20 splits / 8 | CPU / wall on 43 shared p25 misses |
+| --- | ---: | ---: | ---: |
+| 24 shallow | 4 | 8 | 35.050 / 9.525 s |
+| 17 deep | 4 | 7 | 38.098 / 11.508 s |
+| 8 deep, then 12 shallow | 4 | 8 | 35.563 / 9.630 s |
+| 12 shallow, then 8 deep | 4 | 8 | 35.803 / 9.743 s |
+| GMP-ECM, 17 deep | 5 | 7 | 59.223 / 17.688 s |
+
+All four native policies find the same four p25 splits
+at the same ranks. Both mixed orders keep the rank-20
+p20 split missed by the 17-start arms. Shallow breadth
+also finds that split. Neither mixture advances from
+this panel. GMP-ECM gains one same-start p25 split at
+rank 15 and uses 1.55 times the deep native CPU on shared
+p25 misses. The controller charges 90.028 wall and
+278.867 child CPU seconds with 121,405,440 B peak child
+RSS and 120 clear thermal readings. See
+`p25-suyama-mixed-r1`.
+
+##### Recovering the rank-15 quadratic split
+
+An exact modular ladder reproduces the reference's
+stage-one point for the extra p25 split. Controlled
+reference runs isolate the factor to the automatic
+and forced-square continuations. Forced linear and
+cubic continuations miss in GMP-ECM's fixed geometry.
+The independent prime-field oracle finds one square
+collision, at giant index 10,358,040 and baby index
+28,873 after stride scaling. Native cubic has no
+collision through 65M in its checked wheel and also
+exhausts in the full composite ring. The existing
+positive quadratic image covers the collision with a
+4,620 wheel and stride 13. It returns the proper divisor
+in a single-curve replay at B2=14.3M.
+
+Fifteen complete Factor calls cover the retained gap,
+a shared hit and a shared miss. The explicit search
+arms keep six common cheap starts, then up to 17
+identical Suyama starts. The native cubic control and
+GMP-ECM use B2=32.5M. The quadratic image uses 14.3M.
+All calls reconstruct. The native SIQS fallback uses
+ten workers and the same seed and recipe across the
+explicit controls on a given miss.
+
+| Selected p25 outcome | Native quadratic | Native cubic | GMP-ECM | Immediate SIQS | Automatic incumbent |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Extra rank-15 split | 0.473 s | 6.845 s | 0.630 s | 6.774 s | 9.251 s |
+| Shared rank-seven split | 0.397 s | 0.421 s | 0.480 s | 8.564 s | 11.203 s |
+| Shared miss | 6.743 s | 6.847 s | 6.763 s | 6.414 s | 9.088 s |
+
+Times include cold process launch and exit. The
+quadratic path recovers the rank-15 split and keeps
+the shared split. The same-input shared miss shows
+similar complete wall for all three pretest arms.
+The selected outcomes illustrate the handoff cost.
+They leave fresh portfolio ranking open. The initial
+receipt adapter stopped when the automatic incumbent
+reported multiple ECM jobs. The successor keeps the
+original charge and four valid whole-call records,
+and validates the incumbent's actual job list. See
+`p25-suyama-mixed-gap-r1/r2` and
+`p25-suyama-square-gap-factor-r1/r2`.
+
+##### Wider quadratic geometry on fresh starts
+
+On a disjoint draw of 24 p25 and eight p20 inputs,
+the three native arms and pinned GMP-ECM receive the
+same 17 Suyama starts and B1=80K. The native quadratic
+arms use the same optimized exact-transform image and
+stride 13. The 32.5M arm increases the primary wheel
+and block width along with the bound.
+
+| Continuation | Wheel / block | p25 splits / 24 | p20 splits / 8 | CPU / wall on 19 shared p25 misses |
+| --- | ---: | ---: | ---: | ---: |
+| Native cubic 32.5M | 30,030 / 2,160 | 5 | 5 | 16.055 / 5.203 s |
+| Native quadratic 14.3M | 4,620 / 480 | 4 | 5 | 11.505 / 3.646 s |
+| Native quadratic 32.5M | 9,240 / 960 | 5 | 5 | 13.545 / 4.447 s |
+| GMP-ECM 32.5M | Automatic | 5 | 5 | 25.210 / 7.489 s |
+
+The wider quadratic layout keeps all ten split ranks
+and stages found by native cubic and GMP-ECM. It saves
+15.6% CPU on the shared p25 misses. The mean paired
+saving is 132 ms per miss with a descriptive 95%
+bootstrap interval of 115–149 ms. The smaller layout
+misses one p25 rank-five split and moves one p20 split
+from rank five to ten. This screen compares policies
+with different covered rectangles at common ordinals.
+Controller charges are 51.005 wall and 116.068 child CPU
+seconds with 101,023,744 B peak child RSS and 256 clear
+thermal reads. See `p25-suyama-square-fresh-r1`.
+
+The optimized 32.5M image goes through complete Factor
+on three outcome-selected roots with the same 17 starts
+and six cheap prefix curves. It keeps the earlier GMP-ECM
+split and the new rank-five hit missed by the smaller
+quadratic layout. In the common miss, both candidates
+reach the same seeded ten-worker native SIQS job.
+
+| Selected p25 outcome | Optimized wide quadratic | Native cubic | Immediate SIQS |
+| --- | ---: | ---: | ---: |
+| Retained rank-15 quadratic split | 0.777 s | 6.988 s | 6.890 s |
+| Fresh rank-five split | 0.447 s | 0.449 s | 7.947 s |
+| Fresh shared miss | 7.350 s | 7.436 s | 7.156 s |
+
+The initial wide-candidate handoff omitted the matching
+SIQS CFFI binding. It used Python SIQS and stopped at
+the RSS ceiling. The successor installs the hash-checked
+binding, keeps the original cap and records a matching
+native handoff. The other eight valid calls are retained.
+All nine accepted calls reconstruct. The outcome-selected
+replays support the explicit wide candidate. A production
+allocation decision still needs a prospective portfolio
+comparison. See `p25-suyama-square-wide-factor-r1/r2`.
+
 #### The mixed recipe at 60 digits with p20 factors
 
 Eight fresh 60-digit semiprimes with 20-digit smaller

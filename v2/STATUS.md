@@ -602,6 +602,22 @@ at 32.5M and confirm the complementary breadth-only
 split. Both avoid about 6–7 s of SIQS on their
 respective inputs.
 The prospective portfolio allocation remains open.
+The [mixed shallow and deep Suyama trial](benchmarks/RESULTS.md#mixing-shallow-and-deep-suyama-starts)
+finds the same four p25 splits for both mixed and both
+pure native openings on 48 disjoint inputs. GMP-ECM
+adds a rank-15 quadratic collision on the same start.
+The [quadratic replay](benchmarks/RESULTS.md#recovering-the-rank-15-quadratic-split)
+recovers that factor at 14.3M in 0.473 s through
+Factor, versus 0.630 s for GMP-ECM and 6.845 s for
+the 32.5M native cubic opening followed by SIQS.
+On a [disjoint quadratic geometry comparison](benchmarks/RESULTS.md#wider-quadratic-geometry-on-fresh-starts),
+the optimized 32.5M quadratic layout keeps all ten
+split ranks from native cubic and GMP-ECM. It uses
+15.6% less ECM CPU than cubic over 19 shared p25
+misses. The smaller 14.3M layout misses one p25 split.
+The optimized wider layout also keeps the two targeted
+whole-call splits and the seeded native SIQS fallback.
+Quadratic continuation remains a measured prototype.
 At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five
