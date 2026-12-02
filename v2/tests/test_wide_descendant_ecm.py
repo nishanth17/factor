@@ -24,7 +24,8 @@ ROOT = int(
     "66888445014534191993704647191701300108717019708693"
 )
 CHILD = int(
-    "7036058425244752631195416347063008140812804480974901612497614600873333123021957"
+    "7036058425244752631195416347063008140812804480"
+    "974901612497614600873333123021957"
 )
 DIVISOR = 5450462997734505269
 SEED = 12907938291675624597
@@ -178,7 +179,8 @@ class NativeWideDescendantTests(unittest.TestCase):
             "93333238169856827255667167713556804083497497441813"
         )
         target = int(
-            "5140926072935353744760247652033748572089695388208567235591739072650413799"
+            "5140926072935353744760247652033748572089695388"
+            "208567235591739072650413799"
         )
         divisor = 2874286853751255021698419201
         seed = 10466625144561860740
@@ -232,3 +234,30 @@ class NativeWideDescendantTests(unittest.TestCase):
         self.assertEqual(
             calls, [(target, 7529856677266843214, ("larger", 10))]
         )
+
+        def interrupt_collection(owner, selected, budget, receipt):
+            receipt.update(backend="native-siqs-neon")
+            raise BudgetExhaustedError("cancelled")
+
+        with (
+            Budget(seconds=12, cpu_seconds=25) as budget,
+            patch.object(auto, "admit", admit),
+            patch.object(auto, "run", interrupt_collection),
+        ):
+            aborted = factorize_bounded(
+                root,
+                ecm_executor=reference,
+                budget=budget,
+                checkpoint=stopped.checkpoint,
+            )
+        self.assertTrue(aborted.qs_execution["collection_discarded"])
+        with (
+            Budget(seconds=12) as budget,
+            self.assertRaisesRegex(ValueError, "discarded native SIQS"),
+        ):
+            factorize_bounded(
+                root,
+                ecm_executor=reference,
+                budget=budget,
+                checkpoint=aborted.checkpoint,
+            )
