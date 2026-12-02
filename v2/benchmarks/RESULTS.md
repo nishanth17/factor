@@ -3437,6 +3437,82 @@ wall/child CPU seconds with 328 clear thermal
 readings. See `p20-short-opening-60-r1/{pilot,fresh}`
 and `p20-60-two-blocks-r1`.
 
+###### Complete 10M pretest and SIQS on fresh 60-digit inputs
+
+The sealed `8bbed96f` polynomial image tests
+four identical Suyama starts at 25K in each
+ECM policy. The native bounds are 10M and
+13M. The pinned GMP-ECM 7.0.7 arm uses 10M
+and its automatic continuation geometry. All
+114 calls on 30 independently drawn inputs
+complete and validate. Every shared handoff
+uses the same ten-worker SIQS image, recipe
+and seed for its input.
+
+| Policy on 24 p20 inputs | ECM splits | Factor wall / CPU | Fresh-process wall |
+| --- | ---: | ---: | ---: |
+| Immediate native SIQS | 0/24 | 6.269 / 32.321 s | 14.431 s |
+| Native 25K/10M | 4/24 | 6.311 / 30.252 s | 14.631 s |
+| Native 25K/13M | 4/24 | 6.421 / 30.603 s | 14.661 s |
+| GMP-ECM 25K/10M | 4/24 | 6.902 / 32.478 s | 15.367 s |
+
+All ECM arms find the same four exact divisors
+in stage two at the same ranks. The 10M native
+pretest saves a paired mean 4.6 ms versus 13M
+(descriptive 95% bootstrap interval 0.6–8.7)
+and 24.7 ms versus GMP-ECM (18.0–33.6).
+The wall difference versus immediate SIQS is
+uncertain. Its interval spans a 22.4 ms saving
+to a 21.3 ms addition per parent. On the 20
+shared misses, immediate SIQS takes 5.335 s
+wall versus 5.848 s with 10M, 5.969 s with
+13M, and 6.397 s with the reference.
+
+Six fresh balanced semiprimes check the SIQS
+handoff separately. Both native waves exhaust
+all four starts on each input. Immediate
+SIQS has 1.709 wall / 8.738 CPU seconds.
+The native 10M and 13M waves use
+1.878 / 9.364 and 1.824 / 9.152 s. The
+shorter wave reduces recorded ECM wall on
+this guard panel. Parallel SIQS timing varies.
+Keep immediate SIQS as the 60-digit control
+and 10M as the cheaper measured p20 pretest
+candidate at this allowance.
+
+The controller charges 74.713 wall and 193.534
+child CPU seconds with peak child RSS
+117,866,496 B and 228 clear thermal readings.
+See `p20-60-two-blocks-whole-r1`.
+
+###### Evaluating the two giant blocks separately
+
+The experimental reference owner keeps the first
+block's polynomial remainder through its ordinary
+boundary. At the second and final equal-size block,
+it evaluates both products on the same baby tree
+and multiplies corresponding leaves modulo the
+input. These are the values that the usual product
+followed by reduction would supply. The unchanged
+ordered GCD and saturation recovery consume them.
+The standalone polynomial entry point keeps its
+normal computation and exported state. An integer
+oracle checks the leaf identity on 200 cases.
+
+Both images give the same complete native outcomes
+on eight retained misses, all four audited splits,
+one saturated prime-field replay and an ineligible
+single-block control. Across three native batches
+per miss, the ordinary product uses 0.908 wall and
+2.920 CPU seconds. The separate evaluations use
+1.296 wall and 3.225 CPU seconds. Accepted polynomial
+work grows from 4.413 billion to 5.741 billion in the
+miss panel. Keep the ordinary polynomial product
+for two blocks. The run charges 13.034 wall and
+16.648 child CPU seconds with 85,442,560 B peak
+child RSS and 56 clear thermal readings. See
+`p20-60-leaf-product-r1`.
+
 #### A second ECM wave at 70 digits
 
 Eight disjoint 70-digit p20 inputs test four and eight

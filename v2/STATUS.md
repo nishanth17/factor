@@ -553,6 +553,17 @@ and immediate SIQS has the lowest aggregate wall.
 Both lost 3M hits reproduce at exact wider thresholds.
 A 10M cap preserves the four fresh ranks and reduces
 native CPU on eight replayed shared misses.
+A [fresh complete Factor comparison](benchmarks/RESULTS.md#complete-10m-pretest-and-siqs-on-fresh-60-digit-inputs)
+finds the same four p20 splits at 10M and 13M and
+with same-bound GMP-ECM. Native 10M leads both
+ECM controls on whole wall. Immediate SIQS is
+slightly faster in the p20 aggregate, with uncertain
+paired direction. Immediate SIQS leads on the six
+balanced guards, where both native pretests miss.
+[Separate evaluation of the two giant blocks](benchmarks/RESULTS.md#evaluating-the-two-giant-blocks-separately)
+preserves the observed factors and recovery and
+raises measured native miss CPU. Keep the existing
+polynomial product between blocks.
 The [eight-curve Hessian policy](benchmarks/RESULTS.md#a-second-ecm-wave-at-70-digits)
 finds six splits and leads paid wall on another 70-digit panel. A
 [24-input holdout](benchmarks/RESULTS.md#fresh-second-wave-confirmation-at-70-digits)
