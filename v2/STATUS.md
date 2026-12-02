@@ -886,6 +886,10 @@ keeps eight workers for direct-handoff latency.
 A four-chart opening saves 41 ms of ECM CPU
 and adds 7.5 ms of elapsed time on 24 separate
 settled misses.
+[In-grant stopping after a tentative factor](benchmarks/RESULTS.md#taking-a-tentative-factor-into-account-within-a-grant)
+preserves ordered recovery and resume. Most
+discarded work remains on the observed hits,
+and whole-call cost is similar.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

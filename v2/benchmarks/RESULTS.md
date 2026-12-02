@@ -10896,6 +10896,63 @@ charge 33.805/164.368, 8.706/46.477 and
 17.735/112.538 wall/child CPU seconds.
 All 54 thermal checks report clear status.
 
+###### Taking a tentative factor into account within a grant
+
+An isolated cubic-image scheduler at `e080f440`
+lets a worker that finds a factor stop later
+lanes within the current grant. Earlier lanes
+keep running and the coordinator alone settles
+the first contiguous result. Granted work is
+drained and charged. A controlled pthread
+fixture verifies that an earlier factor wins
+even after a later one has stopped its suffix.
+It also checks an earlier miss, an external
+stop, a later allocation failure and team
+reuse. Native arithmetic passes under UBSan.
+A real chart checkpoint resumes after eight
+settled charts and reproduces the stage-two
+factor at rank eleven with identical incurred
+work in both images.
+
+The installed image and the modified image
+with the switch off and on settle 47 matched
+triples. All accepted arithmetic, ranks and
+divisors agree. The ten shared miss inputs have
+zero discarded work and similar CPU in the
+installed and enabled images. The table sums
+per-input medians on the five known Hessian
+hits and the four known Suyama hits.
+
+| Hit cohort | Changed image, stop off wall / CPU | Same image, stop on wall / CPU |
+| --- | ---: | ---: |
+| Suyama | 0.310 / 1.859 s | 0.305 / 1.848 s |
+| Hessian | 0.691 / 4.143 s | 0.682 / 4.102 s |
+
+On the stage-one Hessian hit, median discarded
+actions fall from 12,288 to 8,209. All eight
+stage-two hit medians keep their outer action
+counts. The finer discarded polynomial work
+counter falls by 5.6% on Suyama hits and 2.6%
+on Hessian hits. Most speculative work remains.
+
+All fourteen whole Factor calls complete with
+matching factorizations and first native SIQS
+jobs. On the five Hessian-hit parents, target
+ECM wall/CPU is 0.688/4.068 versus 0.690/4.052 s
+and whole wall is 2.182 versus 2.191 s. The
+shared 78-digit miss keeps its first SIQS job
+and the early Suyama guard keeps its rank. The
+observed savings stay scoped to discarded work
+and the scheduler remains experimental.
+
+The first ordering fixture used a stage-one
+bound below the wheel and stopped before
+measurement. The corrected fixture uses the
+same native builds. See `tentative-factor-suffix-r1`,
+`-r2` and `-whole-r1`, charging 9.138/7.706,
+27.442/126.654 and 18.529/114.848 wall/child CPU
+seconds with 108 clear thermal checks.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
