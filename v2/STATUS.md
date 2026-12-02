@@ -914,8 +914,11 @@ and 24 starts on 84 natural admissions. Each of the six
 new splits bypasses its original SIQS job in a complete
 Factor replay. The 24-start schedule has an estimated
 mean conditional saving of 297 ms wall per admission.
-Direct whole-cohort confirmation and resumable
-integration remain open.
+The [installed opt-in suffix](benchmarks/RESULTS.md#installed-suyama-suffix-and-native-siqs-resume)
+reproduces the six splits and both shared misses.
+A fresh process resumes after eight paid Suyama curves
+and retains the downstream native SIQS recipe and seed.
+Direct whole-cohort confirmation remains open.
 The [explicit wheel-210 image](ecm/reference_native/README.md#fused-terms-at-wheel-210)
 keeps the original bounds and 128-term GCD cadence.
 The independent [fusion trial](benchmarks/RESULTS.md#fused-stage-two-terms-at-wheel-210)

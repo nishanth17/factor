@@ -11192,6 +11192,40 @@ The controllers charge 21.872/64.512, 260.887/829.495
 and 61.814/475.700 wall/child CPU seconds, respectively.
 All 224 thermal readings are clear.
 
+###### Installed Suyama suffix and native SIQS resume
+
+The explicit 24-start Suyama allocation in `750b3629`
+reproduces all six retained exact splits and the native
+SIQS routes of two seeded shared misses. All ten
+uninterrupted calls complete and reconstruct. The
+same curve bound, stage-two geometry and native owner
+serve all three cubic waves.
+
+In a separate process, an interrupted Factor job
+resumes after eight paid Suyama curves and publishes
+the same stage-one divisor at rank 16. The ordinary
+opening and chart waves remain paid. The resumed
+Factor call completes with the uninterrupted native
+SIQS descendant, recipe, worker count, image and seed.
+The resume restores optional ECM admission on newly
+entered descendants and preserves existing paid SIQS
+seeds. The 12 package calls charge 26.289 wall and
+174.173 child CPU seconds, with 24 clear thermal
+observations and 263,159,808 B peak child RSS.
+
+Scoped committed-only verification passes 28 ECM
+handoff and SIQS CLI tests, lint, 329 benchmark imports
+and identity checks on 30 retained libraries. The
+earlier full run on `be001628` completes 2,261 tests
+with 41 skips and one error in the new test's receipt
+lookup. The scoped run includes the corrected test
+and the descendant seed fix. The package replay checks
+known endpoints. A disjoint whole-cohort comparison
+remains open.
+
+See `direct-hessian-suyama-packaged-r3` and
+`qa-direct-cubic-hessian-750b3629-r1`.
+
 ###### Selective baby normalization in paired stage two
 
 An isolated `4149ce7f` image skips affine X multiplications
