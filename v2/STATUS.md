@@ -617,7 +617,13 @@ split ranks from native cubic and GMP-ECM. It uses
 misses. The smaller 14.3M layout misses one p25 split.
 The optimized wider layout also keeps the two targeted
 whole-call splits and the seeded native SIQS fallback.
-Quadratic continuation remains a measured prototype.
+The explicit [square-13 option](ecm/reference_native/README.md#polynomial-continuation)
+packages that continuation at `19a79fd5` with its own
+C entry point and versioned search identity. Committed
+source passes the native arithmetic checks under UBSan,
+lint, 329 benchmark imports and 2,295 suite tests with
+41 skips. Two SIQS fixture tests pass separately with
+a build from the same checkout.
 At 60 digits,
 [eight fresh p20 calls](benchmarks/RESULTS.md#the-mixed-recipe-at-60-digits-with-p20-factors)
 favor immediate native SIQS on total wall, with five

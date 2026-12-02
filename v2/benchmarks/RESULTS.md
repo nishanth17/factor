@@ -3907,6 +3907,63 @@ replays support the explicit wide candidate. A production
 allocation decision still needs a prospective portfolio
 comparison. See `p25-suyama-square-wide-factor-r1/r2`.
 
+##### Packaged square continuation through Factor
+
+Committed `19a79fd5` packages the wide quadratic layout
+as `square-13`. The scalar owner and four-worker portfolio
+have distinct square checkpoint versions. The dedicated C
+entry point keeps the earlier degree-one and degree-three
+entry contract. Native tests verify the exact remainder
+across an omitted giant and recover a proper factor from a
+baby that collides modulo both factors at different rows.
+A public portfolio checkpoint reopens in a fresh process,
+settles the exact factors and rejects a cubic executor.
+
+All fifteen whole calls reconstruct. Square and current
+cubic use the same checked image and configured starts.
+The historical cubic image controls for packaging effects.
+The shared miss uses an identical seeded native SIQS job.
+
+| Selected p25 outcome | Square | Current cubic | Prior cubic | GMP-ECM | Immediate SIQS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Retained rank-15 split | 0.576 s | 7.046 s | 7.258 s | 0.668 s | 7.014 s |
+| Fresh rank-five split | 0.437 s | 0.455 s | 0.454 s | 0.505 s | 8.006 s |
+| Shared miss | 7.559 s | 7.758 s | 7.551 s | 7.666 s | 7.231 s |
+
+Times include launch and clean process exit. The two
+selected hits survive packaging, and the shared miss
+gives similar complete times. This comparison keeps the
+selected outcomes separate from prospective yield.
+See `square-13-package-factor-r1` and
+`square-13-package-resume-r1`.
+
+Six clean repeats on one shared miss use 4.970 s of
+ECM CPU for cubic and 4.203 s for square. The captured
+native continuation retains 19.26 MB and 11.33 MB,
+respectively. Both owners release that storage on close.
+Retained PyPy bytes differ by about 1.3 KB. The smaller
+square baby tree cuts the scaled descent share of active
+lane samples from 36% to 14%. Square spends 64% of active
+lane samples in stage two. The tree and polynomial
+quotient paths remain visible in those stacks as square
+processes four giant blocks. Stack logging adds 18–58%
+CPU to the clean runs. See `square-13-package-profile-r1`.
+
+A prospective feasibility pilot uses ordinary portfolio
+assignments on one p20 and one p25 semiprime plus two
+uniform draws. On the p20 input, square, cubic and GMP-ECM
+split in 0.548, 0.559 and 0.665 s. Immediate SIQS finishes
+in 4.889 s. All pretests miss on p25, where immediate
+SIQS takes 6.377 s and square takes 6.732 s. The first
+uniform draw reaches an unsupported 64-digit descendant
+and stops at the RSS cap in every arm. An overly short
+descendant schedule in the exploratory adapter leaves the
+second uniform draw unresolved. A bounded replay restores
+the incumbent's descendant schedule and verifies identical
+partitions and completion on both uniform draws. The trial
+prices feasibility and gives no population ranking. See
+`square-13-prospective-r1/r2`.
+
 #### The mixed recipe at 60 digits with p20 factors
 
 Eight fresh 60-digit semiprimes with 20-digit smaller

@@ -3,6 +3,14 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c positive quadratic continuation
+
+- Add the explicit `square-13` continuation to the reference ECM owner
+  and portfolio executor. It uses positive quadratic indices with a
+  secondary stride of 13 and binds resume to the paid curve prefix.
+- Use exact cyclic transforms for eligible medium quadratic products.
+  Squared roots and saturation replay share the same sparse giant order.
+
 ## B4c ordered chart tiers
 
 - Accept explicit modulus-bound chart packets in the native portfolio
