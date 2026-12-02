@@ -3889,6 +3889,82 @@ All 60 calls reconstruct without resource stops. The
 controller charges 55.911 wall and 279.353 child CPU s.
 See `70-p20-mixed-giant-factor-r1`.
 
+##### Grouping the same 13M giant rows into fewer blocks
+
+The checked 80K/13M wheel has 720 baby roots
+and 1,865 giant rows. The control splits the giant
+rows into groups of 720, 720 and 425. An isolated
+native image allows a group to exceed the baby
+degree. It compares 936 plus 929 rows and one
+1,865-row group. All three cover the same pairs
+with the same starts, wheel and polynomial codec.
+The one-block division extends the monic reciprocal
+to 1,146 terms. The two-block layout can use the
+original precision.
+
+Direct native continuation on an independent
+70- and 80-digit fixture exports identical final
+polynomial coefficients for all three groupings.
+Both wider layouts interrupt after 40 polls.
+They keep the previous durable state and finish
+with the same coefficients after retrying the
+interrupted block. Complete native curve runs
+reproduce all four stage-two witnesses and eight
+common misses. The 70-digit cases use the
+four-Hessian/eight-Suyama mix. The 80-digit cases
+use twelve Hessian starts.
+
+| Width and giant block capacity | Wall / CPU on four shared misses | Counted polynomial work |
+| --- | ---: | ---: |
+| 70 digits, 720 | 1.136 / 4.338 s | 7.345 billion |
+| 70 digits, 936 | 1.383 / 4.952 s | 7.101 billion |
+| 70 digits, 1,865 | 1.348 / 5.146 s | 6.571 billion |
+| 80 digits, 720 | 1.780 / 6.718 s | 6.559 billion |
+| 80 digits, 936 | 1.787 / 6.895 s | 6.116 billion |
+| 80 digits, 1,865 | 1.774 / 6.776 s | 4.871 billion |
+
+Each miss runs two waves under the same retained
+owner. The times include setup and release. The
+logical work savings do not give a lower measured
+CPU cost. The larger group is slower on the
+70-digit panel and near equal on the 80-digit panel.
+Keep the 720-row control.
+
+The first launcher reads the poll count as the
+completed-block count. It stops during the state
+check before the timed wave panel. The corrected
+launcher reads the named counter and reuses the
+already checked image. The two controllers charge
+2.546/2.071 and 21.399/50.321 wall/child CPU seconds.
+The corrected run has 84 clear thermal readings and
+93,454,336 B peak child RSS. See
+`f3-wider-giants-r1` and `f3-wider-giants-r2`.
+
+The first 70-digit common miss replays six waves per
+arm in clean, sampled and allocation-observed runs.
+All modes keep their layout's exact work and miss.
+At 720 and 1,865 rows, respectively, clean CPU is
+2.665 and 4.385 s, sampled CPU is 3.451 and 4.933 s,
+and heap-observed CPU is 4.555 and 5.080 s. The
+sampler sees idle lanes after the work completes.
+Among active lane observations, reciprocal
+construction rises from 48 of 1,545 to 56 of 1,018,
+while cubic root generation falls from 126 to 60.
+Continuation accounts for about half the active
+observations in both arms. The scopes overlap.
+
+Live native continuation storage rises from 6.76
+to 8.35 MB. The inclusive tree-build paths grow
+from 3.63 to 5.11 MB and transform workspace paths
+from 1.73 to 2.50 MB. Shared transform tables
+reported by the owner grow from 66,952 to 198,024 B.
+The larger product saves two giant seed setups and
+retains wider scratch. Native continuation paths
+release at close. Reachable PyPy heap stays near
+23.3 MB. The controller charges 17.134 wall and
+33.545 child CPU seconds, peak child RSS 416,677,888 B.
+See `f3-wider-giants-profile-r1`.
+
 ##### Uniform 70-digit admission and end-to-end comparison
 
 On the committed `fe58ffb9` image, the first ECM allocation

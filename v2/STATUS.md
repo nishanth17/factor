@@ -564,6 +564,15 @@ balanced guards, where both native pretests miss.
 preserves the observed factors and recovery and
 raises measured native miss CPU. Keep the existing
 polynomial product between blocks.
+A [fixed-root grouping comparison](benchmarks/RESULTS.md#grouping-the-same-13m-giant-rows-into-fewer-blocks)
+runs the same 13M rectangle in one, two and three
+giant blocks. The wider groups preserve the exact
+polynomial remainder, canceled block restart and
+four known splits. They cost more native CPU on
+70-digit misses and give similar costs at 80 digits.
+The matched one-block profile retains about 1.58 MB
+more native continuation storage and shows more
+relative time in reciprocal construction.
 The [eight-curve Hessian policy](benchmarks/RESULTS.md#a-second-ecm-wave-at-70-digits)
 finds six splits and leads paid wall on another 70-digit panel. A
 [24-input holdout](benchmarks/RESULTS.md#fresh-second-wave-confirmation-at-70-digits)
