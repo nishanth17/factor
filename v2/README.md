@@ -49,7 +49,9 @@ The [experimental native ECM search](ecm/reference_native/README.md)
 accepts explicit Suyama curve batches through Python and C and can be selected
 through the portfolio's executor interface. The executor accepts explicit
 paired wheels, polynomial continuation geometry, and per-tier F3
-options for selected numerical tiers. Exact RNS middle products and a
+options for selected numerical tiers. The [image and recipe guide](ecm/reference_native/README.md#choosing-an-image-and-search-recipe)
+summarizes build requirements, resume identities and measured scopes.
+Exact RNS middle products and a
 cubic Dickson continuation are
 independent explicit options. Select `stage_one="prac-arm64"` with the
 separate macOS ARM64 image to use register-resident PRAC products and

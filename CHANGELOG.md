@@ -3,6 +3,14 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c opt-in integration review
+
+- Replay the native SIQS DLP fixture against the current committed checkout
+  after verifying the build manifest's C source and header hashes. This
+  supports copied native recipes whose original source path is unavailable.
+- Document the explicit paired, polynomial, chart-source and SIQS handoff
+  options with their build and resume requirements.
+
 ## B4c positive quadratic continuation
 
 - Add the explicit `square-13` continuation to the reference ECM owner

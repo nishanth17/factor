@@ -1,6 +1,14 @@
 # Factor status
 
-**B4c native ECM — in progress.**
+**B4c native ECM — ready for opt-in merge review.**
+The [integration validation](benchmarks/RESULTS.md#b4c-opt-in-integration-validation-2-december-2026)
+at `be90838e` passes the committed-only full suite with 2,297 tests and 41
+optional skips, all 36 primary native builds, UBSan arithmetic, lint, and
+329 benchmark imports. The real ECM-to-SIQS handoff, packed SIQS recovery,
+and Python/B4a compatibility checks also pass. Use the named opt-in builds
+and configuration. The local handoff is `v2/audit/b4c-review/INTEGRATION.md`.
+Further default and performance work is tracked as B4c-a.
+
 The [explicit scalar/pthread backend](ecm/reference_native/README.md) runs
 both ECM stages in C with retained Montgomery residues, checked normalized
 continuation, ordered native work and backend-bound resume. Isolated base

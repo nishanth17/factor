@@ -42,6 +42,12 @@ Correctness/accounting repairs and explicitly requested proof work take preceden
 These retain their existing dependencies and triggers; they are not an extra ranked campaign.
 Links preserve the detailed task contracts without duplicating them here.
 
+**B4c-a.** Retain the explicit B4c recipe and precursor evidence. Reopen
+default selection only with a separately scoped decision on full-cost
+comparisons, balanced 60/70-digit guardrails and natural root or descendant
+engagement. Use the [B4c measurements](benchmarks/RESULTS.md) and the local
+integration handoff at `v2/audit/b4c-review/INTEGRATION.md`.
+
 | Item | Status / next deliverable | Dependencies | Model / effort |
 | --- | --- | --- | --- |
 | [B3b](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-b--exploit-the-settled-controls) | Open: Use direct tuples for ECM instructions; compare preparation, execution, strict recovery and memory. | Current B3/C6 controls; coordinate the representation with B4a | Sol / xhigh |

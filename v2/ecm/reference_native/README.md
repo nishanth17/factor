@@ -1,4 +1,4 @@
-# Experimental native ECM
+# Opt-in native ECM
 
 The standalone native search owns Suyama setup, both stages, nonunit recovery
 and curve batches in C. The public C entry points are in [ecm.h](ecm.h).
@@ -6,6 +6,27 @@ and curve batches in C. The public C entry points are in [ecm.h](ecm.h).
 Plans contain the exact stage-one prime powers and stage-two primes. Each
 owner retains one plan and private scratch. Every batch initializes its own
 modulus state.
+
+## Choosing an image and search recipe
+
+B4c is selected explicitly through `NativeECM`, `ReferenceECMExecutor`, or
+one of the documented `ECMAllocation` modes. Ordinary Factor calls keep
+the existing Python and B4a dispatch. The selected build, ordered starts,
+and numerical options govern checkpoint compatibility. Use the same
+settings when resuming a paid prefix.
+
+| Use | Build and execution | Scope of the evidence |
+| --- | --- | --- |
+| Paired Suyama | Base reference image with `prime-powers` or `prac` and an explicit worker count. Use the [ARM64 image](#padded-point-radix) only with its matching stage-one selection. | The paired plan led the early 80-digit 50K/5M component comparison. The packed and prepared wheel variants have separate build and resume identities. |
+| Polynomial Suyama | Add `--polynomial` and select bounds, wheel, block, codec, extension and workers explicitly. | Wide bounds increase feasible coverage. Linear, cubic and square continuations cover different orders, even with the same requested bounds. |
+| Square continuation | Use the [square-13 recipe](#polynomial-continuation). At 80 digits the measured geometry was 80K/32.5M, wheel 9,240, block 960, 17 Suyama starts and four workers. | The wider square layout preserved 10 observed splits across 32 enriched inputs. It used 13.545 s CPU on 19 shared misses, versus 16.055 s for cubic and 25.210 s for the pinned GMP-ECM arm. Those are pretest costs for that panel. |
+| Explicit curve sources | Use [ordered charts](#ordered-chart-records), [native Edwards](#native-edwards-curve-source), or [F2 families](#f2-quotient-and-cd-tiers) with their specified image and geometry. | Author starts, prepared points, and ordinary sigma assignments have different setup costs and hit distributions. A representation comparison holds the curve fixed. |
+| ECM before native SIQS | Use the [portfolio options](#portfolio-use) with a matching native SIQS image and a finite pretest allowance. | Descendant size, actual factor finds, prior work and fallback determine whether the pretest pays for itself. Confirm complete calls under the intended grants. |
+
+The portable owner uses C, GMP and pthreads. The explicit macOS ARM64
+variants add their own multiplication or continuation kernels. Factor's
+exact polynomial transforms live in [F3](../polynomial_native/README.md).
+The measured recipes are documented in the [benchmark results](../../benchmarks/RESULTS.md).
 
 Build explicitly under the shared performance lock from the repository root.
 

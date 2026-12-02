@@ -1,5 +1,25 @@
 # Benchmark results and decisions
 
+## B4c opt-in integration validation (2 December 2026)
+
+Committed-only `be90838e` rebuilds 30 reference ECM images and six B4a,
+F2 and SIQS control images. The native inventory checks 108 artifacts.
+Both DLP tests execute with the recorded original source path absent.
+The fixture verifies local C sources against the manifest before replaying
+the compile command. One full suite records 2,297 tests with 41 optional
+skips. UBSan arithmetic, lint and 329 ordinary benchmark imports also pass.
+Executed native cases include square-13 saturation recovery, paid-prefix
+resume, Dickson cancellation, ordered charts, and resume before native
+SIQS. An actual 60-digit native SIQS handoff closes its two paid reference ECM
+workers before SIQS preparation. The separate packed SIQS image factors and
+passes its relation recovery and cancellation checks. Automatic numerical
+configuration matches mainline at eight widths from 30 to 100 digits.
+B4a scalar and pthread compile the same effective C sources. Linked
+instruction differences resolve to three and six address relocations
+respectively, with identical targets relative to their sections.
+The committed QA receipts and review instructions are indexed at
+`v2/audit/b4c-review/INTEGRATION.md`.
+
 ## B4c scoped pretest and final ladder bit
 
 On the existing 60-digit balanced native-SIQS fixture, whole-call wall
