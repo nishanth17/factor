@@ -344,7 +344,27 @@ skips and verifies 48 native assets.
 An [exact continuation replay](benchmarks/RESULTS.md#exact-cubic-boundaries-for-the-retained-p30-splits)
 places all five retained 500K/400M p30 collisions below 24M.
 Native boundary checks preserve each recovered divisor.
-Fresh yield at the shorter bound remains open.
+The [ordered comparison](benchmarks/RESULTS.md#ordered-24m-and-400m-continuations-at-100-digits)
+preserves all five factors and ranks. On twelve fresh
+shared misses per family, 24M saves 15.4% Hessian CPU
+and 17.8% EECM CPU. Four bounded Factor pairs preserve
+both retained completions and both unresolved remainders.
+A [same-start reference replay](benchmarks/RESULTS.md#replaying-the-additional-gmp-ecm-p30-split)
+recovers the previously exclusive GMP-ECM factor in Factor
+at 500K/24M on the same Suyama curve.
+A [fresh mixed allowance](benchmarks/RESULTS.md#short-p30-continuation-with-four-added-suyama-starts)
+recovers one new Suyama split and loses one Hessian
+split against 400M. Exact boundary checks place the
+two hits at B2=15,105,090 and 55,885,830, respectively.
+The mixed recipe costs 11.0% more CPU on ten shared
+misses.
+The [56M one-block geometry](benchmarks/RESULTS.md#a-smaller-single-block-geometry-at-56m)
+with wheel 30,030 preserves all eight observed splits
+on their winning starts. A [compact Factor replay](benchmarks/RESULTS.md#compact-56m-mixed-work-through-factor)
+retains the original Hessian completion and closes two
+retained Suyama cases. Eight fresh shared misses use
+11.8% less CPU than the 400M family control. Fresh
+split yield remains open.
 A [dedicated six-limb square](benchmarks/RESULTS.md#register-resident-six-limb-square-with-row-reduction)
 lowers CPU on fixed native replays. Gains are smaller and mixed on
 four fresh bounded portfolios, so the kernel remains isolated.

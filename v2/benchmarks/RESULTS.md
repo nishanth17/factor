@@ -15144,6 +15144,172 @@ charge 4.334/4.309 and 21.870/21.739 wall/child CPU
 seconds with 34 clear thermal readings. See
 `p30-cubic-boundary-r1` and `-r2`.
 
+#### Ordered 24M and 400M continuations at 100 digits
+
+The checked six-limb polynomial image replays the original
+ordered 16-chart prefixes for all five stage-two witnesses.
+Both bounds recover the same divisors at the same ranks and
+stages. The disjoint draw contains twelve 100-digit p30 roots.
+Each root takes sixteen fresh Hessian charts and sixteen
+fresh EECM charts in separate comparisons. The ordered
+starts, B1=500K, wheel 60,060 and four workers are fixed
+within each comparison. All 48 fresh calls exhaust.
+
+| Family | 400M ECM wall / CPU | 24M ECM wall / CPU |
+| --- | ---: | ---: |
+| Hessian | 27.047 / 104.339 s | 22.979 / 88.254 s |
+| EECM | 23.187 / 88.310 s | 19.097 / 72.622 s |
+
+A bounded Factor replay selects a known hit and a fresh
+miss from each family. Both bounds finish both retained
+factorizations and return the same unresolved roots on
+the shared misses. Whole miss wall/CPU goes from
+4.197/15.960 to 3.626/13.612 s. The nominal shallow
+tier is shared. Its individual Suyama assignments follow
+the arm-specific manifest. All eight calls reach the exact
+wide chart assignments and reproduce the ECM outcomes.
+The 24M continuation lowers paid miss cost. Fresh split
+yield remains unmeasured by this panel.
+The component and Factor controllers charge
+126.207/433.921 and 17.324/58.112 wall/child CPU seconds
+with 132 clear thermal readings. See
+`p30-cubic-short-bound-r1` and `p30-cubic-short-factor-r1`.
+
+#### Replaying the additional GMP-ECM p30 split
+
+The pinned GMP-ECM 7.0.7 binary reproduces the
+stage-two factor from rank three of its 1M/800M Suyama
+stream. The independent affine stage-one point from
+the same start at B1=1M matches the reference modulo
+the recovered prime. The 500K point differs and still
+has a first cubic collision at B2=7,297,290.
+
+The checked Factor image recovers the same divisor
+on that Suyama assignment with both tested cubic bounds
+at B1=500K and with linear and cubic continuation at
+1M/800M. The earlier Hessian and EECM searches used
+different starts. The single-curve 1M/800M Factor
+calls take 0.479–0.485 s wall versus 0.790 s for the
+reference call. These measurements include their
+respective setup and teardown and use different
+continuation geometries. The 500K/24M call takes
+0.254 s. The exact witness controller charges
+9.371 wall and 9.302 child CPU seconds with fourteen
+clear thermal readings. See `p30-suyama-reference-witness-r1`.
+
+#### Short p30 continuation with four added Suyama starts
+
+A disjoint draw of twelve 100-digit p30 roots assigns
+six to Hessian and six to EECM. Each root keeps its
+ordered sixteen family charts and six shallow Suyama
+assignments across the three bounded Factor calls.
+The mixed arm appends four Suyama starts to the 24M
+packet on the same four-worker owner. All wide arms
+use B1=500K and wheel 60,060.
+
+| Wide policy | Fresh completions | Whole wall / CPU on ten shared misses |
+| --- | ---: | ---: |
+| 16 family starts at 400M | 1/12 | 19.996 / 75.946 s |
+| 16 family starts at 24M | 0/12 | 17.487 / 65.642 s |
+| 16 family starts and four Suyama starts at 24M | 1/12 | 22.094 / 84.318 s |
+
+The completed roots differ. The 400M arm finds a
+Hessian factor at rank twelve. The mixed arm finds a
+different root's factor on the second added Suyama
+start, at rank eighteen. The retained GMP-ECM witness
+also completes on the third added Suyama start. Its
+mixed Factor call takes 2.344 s and both family-only
+controls leave it unresolved. The added starts cost
+11.0% more CPU on shared misses than the 400M family
+recipe. All 39 calls reconstruct without resource stops.
+The controller charges 91.446 wall and 307.676 child
+CPU seconds, with 78 clear thermal readings.
+
+Independent field enumeration and adjacent native
+checks place the first required B2 at 55,885,830 for
+the deep Hessian split and 15,105,090 for the added
+Suyama split. The exact boundary controller charges
+7.329 wall and 7.285 child CPU seconds. See
+`p30-short-suyama-mix-r1` and `p30-short-mix-witness-r1`.
+
+#### A smaller single-block geometry at 56M
+
+At B1=500K and B2=56M, wheel 60,060 gives 5,760
+baby roots and 925 giant rows. Wheel 30,030 gives
+2,880 baby roots and 1,849 giant rows. Both fit one
+giant block. Independent root enumeration and native
+single-chart replays preserve all eight observed p30
+splits in both geometries. The closest collision in
+the smaller geometry needs B2=55,900,845. A retained
+EECM witness needs 37,462,425 with the smaller wheel,
+compared with 13,123,110 on the larger wheel.
+
+Four fixed 20-start mixed misses use the same starts
+and four workers with both geometries. The smaller
+layout reduces wall from 8.724 to 7.234 s and CPU
+from 33.730 to 27.697 s. The charged polynomial work
+falls from 22.066 to 13.046 billion units. Controller
+cost is 43.266 wall and 88.433 child CPU seconds,
+with 64 clear thermal readings. See
+`p30-56m-geometry-r1`.
+
+#### Compact 56M mixed work through Factor
+
+The complete bounded calls hold the six shallow Suyama
+starts and sixteen family charts fixed. The control
+uses wheel 60,060 at 400M. The candidate uses wheel
+30,030 at 56M and appends four Suyama starts in the
+same four-worker owner. Three retained witnesses
+measure the known outcomes and eight fresh p30
+parents measure the real bounded portfolio.
+
+The compact recipe completes all three retained parents.
+The control completes the Hessian witness at rank twelve
+and leaves the two Suyama witnesses unresolved. The
+compact recipe keeps the Hessian rank and completes the
+Suyama witnesses at ranks eighteen and nineteen.
+Both arms exhaust on all eight fresh parents. Aggregate
+miss wall/CPU is 16.207/61.279 s for the control and
+14.373/54.058 s for the compact recipe. Seven paired
+misses use less wall time. The result prices a combined
+change in coverage, geometry and curve count. Fresh
+yield remains open. Controller cost is 50.269 wall and
+164.183 child CPU seconds, with 44 clear thermal readings.
+See `p30-56m-factor-r1`.
+
+#### Allocation and CPU at the two 56M wheel sizes
+
+A retained EECM/Suyama miss replays each geometry in
+clean, CPU-sampled and heap-observed calls. Each
+geometry preserves its own exact ordered work and
+outcome across the three modes. All four lanes appear
+in the CPU samples. The smaller tree places 442
+samples in tree evaluation and 367 in RNS windows,
+versus 620 and 515 with the larger wheel. These are
+overlapping stack counts. Some PRAC caller frames are
+missing in both images.
+
+| Retained native path | Wheel 60,060 | Wheel 30,030 |
+| --- | ---: | ---: |
+| Continuation | 43.41 MB | 24.29 MB |
+| Baby-tree paths | 30.05 MB | 16.53 MB |
+| Compact coefficient paths | 16.84 MB | 8.50 MB |
+| RNS transform paths | 8.78 MB | 5.35 MB |
+
+The allocation groups are inclusive. The live trees
+are owned by the four lane continuations and all
+tracked native buffers release at close. Reachable
+PyPy storage stays near 30.4 MB in both.
+CPU sampling adds 28–80% and allocation observation
+adds 16–66% within their single clean comparisons.
+The clean diagnostic pair favors the larger wheel,
+while the separate four-input cost panel favors the
+smaller wheel. Use the interleaved panel to price the
+change. Controller cost is 21.101 wall and 49.314
+child CPU seconds, with 528,367,616 B peak child RSS
+and twelve clear thermal readings. See
+`p30-56m-geometry-profile-r1`.
+
 ### Three coordinate products in Hessian differential addition
 
 In the translated Hessian chart, compute the direct products
