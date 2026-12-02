@@ -15413,6 +15413,57 @@ replay. A fresh cohort must price the tradeoff between bypassing
 useful ECM and avoiding its misses. See
 `short-descendant-timing-boundary-r1` in the local receipts.
 
+#### Natural short-descendant census and installed handoff
+
+A fresh independent draw on the checked `67d690b4` image observes
+the first ECM admission after ordinary preprocessing. It retains
+all 384 original inputs at each of 60 and 100 digits, with no
+censored cases. Thirty natural 60-digit inputs reach ECM first
+on a 46–48-digit cofactor (7.8%, Wilson 95% interval 5.5–10.9%).
+This occurs on none of the 384 natural 100-digit inputs at the
+first boundary. At 100 digits, 289 first ECM admissions retain
+at least 80 digits and 214 retain at least 90. The census stops
+before ECM and provides no rate for later descendants.
+
+On the first four 60-digit admissions per short width, compare
+immediate short SIQS, short SIQS after full ECM and the ranged
+control. The automatic B4a cases complete 12/12, 12/12 and 10/12
+in 2.811, 6.055 and 6.889 wall seconds respectively. The explicit
+B4c schedule uses six curves at 200/7,700 and 24 at 80K/13M.
+It completes 12/12, 12/12 and 10/12 in 1.928, 3.725 and 4.400 s.
+Each full-search arm obtains ten target ECM splits. In each
+backend the after-ECM arm launches short SIQS on its two misses.
+Fixed-work and factor rank claims between backends require their
+numerical schedules to match.
+
+Use the other 18 natural admissions to compare the existing
+`native-siqs-short-descendant-pretest` option with its extended-range
+predecessor. The two arms within each backend keep their original
+input, settings, and allowance. Every call starts a fresh process.
+
+| ECM backend and explicit route | Complete parents | Whole Factor wall / CPU | Cold wall |
+| --- | ---: | ---: | ---: |
+| Automatic B4a, extended range | 15/18 | 7.584 / 16.470 s | 10.144 s |
+| Automatic B4a, short descendant | 18/18 | 3.445 / 4.543 s | 6.014 s |
+| Explicit B4c, extended range | 18/18 | 4.375 / 4.374 s | 8.386 s |
+| Explicit B4c, short descendant | 18/18 | 2.153 / 3.240 s | 6.118 s |
+
+The short mode resolves all three B4a controls that exceed the
+384 MiB RSS grant following ECM exhaustion. Among shared
+completions it saves median wall of 63 ms in B4a and 40 ms in
+B4c. B4c is faster on 11 pairs and slower on seven, with paired
+differences from −67 to +695 ms. All 36 short jobs use the checked
+four-worker image and drain. Exact factors and certainty labels
+agree across completed calls. Two unused adjacent-width controls
+and two cheap exits preserve completion. The holdout controller
+charges 37.438 wall and 47.317 child CPU seconds. Thermal
+readings are unavailable. These are conditional costs for observed
+admissions. At 100 digits the immediate priority remains the
+large first cofactors and the handoff after an actual paid split.
+
+See `short-descendant-natural-r1` and
+`short-descendant-installed-holdout-r1` in the local receipts.
+
 ## B4c F3 option and radix-four screens
 
 On committed `07da73cb`, a matched screen exercises the 17 F3 fields and

@@ -69,6 +69,12 @@ It is exposed through the explicit ranged-child allocation mode.
 A [fresh allowance comparison](benchmarks/RESULTS.md#ecm-allowances-before-the-ranged-native-siqs-handoff)
 observes a size-dependent ECM-to-SIQS crossover and separates natural
 100-digit roots from the enriched handoff cohort.
+The [fresh short-descendant holdout](benchmarks/RESULTS.md#natural-short-descendant-census-and-installed-handoff)
+checks the installed immediate mode at 46–48 digits on 18 unused
+natural 60-digit admissions. It improves B4a completion from 15/18
+to 18/18. Both B4c arms complete 18/18, with lower total wall in the
+short mode. The independent 100-digit draw has no first ECM
+admissions at those widths.
 Source review, native profiling and allocation
 calibration continue. Isolated F2 exports from JKL Edwards, GKL and
 Suyama-11 pass exact F3 handoff checks. A separate translated-cubic
