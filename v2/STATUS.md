@@ -396,7 +396,11 @@ It preserves the two whole-call factors and reduces
 accepted polynomial work on four misses. Exact
 80- and 100-digit component checks show less
 preparation capacity and shorter clean phases.
-Whole-call timing remains uncertain.
+A [fresh paired confirmation](benchmarks/RESULTS.md#fresh-paired-factor-confirmation)
+preserves all outcomes and uses 1.3% less CPU on
+16 bounded 100-digit calls. The four 80-digit
+pairs retain matching native SIQS jobs and show
+mixed complete timing.
 A [dedicated six-limb square](benchmarks/RESULTS.md#register-resident-six-limb-square-with-row-reduction)
 lowers CPU on fixed native replays. Gains are smaller and mixed on
 four fresh bounded portfolios, so the kernel remains isolated.

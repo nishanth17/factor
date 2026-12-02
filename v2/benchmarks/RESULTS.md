@@ -15548,6 +15548,76 @@ charge 6.762 wall and 6.607 child CPU seconds.
 The new projection remains in the isolated image.
 See `f3-short-root-projection-check-r1` through `-r3`.
 
+##### Fresh paired Factor confirmation
+
+The two checked images differ only in the projection
+implementation. Sixteen fresh 100-digit p30 inputs
+use the 20-start lower-B1 portfolios. Four fresh
+80-digit p20/p25 inputs use the same shallow prefix,
+Hessian tier, and eight 250K/50M Edwards charts.
+All inputs enter the affected projection. Both images
+preserve every ordered split, accepted outer action,
+and exact terminal partition. The two 80-digit ECM
+misses reach the same seeded ten-worker native SIQS
+jobs in both arms and complete.
+
+| Stratum | Settled pairs | Completions per arm | Current wall / CPU | Short projection wall / CPU |
+| --- | ---: | ---: | ---: | ---: |
+| 100 digits | 16 | 1 | 23.974 / 89.866 s | 23.613 / 88.714 s |
+| 80 digits | 4 | 4 | 27.437 / 183.519 s | 27.633 / 182.120 s |
+
+At 100 digits the mean paired CPU saving is 72 ms
+(descriptive paired 95% bootstrap interval 8–136 ms).
+Twelve of 16 pairs favor the short version in CPU
+and wall. Accepted polynomial work decreases from
+52.128 to 51.672 billion units. At 80 digits the
+projection lowers accepted work in all four calls.
+The median paired ECM wall saving is 23.7 ms, with
+one slower candidate call making its aggregate ECM
+wall higher. Whole-call timing at 80 digits remains
+inconclusive.
+
+The controller consumes 121.923 wall and 562.547
+child CPU seconds, peak child RSS 330,579,968 bytes.
+All 80 thermal readings show no recorded warning.
+See `f3-short-root-projection-fresh-r1`.
+
+##### Keeping the zero prefix implicit through the first tree level
+
+An isolated follow-up shifts both top-level child
+windows before restoring their leading zeros. An
+independent convolution oracle checks 4,260
+coefficients across unequal, equal and degree-one
+child sizes. The first native version leaves the
+compact root buffer too small when it becomes the
+next level's full-width destination. A bounds
+diagnostic identifies the capacity mismatch. A
+separate corrected image grows that buffer before
+the swap and carries forward the completed control.
+
+The 14 native calls preserve the two single-block
+remainders and terminal outcomes at 80 and 100
+digits. The two-block guard also preserves charged
+work and retained storage. Relative to the root-only
+projection, the first-level change saves 32,071 and
+31,331 logical work units on the two single-block
+inputs, under 0.03% in both cases. It adds 82,976
+and 108,216 retained bytes at finish. Median clean
+stage-two CPU is 52.986 → 45.419 ms at 80 digits
+and 76.144 → 77.032 ms at 100 digits. This prices
+three counterbalanced pairs per single-block input.
+The mixed timings and added capacity leave the
+root-only version as the candidate.
+
+The original and corrected measurement controllers
+take 2.876/2.109 and 9.507/8.551 wall/child CPU
+seconds respectively. The bounds diagnostic adds
+2.091/1.766 s. A local debugger was refused attach
+and an address-sanitized executable stalled before
+entering the fixture. These probes contribute no
+timing claim. See `f3-compact-top-descent-r1` and
+`f3-compact-top-descent-r2`.
+
 ### Three coordinate products in Hessian differential addition
 
 In the translated Hessian chart, compute the direct products
