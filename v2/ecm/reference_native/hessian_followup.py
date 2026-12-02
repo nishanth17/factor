@@ -1,4 +1,4 @@
-"""Continue a settled ordinary cubic wave with translated Hessian charts."""
+"""Run translated Hessian charts and an optional additional Suyama wave."""
 
 import json
 from hashlib import sha256
@@ -10,6 +10,7 @@ from ...execution.budget import BudgetExhaustedError
 from ...execution.resources import RESOURCE_VERSION
 from .late_child_tail import (
     GEOMETRY,
+    HESSIAN_SUFFIX_STREAM,
     STREAM,
     WORKERS,
     record_extension_progress,
@@ -63,7 +64,7 @@ def _prepare(records, n, width, original, seed, budget, *, quota):
         budget.record_incurred_work(1)
 
 
-def _restore(saved, size, budget, quota):
+def _restore(saved, size, budget, quota, *, has_suffix):
     if saved is None:
         return "suyama", None, bytearray(), None
 
@@ -73,8 +74,11 @@ def _restore(saved, size, budget, quota):
         saved[key]
         for key in ("phase", "build", "records", "native", "charges")
     )
+    phases = ("suyama", "hessian")
+    if has_suffix:
+        phases += ("suyama_suffix",)
     if (
-        phase not in ("suyama", "hessian")
+        phase not in phases
         or build is not None
         and (not isinstance(build, str) or len(build) != 64)
         or not isinstance(encoded, str)
@@ -91,8 +95,10 @@ def _restore(saved, size, budget, quota):
     records = bytearray.fromhex(encoded)
     if (
         records.hex() != encoded
-        or phase == "suyama"
+        or phase != "hessian"
         and records
+        or phase == "suyama_suffix"
+        and build is None
         or phase == "hessian"
         and (
             build is None
@@ -124,11 +130,14 @@ def run_extension(
     codec,
     search,
     execution,
+    suffix=(),
 ):
     """Keep one owner live and save progress in the currently paid phase."""
     width = (n.bit_length() + 7) // 8
     size = 2 + 4 * width
-    phase, build, records, native = _restore(search, size, budget, quota)
+    phase, build, records, native = _restore(
+        search, size, budget, quota, has_suffix=bool(suffix)
+    )
     before = budget.used
     extension = dict(
         b1=bounds[0],
@@ -138,12 +147,19 @@ def run_extension(
         polynomial=[*GEOMETRY, codec],
         mathematical_stream=STREAM,
     )
-    hessian = {}
+    hessian, extra = {}, {}
     hessian_start = before
-    if phase == "hessian":
+    suffix_start = before if phase == "suyama_suffix" else None
+    if phase != "suyama":
         # All Suyama work belongs to an earlier root-budget epoch.
         extension.update(
             completed=len(sigmas),
+            progress="saved",
+            build={"library_sha256": build},
+        )
+    if phase == "suyama_suffix":
+        hessian.update(
+            completed=quota,
             progress="saved",
             build={"library_sha256": build},
         )
@@ -196,6 +212,26 @@ def run_extension(
                     result.reason,
                     result.checkpoint,
                 )
+                if reason == "curves_exhausted" and suffix:
+                    phase = "suyama_suffix"
+                    suffix_start = budget.used
+                    # A settled chart packet has no native state to resume.
+                    records.clear()
+            if phase == "suyama_suffix":
+                previous_entries = owner.entries
+                result = owner.run(n, suffix, budget, checkpoint=native)
+                record_extension_progress(
+                    execution,
+                    extra,
+                    owner,
+                    result,
+                    previous_entries=previous_entries,
+                )
+                factor, reason, native = (
+                    result.factor,
+                    result.reason,
+                    result.checkpoint,
+                )
     except HandoffRequiredError as error:
         reason, handoff = str(error), True
     except BudgetExhaustedError as error:
@@ -203,15 +239,24 @@ def run_extension(
 
     extension.setdefault("progress", reason)
     extension["incurred_actions"] = budget.used - before
-    if phase == "hessian":
+    if phase != "suyama":
         hessian.setdefault("progress", reason)
+        hessian_end = budget.used if suffix_start is None else suffix_start
         hessian.update(
             quota=quota,
-            prepared=len(records) // size,
+            prepared=len(records) // size if phase == "hessian" else quota,
             catalogue=CATALOGUE_ID,
-            incurred_actions=budget.used - hessian_start,
+            incurred_actions=hessian_end - hessian_start,
         )
         extension["hessian"] = hessian
+    if suffix_start is not None:
+        extra.setdefault("progress", reason)
+        extra.update(
+            quota=len(suffix),
+            mathematical_stream=HESSIAN_SUFFIX_STREAM,
+            incurred_actions=budget.used - suffix_start,
+        )
+        extension["suyama_suffix"] = extra
 
     saved = None
     if not handoff and reason not in ("factor", "curves_exhausted"):

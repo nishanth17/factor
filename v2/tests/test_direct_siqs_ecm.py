@@ -19,6 +19,7 @@ from v2.execution.allocation import (
     DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES,
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN,
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA,
     DIRECT_SIQS_ECM_WIDE,
     DIRECT_SIQS_ECM_WIDE_CUBIC,
     LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
@@ -788,6 +789,114 @@ class NativeDirectSIQSECMTests(unittest.TestCase):
         self.assertEqual(extension["hessian"]["completed"], rank)
         self.assertEqual(extension["hessian"]["quota"], quota)
         self.assertEqual(extension["hessian"]["factor_stage"], 2)
+
+    @unittest.skipUnless(
+        (
+            build_directory(
+                arm64_prac=True,
+                polynomial=True,
+                short_32k_products=True,
+                cubic_cursor_32k=True,
+                direct_short_33=True,
+            )
+            / "manifest.json"
+        ).is_file(),
+        "ARM64 direct 33-byte short-product image",
+    )
+    def test_hessian_suyama_resume_skips_both_settled_waves(self):
+        from v2.ecm.reference_native import hessian_followup
+
+        parent = int(
+            "5793955056603195296370771873335487646716"
+            "5386593425397978459557929720054819574139"
+        )
+        child, seed = parent // 39, 1554419548290027470
+        mode = DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA
+        settings = dict(
+            config=config(mode), seed=seed, lineage=f"{parent}/{child}/1"
+        )
+        run = NativeECM.run
+        stream_digest = (
+            "067a5485157323c0f2e6b1e868f061acfeac68a3d0c607beaf9d95d76d4ff17a"
+        )
+
+        def interrupt(owner, n, sigmas, budget, **kwargs):
+            if owner.b1 == 32_000 and len(sigmas) == 24:
+                self.assertEqual(digest(sigmas), stream_digest)
+                step = owner.step
+                armed, cancelled = False, False
+
+                def cancel_after_progress(*args):
+                    nonlocal armed, cancelled
+                    status = step(*args)
+                    if armed:
+                        cancelled = True
+                    if args[-1].completed >= 3:
+                        armed = True
+                    return status
+
+                owner.step = cancel_after_progress
+                budget.budget.cancelled = lambda: cancelled
+            return run(owner, n, sigmas, budget, **kwargs)
+
+        with (
+            Budget(seconds=8) as budget,
+            patch.object(NativeECM, "run", interrupt),
+        ):
+            stopped = pre_siqs.run(
+                child, budget=budget, checkpoint=None, **settings
+            )
+        self.assertEqual(stopped.reason, "cancelled")
+        saved = stopped.checkpoint
+        self.assertTrue(pre_siqs.is_checkpoint(saved, mode))
+        self.assertFalse(
+            pre_siqs.is_checkpoint(
+                saved, DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24
+            )
+        )
+        state = saved["payload"]["search"]
+        self.assertEqual(state["phase"], "suyama_suffix")
+        self.assertEqual(state["records"], "")
+        native = state["native"]
+        self.assertTrue(3 <= native["payload"]["completed"] < 16)
+        stopped_extension = stopped.stats["ecm_execution"]["extension"]
+        self.assertEqual(stopped_extension["hessian"]["completed"], 24)
+        self.assertGreater(
+            stopped_extension["suyama_suffix"]["incurred_actions"], 0
+        )
+
+        def resume(owner, n, sigmas, budget, **kwargs):
+            self.assertEqual(n, child)
+            self.assertEqual(digest(sigmas), stream_digest)
+            self.assertEqual(kwargs["checkpoint"], native)
+            self.assertGreaterEqual(budget.used, state["charges"]["work"])
+            return run(owner, n, sigmas, budget, **kwargs)
+
+        with (
+            Budget(seconds=8) as budget,
+            patch.object(NativeECM, "run", resume),
+            patch.object(NativeECM, "run_charts") as charts,
+            patch.object(hessian_followup, "_prepare") as prepare,
+        ):
+            resumed = pre_siqs.run(
+                child, budget=budget, checkpoint=saved, **settings
+            )
+            self.assertGreater(budget.used, state["charges"]["work"])
+        charts.assert_not_called()
+        prepare.assert_not_called()
+        self.assertEqual(resumed.divisor, 154072940519170433386981)
+        self.assertEqual(child % resumed.divisor, 0)
+        self.assertIsNone(resumed.checkpoint)
+        extension = resumed.stats["ecm_execution"]["extension"]
+        self.assertEqual(extension["progress"], "saved")
+        self.assertEqual(extension["hessian"]["progress"], "saved")
+        self.assertEqual(extension["hessian"]["incurred_actions"], 0)
+        suffix = extension["suyama_suffix"]
+        self.assertEqual(suffix["completed"], 16)
+        self.assertEqual(suffix["factor_stage"], 1)
+        self.assertEqual(
+            suffix["incurred_actions"], extension["incurred_actions"]
+        )
 
     @unittest.skipUnless(
         (

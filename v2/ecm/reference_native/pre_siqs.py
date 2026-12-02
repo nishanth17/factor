@@ -8,6 +8,7 @@ from ...execution.allocation import (
     DIRECT_SIQS_ECM_CUBIC_RNS33_32_CURVES,
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN,
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA,
     DIRECT_SIQS_ECM_WIDE,
     DIRECT_SIQS_ECM_WIDE_CUBIC,
     LATE_CHILD_REFERENCE_ECM_PREPARED_72_79,
@@ -37,6 +38,9 @@ PREFIX_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24: (
         "reference-native-direct-siqs-before-rns33-hessian-24-v1"
     ),
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA: (
+        "reference-native-direct-siqs-before-rns33-hessian-24-suyama-24-v1"
+    ),
 }
 CUBIC_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC: "reference-native-direct-siqs-cubic-v1",
@@ -51,10 +55,14 @@ CUBIC_VERSIONS = {
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24: (
         "reference-native-direct-siqs-rns33-hessian-24-v1"
     ),
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA: (
+        "reference-native-direct-siqs-rns33-hessian-24-suyama-24-v1"
+    ),
 }
 HESSIAN_QUOTAS = {
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN: 16,
     DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24: 24,
+    DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA: 24,
 }
 WIDE_MODES = (DIRECT_SIQS_ECM_WIDE, DIRECT_SIQS_ECM_WIDE_CUBIC)
 WIDE_TIER = (10_000, 554_000, 600_000)
@@ -179,6 +187,7 @@ def _run_tail(
         STREAM,
         SUYAMA_32K_BOUNDS,
         followup_sigmas,
+        hessian_suffix_sigmas,
         run_extension,
         tail_sigmas,
     )
@@ -196,6 +205,9 @@ def _run_tail(
         # Submit both waves together so the polynomial owner stays live.
         original = int(lineage.split("/", 1)[0])
         sigmas += followup_sigmas(n, seed, original, sigmas)
+    suffix = ()
+    if mode == DIRECT_SIQS_ECM_CUBIC_RNS33_HESSIAN_24_SUYAMA:
+        suffix = hessian_suffix_sigmas(n, seed, original, sigmas)
     bounds, codec = SUYAMA_32K_BOUNDS, CURSOR_32K_CODEC
     if (
         mode == DIRECT_SIQS_ECM_CUBIC_RNS33 or extended
@@ -217,6 +229,8 @@ def _run_tail(
         from . import hessian_followup
 
         identity_fields.append(hessian_followup.CATALOGUE_ID)
+    if suffix:
+        identity_fields.append(suffix)
     identity = digest(identity_fields)
     search = None
     if checkpoint is None:
@@ -281,6 +295,7 @@ def _run_tail(
                     original=original,
                     seed=seed,
                     quota=hessian_quota,
+                    suffix=suffix,
                     bounds=bounds,
                     codec=codec,
                     stage_one=STAGE_ONE,

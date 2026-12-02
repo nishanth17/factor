@@ -329,6 +329,13 @@ Append `-direct-cubic-rns33-32-curves-hessian-24` to use the first
 catalogue. This allowance has its own checkpoint identity and uses
 the same native images and SIQS reserves.
 
+Append `-direct-cubic-rns33-32-curves-hessian-24-suyama-24` to
+also try 24 independent Suyama starts at 32K/3M after all 24
+Hessian charts miss. The third wave uses the same owner and
+fallback reserves. A distinct checkpoint resumes its settled
+curve prefix without rebuilding the completed chart packet.
+[Fresh suffix measurements](benchmarks/RESULTS.md#fresh-suyama-suffix-after-the-24-chart-wave).
+
 Use `mode="native-siqs-root-and-sized-child-with-short-fallback"` with
 the same reference executor to also hand odd 41-, 46-, 47- and 48-digit
 proper descendants of 70-digit parents directly to the four-worker short

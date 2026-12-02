@@ -25,6 +25,9 @@ below record decisions in their dated scope; later entries may supersede routes.
 - Offer a separate 24-chart Hessian allocation. It extends the
   existing ordered packet with eight distinct unused charts and binds
   the larger quota to its own checkpoint identity.
+- Offer an explicit 24-start Suyama wave after the 24 Hessian
+  charts. It reuses the cubic owner and its own checkpoint
+  resumes after the paid curves and charts.
 
 ## B4c prepared winning-curve follow-up
 

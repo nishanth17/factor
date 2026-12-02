@@ -65,6 +65,7 @@ VERSIONS_32K = {
 }
 STREAM = "middle-child-additional-suyama-v1"
 FOLLOWUP_STREAM = "direct-cubic-family-mix-r1"
+HESSIAN_SUFFIX_STREAM = "direct-cubic-after32-depth-r1"
 BOUNDS = (40_000, 3_000_000)
 SUYAMA_32K_BOUNDS = (32_000, 3_000_000)
 GEOMETRY = (4620, 480)
@@ -80,10 +81,21 @@ def tail_sigmas(n, seed, lineage, *, count=CURVES):
 
 def followup_sigmas(n, seed, original, previous):
     """Derive the measured independent second wave in its original order."""
-    generator = Random(int(digest([FOLLOWUP_STREAM, n, original, seed]), 16))
+    return _draw_sigmas(FOLLOWUP_STREAM, n, seed, original, previous, CURVES)
+
+
+def hessian_suffix_sigmas(n, seed, original, previous):
+    """Keep the measured first 24 starts of the 32-sample suffix draw."""
+    return _draw_sigmas(
+        HESSIAN_SUFFIX_STREAM, n, seed, original, previous, 32
+    )[:24]
+
+
+def _draw_sigmas(stream, n, seed, original, previous, count):
+    generator = Random(int(digest([stream, n, original, seed]), 16))
     occupied = set(previous)
     extra = []
-    for sigma in generator.sample(range(6, 2**63), CURVES):
+    for sigma in generator.sample(range(6, 2**63), count):
         # Preserve the first wave if a draw repeats one of its parameters.
         # Walking a run of occupied values is bounded by the small quota.
         while sigma in occupied:
