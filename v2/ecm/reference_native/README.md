@@ -307,11 +307,11 @@ executor = ReferenceECMExecutor(
 )
 ```
 
-The selected tier derives a deterministic curve family parameter permutation from the
-modulus and ordered assignments. curve family supplies the Montgomery chart and the
-regular reference ECM plan runs both ECM stages. Checkpoints bind the family, image,
-assignment stream and completed prefix. Resume replays the prefix's curve family
-setup to restore auxiliary and duplicate state, then searches the suffix.
+The selected tier derives a deterministic parameter permutation from the
+modulus and ordered assignments. The curve provider supplies the Montgomery
+chart, and the reference ECM plan runs both stages. Checkpoints bind the
+family, image, assignment stream and completed prefix. Resume replays the
+prefix's setup to restore auxiliary and duplicate state, then searches the suffix.
 The replay and fresh setup both consume bounded actions on the same ledger.
 Tier receipts report curve family setup work, replay actions and duplicates separately
 from reference ECM's action ledger. The scalar owner starts one curve at a time.

@@ -92,6 +92,9 @@ hybrid cases lose to the whole-native ECM scalar GMP path by 2.27–3.14x. This 
 closed without integration; scalar/OpenMP evaluation remains independent. See
 [recorded results](../../../benchmarks/RESULTS.md#b4a-optional-ecm-neon-screen-4-november-2026).
 
-Arithmetic alone also loses to GMP mpn at every width/operation (1.53–3.54x
-cost). ECM SIMD is parked; scalar whole-native ECM/native threads remain the ECM focus and
-NEON work remains under native SIQS QS scans/root updates.
+Arithmetic alone also loses to GMP mpn at every tested width/operation
+(1.53–3.54x cost). This two-curve prototype remains a retained experimental
+control. Current ECM offers scalar GMP, dedicated ARM64 PRAC assembly and
+pthread curve teams. Separate [polynomial kernels](../../polynomial_native/README.md)
+offer explicit NEON coefficient/root operations, and [native SIQS](../../../qs/native_siqs/README.md)
+uses selected NEON root, recovery and matrix kernels.
