@@ -33,7 +33,7 @@ from ...suites.build_phase_two_corpus import (
     verify_certificates,
 )
 from ...support.paths import BENCHMARK_ROOT, REPOSITORY_ROOT
-from ..ecm.ecm_common import FrozenFinder
+from ..b4.b4_common import FrozenFinder
 from ..p52.p52_realistic import check_quiet
 
 ROOT = REPOSITORY_ROOT
@@ -627,7 +627,7 @@ def freeze():
         ROOT / "v2/benchmarks/ecm/c3/protocol.md",
         ROOT / "v2/benchmarks/qs/c1/c1_implementation.py",
         ROOT / "v2/benchmarks/suites/build_phase_two_corpus.py",
-        ROOT / "v2/benchmarks/ecm/ecm/ecm_common.py",
+        ROOT / "v2/benchmarks/ecm/b4/b4_common.py",
         ROOT / "v2/benchmarks/ecm/p52/p52_realistic.py",
         INPUTS / "controls/c6_fast_records.json",
         INPUTS / "controls/b3_cf_records.json",

@@ -150,7 +150,7 @@ def freeze():
         str((BENCHMARK_ROOT / name).relative_to(study.ROOT))
         for name in (
             "a6_pm1.py",
-            "ecm_common.py",
+            "b4_common.py",
             "build_b3_inputs.py",
             "build_c6_fast_inputs.py",
             "build_phase_two_corpus.py",
