@@ -6,7 +6,8 @@ from dataclasses import asdict, replace
 from math import gcd, prod
 from unittest.mock import patch
 
-from v2.benchmarks.ecm.c6 import c6_ecm, c6_fast
+from v2.benchmarks.ecm.c6 import c6_b4 as scalar_control
+from v2.benchmarks.ecm.c6 import c6_fast
 from v2.benchmarks.ecm.p41.p41_campaign import PYTHON_BACKEND
 from v2.benchmarks.infrastructure.resource_control import (
     adapt_resource_configuration,
@@ -67,7 +68,7 @@ class ProductionChainTests(unittest.TestCase):
     def setUpClass(cls):
         cls.native = ChainPlan(2000, "python-int", allowance())
         cls.catalog = c6_fast.load_catalog()
-        cls.reference = c6_ecm.build_program(
+        cls.reference = scalar_control.build_program(
             "prac", "reduced", PYTHON_BACKEND, 16
         )
 

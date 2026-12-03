@@ -3,7 +3,8 @@
 import unittest
 from math import gcd
 
-from v2.benchmarks.ecm.c6 import c6_cf, c6_ecm, c6_fast
+from v2.benchmarks.ecm.c6 import c6_b4 as scalar_control
+from v2.benchmarks.ecm.c6 import c6_cf, c6_fast
 from v2.benchmarks.ecm.p41.p41_campaign import PYTHON_BACKEND
 from v2.benchmarks.support.prac_oracle import (
     affine_multiply,
@@ -17,7 +18,7 @@ from v2.ecm import prac
 class CombinedChainTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.backend = c6_ecm.load_backend(PYTHON_BACKEND)
+        cls.backend = scalar_control.load_backend(PYTHON_BACKEND)
         cls.catalog = c6_fast.load_catalog()
         cls.catalog["cf"] = {
             scalar: record.certified
@@ -42,9 +43,13 @@ class CombinedChainTests(unittest.TestCase):
                     p, q, r = (x, z), (z + 1, x + 1), (3, 2)
                     d = ecm.point_double(*p, n, 7)
                     a = ecm.point_add(*p, *q, *r, n)
-                    self.assertEqual(c6_ecm.point_double(*p, n, 7), d)
-                    self.assertEqual(c6_ecm.point_add(*p, *q, *r, n), a)
-                    self.assertEqual(c6_ecm.double_add(p, q, r, n, 7), (d, a))
+                    self.assertEqual(scalar_control.point_double(*p, n, 7), d)
+                    self.assertEqual(
+                        scalar_control.point_add(*p, *q, *r, n), a
+                    )
+                    self.assertEqual(
+                        scalar_control.double_add(p, q, r, n, 7), (d, a)
+                    )
 
     def test_every_record_exact_fusion_and_affine(self):
         fused_count = 0
@@ -53,7 +58,7 @@ class CombinedChainTests(unittest.TestCase):
         for records in self.catalog.values():
             for scalar, certified in records.items():
                 original = c6_fast.FastRecord(certified, PYTHON_BACKEND)
-                fused = c6_ecm.FusedRecord(certified, PYTHON_BACKEND)
+                fused = scalar_control.FusedRecord(certified, PYTHON_BACKEND)
                 fused_count += sum(row[0] == 2 for row in fused.plan)
                 for modulus, point in (
                     (n, (3, 1)),
@@ -75,7 +80,9 @@ class CombinedChainTests(unittest.TestCase):
         expected = affine_multiply(ecm.stage_one_scalar(2000), affine, n, a, b)
         for family in ("prac", "lucas", "cf"):
             for mode in ("late", "reduced", "fused"):
-                program = c6_ecm.build_program(family, mode, self.backend, 16)
+                program = scalar_control.build_program(
+                    family, mode, self.backend, 16
+                )
                 point, factor = program(setup.point, n, setup.a24)
                 if factor is None and point is not None:
                     self.assertTrue(matches(point, expected, n))
