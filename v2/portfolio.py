@@ -24,10 +24,24 @@ from .ecm.programs import (
 )
 from .execution.allocation import (
     ALLOCATION_VERSION,
+    DIRECT_SIQS_ECM_MODES,
+    DIRECT_SIQS_ECM_SUYAMA_SUFFIX_MODES,
+    LATE_CHILD_REFERENCE_ECM_32K_MODES,
+    LATE_CHILD_REFERENCE_ECM_MODES,
+    LATE_CHILD_REFERENCE_ECM_PAIRED24_MODES,
+    LATE_CHILD_REFERENCE_ECM_TAIL,
+    NATIVE_CHILD_PRETEST_MODES,
+    ROOT_WITH_SIZED_CHILD_PRETEST_MODES,
+    WIDE_100_DESCENDANT_FOLLOWUP_MODES,
+    WIDE_100_DESCENDANT_MODES,
     ECMAllocation,
     HandoffRequiredError,
     PretestBudget,
     fallback_refusal,
+    sized_root_child_work,
+)
+from .execution.allocation import (
+    OFF_ANCHOR_PRETEST_MODES as _OFF_ANCHOR_PRETEST_MODES,
 )
 from .execution.budget import Budget, BudgetExhaustedError
 from .execution.portfolio_config import (
@@ -42,6 +56,9 @@ from .execution.portfolio_config import (
 )
 from .execution.portfolio_config import (
     _execution_context as _execution_context,
+)
+from .execution.portfolio_config import (
+    close_execution_context as _close_execution_context,
 )
 from .execution.resources import (
     accounted_entry,
@@ -172,18 +189,33 @@ def _event(state, config, **record):
         state["dropped_events"] += 1
 
 
-def _split(state, divisor):
-    """Replace a parent only after validating its exact divisor."""
+def _split(state, divisor, *, component=None):
+    """Queue a proper split and an optional known part of the divisor."""
     current = state["current"]
     n, multiplicity = current["n"], current["mult"]
     if not utils.valid_divisor(divisor, n):
         raise ValueError("portfolio split is not a proper divisor")
-    state["pending"].extend(
-        (
-            [arithmetic.backend_for(n).integer(divisor), multiplicity],
-            [arithmetic.divexact(n, divisor), multiplicity],
+    backend = arithmetic.backend_for(n)
+    remaining = arithmetic.divexact(n, divisor)
+    if component is None:
+        state["pending"].extend(
+            (
+                [backend.integer(divisor), multiplicity],
+                [remaining, multiplicity],
+            )
         )
-    )
+    else:
+        if not utils.valid_divisor(component, divisor):
+            raise ValueError("settled component is not a proper divisor")
+        first = arithmetic.divexact(divisor, component)
+        # Keep the remaining cofactor at the top of the stack.
+        state["pending"].extend(
+            (
+                [backend.integer(first), multiplicity],
+                [backend.integer(component), multiplicity],
+                [remaining, multiplicity],
+            )
+        )
     state["current"] = None
 
 
@@ -245,6 +277,16 @@ def _classify_step(current, config, budget, generator, policy):
     return None
 
 
+def _off_anchor_siqs_child(state, config):
+    if not config._off_anchor_siqs:
+        return False
+    from .qs.auto import off_anchor_siqs_child
+
+    return off_anchor_siqs_child(
+        state["current"]["n"], state["original"], config.allocation.mode
+    )
+
+
 def _handoff(state, config, budget, reason):
     """Commit handoff with spent work and partial-assignment evidence."""
     current = state["current"]
@@ -286,7 +328,7 @@ def _handoff(state, config, budget, reason):
             remaining_work=None,
         )
     current["job"] = None
-    if config.siqs is not None:
+    if config.siqs is not None or _off_anchor_siqs_child(state, config):
         current.update(stage="siqs", siqs_start_work=budget.used)
     elif config.sss is not None:
         current.update(stage="sss", sss_start_work=budget.used)
@@ -307,6 +349,43 @@ def _admit_fallback(current, config, budget):
     current["fallback_admitted"] = True
 
 
+def _advance_direct_siqs_ecm(state, config, budget, runtime):
+    from .ecm.execution_identity import append_decision
+    from .ecm.reference_native import pre_siqs
+
+    current = state["current"]
+    n = current["n"]
+    outcome = pre_siqs.run(
+        n,
+        config=config,
+        budget=budget,
+        seed=state["ecm_auto"]["seed"],
+        lineage=f"{state['original']}/{n}/{current['mult']}",
+        checkpoint=current.get("direct_siqs_ecm"),
+    )
+    execution = outcome.stats["ecm_execution"]
+    append_decision(state, dict(execution, n=int(n)))
+    _event(
+        state,
+        config,
+        stage="ecm_workers",
+        n=n,
+        outcome=outcome.reason,
+        stats=outcome.stats,
+    )
+    if outcome.divisor is not None:
+        _split(state, outcome.divisor)
+        runtime.clear()
+        return True
+    if outcome.reason == "curves_exhausted" or outcome.stats.get(
+        "pretest_handoff"
+    ):
+        current["direct_siqs_ecm"] = True
+        return False
+    current["direct_siqs_ecm"] = outcome.checkpoint
+    raise BudgetExhaustedError(outcome.reason, outcome.resource_stop)
+
+
 def _advance_native_qs(state, config, budget, generator, runtime, receipt):
     """Try optional native admission once at a fresh SIQS boundary."""
     if runtime.get("native_checked"):
@@ -316,10 +395,20 @@ def _advance_native_qs(state, config, budget, generator, runtime, receipt):
     if "siqs_seed" not in current:
         budget.consume()
         current["siqs_seed"] = generator.getrandbits(63)
-    from .qs.auto import admit, run
+    from .qs.auto import admit, run, short_siqs_child
 
+    n = current["n"]
+    options = {}
+    if _off_anchor_siqs_child(state, config):
+        options.update(
+            off_anchor_child=True, off_anchor_mode=config.allocation.mode
+        )
+    elif config.allocation is not None and short_siqs_child(
+        n, state["original"], config.allocation.mode
+    ):
+        options["short_child"] = True
     admitted, reason = admit(
-        current["n"], config.siqs, budget, seed=current["siqs_seed"]
+        n, config.siqs, budget, seed=current["siqs_seed"], **options
     )
     runtime["native_checked"] = True
     receipt.clear()
@@ -555,12 +644,19 @@ def _advance(
 
             job_type = CurrentParallelSIQSJob
         if job is None:
+            siqs_config = config.siqs
+            if siqs_config is None:
+                # An off-anchor child can reach SIQS even when the root did
+                # not select a stage. Resolve the same fallback on resume.
+                from .qs.defaults import default_siqs_config
+
+                siqs_config = default_siqs_config(n, backend=config.backend)
             if current.get("siqs_checkpoint") is not None:
                 if qs_workers is None:
                     job = job_type.from_checkpoint(
                         current["siqs_checkpoint"],
                         budget=budget,
-                        config=config.siqs,
+                        config=siqs_config,
                     )
                 else:
                     job = job_type.from_checkpoint(
@@ -568,7 +664,7 @@ def _advance(
                         budget=budget,
                         workers=qs_workers,
                     )
-                    if job.config != config.siqs:
+                    if job.config != siqs_config:
                         raise ValueError("parallel SIQS configuration changed")
             else:
                 if "siqs_seed" not in current:
@@ -577,7 +673,7 @@ def _advance(
                 job = job_type(
                     n,
                     seed=current["siqs_seed"],
-                    config=config.siqs,
+                    config=siqs_config,
                     budget=budget,
                     **(
                         {"workers": qs_workers}
@@ -652,6 +748,80 @@ def _advance(
             from .ecm.execution_identity import executor_entries
 
             explicit_before = executor_entries(ecm_executor)
+            if (
+                config.allocation is not None
+                and config.allocation.mode in LATE_CHILD_REFERENCE_ECM_MODES
+            ):
+                from functools import partial
+
+                from .ecm.reference_native import late_child
+
+                if late_child.matches(n, state["original"], config.ecm_tiers):
+                    selected = late_child.run
+                    mode = config.allocation.mode
+                    if (
+                        mode in LATE_CHILD_REFERENCE_ECM_PAIRED24_MODES
+                        and n.bit_length() <= 252
+                    ):
+                        from .ecm.reference_native import late_child_suffix
+
+                        selected = late_child_suffix.run
+                    elif mode == LATE_CHILD_REFERENCE_ECM_TAIL or (
+                        mode in LATE_CHILD_REFERENCE_ECM_32K_MODES
+                        and n.bit_length() <= 252
+                    ):
+                        from .ecm.reference_native import late_child_tail
+
+                        selected = late_child_tail.run
+                    run = partial(selected, seed=ecm_executor.seed)
+            if (
+                config.allocation is not None
+                and config.allocation.mode
+                in ROOT_WITH_SIZED_CHILD_PRETEST_MODES
+            ):
+                allowance = sized_root_child_work(n, state["original"])
+                if allowance is not None:
+                    from functools import partial
+
+                    from .ecm.reference_native import sized_child
+
+                    if isinstance(
+                        budget, PretestBudget
+                    ) or sized_child.is_checkpoint(
+                        current.get("worker_checkpoint")
+                    ):
+                        run = partial(
+                            sized_child.run,
+                            reference=ecm_executor,
+                            allowance=allowance,
+                        )
+            if (
+                config.allocation is not None
+                and config.allocation.mode in WIDE_100_DESCENDANT_MODES
+            ):
+                from functools import partial
+
+                from .ecm.reference_native import wide_descendant
+
+                include = wide_descendant.matches(
+                    n, state["original"], config.ecm_tiers
+                ) and not any(
+                    job.get("reason") in WIDE_100_DESCENDANT_MODES
+                    for job in state.get("ecm_execution", {}).get("jobs", ())
+                )
+                selected = wide_descendant.run
+                if (
+                    config.allocation.mode
+                    in WIDE_100_DESCENDANT_FOLLOWUP_MODES
+                ):
+                    from .ecm.reference_native import wide_followup
+
+                    selected = wide_followup.run
+                run = partial(
+                    selected,
+                    reference=ecm_executor,
+                    include=include,
+                )
             outcome = run(
                 int(n),
                 config=config,
@@ -763,10 +933,23 @@ def _advance(
                 stats=outcome.stats,
             )
             if outcome.divisor is not None:
-                _split(state, outcome.divisor)
+                component = outcome.stats.get("settled_split_component")
+                if component is None:
+                    _split(state, outcome.divisor)
+                else:
+                    _split(state, outcome.divisor, component=component)
+                if split_stop := outcome.stats.get("settled_split_stop"):
+                    # A paid optional probe can stop after the first split
+                    # has passed its native publication boundary.
+                    raise BudgetExhaustedError(
+                        split_stop, outcome.resource_stop
+                    )
             elif outcome.reason == "curves_exhausted":
                 current.update(tier=len(config.ecm_tiers), attempt=0)
                 current.pop("worker_checkpoint", None)
+            elif outcome.stats.get("pretest_handoff"):
+                current.pop("worker_checkpoint", None)
+                _handoff(state, config, budget, outcome.reason)
             else:
                 raise BudgetExhaustedError(outcome.reason)
             return
@@ -1560,6 +1743,31 @@ def _unpack(checkpoint, config):
         ):
             raise ValueError("unbound ECM worker progress")
 
+        if current and "direct_siqs_ecm" in current:
+            from .ecm.reference_native import pre_siqs
+
+            saved = current["direct_siqs_ecm"]
+            if (
+                config.allocation is None
+                or config.allocation.mode not in DIRECT_SIQS_ECM_MODES
+                or "ecm_auto" not in state
+                or current["stage"] != "siqs"
+                or current["job"] is not None
+                or not pre_siqs.matches(
+                    current["n"], state["original"], current["mult"], config
+                )
+                or (
+                    saved is not True
+                    and (
+                        not pre_siqs.is_checkpoint(
+                            saved, config.allocation.mode
+                        )
+                        or "siqs_seed" in current
+                    )
+                )
+            ):
+                raise ValueError("unbound direct-SIQS ECM progress")
+
         if current and "ecm_serial" in current:
             if (
                 current["ecm_serial"] is not True
@@ -1573,7 +1781,10 @@ def _unpack(checkpoint, config):
             raise ValueError("candidate modulus disagrees with parent")
         if current:
             if current["stage"] == "siqs":
-                if config.siqs is None or current["job"] is not None:
+                if current["job"] is not None or (
+                    config.siqs is None
+                    and not _off_anchor_siqs_child(state, config)
+                ):
                     raise ValueError("incompatible SIQS dispatcher progress")
                 utils.require_integer(
                     current["siqs_start_work"], "SIQS work start", 0
@@ -1790,6 +2001,47 @@ def _factorize_bounded(
 
     requested_kernel = config.ecm_kernel
     if (
+        config.allocation is not None
+        and config.allocation.mode in ROOT_WITH_SIZED_CHILD_PRETEST_MODES
+    ):
+        from .ecm.reference_native.executor import ReferenceECMExecutor
+
+        if not isinstance(ecm_executor, ReferenceECMExecutor):
+            raise ValueError(
+                "sized child pretest requires a reference ECM executor"
+            )
+    wide_100_descendant = (
+        config.allocation is not None
+        and config.allocation.mode in WIDE_100_DESCENDANT_MODES
+    )
+    if wide_100_descendant:
+        from .ecm.reference_native.executor import ReferenceECMExecutor
+
+        if not isinstance(ecm_executor, ReferenceECMExecutor) or (
+            ecm_executor.identity
+            != ReferenceECMExecutor(
+                seed=ecm_executor.seed, workers=4, stage_one="prac-arm64"
+            ).identity
+        ):
+            raise ValueError(
+                "wide 100-digit pretest requires the four-worker PRAC executor"
+            )
+    if (
+        config.allocation is not None
+        and config.allocation.mode in LATE_CHILD_REFERENCE_ECM_MODES
+        and (
+            not (_owned_ecm or _automatic_ecm)
+            or requested_kernel != "auto-full"
+            or config.ecm_pair_distance is not None
+            or config.ecm_pair_wheel is not None
+            or config.ecm_chain_family != "auto"
+        )
+    ):
+        raise ValueError(
+            "late child reference ECM requires the automatic whole-native "
+            "owner and its standard ECM geometry"
+        )
+    if (
         config.ecm_kernel == "auto-full"
         and ecm_executor is not None
         and not (_owned_ecm or _automatic_ecm)
@@ -1898,23 +2150,66 @@ def _factorize_bounded(
     if worker_marker is not None:
         state["qs_workers"] = worker_marker
     effective_qs_workers = qs_workers
-    native_qs = (
-        qs_kernel == "auto"
-        and automatic_qs
-        and checkpoint is None
-        and qs_pool is None
+    automatic_native_qs = (
+        qs_kernel == "auto" and automatic_qs and qs_pool is None
     )
+    native_qs = automatic_native_qs and checkpoint is None
+    direct_siqs_ecm = (
+        config.allocation is not None
+        and config.allocation.mode in DIRECT_SIQS_ECM_MODES
+    )
+    resume_native_qs = (
+        checkpoint is not None
+        and automatic_native_qs
+        and config.allocation is not None
+        and (
+            wide_100_descendant
+            or config.allocation.mode in DIRECT_SIQS_ECM_SUYAMA_SUFFIX_MODES
+        )
+    )
+    # An already active ECM stage has paid against its earlier allowance.
+    # Recreate the relative pretest only for untouched stages and descendants.
+    restored = state["current"] if resume_native_qs else None
+    active_ecm = (
+        restored
+        if restored
+        and restored["stage"] == "ecm"
+        and (not wide_100_descendant or "worker_checkpoint" in restored)
+        else None
+    )
+    if (
+        wide_100_descendant
+        and restored
+        and restored["stage"] == "siqs"
+        and state.get("qs_execution", {}).get("collection_discarded")
+    ):
+        raise ValueError("cannot resume a discarded native SIQS collection")
     qs_execution = dict(backend="not-engaged", reason="SIQS-not-reached")
 
     reason = "exhausted"
     siqs_runtime = {}
-    optional_budget = (
-        PretestBudget(
-            budget, config.allocation, fallback=bool(config.siqs or config.sss)
+    allocation = config.allocation
+    native_pretest = None
+    if allocation is not None and allocation.mode in (
+        "native-siqs-pretest",
+        *NATIVE_CHILD_PRETEST_MODES,
+        *_OFF_ANCHOR_PRETEST_MODES,
+    ):
+        optional_budget = budget
+        if allocation.mode in _OFF_ANCHOR_PRETEST_MODES:
+            enable_pretest = config._off_anchor_siqs
+        else:
+            enable_pretest = config.siqs is not None
+        if (native_qs or resume_native_qs) and enable_pretest:
+            from .execution.native_qs_pretest import NativeSIQSPretest
+
+            native_pretest = NativeSIQSPretest(allocation, original=n)
+    elif allocation is not None:
+        optional_budget = PretestBudget(
+            budget, allocation, fallback=bool(config.siqs or config.sss)
         )
-        if config.allocation is not None
-        else budget
-    )
+    else:
+        optional_budget = budget
 
     context = programs = None
     owned_qs_pool = None
@@ -1980,31 +2275,79 @@ def _factorize_bounded(
                 ):
                     _handoff(state, config, budget, current["pending_handoff"])
                     continue
+                if optional and native_pretest and current is not active_ecm:
+                    ledger, selected = native_pretest.for_stage(
+                        stage, current, config, budget
+                    )
+                    if selected is not None:
+                        _event(
+                            state,
+                            config,
+                            stage="ecm_pretest",
+                            n=current["n"],
+                            outcome=selected,
+                        )
                 if ledger is not budget:
                     ledger.consume(0)
                 if context is None and stage in ("trial", "pm1", "ecm"):
                     context, programs = _execution_context(
                         state, config, ledger
                     )
-                native_done = (
-                    stage == "siqs"
-                    and native_qs
-                    and _advance_native_qs(
-                        state,
-                        config,
-                        budget,
-                        generator,
-                        siqs_runtime,
-                        qs_execution,
+                if stage == "siqs" and _off_anchor_siqs_child(state, config):
+                    # Quiesce owned ECM before either relation engine starts.
+                    # Borrowed executors still own their own lifetimes.
+                    _close_execution_context(programs or context)
+                    context = programs = None
+                    if _owned_ecm and ecm_executor is not None:
+                        ecm_executor.release_for_siqs(budget)
+                native_done = False
+                if stage == "siqs":
+                    # Keep the new opt-in allocation on its native route
+                    # after a checkpoint, including newly split descendants.
+                    # A paid SIQS seed already owns its relation engine.
+                    native_at_boundary = native_qs or (
+                        resume_native_qs and "siqs_seed" not in current
                     )
-                )
-                if stage == "siqs" and not native_qs:
-                    qs_execution.update(
-                        backend="python",
-                        reason="checkpoint"
-                        if checkpoint is not None
-                        else "explicit-python",
-                    )
+                    if direct_siqs_ecm:
+                        saved = current.get("direct_siqs_ecm")
+                        # Resume before native SIQS only if its one-shot trial
+                        # has never taken the target's seed.
+                        native_at_boundary = native_at_boundary or (
+                            automatic_native_qs
+                            and saved is not None
+                            and "siqs_seed" not in current
+                        )
+                        if saved is not True and (
+                            native_at_boundary or saved is not None
+                        ):
+                            from .ecm.reference_native import pre_siqs
+
+                            if pre_siqs.matches(
+                                current["n"],
+                                state["original"],
+                                current["mult"],
+                                config,
+                            ):
+                                native_done = _advance_direct_siqs_ecm(
+                                    state, config, budget, siqs_runtime
+                                )
+                    if not native_done:
+                        if native_at_boundary:
+                            native_done = _advance_native_qs(
+                                state,
+                                config,
+                                budget,
+                                generator,
+                                siqs_runtime,
+                                qs_execution,
+                            )
+                        else:
+                            qs_execution.update(
+                                backend="python",
+                                reason="checkpoint"
+                                if checkpoint is not None
+                                else "explicit-python",
+                            )
                 if (
                     not native_done
                     and stage == "siqs"
@@ -2050,9 +2393,7 @@ def _factorize_bounded(
     except BudgetExhaustedError as error:
         reason = str(error)
     finally:
-        from .execution.portfolio_config import close_execution_context
-
-        close_execution_context(programs or context)
+        _close_execution_context(programs or context)
         if owned_qs_pool is not None:
             owned_qs_pool.close(budget=budget)
 

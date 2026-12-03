@@ -17,6 +17,9 @@ static int check_words(const uint64_t *a, size_t n, unsigned width) {
     for (size_t i = 0; i < n; ++i) if (a[i] & ~mask) return 0;
     return 1;
 }
+/* Small GF(2) right products can tabulate row combinations using the
+ * Method of Four Russians. One lookup per input bit group replaces
+ * several conditional XOR operations. */
 int d1_right(d1_context *s, const uint64_t *a, size_t n, const uint64_t *b,
              uint32_t width, uint32_t output_width, uint32_t kernel, uint64_t *out) {
     if (!s || n > 100001 || kernel > 4 || (n && !out)

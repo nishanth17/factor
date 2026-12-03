@@ -164,6 +164,9 @@ d1_context *d1_open(const d1_input *in, const d1_options *opt, uint32_t width,
     if (s->error) { d1_close(s); return NULL; }
     return s;
 }
+/* Homogeneous block Lanczos applies F^T*F through two sparse matrix
+ * passes over GF(2). The small Gram system chooses the nonsingular
+ * subblock and determines the recurrence for the next basis. */
 int d1_step(d1_context *s, uint64_t *diagonal) {
     if (!s || !diagonal) return D1_INVALID;
     s->error = 0; *diagonal = 0;

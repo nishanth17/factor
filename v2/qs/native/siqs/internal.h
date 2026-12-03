@@ -25,6 +25,9 @@ _Static_assert(NQS_QUAD_REPORT_QUERIES == 0 || NQS_QUAD_REPORT_QUERIES == 1,
 #define NQS_BLOCK 32768U
 #define NQS_NONE UINT32_MAX
 #define NQS_MAX_FACTORS 96
+#ifndef NQS_PACKED_ATOMS
+#define NQS_PACKED_ATOMS 0
+#endif
 #define NQS_SPARSE_REPORTS 64U
 #define NQS_SPLIT_GROUP_WORDS 32U
 #ifndef NQS_WIDE_SPARSE_SCAN
@@ -160,11 +163,24 @@ typedef struct {
     uint64_t split_groups[NQS_SPLIT_GROUP_WORDS];
 } nqs_poly;
 
+#if NQS_PACKED_ATOMS
+typedef struct nqs_atom_slab nqs_atom_slab;
+#endif
+
 typedef struct {
     mpz_t u;
+#if NQS_PACKED_ATOMS
+    const void *factors;
+#else
     nqs_factor *factors;
+#endif
     uint64_t lp1, lp2;
+#if NQS_PACKED_ATOMS
+    uint32_t count;
+    uint16_t sign, compact_factors;
+#else
     uint32_t count, sign;
+#endif
 } nqs_atom;
 typedef struct {
     mpz_t u, square;
@@ -265,6 +281,9 @@ struct nqs_context {
     pthread_mutex_t mutex;
     pthread_cond_t condition;
     nqs_atom *atoms;
+#if NQS_PACKED_ATOMS
+    nqs_atom_slab *atom_slabs;
+#endif
     nqs_row *rows;
     nqs_vertex *vertices;
     uint32_t atom_count, atom_capacity, row_count, row_capacity;

@@ -8,6 +8,8 @@ from ...common.prime_sieve import prime_sieve
 from ...ecm import core
 from ...ecm.programs import ProgramBlock, pair_coverage
 
+# Precompute prime powers and reflected wheel tests for word ECM.
+# The continuation uses the same exact pairing compiler as ECM.
 BOUNDS = (32, 48, 80, 112)
 BABIES = (1, 7, 11, 13, 17, 19, 23, 29)
 # Integer-multiple certificate for the wheel-60 targets and stride. The two

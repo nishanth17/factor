@@ -1,5 +1,7 @@
 #include "internal.h"
 
+/* Save the recurrence vectors alongside its phase and progress.
+ * The fixed sparse operator stays bound to the owning solve. */
 int d1_export(d1_context *s, uint64_t *v, uint64_t *p, size_t count,
               uint64_t *deps, size_t dep_words, d1_history *history, size_t histories) {
     if (!s || count != ((s->phase == ITERATE || s->phase == RECOVER) ? s->working.n : 0)

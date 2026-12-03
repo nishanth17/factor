@@ -31,6 +31,9 @@ static void curve_abort(b4_context *c);
 static int curve_active(const b4_context *c);
 static int curve_slice(b4_context *c, uint64_t wall_end, uint64_t cpu_end,
                         unsigned actions, const atomic_uint *cancel);
+#ifdef B4_F2
+static void f2_curve_work(b4_context *c, unsigned long long amount);
+#endif
 
 struct b4_context {
     mpz_t n, a24, scalar, x[POINTS], z[POINTS], scratch[7], guard, wide_product;
@@ -45,6 +48,10 @@ struct b4_context {
     unsigned clock_count[2], clock_index[2];
     b4_curve_state *curve;
     unsigned capacity_bits;
+#ifdef B4_F2
+    unsigned f2_cubic, f2_stop_after_one;
+    mpz_t f2_alpha, f2_beta;
+#endif
 };
 
 unsigned b4_abi(void) { return ABI; }
@@ -171,6 +178,9 @@ b4_context *b4_create(void) {
     b4_context *c = calloc(1, sizeof(*c));
     if (!c) return NULL;
     mpz_inits(c->n, c->a24, c->scalar, c->guard, c->wide_product, NULL);
+#ifdef B4_F2
+    mpz_inits(c->f2_alpha, c->f2_beta, NULL);
+#endif
     for (unsigned i = 0; i < POINTS; ++i) mpz_inits(c->x[i], c->z[i], NULL);
     for (unsigned i = 0; i < 7; ++i) mpz_init(c->scratch[i]);
     return c;
@@ -179,6 +189,9 @@ b4_context *b4_create(void) {
 void b4_destroy(b4_context *c) {
     if (!c) return;
     curve_free(c);
+#ifdef B4_F2
+    mpz_clears(c->f2_alpha, c->f2_beta, NULL);
+#endif
     mpz_clears(c->n, c->a24, c->scalar, c->guard, c->wide_product, NULL);
     for (unsigned i = 0; i < POINTS; ++i) mpz_clears(c->x[i], c->z[i], NULL);
     for (unsigned i = 0; i < 7; ++i) mpz_clear(c->scratch[i]);
@@ -191,6 +204,10 @@ void b4_abort(b4_context *c) {
     c->mode = c->done = 0;
     c->records = NULL;
     c->count = 0;
+#ifdef B4_F2
+    c->f2_cubic = 0;
+    c->f2_stop_after_one = 0;
+#endif
 }
 
 static int canonical(b4_value v, size_t cap) {
@@ -226,6 +243,10 @@ static int begin(b4_context *c, unsigned abi, b4_value n, b4_value x,
     if (!c || abi != ABI || !canonical(n, 128) || !canonical(x, 128) ||
         !canonical(z, 128) || !canonical(a24, 128)) return -1;
     c->mode = c->done = 0;
+#ifdef B4_F2
+    c->f2_cubic = 0;
+    c->f2_stop_after_one = 0;
+#endif
     /* Rebind by canonical bytes, never by a caller's implicit context claim.
      * Constant modulus/curve data normally survive many useful packets.
      */
@@ -253,6 +274,22 @@ static int begin(b4_context *c, unsigned abi, b4_value n, b4_value x,
 /* Stage the two results before writing: destination may alias any input. */
 static void doubling(b4_context *c, unsigned dest, unsigned src) {
     mpz_t *s = c->scratch;
+#ifdef B4_F2
+    if (c->f2_cubic) {
+        f2_curve_work(c, 16);
+        modular_product(c, s[0], c->x[src], c->x[src]);
+        modular_product(c, s[1], c->z[src], c->z[src]);
+        modular_product(c, s[1], s[1], c->f2_beta);
+        modular_product(c, s[2], c->x[src], c->z[src]);
+        mpz_sub(s[3], s[0], s[1]); modular_product(c, s[4], s[3], s[3]);
+        modular_product(c, s[3], c->f2_alpha, s[2]);
+        mpz_add(s[3], s[3], s[0]); mpz_add(s[3], s[3], s[1]);
+        modular_product(c, s[5], s[2], s[3]);
+        mpz_mul_ui(s[5], s[5], 4); mpz_mod(s[5], s[5], c->n);
+        mpz_set(c->x[dest], s[4]); mpz_set(c->z[dest], s[5]);
+        return;
+    }
+#endif
     mpz_add(s[0], c->x[src], c->z[src]);
     mpz_sub(s[1], c->x[src], c->z[src]);
     modular_product(c, s[0], s[0], s[0]);
@@ -269,6 +306,22 @@ static void doubling(b4_context *c, unsigned dest, unsigned src) {
 static void addition(b4_context *c, unsigned dest, unsigned left,
                      unsigned right, unsigned difference) {
     mpz_t *s = c->scratch;
+#ifdef B4_F2
+    if (c->f2_cubic) {
+        f2_curve_work(c, 16);
+        modular_product(c, s[0], c->x[left], c->z[right]);
+        modular_product(c, s[1], c->x[right], c->z[left]);
+        mpz_sub(s[0], s[0], s[1]); modular_product(c, s[0], s[0], s[0]);
+        modular_product(c, s[1], c->z[left], c->z[right]);
+        modular_product(c, s[1], s[1], c->f2_beta);
+        modular_product(c, s[2], c->x[left], c->x[right]);
+        mpz_sub(s[1], s[2], s[1]); modular_product(c, s[1], s[1], s[1]);
+        modular_product(c, s[4], c->z[difference], s[1]);
+        modular_product(c, s[5], c->x[difference], s[0]);
+        mpz_set(c->x[dest], s[4]); mpz_set(c->z[dest], s[5]);
+        return;
+    }
+#endif
     mpz_sub(s[0], c->x[left], c->z[left]);
     mpz_add(s[1], c->x[right], c->z[right]);
     modular_product(c, s[0], s[0], s[1]);
@@ -286,6 +339,16 @@ static void addition(b4_context *c, unsigned dest, unsigned left,
  * its sum/difference with differential addition. No representation changes.
  */
 static void ladder_bit(b4_context *c, unsigned q, unsigned r) {
+#ifdef B4_F2
+    if (c->f2_cubic) {
+        /* Slots0..2 are the fixed difference and adjacent pair. Stage both
+         * actual cubic outputs before overwriting either adjacent point. */
+        addition(c, 3, q, r, 0); doubling(c, 4, q);
+        mpz_set(c->x[q], c->x[4]); mpz_set(c->z[q], c->z[4]);
+        mpz_set(c->x[r], c->x[3]); mpz_set(c->z[r], c->z[3]);
+        return;
+    }
+#endif
     mpz_t *s = c->scratch;
     mpz_add(s[0], c->x[q], c->z[q]);
     mpz_sub(s[1], c->x[q], c->z[q]);
@@ -651,6 +714,14 @@ int b4_result(const b4_context *c, b4_output *out) {
 
 #include "curve.c"
 
+#ifdef B4_F2
+static void f2_curve_work(b4_context *c, unsigned long long amount) {
+    if (curve_active(c)) c->curve->info.work += amount;
+}
+#include "f2.h"
+#include "f2.c"
+#endif
+
 int b4_segment(b4_context *c, unsigned actions,
                  const b4_segment_policy *policy, b4_segment_info *info) {
     if (!curve_active(c) || !actions || actions > b4_slice_actions() || !info)
@@ -675,6 +746,11 @@ int b4_segment(b4_context *c, unsigned actions,
             break;
         }
         if (status == 1) { info->reason = B4_SEGMENT_COMPLETE; break; }
+#ifdef B4_F2
+        if (c->f2_stop_after_one && c->curve->info.phase == CS_TWO_SETUP) {
+            info->reason = B4_SEGMENT_FRONTIER; break;
+        }
+#endif
         if (c->curve->atomic_actions && c->curve->info.boundary) {
             info->reason = B4_SEGMENT_FRONTIER; break;
         }

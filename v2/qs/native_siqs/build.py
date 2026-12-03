@@ -8,7 +8,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .recipes import BUILD_ROOT, build_descriptor, build_options
+from .recipes import (
+    BUILD_ROOT,
+    PACKED_ATOM_BUILD_ROOT,
+    build_descriptor,
+    build_options,
+)
 
 SOURCE = Path(__file__).resolve().parents[1] / "native"
 _MACROS = {
@@ -34,7 +39,9 @@ def build_recipe(args, group, scalar):
     header = args.gmp_prefix / "include/gmp.h"
     if not image.is_file() or not header.is_file():
         raise FileNotFoundError("explicit GMP headers/image are missing")
-    options = build_options(group, scalar=scalar)
+    options = build_options(
+        group, scalar=scalar, packed_atoms=args.packed_atoms
+    )
     neon = not scalar
     flags = [
         "-std=c11",
@@ -107,7 +114,9 @@ def build_recipe(args, group, scalar):
         build_adapter_sha256=sha(SOURCE / "siqs_build.py"),
         build_driver_sha256=sha(Path(__file__)),
         recipes_sha256=sha(Path(__file__).with_name("recipes.py")),
-        selected_recipe=build_descriptor(group, scalar=scalar),
+        selected_recipe=build_descriptor(
+            group, scalar=scalar, packed_atoms=args.packed_atoms
+        ),
         dependency=dict(
             image=str(image.resolve()),
             image_sha256=sha(image),
@@ -138,18 +147,27 @@ def main():
         "--sdk",
         default="/Library/Developer/CommandLineTools/SDKs/MacOSX15.5.sdk",
     )
-    parser.add_argument("--output", type=Path, default=BUILD_ROOT)
+    parser.add_argument("--output", type=Path)
     parser.add_argument(
         "--recipe",
         choices=("all", "short", "numeric", "larger"),
         default="all",
     )
     parser.add_argument("--scalar", action="store_true")
+    parser.add_argument(
+        "--packed-atoms",
+        action="store_true",
+        help="build the larger recipe with packed native relation storage",
+    )
     args = parser.parse_args()
     if sys.implementation.name != "pypy" or sys.version_info[:2] != (3, 11):
         parser.error("native SIQS requires PyPy Python 3.11")
     if sys.platform != "darwin":
         parser.error("the packaged native SIQS build is admitted on macOS")
+    if args.output is None:
+        args.output = (
+            PACKED_ATOM_BUILD_ROOT if args.packed_atoms else BUILD_ROOT
+        )
     scalar = args.scalar or platform.machine() != "arm64"
     groups = (
         ("short", "numeric", "larger")

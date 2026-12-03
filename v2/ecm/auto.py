@@ -151,6 +151,15 @@ class AutomaticECMOwner:
                 self.native_context.close()
             self.closed = True
 
+    def release_for_siqs(self, budget):
+        """Drain owned ECM state while retaining the portfolio seed."""
+        if self.context is not None:
+            self.context.close(budget=budget)
+            self.context = None
+        if self.native_context is not None:
+            self.native_context.close()
+            self.native_context = self.native_admission = None
+
     def _serial(self, reason):
         self.last_stats = dict(
             engaged=False,

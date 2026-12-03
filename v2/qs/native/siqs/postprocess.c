@@ -10,6 +10,9 @@ static int stopped(const void *arg) {
 
 static uint64_t clock_hook(const void *arg) { (void)arg; return nqs_clock(); }
 
+/* A GF(2) dependency makes every exponent even. Reconstruct the two
+ * squares from the original exact relations, then try both GCD signs
+ * to extract a proper divisor. */
 int nqs_extract(nqs_context *ctx, const uint64_t *mask, uint32_t words) {
     mpz_t x, y, power, check, difference;
     mpz_inits(x, y, power, check, difference, NULL);

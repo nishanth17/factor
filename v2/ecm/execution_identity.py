@@ -123,7 +123,13 @@ def validate_history(state):
         if (
             not isinstance(record, dict)
             or record.get("backend")
-            not in ("python", "c-gmp", "c-gmp-full", "auto")
+            not in (
+                "python",
+                "c-gmp",
+                "c-gmp-full",
+                "auto",
+                "reference-native",
+            )
             or type(record.get("native_entries")) is not int
             or record["native_entries"] < 0
             or type(record.get("n")) is not int

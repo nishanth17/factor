@@ -9,6 +9,32 @@ Explicit native overrides remain available. No build, CFFI import or native
 library load occurs merely because an earlier-method call enables auto intent.
 The dated implementation screens below retain their historical scope.
 
+## Explicit F2 curve packages
+
+Build with `--f2` to create the separate checked F2 image in
+`build/f2/`. The build uses the F2 sources at
+`26125eff72992c6400aeeca2110d68d430a030ac` and the shared resource
+contract. Its C feature guards isolate the extra curve entry points.
+
+`NativeOptimizedSearch` in
+[curve_native_optimized_search.py](../curve_native_optimized_search.py)
+accepts an `OptimizedConfig` for Suyama-11, GKL4, and Cd. It exposes
+Edwards and quotient/Kummer formulas, auxiliary setup and point-map
+reuse, signed-window chunk plans, and checked handoff or replay.
+`NativeChainSearch` in [curve_native_search.py](../curve_native_search.py)
+accepts a `ChainConfig` for those supported prime-power strategies
+and the JKL Edwards and Hessian point families. It includes resident
+full-point sequences, PRAC/Lucas/continued-fraction batches, and
+native classical or paired continuation where admitted.
+The native catalogue setup admits signed multiword chart coordinates
+within the same transport limit as the native point interface.
+
+The [state producers](../curve_state_capture.py) export actual native
+stage-one work with exact coverage. The ordinary Montgomery export can
+continue with the [in-tree F3 owner](../polynomial_native/README.md).
+The translated Hessian state keeps its own curve coefficients and can
+use the F2 classical cubic continuation.
+
 Pthread owners accept 1–16 threads; higher-level worker settings require
 `allow_wide_workers=True` for counts outside 1, 2 and 4. The fixed handle and
 argument arrays, startup-failure injection and cancellation barriers cover

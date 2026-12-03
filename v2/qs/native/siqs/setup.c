@@ -36,6 +36,9 @@ uint32_t nqs_pow32(uint32_t a, uint32_t b, uint32_t p) {
     return (uint32_t)result;
 }
 
+/* Euler's criterion rejects nonresidues. Prime p = 3 mod 4 has a
+ * single-exponent square root. Tonelli-Shanks treats the remaining
+ * odd primes by reducing the order in the 2-power subgroup. */
 uint32_t nqs_sqrt32(uint32_t n, uint32_t p) {
     if (!n || p == 2) return n;
     if (nqs_pow32(n, (p - 1) / 2, p) != 1) return NQS_NONE;
@@ -109,6 +112,9 @@ static void register_split_groups(nqs_base *base, uint32_t first, uint32_t end) 
 }
 #endif
 
+/* Build the factor base from primes for which the multiplied input
+ * has a square root. These roots become the congruence classes used
+ * by the polynomial sieve. */
 int nqs_setup(nqs_context *ctx) {
     nqs_base *base = &ctx->base;
     uint32_t count = ctx->config.factor_base_size;

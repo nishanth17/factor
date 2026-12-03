@@ -27,6 +27,61 @@ Runners and required numerical inputs for PyPy implementing Python 3.11.
 [Results and historical decisions](RESULTS.md) hold measurements;
 [STATUS](../STATUS.md) owns current routing and next work.
 
+The [72–77-digit child holdout](RESULTS.md#held-out-late-siqs-handoff-at-7277-digits)
+prices the explicit late native SIQS policy on 24 unused 80-digit parent
+admissions. It completes 24 parents versus 14 under the short-descendant
+control, with matching ECM searches.
+
+The [fresh conditional-tail study](RESULTS.md#fresh-conditional-hessian-yield)
+counts 12 Suyama and three additional Hessian splits among 101 ordinary
+prefix misses. Its whole-parent sample measures both split and miss costs,
+with uncertainty spanning zero for the census-weighted Hessian wall effect.
+The [GMP-ECM replay](RESULTS.md#pinned-gmp-ecm-on-the-fresh-late-tail-cohort)
+uses the same Suyama starts across all 101 survivors and measures complete
+factoring through the same ordinary prefix and short SIQS fallback.
+
+The [uniform 70-digit admission and handoff comparison](RESULTS.md#uniform-70-digit-admission-and-end-to-end-comparison)
+counts first ECM decisions on 640 draws and times all eleven eligible
+parents against matched native Suyama, mixed Hessian–Suyama, GMP-ECM
+and a shallow-only policy. The paid totals retain memory stops.
+
+The [64–69-digit child study](RESULTS.md#native-fallback-on-6469-digit-children-of-70-digit-parents)
+compares the existing handoff, a matched ECM fallback control, immediate
+native SIQS and a sized B4c pretest on disjoint census admissions.
+
+The [shared-path transform comparison](RESULTS.md#shared-siqs-path-confirmation-at-6668-digits)
+compares the short stage-two transform option with ordinary B4c and
+pinned GMP-ECM on 24 first 28-byte admissions from 70-digit parents.
+
+The [five-word ARM64 point-radix comparison](RESULTS.md#a-five-word-point-radix-for-253256-bit-cofactors)
+measures the alternate modulus radix on exact 255-bit curve replays and
+fresh 80-digit parents. Target ECM CPU falls from 5.185 to 3.555 seconds
+in the fresh panel, with uncertain whole-factorization latency.
+
+The [packed paired stage-two study](RESULTS.md#packed-gcd-batches-for-wider-paired-coverage)
+compares a wider final ECM tier with the 554K vector control. At 600K
+the prototype uses 5.1% less paired CPU on 56 shared misses. The
+explicit package recovers the known rank-130 split through Factor
+and bypasses 73-digit SIQS on that parent.
+
+The [packed and cubic tail allocation study](RESULTS.md#packed-paired-work-after-the-compact-cubic-tail)
+measures staged tail choices after the common packed prefix. It retains
+all 768 fresh parent admissions, prices both added splits through Factor
+and compares the matched mixed tail with pinned GMP-ECM on four parents.
+The separate 1,536-parent confirmation prices each additional paired
+wave. Both changes in the 24-start route avoid target SIQS.
+
+The [prepared-prefix tail comparison](RESULTS.md#retuning-the-tail-after-the-prepared-600k-prefix)
+measures four tail schedules on 115 archived misses. Complete Factor
+prices all 16 changed split outcomes. The measured SIQS costs favor
+retaining the 16-start cubic baseline in the prepared 600K route.
+
+The [packaged 2K quotient follow-up](RESULTS.md#packaged-two-start-follow-up-after-a-2k-split)
+finds three additional divisors among 28 eligible quotients in a
+disjoint 186-target replay. Each added split avoids 62-digit SIQS.
+The matched report includes shared misses, exact resume checks and
+allocation measurements across the retained team's modulus resets.
+
 ## H3 correctness and recorder boundary
 
 H3's fixed-work oracle is `infrastructure/h3_correctness.py`. Under the shared
@@ -1127,6 +1182,23 @@ Local handoff, raw data, exact charges, cache retention and B5a consumer actions
 are under `v2/audit/b4a/auto_native_activation_20261112/`. No native runtime
 build or persisted cache is silently created by a normal factoring call.
 
+## B4c native ECM polynomial continuation
+
+The [short RNS transform results](RESULTS.md#short-exact-rns-transforms-at-wide-moduli)
+report coefficient-level exactness, fixed-work scalar and pthread costs, and
+separate whole Factor outcomes with actual native SIQS handoffs.
+The [compact coefficient storage comparison](RESULTS.md#compact-coefficient-views-reconstructed-at-use)
+records live ECM allocations, process peak RSS and five paired Factor calls.
+The [70-digit mixed allocation comparison](RESULTS.md#mixed-hessian-and-ordinary-suyama-at-70-digits)
+holds the SIQS handoff fixed while pricing pure native policies, mixed starts
+and GMP-ECM. It includes exact replays through the native Suyama packet.
+
+The [matched 140-start comparison](RESULTS.md#full-140-start-ecm-comparison-against-gmp-ecm)
+holds native SIQS fixed and compares complete factoring with B4c, GMP-ECM,
+and B4a on 80-digit inputs that reach the 72–77-digit child route.
+The [packaged replay](RESULTS.md#packaged-140-start-b4c-route) retests
+the same parents through both explicit Factor allocation modes.
+
 ## Explicit native SIQS shipping route
 
 Build and select [the frozen native recipes](../qs/native_siqs/README.md).
@@ -1137,5 +1209,7 @@ interface, records actual backend/build/recipe, and fails when unavailable.
 Its `call_wall`/`call_cpu` exclude interpreter imports; use a parent whole-process
 measurement for end-to-end costs. Shipped 60/70/80/90 recipes and their finite
 whole-call integration panel are described in [RESULTS.md](RESULTS.md).
+The [packed atom comparison](RESULTS.md#packed-atomic-relation-payloads-in-native-siqs)
+measures peak RSS and complete parent latency with the larger recipe.
 Historical matched source1668 timings are scoped to the exposed inputs and
 three brackets, with startup/A/A qualifications; no population claim follows.

@@ -3,6 +3,316 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## B4c opt-in integration review
+
+- Replay the native SIQS DLP fixture against the current committed checkout
+  after verifying the build manifest's C source and header hashes. This
+  supports copied native recipes whose original source path is unavailable.
+- Document the explicit paired, polynomial, chart-source and SIQS handoff
+  options with their build and resume requirements.
+
+## B4c positive quadratic continuation
+
+- Add the explicit `square-13` continuation to the reference ECM owner
+  and portfolio executor. It uses positive quadratic indices with a
+  secondary stride of 13 and binds resume to the paid curve prefix.
+- Use exact cyclic transforms for eligible medium quadratic products.
+  Squared roots and saturation replay share the same sparse giant order.
+
+## B4c ordered chart tiers
+
+- Accept explicit modulus-bound chart packets in the native portfolio
+  executor. Ordered records share the configured pretest allowance and
+  bind the paid prefix on resume.
+
+## B4c short RNS root projection
+
+- Add an opt-in RNS codec that shortens the scaled root projection
+  when a single giant block fits below the baby degree. The codec
+  is bound to the paid curve prefix on checkpoint resume.
+
+## B4c six-limb ARM64 PRAC
+
+- Offer an explicit polynomial image with a streamed six-limb Montgomery
+  product. The owner and executor can combine it with the five-limb image
+  and bind the requested build to resume.
+
+## B4c five-limb ARM64 PRAC
+
+- Offer an explicit polynomial image with unrolled five-limb carry chains.
+  The native owner and portfolio executor bind the selected image to resume.
+
+## B4c native Edwards curve source
+
+- Add an explicit scalar and pthread source for ordered twisted Edwards
+  records. It performs checked projective Montgomery setup in C and
+  resumes from the settled record prefix.
+
+## B4c wide ECM on 100-digit descendants
+
+- Add an opt-in eight-curve 80K/130M continuation after the
+  140-curve B4c schedule exhausts on the first eligible
+  descendant. Checkpoints retain the paid prefix and the
+  original pretest allowance across resume.
+
+- Offer a separate four-start 80K/73M follow-up for exhausted
+  wide descendants without a configured native SIQS recipe.
+  It shares one checked image across the two plans and
+  resumes after the already paid search phases.
+
+- Offer a separate wide follow-up with direct native SIQS on
+  admitted odd descendants of 100-digit roots from 120 bits
+  through 45 digits. It uses the existing four-worker short image.
+
+## B4c direct ECM before 78–79 digit SIQS
+
+- Add an opt-in 140-curve ARM64 ECM prefix at the automatic SIQS
+  handoff for 78- and 79-digit children of 80-digit inputs.
+  The prefix resumes its ordered search and releases its owners
+  before handing a miss to SIQS.
+- Offer three explicit coverage variants on that handoff. They
+  widen the last continuation to 600,000, append 16 cubic curves
+  on exhaustion, or combine the two. Cubic resume retains the
+  paid paired prefix.
+- Offer a separate 33-byte short-transform image and explicit
+  direct cubic policy. It retains the cubic bounds, assignments
+  and exact SIQS handoff.
+- Offer an explicit 32-curve cubic allowance. A single native
+  owner runs the original 16 starts followed by 16 independent
+  Suyama starts, with ordered resume across both waves.
+- Offer an explicit 16-chart Hessian follow-up after the 32 Suyama
+  starts. The same native owner runs both families. The new checkpoint
+  preserves paid curves and prepared charts across interruptions.
+- Offer a separate 24-chart Hessian allocation. It extends the
+  existing ordered packet with eight distinct unused charts and binds
+  the larger quota to its own checkpoint identity.
+- Offer an explicit 24-start Suyama wave after the 24 Hessian
+  charts. It reuses the cubic owner and its own checkpoint
+  resumes after the paid curves and charts.
+- Offer a separate 70-digit descendant fallback after the existing
+  ECM schedule, using the calibrated native SIQS recipe.
+
+## B4c prepared winning-curve follow-up
+
+- Offer an explicit prepared ECM route that replays the winning 2K curve on
+  eligible composite quotients and publishes any second exact split. The
+  replay reuses the paired owner and has a dedicated checkpoint identity.
+
+## B4c prepared strict 600K ECM
+
+- Add an opt-in wheel-630 image for the strict 10K/600K interval.
+  Generated records use the measured pairing, with a separate
+  build and resume identity.
+- Offer an explicit Factor route that shares the prepared image across
+  the paired prefix, then runs the 16-start cubic tail before SIQS.
+
+## B4c prepared wheel-630 ECM
+
+- Add an explicit native image with generated 10K paired plans, compact
+  affine offsets and exact ordered nonunit recovery. Bind the chosen
+  geometry and image to resume.
+
+## B4c checked image reuse
+
+- Offer explicit checked library reuse across paired Suyama tiers.
+  Plans and workers retain their per-tier lifetimes.
+
+## B4c fused terms at wheel 210
+
+- Add an explicit checked ARM64 image that uses fused stage-two
+  terms at wheel 210 with the existing 128-term GCD sequence.
+
+## B4c short point radix
+
+- Offer a separate checked ARM64 packed image for three-word
+  moduli with the existing stage-two GCD sequence.
+
+## B4c direct quotient split handoff
+
+- Add an explicit paired24 follow-up option that hands two validated ECM
+  divisors to the portfolio separately. After a 10K/600K split it can
+  also try one independent start on a 55–59-digit composite quotient.
+
+## B4c retained quotient follow-up (30 November 2026)
+
+- Add an explicit paired24 allocation that reuses the winning 2K/81K
+  plan for up to two starts on a composite quotient of at least 60
+  digits. An interrupted follow-up saves the validated first split
+  and the paid work in the outer Factor checkpoint.
+
+## B4c packed paired suffix (30 November 2026)
+
+- Add an explicit late-child mode with 24 packed paired
+  starts after the compact cubic tail exhausts. The new
+  checkpoint records both paid phases and the resumable
+  paired-wave boundary.
+
+## B4c packed paired stage two (30 November 2026)
+
+- Offer a separate ARM64 image that fits 512 four-limb terms in the
+  paired recovery buffer. An explicit late-child allocation runs the
+  last ordinary paired tier at 10K/600K using the original curve
+  assignments and a separate checkpoint identity.
+
+## B4c four-limb PRAC image (30 November 2026)
+
+- Offer a separate four-limb ARM64 PRAC image and a late-child
+  allocation with wheel 630 in the final paired tier. The
+  new image and allocation bind their own resume identities.
+
+## B4c retained cubic giant roots (30 November 2026)
+
+- Offer a separate 32K cubic image that retains compact finite differences
+  between giant-root blocks. The direct codec and late-child allocation
+  have their own build and resume identities.
+
+## B4c short transforms at 32K (30 November 2026)
+
+- Add a selectable polynomial image with five additional exact transform
+  periods for the 32K cubic continuation. The direct codec and late-child
+  portfolio mode each bind the new image to their checkpoints.
+
+## B4c explicit reference-native ECM (25 November 2026)
+
+- Add a separate C/GMP ECM owner with exact scalar and pthread batches,
+  paired and polynomial continuation, cooperative stops and checked resume.
+- Offer an explicit prepared CFFI binding to reduce cold ECM setup. The
+  owner verifies the binding against the build manifest before loading it.
+- Add explicit native SIQS admission for odd 42- and 71-digit children
+  through the extended-range allocation mode.
+- Allow the explicit reference ECM executor to cap scheduled curves by
+  cofactor width after extended-range native SIQS admission.
+- Add an explicit immediate short SIQS route for odd 41-, 46-, 47-, and
+  48-digit descendants, alongside the existing extended-range recipes.
+- Add an explicit 72–77-digit descendant mode that uses four-worker
+  native SIQS after the configured ECM schedule exhausts. A second explicit
+  mode selects ten SIQS workers for the same handoff.
+- Offer reference-native ECM before the ten-worker handoff on 72–77-digit
+  descendants of 80-digit inputs using the measured 140-curve schedule.
+- Add an opt-in composition of the 140-curve route and immediate short native
+  SIQS for proper odd descendants of 80-digit inputs from 120 bits through
+  44 decimal digits.
+- Add an explicit zero-word ARM64 ECM image and late-child allocation mode
+  for 253–256-bit cofactors, with the ordered 140-curve schedule and checked
+  resume.
+- Offer an opt-in 32K cubic tail with sixteen Suyama starts on ordinary-width
+  late admissions, with a separate checkpoint identity and the existing
+  padded route for 253–256-bit cofactors.
+- Offer an explicit ARM64 canonical four-limb image for paired Suyama ECM.
+  Its late-child allocation uses the same 32K tail and SIQS recipes and has
+  a separate resume identity.
+- Offer a separate `--packed-atoms` build of the larger native SIQS recipe
+  with packed factor lists and shared blocks for retained relation payloads.
+- Offer sized reference ECM before native SIQS on 64–69-digit children of
+  70-digit parents, with a saved child work allowance across ECM resume.
+- Offer a separate composition that also admits 41-, 46-, 47- and 48-digit
+  descendants of 70-digit parents to immediate short native SIQS.
+- Offer an opt-in extension of the short fallback from 120 bits through
+  44 decimal digits on proper odd descendants of 70-digit parents.
+- Accept ordered Montgomery and translated cubic records in one explicit
+  native ECM team, with checked setup outcomes and suffix resume.
+- Accept ordinary Suyama parameters in the same ordered packets and run
+  their setup in the native team.
+- Expose paired geometry, direct polynomial coefficient transport and
+  fixed-point curve families for explicit comparison. Keep the existing
+  automatic ECM and SIQS policies.
+- Decode coefficient windows and use partial reciprocal lifts in the
+  explicit direct polynomial codec.
+- Reuse a Barrett inverse for eligible four- and five-limb packed
+  coefficient reductions in the explicit direct codec.
+- Use transposed final evaluation in the explicit direct codec.
+- Reuse integrated ARM64 products for eligible affine Dickson root generation.
+- Allow paired Suyama tiers to use the same checked ARM64 image as
+  polynomial tiers with explicit selection and bound checkpoint identity.
+- Specialize the zero-accumulator first row for four-limb ARM64 PRAC.
+- Offer an explicit RNS codec for exact cyclic middle products.
+- Retain compact polynomial trees with byte-sized coefficient lengths
+  below the root and two reusable GMP view buffers.
+- Offer an explicit fixed-limb Montgomery CRT mode with the ordinary
+  RNS transform coverage.
+- Admit narrowly padded binary transforms for eligible products in the
+  explicit RNS codecs.
+- Offer `rns-late-short-montgomery-crt` for nine exact short transforms
+  on 30–32-byte moduli in the explicit cubic 4,620/480 layout.
+- Add an opt-in 16-curve native ECM tail after the 140-curve late-child
+  prefix exhausts, with saved progress on the shared root budget.
+- Expose F3 arithmetic settings by explicit portfolio tier, with settings
+  included in the saved search identity.
+- Bring in the explicit F2 native curve owners and their checked stage-one
+  exports. Bind the standalone F3 native owner to the same polynomial
+  image used by B4c.
+- Let C callers submit checked mapped Montgomery points to the native ECM
+  plan, with the same stage-one and stage-two work boundaries.
+- Accept caller-supplied translated cubic curves in polynomial ECM builds,
+  with checked setup, native PRAC and Dickson continuation.
+- Use integrated ARM64 products for eligible translated PRAC chains.
+- Accept translated cubic sources on the native polynomial pthread team.
+- Reuse affine point doubles while seeding each Dickson continuation
+  progression.
+- Add explicit scalar Suyama-11 quotient, GKL4 quotient, and Cd tiers with
+  native curve setup and duplicate-history reconstruction on resume.
+- Run explicit F2 tiers on pthread lanes with one ordered curve source
+  and charge all work done before factor publication.
+- Share read-only RNS twiddle tables across polynomial pthread lanes.
+- Retain each native polynomial owner's coprime wheel offsets across curves
+  with the same geometry.
+- Use short exact RNS transforms for selected monic and middle
+  products with 33- to 42-byte moduli.
+- Add an opt-in macOS ARM64 PRAC image with integrated four-, five-,
+  and six-limb Montgomery multiplication and squaring for moduli with
+  radix headroom.
+- Pair sum and difference in the explicit ARM64 PRAC point formulas.
+- Offer `--padded-point-radix` with `stage_one="prac-arm64-padded"` to
+  recover ARM64 PRAC headroom on 253–256-bit cofactors in a separate build.
+- Keep the portable GMP reduction stack in separate fallback functions
+  so the ARM64 PRAC dispatch can tail-call the integrated kernels.
+- Specialize the zero-accumulator first row of the explicit six-limb
+  ARM64 Montgomery kernel.
+- Specialize the first row of the explicit five-limb ARM64 Montgomery
+  kernel in the last linked object to preserve existing code addresses.
+- Add an explicit native SIQS handoff mode for 49–69-digit children
+  with the existing 78–79-digit recipes and the caller's ECM allowance.
+- Offer an explicit root pretest with immediate native SIQS for
+  admitted 49–63-digit descendants.
+- Offer an experimental fused radix-four RNS codec alongside the existing
+  binary transform.
+- Add an explicit cubic Dickson stage-two continuation with batched affine
+  inversion, denominator recovery and extension-bound resume.
+- Reduce Montgomery comparisons inside explicit PRAC chains when the limb
+  radix has enough headroom. Keep the canonical point boundary.
+- Share forward and inverse RNS powers within each prime's table. Preserve
+  the paid native curve progress in portfolio handoff receipts.
+- Store retained baby-tree coefficients in shared level buffers in the
+  explicit RNS codec, with the same search and polynomial work receipts.
+- Use a smaller exact transform for full monic tree products at a
+  transform-size boundary.
+- Offer short stage-two transforms with fixed-limb CRT as an explicit
+  reference executor option for 28-byte sized-child cofactors.
+- Spend finite stage-one action grants in polled PRAC polynomial teams,
+  retaining timed admission for polynomial preparation.
+- Use the known prime base when checking coprimality during PRAC plan
+  construction.
+- Store two PRAC instructions per byte in each immutable native plan.
+- Add exact mixed-radix RNS periods for eligible wider polynomial products.
+- Admit asymmetric polynomial products in the explicit RNS codec.
+- Project GMP coefficient limbs directly into the RNS transform domain.
+- Allow explicit ECM time/work ceilings for cofactors with a configured
+  native SIQS route. Record complete outcomes and admission in the
+  portfolio receipt.
+- Expose a native SIQS pretest curve limit for the reference executor.
+  It preserves curve assignments, F2 chart order, and the saved limit
+  on resume.
+- Offer an explicit scoped allocation for fresh 46–49-digit children
+  using the checked short native SIQS image.
+- Offer a separate scoped allocation for fresh 61-digit children using the
+  short native SIQS image and its input-size parameter interpolation.
+- Offer explicit child routing for odd 53- and 78-digit cofactors, including
+  children whose original input selected no relation engine.
+- Offer an expanded opt-in child route that also admits odd 54- and 79-digit
+  cofactors to their checked native SIQS recipes.
+- Offer a width-dependent child policy that skips ECM for an admitted
+  53-digit child and uses the caller's ECM ceiling at 78 digits.
+
 ## B5a explicit native SIQS (25 November 2026)
 
 - Package complete 60/70/80/90-digit native recipes behind explicit API/CLI

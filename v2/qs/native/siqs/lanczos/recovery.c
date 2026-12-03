@@ -197,6 +197,9 @@ static int nonzero(const uint64_t *p, size_t n) {
     for (size_t i = 0; i < n; ++i) if (p[i]) return 1;
     return 0;
 }
+/* A null vector of F^T*F over GF(2) need not be a null vector of F.
+ * Recover combinations in the kernel of F and verify their relation
+ * masks against the original sparse matrix before publication. */
 int d1_recover(d1_context *s) {
     ++s->proof[6];
     uint32_t n = s->working.n, words = s->dep_words;

@@ -33,6 +33,9 @@ static void *metadata(cached_matrix *s, size_t bytes) {
     return malloc(bytes);
 }
 
+/* The dense GF(2) solver records pivots by their highest set bit.
+ * XOR eliminates that bit, and the associated row masks retain
+ * provenance for any resulting dependency. */
 static uint32_t bit_length(const uint64_t *row, uint32_t words) {
     while (words && !row[words - 1]) --words;
     return words ? 64 * words - (uint32_t)__builtin_clzll(row[words - 1]) : 0;

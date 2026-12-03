@@ -37,6 +37,23 @@ Correctness/accounting repairs and explicitly requested proof work take preceden
 | 12 | [F8: Specialized P−1/P+1 continuation](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-f--independent-p6-challengers) | A6 control and polynomial contracts; E1 only for combined acceptance. Current PM1/PP1 costs must justify it; A5 is required only for PP1. | Astra / xhigh |
 
 
+### B4c-a — policy, handoff and optimization
+
+B4c delivers explicit backend selection. Retain the branch's recipe and
+precursor evidence while evaluating separate policy and implementation choices.
+
+- Reprice ECM curve family, bounds and quota against the incumbent and pinned
+  GMP-ECM on fresh whole calls. Measure natural root and descendant engagement
+  and retain the balanced 60/70-digit guardrails before considering defaults.
+- Resolve SIQS handoff costs on supported child sizes. Preserve the paid ECM
+  prefix, verified divisor, fallback seed and bounded cleanup on resume.
+- Reopen continuation or arithmetic optimization when profiles identify a
+  material bottleneck. Reuse the measured paired, cubic and square baselines
+  and the retained exact-transform evidence.
+
+Use the [B4c measurements](benchmarks/RESULTS.md) and the local integration
+handoff at `v2/audit/b4c-review/INTEGRATION.md`.
+
 ### Other open and conditional items
 
 These retain their existing dependencies and triggers; they are not an extra ranked campaign.

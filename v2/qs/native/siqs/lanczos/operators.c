@@ -110,6 +110,9 @@ int d1_layout(d1_context *s) {
     d1_release(s, cursor, ((size_t)a->m + 1) * 8);
     return s->error;
 }
+/* Apply the relation matrix or its transpose by XORing packed vectors
+ * at the nonzero entries. Dense heavy rows can use a separate kernel
+ * while other rows remain sparse. */
 int d1_apply(d1_context *s, const d1_sparse *a, int transpose,
              const uint64_t *input, uint32_t width, uint64_t *out, int layout) {
     if (d1_charge(s, 2 * (a->nnz + a->m + a->n), 1, 0, 0, 0, 0, 0))

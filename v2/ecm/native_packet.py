@@ -101,6 +101,7 @@ class NativePacket:
         *,
         mode="c-gmp",
         _variant="scalar",
+        _feature=None,
         _binding=None,
         _programs=None,
     ):
@@ -108,9 +109,12 @@ class NativePacket:
             raise ValueError("invalid native packet mode")
         if _variant not in ("scalar", "pthread", "openmp"):
             raise ValueError("invalid native packet variant")
+        if _feature not in (None, "f2"):
+            raise ValueError("invalid native packet feature")
         self.mode = mode
         self.ffi = self.lib = self.context = None
         self.variant = _variant
+        self.feature = _feature
         self._binding = _binding
         self.store = _programs or ProgramStore()
         self.owns_programs = _programs is None
@@ -152,6 +156,8 @@ class NativePacket:
         # Fund hashing, context creation and unused setup before loading.
         budget.consume(1)
         directory = SOURCE / "build"
+        if self.feature is not None:
+            directory /= self.feature
         if self.variant != "scalar":
             directory /= self.variant
         paths = [
@@ -164,6 +170,25 @@ class NativePacket:
         )
         if (SOURCE / "openmp.c").exists():
             paths.append(SOURCE / "openmp.c")
+        if self.feature == "f2":
+            paths.extend(
+                SOURCE / name
+                for name in (
+                    "f2.c",
+                    "f2.h",
+                    "f2_scheduled.c",
+                    "f2_auxiliary.c",
+                    "f2_construction.c",
+                    "f2_differential.c",
+                    "f2_kummer.c",
+                    "f2_models.c",
+                    "f2_recovery.c",
+                    "f2_continuation.c",
+                    "f2_checks.c",
+                    "f2_pairs.c",
+                    "f2_sequence.c",
+                )
+            )
         ffi = lib = None
         try:
             sizes = [path.stat().st_size for path in paths]
@@ -205,6 +230,26 @@ class NativePacket:
             }
             if "whole_curve_openmp" in manifest:
                 expected_sources.add("openmp.c")
+            if self.feature == "f2":
+                if manifest.get("features") != {"f2": 1}:
+                    raise ValueError("native F2 feature identity mismatch")
+                expected_sources.update(
+                    (
+                        "f2.c",
+                        "f2.h",
+                        "f2_scheduled.c",
+                        "f2_auxiliary.c",
+                        "f2_construction.c",
+                        "f2_differential.c",
+                        "f2_kummer.c",
+                        "f2_models.c",
+                        "f2_recovery.c",
+                        "f2_continuation.c",
+                        "f2_checks.c",
+                        "f2_pairs.c",
+                        "f2_sequence.c",
+                    )
+                )
             if set(manifest["source"]) != expected_sources:
                 raise ValueError("incomplete native build source identity")
             if library.stat().st_size > 256 * 1024:
@@ -224,12 +269,14 @@ class NativePacket:
                 import cffi
 
                 ffi = cffi.FFI()
+                headers = [SOURCE / "packet.h"]
+                if self.feature == "f2":
+                    headers.append(SOURCE / "f2.h")
                 ffi.cdef(
                     "\n".join(
                         line
-                        for line in (SOURCE / "packet.h")
-                        .read_text()
-                        .splitlines()
+                        for header in headers
+                        for line in header.read_text().splitlines()
                         if not line.startswith("#")
                     )
                 )

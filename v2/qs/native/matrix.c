@@ -253,6 +253,9 @@ static void xor_words(uint64_t *target, const uint64_t *source,
     for (; i < words; ++i) target[i] ^= source[i];
 }
 
+/* Packed Gaussian elimination over GF(2). A pivot removes its leading
+ * bit with XOR while the same operation updates the row-selection mask.
+ * A zero arithmetic row yields a dependency in the input rows. */
 int b5m_step(b5m_context *s, uint64_t slice_ns) {
     if (!s || s->phase != READY || !slice_ns || slice_ns > 1000000)
         return refused(s);

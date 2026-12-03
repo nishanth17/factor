@@ -559,6 +559,9 @@ static inline __attribute__((always_inline)) uint32x4_t report_remainders(
 }
 #endif
 
+/* Stride over the two root progressions for a prime and add its
+ * logarithmic credit. The score cheaply selects likely smooth values
+ * for exact division. */
 static void mark_pair(uint8_t *sieve, uint32_t p, uint32_t first,
                       uint32_t second, uint8_t weight) {
     if (first == second) {
@@ -727,6 +730,9 @@ static uint32x4_t advanced_roots(uint32x4_t roots, uint32x4_t deltas,
     return vsubq_u32(value, vandq_u32(vcgeq_u32(value, primes), primes));
 }
 
+/* For sparse large-prime progressions, bucket the offsets by block.
+ * NEON compacts valid roots into a dense hit stream. The entries keep
+ * the prime identity needed for exact recovery. */
 static int prepare_compressed(nqs_worker *w) {
     nqs_context *ctx = w->ctx;
     nqs_base *base = &ctx->base;
@@ -2074,6 +2080,9 @@ int nqs_debug_stop_resieve(nqs_context *ctx, uint32_t groups) {
 
 
 
+/* Apply exact valuations at the reported offsets. Their residuals
+ * can become full, single-large-prime or double-large-prime
+ * relations after the relevant arithmetic checks. */
 static int recover_candidates(nqs_worker *w, uint32_t block)
 {
     nqs_context *ctx = w->ctx;

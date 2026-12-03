@@ -415,10 +415,9 @@ class NativeCurvePacket(NativePacket):
         )
         return block
 
-    def bind_job(self, job, budget, context, config):
-        if self.closed:
-            raise RuntimeError("native curve packet is closed")
-        identity = (
+    @staticmethod
+    def _binding_identity(job, config):
+        return (
             job["n"],
             job["seed"],
             job["b1"],
@@ -429,6 +428,20 @@ class NativeCurvePacket(NativePacket):
             config.ecm_chain_mode,
             config.ecm_chain_family,
         )
+
+    @staticmethod
+    def _curve_parameter(job):
+        return random.Random(job["seed"]).randrange(6, 2**63)
+
+    def _publish_parameter(self, job):
+        parameter = self._curve_parameter(job)
+        if parameter is not None:
+            job["sigma"] = parameter
+
+    def bind_job(self, job, budget, context, config):
+        if self.closed:
+            raise RuntimeError("native curve packet is closed")
+        identity = self._binding_identity(job, config)
         if self.job is job:
             if self.bound_identity != identity:
                 raise ValueError("live native curve identity changed")
@@ -456,7 +469,11 @@ class NativeCurvePacket(NativePacket):
         self.canonical_ready = False
         self.charged = 0
         self.published = False
-        sigma = random.Random(job["seed"]).randrange(6, 2**63)
+        self._start_job(job, budget, context, config)
+        self.canonical_ready = True
+
+    def _start_job(self, job, budget, context, config):
+        sigma = self._curve_parameter(job)
         owners, values = self._values([job["n"], sigma])
         try:
             status = self.lib.b4_curve_begin(
@@ -483,7 +500,6 @@ class NativeCurvePacket(NativePacket):
             # accepted plans. Native-only plans serve fresh trusted work.
             self.plan = stage_jobs.stage_one_plan(job, context, budget)
             self.restore(job, budget)
-        self.canonical_ready = True
 
     @staticmethod
     def _status(status):
@@ -615,7 +631,7 @@ class NativeCurvePacket(NativePacket):
         if allow_result and info.done and compact:
             # Completed curves publish only checked identity/outcome metadata.
             # Tables stay private unless a diagnostic explicitly requests them.
-            job["sigma"] = random.Random(job["seed"]).randrange(6, 2**63)
+            self._publish_parameter(job)
             factor = self._field(6)
             if factor and not utils.valid_divisor(factor, job["n"]):
                 raise ValueError("native whole ECM returned an invalid factor")
@@ -680,7 +696,7 @@ class NativeCurvePacket(NativePacket):
         ]
         job["recovery"] = int(info.recovery)
         if info.setup_done or (allow_result and info.done):
-            job["sigma"] = random.Random(job["seed"]).randrange(6, 2**63)
+            self._publish_parameter(job)
         if info.setup_done:
             job["a24"] = self._field(0)
             job["value"] = [self._field(1), self._field(2)]

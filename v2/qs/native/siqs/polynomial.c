@@ -358,6 +358,9 @@ static void wide_family_roots(nqs_base *base, nqs_poly *poly,
     }
 }
 
+/* SIQS chooses A as a product of factor-base primes near target_a.
+ * CRT terms form a B with B^2 = kN mod A. Changing their signs gives
+ * related polynomials while retaining A and its root-update data. */
 int nqs_poly_family(nqs_context *ctx, nqs_poly *poly, uint64_t family) {
     nqs_base *base = &ctx->base;
     uint64_t random = ctx->config.seed ^ (family * UINT64_C(0xd1342543de82ef95));
@@ -576,6 +579,9 @@ static int advance_polynomial(nqs_context *ctx, nqs_poly *poly, uint32_t limit) 
     return 1;
 }
 
+/* A reflected Gray sequence changes one CRT sign per step. The
+ * resulting delta in B translates the roots by fixed residues for
+ * primes coprime to A, avoiding a fresh modular solve per polynomial. */
 int nqs_poly_next(nqs_context *ctx, nqs_poly *poly) {
     return advance_polynomial(ctx, poly, ctx->base.count);
 }
