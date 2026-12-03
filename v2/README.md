@@ -97,7 +97,7 @@ search. A resumed call needs the same source/build and configuration.
 | Polynomial stage two | Linear, Dickson cubic and `square-13` extensions. The caller selects geometry, worker count and coefficient codec. [Continuation options](ecm/reference_native/README.md#polynomial-continuation) |
 | Exact transforms | Packed GMP products and exact RNS transforms; explicit fixed-limb CRT, short products and scaled root projection. [Polynomial arithmetic](ecm/polynomial_native/README.md) |
 | Curve construction | Native Suyama-11/GKL quotient and Cd providers; ordered twisted Edwards points mapped to Montgomery charts; supplied Montgomery and translated cubic records. [Chart formats](ecm/reference_native/README.md#ordered-chart-records) |
-| Full-point curves | Separate checked curve-package build with Edwards, Hessian and differential formulas, resident scalar programs and checked state exports. [Curve packages](ecm/native/README.md#explicit-curve_family-curve-packages) |
+| Full-point curves | Separate checked curve-package build with Edwards, Hessian and differential formulas, resident scalar programs and checked state exports. [Curve packages](ecm/native/README.md#explicit-curve-packages) |
 | ECM before SIQS | Explicit pretest allowances, curve prefixes and selected descendant modes. Each preserves paid work and the documented fallback/resume boundary. [Portfolio choices](ecm/reference_native/README.md#portfolio-use) |
 
 The public APIs validate geometry and supported combinations. For example,

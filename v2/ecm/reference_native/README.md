@@ -20,7 +20,7 @@ settings when resuming a paid prefix.
 | Paired Suyama | Base reference image with `prime-powers` or `prac` and an explicit worker count. Use the [ARM64 image](#padded-point-radix) only with its matching stage-one selection. | The paired plan led the early 80-digit 50K/5M component comparison. The packed and prepared wheel variants have separate build and resume identities. |
 | Polynomial Suyama | Add `--polynomial` and select bounds, wheel, block, codec, extension and workers explicitly. | Wide bounds increase feasible coverage. Linear, cubic and square continuations cover different orders, even with the same requested bounds. |
 | Square continuation | Use the [square-13 recipe](#polynomial-continuation). At 80 digits the measured geometry was 80K/32.5M, wheel 9,240, block 960, 17 Suyama starts and four workers. | The wider square layout preserved 10 observed splits across 32 enriched inputs. It used 13.545 s CPU on 19 shared misses, versus 16.055 s for cubic and 25.210 s for the pinned GMP-ECM arm. Those are pretest costs for that panel. |
-| Explicit curve sources | Use [ordered charts](#ordered-chart-records), [native Edwards](#native-edwards-curve-source), or [curve family families](#curve_family-quotient-and-cd-tiers) with their specified image and geometry. | Author starts, prepared points, and ordinary sigma assignments have different setup costs and hit distributions. A representation comparison holds the curve fixed. |
+| Explicit curve sources | Use [ordered charts](#ordered-chart-records), [native Edwards](#native-edwards-curve-source), or [curve family families](#quotient-and-cd-curve-tiers) with their specified image and geometry. | Author starts, prepared points, and ordinary sigma assignments have different setup costs and hit distributions. A representation comparison holds the curve fixed. |
 | ECM before native SIQS | Use the [portfolio options](#portfolio-use) with a matching native SIQS image and a finite pretest allowance. | Descendant size, actual factor finds, prior work and fallback determine whether the pretest pays for itself. Confirm complete calls under the intended grants. |
 
 The portable owner uses C, GMP and pthreads. The explicit macOS ARM64
@@ -281,7 +281,8 @@ suffix enters the native source after restoration. C callers can use
 [edwards_source.h](edwards_source.h) and retain the record buffer and
 source through drain or abandonment.
 
-<a id="curve_family-quotient-and-cd-tiers"></a>
+<a id="f2-quotient-and-cd-tiers"></a>
+<a id="quotient-and-cd-curve-tiers"></a>
 
 ### Quotient and Cd curve tiers
 

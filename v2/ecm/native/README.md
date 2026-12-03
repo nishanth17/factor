@@ -9,7 +9,8 @@ Explicit native overrides remain available. No build, CFFI import or native
 library load occurs merely because an earlier-method call enables auto intent.
 The dated implementation screens below retain their historical scope.
 
-<a id="explicit-curve_family-curve-packages"></a>
+<a id="explicit-f2-curve-packages"></a>
+<a id="explicit-curve-packages"></a>
 
 ## Explicit curve packages
 
