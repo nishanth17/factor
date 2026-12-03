@@ -16,7 +16,7 @@ low-level resource and lifecycle contracts.
 | --- | --- |
 | Python and whole-native Montgomery ECM | Suyama setup, binary ladders, verified PRAC/Lucas/continued-fraction stage-one plans, prime-power schedules and exact setup/saturation recovery. Native execution uses scalar C/GMP or curve teams. |
 | [Reference native ECM](reference_native/README.md) | Explicit scalar/pthread search with PRAC, ARM64 multiplication kernels, larger paired wheels, packed/prepared layouts and checked ordered charts. |
-| [Curve packages](native/README.md#explicit-f2-curve familys) | Suyama-11 and GKL construction, twisted Edwards and Hessian full-point arithmetic, Kummer/quotient and Cd models, scalar-program variants and checked stage-one state transfer. Exact supported combinations live in the package adapters. |
+| [Curve packages](native/README.md#explicit-f2-curve-packages) | Suyama-11 and GKL construction, twisted Edwards and Hessian full-point arithmetic, Kummer/quotient and Cd models, scalar-program variants and checked stage-one state transfer. Exact supported combinations live in the package adapters. |
 | [Polynomial continuation](polynomial_native/README.md) | Product/remainder trees, scaled evaluation, reciprocal lifting, GMP packed products and exact RNS transforms with CRT reconstruction. The reference owner supplies linear, Dickson cubic and square-13 searches. |
 
 The model used for curve construction can differ from the stage-one coordinate

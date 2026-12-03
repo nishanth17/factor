@@ -1,4 +1,4 @@
-"""Size-scoped numerical plans adopted by C3 and automatic ECM selection."""
+"""Size-scoped numerical plans for automatic ECM selection."""
 
 from dataclasses import replace
 
@@ -12,7 +12,8 @@ ESCALATING140 = ECM_PRESETS["escalating140"]
 def resolve_defaults(config, n):
     """Choose measured size bands without expanding any resource allowance.
 
-    C3 selected 30/40 digits; automatic ECM adds 60/80/100. Other sizes and
+    The measured plans cover 30/40 digits; automatic ECM adds 60/80/100.
+    Other sizes and
     explicitly selected paired executors retain the previous numerical plan.
     """
     utils.require_integer(n)
