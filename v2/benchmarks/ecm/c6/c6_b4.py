@@ -1,4 +1,4 @@
-"""Isolated ECM control and bounded C6 kernels; production is untouched."""
+"""Isolated B4 control and bounded C6 kernels; production is untouched."""
 
 import hashlib
 import sys
@@ -17,12 +17,12 @@ PIN_HASH = "326f04ff19c07d85225603aa9247ee830e5f9c4b2dc7a72ee231da461ec7fa50"
 
 
 def load_backend(backend):
-    """Load the exact ECM ECM module under an isolated package name."""
+    """Load the exact B4 ECM module under an isolated package name."""
     install_legacy_aliases()
     raw = source_path(PIN).read_bytes()
     if hashlib.sha256(raw).hexdigest() != PIN_HASH:
-        raise ValueError("ECM source control changed")
-    module = ModuleType("v2._c6_ecm_control")
+        raise ValueError("B4 source control changed")
+    module = ModuleType("v2._c6_b4_control")
     module.__package__ = "v2"
     sys.modules[module.__name__] = module
     exec(compile(raw, str(PIN), "exec"), module.__dict__)
@@ -32,7 +32,7 @@ def load_backend(backend):
 
 
 def point_add(px, pz, qx, qz, rx, rz, n):
-    """ECM's two early addition reductions, with identical canonical exits."""
+    """B4's two early addition reductions, with identical canonical exits."""
     u = (px - pz) * (qx + qz) % n
     v = (px + pz) * (qx - qz) % n
     total, difference = u + v, u - v
@@ -40,7 +40,7 @@ def point_add(px, pz, qx, qz, rx, rz, n):
 
 
 def point_double(px, pz, n, a24):
-    """ECM's two early square reductions, with identical canonical exits."""
+    """B4's two early square reductions, with identical canonical exits."""
     total, difference = px + pz, px - pz
     aa = total * total % n
     bb = difference * difference % n

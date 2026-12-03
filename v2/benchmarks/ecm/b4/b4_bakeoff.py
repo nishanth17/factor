@@ -1,4 +1,4 @@
-"""Fresh ECM bakeoff with counterbalanced independent PyPy process blocks."""
+"""Fresh B4 bakeoff with counterbalanced independent PyPy process blocks."""
 
 import argparse
 import fcntl
@@ -20,9 +20,9 @@ from ...support.paths import (
     source_path,
 )
 from ..p52 import p52_realistic
-from . import ecm_common as common
-from . import ecm_kernels as kernels
-from . import ecm_study as study
+from . import b4_common as common
+from . import b4_kernels as kernels
+from . import b4_study as study
 
 ROOT = REPOSITORY_ROOT
 PROTOCOL = common.INPUTS / "controls/b4_bakeoff_protocol.json"
@@ -276,7 +276,7 @@ def launch(args, arm, backend, block, warmup, deadline):
         sys.executable,
         "-B",
         "-m",
-        "v2.benchmarks.ecm.ecm.ecm_bakeoff",
+        "v2.benchmarks.ecm.b4.b4_bakeoff",
         "--worker",
         "--phase",
         args.phase,
@@ -360,7 +360,7 @@ def run(args):
         owner.write_text(
             json.dumps(
                 dict(
-                    owner="ECM fresh bakeoff",
+                    owner="B4 fresh bakeoff",
                     pid=os.getpid(),
                     phase=args.phase,
                     worktree=str(ROOT),

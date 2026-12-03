@@ -16,7 +16,6 @@ from ..workers import WorkerRun, arithmetic_options
 from .owner import (
     ARM64_PRAC_PROGRAMS,
     CANONICAL_PRAC_PROGRAMS,
-    CURVE_FAMILIES,
     CURVE_FAMILY_MAX_BITS,
     CURVE_FAMILY_MAX_CURVES,
     MAX_B2,
@@ -25,6 +24,7 @@ from .owner import (
     PAIRED_WHEELS,
     POLYNOMIAL_CODECS,
     PRAC_PROGRAMS,
+    QUOTIENT_CURVE_FAMILIES,
     SQUARE_EXTENSION,
     WIDE_EXTENSIONS,
     WIDE_MAX_B1,
@@ -219,7 +219,7 @@ class ReferenceECMExecutor:
                 maximum = WIDE_MAX_B2 if wide else MAX_B2
                 integer(b1, "curve tier B1", 2, maximum)
                 integer(b2, "curve tier B2", b1, maximum)
-                if family not in CURVE_FAMILIES:
+                if family not in QUOTIENT_CURVE_FAMILIES:
                     raise ValueError(
                         "unsupported CURVE_FAMILY curve tier family"
                     )

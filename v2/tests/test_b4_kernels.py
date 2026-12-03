@@ -1,12 +1,12 @@
-"""Independent affine, composite and resume controls for ECM kernels."""
+"""Independent affine, composite and resume controls for bounded B4 kernels."""
 
 import json
 import unittest
 from math import gcd
 
 from v2 import portfolio
-from v2.benchmarks.ecm.ecm import ecm_common as common
-from v2.benchmarks.ecm.ecm import ecm_kernels as kernels
+from v2.benchmarks.ecm.b4 import b4_common as common
+from v2.benchmarks.ecm.b4 import b4_kernels as kernels
 from v2.benchmarks.infrastructure.resource_control import recording_budget
 from v2.benchmarks.support.prac_oracle import (
     affine_multiply,

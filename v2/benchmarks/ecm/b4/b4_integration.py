@@ -1,4 +1,4 @@
-"""Frozen production-source bridge for the selected ECM kernels."""
+"""Frozen production-source bridge for the selected B4 kernels."""
 
 import argparse
 import fcntl
@@ -19,11 +19,11 @@ from ...support.paths import (
     source_path,
 )
 from ..p52 import p52_realistic
-from . import ecm_bakeoff as bakeoff
-from . import ecm_common as common
-from . import ecm_kernels as kernels
-from . import ecm_study as study
-from .build_ecm_inputs import write_new
+from . import b4_bakeoff as bakeoff
+from . import b4_common as common
+from . import b4_kernels as kernels
+from . import b4_study as study
+from .build_b4_inputs import write_new
 
 ROOT = bakeoff.ROOT
 CONTROL = common.INPUTS / "baselines/b4_integrated_ecm.json"
@@ -120,7 +120,7 @@ class IntegratedFinder(common.FrozenFinder):
 def engine(arm):
     if arm == "baseline":
         return kernels.engine("baseline")
-    name = "_ecm_integrated"
+    name = "_b4_integrated"
     if name not in sys.modules:
         sys.meta_path.insert(0, IntegratedFinder(name, source_data()))
     return __import__(name + ".portfolio", fromlist=["portfolio"])
@@ -184,7 +184,7 @@ def launch(arm, backend, block, warmup, deadline):
         sys.executable,
         "-B",
         "-m",
-        "v2.benchmarks.ecm.ecm.ecm_integration",
+        "v2.benchmarks.ecm.b4.b4_integration",
         "--worker",
         "--arm",
         arm,
@@ -246,7 +246,7 @@ def run(args):
         owner.write_text(
             json.dumps(
                 dict(
-                    owner="ECM production integration",
+                    owner="B4 production integration",
                     pid=os.getpid(),
                     worktree=str(ROOT),
                     phase="bridge",

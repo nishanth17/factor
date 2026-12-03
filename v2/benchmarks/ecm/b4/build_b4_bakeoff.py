@@ -9,11 +9,11 @@ from ...suites.build_phase_two_corpus import (
     certified_prime,
     verify_certificates,
 )
-from . import ecm_bakeoff as bakeoff
-from . import ecm_common as common
-from . import ecm_kernels as kernels
-from . import ecm_study as study
-from .build_ecm_inputs import write_new
+from . import b4_bakeoff as bakeoff
+from . import b4_common as common
+from . import b4_kernels as kernels
+from . import b4_study as study
+from .build_b4_inputs import write_new
 
 GENERATION_SEED = 2026100957
 

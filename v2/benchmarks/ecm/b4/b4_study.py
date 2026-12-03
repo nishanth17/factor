@@ -1,4 +1,4 @@
-"""Frozen ECM comparisons under a machine-wide exclusive performance window."""
+"""Frozen B4 comparisons under a machine-wide exclusive performance window."""
 
 import argparse
 import fcntl
@@ -24,8 +24,8 @@ from ...support.paths import (
     source_path,
 )
 from ..p52 import p52_a3, p52_realistic
-from . import ecm_common as common
-from . import ecm_kernels as kernels
+from . import b4_common as common
+from . import b4_kernels as kernels
 
 FREEZE = common.INPUTS / "controls/b4_freeze.json"
 ROOT = REPOSITORY_ROOT
@@ -73,7 +73,7 @@ def verify_freeze():
     if not matches_source_pins(data["source_hashes"]) or data["arms"] != list(
         kernels.ARMS
     ):
-        raise ValueError("sources changed after ECM freeze")
+        raise ValueError("sources changed after B4 freeze")
     return data
 
 
@@ -316,7 +316,7 @@ def launch(args, arm, backend, scope, warmup, samples):
         sys.executable,
         "-B",
         "-m",
-        "v2.benchmarks.ecm.ecm.ecm_study",
+        "v2.benchmarks.ecm.b4.b4_study",
         "--worker",
         "--phase",
         args.phase,
@@ -490,7 +490,7 @@ def main():
         owner.write_text(
             json.dumps(
                 dict(
-                    owner="ECM arithmetic kernels",
+                    owner="B4 arithmetic kernels",
                     pid=os.getpid(),
                     phase=args.phase,
                 )

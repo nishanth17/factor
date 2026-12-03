@@ -1,4 +1,4 @@
-"""Summarize frozen ECM captures without changing selection or gate rules."""
+"""Summarize frozen B4 captures without changing selection or gate rules."""
 
 import argparse
 import json
@@ -10,8 +10,8 @@ from ...support.paths import (
     source_path,
 )
 from ..p52.p52_a3 import interval
-from . import ecm_common as common
-from . import ecm_study as study
+from . import b4_common as common
+from . import b4_study as study
 
 
 def median(capture):

@@ -1,4 +1,4 @@
-"""Freeze ECM mainline sources and independently certified bounded inputs."""
+"""Freeze B4 mainline sources and independently certified bounded inputs."""
 
 import hashlib
 import json

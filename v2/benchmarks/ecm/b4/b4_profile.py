@@ -14,7 +14,7 @@ from v2.benchmarks.infrastructure.resource_control import (
 )
 
 from ..p52.p52_realistic import check_quiet
-from . import ecm_common as common
+from . import b4_common as common
 
 
 def profile(output):
@@ -153,7 +153,7 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         owner = Path("/private/tmp/factor-performance-owner.json")
         owner.write_text(
-            json.dumps(dict(owner="ECM baseline profile", pid=os.getpid()))
+            json.dumps(dict(owner="B4 baseline profile", pid=os.getpid()))
         )
         try:
             profile(args.output)

@@ -1,12 +1,12 @@
-"""Bounded ECM candidates; production retains the readable Montgomery ladder.
+"""Bounded B4 candidates; production retains the readable Montgomery ladder.
 
 All doubling uses a24=(A+2)/4 with the squared difference. These independent
 implementations derive from the existing formulas; no upstream code is copied.
-See ecm_research.md for proofs, exceptional states and intermediate bounds.
+See b4_research.md for proofs, exceptional states and intermediate bounds.
 """
 
 from ....common import arithmetic, utils
-from . import ecm_common as common
+from . import b4_common as common
 
 ARMS = (
     "baseline",
@@ -186,8 +186,8 @@ def multiply_normalized(scalar, px, pz, n, a24):
 def engine(arm):
     """Bind a candidate in a private engine, preserving work ledgers."""
     if arm not in ARMS:
-        raise ValueError("unknown ECM arm")
-    result = common.load_control("_ecm_" + arm)
+        raise ValueError("unknown B4 arm")
+    result = common.load_control("_b4_" + arm)
     package = __import__(result.__package__, fromlist=["ecm", "stage_jobs"])
     ecm = package.ecm
     if arm == "squares":
@@ -200,7 +200,7 @@ def engine(arm):
             "normalized": multiply_normalized,
         }[arm]
 
-    if arm == "normalized" and not getattr(result, "_ecm_bound", False):
+    if arm == "normalized" and not getattr(result, "_b4_bound", False):
         jobs = package.stage_jobs
         original = jobs.advance_job
 
@@ -215,7 +215,7 @@ def engine(arm):
 
         jobs.advance_job = advance
         result.advance_job = advance
-        result._ecm_bound = True
+        result._b4_bound = True
     return result
 
 

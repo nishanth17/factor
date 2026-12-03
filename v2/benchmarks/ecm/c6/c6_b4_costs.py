@@ -1,4 +1,4 @@
-"""Separate construction/storage costs for frozen combined C6/ECM choices."""
+"""Separate construction/storage costs for frozen combined C6/B4 choices."""
 
 import argparse
 import hashlib
@@ -9,7 +9,7 @@ from pathlib import Path
 from ...support.paths import (
     source_path,
 )
-from . import c6_ecm_study, c6_fast_study, c6_study
+from . import c6_b4_study, c6_fast_study, c6_study
 from .build_c6_inputs import require_runtime
 from .c6_fast_costs import measured
 
@@ -19,18 +19,18 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     require_runtime()
-    c6_ecm_study.install()
+    c6_b4_study.install()
     settings = c6_fast_study.protocol()
-    selected = json.loads(source_path(c6_ecm_study.SELECTION).read_text())
+    selected = json.loads(source_path(c6_b4_study.SELECTION).read_text())
     report = dict(protocol=settings, selection=selected, costs={}, storage={})
-    with c6_study.performance_window("combined C6/ECM construction costs"):
+    with c6_study.performance_window("combined C6/B4 construction costs"):
         backend = c6_fast_study.p41_campaign.PYTHON_BACKEND
         for arm in selected["candidates"]["int"]:
             if arm == "old-ladder":
                 continue
 
             def construct():
-                program = c6_ecm_study.construct(arm, backend)
+                program = c6_b4_study.construct(arm, backend)
                 if len(program.entries) != 303:
                     raise AssertionError("wrong stage schedule")
                 return program

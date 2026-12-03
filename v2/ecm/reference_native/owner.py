@@ -75,10 +75,15 @@ WIDE_OPTION_MAXIMUM = {
 }
 SQUARE_EXTENSION = "square-13"
 WIDE_EXTENSIONS = ("linear", "dickson-3", SQUARE_EXTENSION)
-CURVE_FAMILIES = ("suyama11-quotient", "gkl4-quotient", "cd")
+QUOTIENT_CURVE_FAMILIES = ("suyama11-quotient", "gkl4-quotient", "cd")
 CURVE_FAMILY_MAX_BITS = 384
 CURVE_FAMILY_MAX_CURVES = 1024
-CURVE_FAMILIES = ("suyama", "batch-square", "batch-2", *CURVE_FAMILIES)
+CURVE_FAMILIES = (
+    "suyama",
+    "batch-square",
+    "batch-2",
+    *QUOTIENT_CURVE_FAMILIES,
+)
 PADDED_PRAC_PROGRAM = "prac-arm64-padded"
 PADDED_ZERO_WORD_PROGRAM = "prac-arm64-padded-zero-word"
 CANONICAL_PRAC_PROGRAM = "prac-arm64-canonical"
@@ -463,8 +468,8 @@ class NativeECM:
                 "Edwards input requires a variable-base Suyama plan"
             )
         source_family = (
-            CURVE_FAMILIES.index(curve_family)
-            if curve_family in CURVE_FAMILIES
+            QUOTIENT_CURVE_FAMILIES.index(curve_family)
+            if curve_family in QUOTIENT_CURVE_FAMILIES
             else None
         )
         variable_base = curve_family == "suyama" or source_family is not None

@@ -1,4 +1,4 @@
-"""Immutable source loader and validators for the bounded ECM study."""
+"""Immutable source loader and validators for the bounded B4 study."""
 
 import hashlib
 import importlib.abc
@@ -31,7 +31,7 @@ def require_runtime():
         3,
         11,
     ):
-        raise RuntimeError("ECM requires PyPy implementing Python 3.11")
+        raise RuntimeError("B4 requires PyPy implementing Python 3.11")
 
 
 def inputs():
@@ -40,7 +40,7 @@ def inputs():
         digest(CONTROL) != protocol["controls_sha256"]
         or digest(CORPUS) != protocol["corpus_sha256"]
     ):
-        raise ValueError("frozen ECM inputs changed")
+        raise ValueError("frozen B4 inputs changed")
     corpus = json.loads(source_path(CORPUS).read_text())
     verify_certificates(corpus["certificates"])
     for fixture in corpus["fixtures"]:
@@ -92,7 +92,7 @@ class FrozenFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         )
 
 
-def load_control(name="_ecm_control"):
+def load_control(name="_b4_control"):
     protocol, _ = inputs()
     if digest(CONTROL) != protocol["controls_sha256"]:
         raise ValueError("changed source control")

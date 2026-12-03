@@ -1,4 +1,4 @@
-"""Combined C6/ECM paired study, using an isolated committed ECM control."""
+"""Combined C6/B4 paired study, using an isolated committed B4 control."""
 
 import hashlib
 import json
@@ -7,7 +7,7 @@ from ...support.paths import (
     BENCHMARK_ROOT,
     source_path,
 )
-from . import c6_cf_study, c6_ecm
+from . import c6_b4, c6_cf_study
 from . import c6_fast_study as study
 
 PROTOCOL = BENCHMARK_ROOT / "inputs/controls/c6_b4_protocol.json"
@@ -22,7 +22,7 @@ def construct(arm, backend):
         return ORIGINAL_CONSTRUCT("ladder", ORIGINAL_BACKEND)
     if arm.startswith("fast/"):
         _, family, mode, batch = arm.split("/")
-        return c6_ecm.build_program(family, mode, backend, int(batch))
+        return c6_b4.build_program(family, mode, backend, int(batch))
     return ORIGINAL_CONSTRUCT(arm, backend)
 
 
@@ -101,7 +101,7 @@ def install():
     study.PROTOCOL, study.SELECTION = PROTOCOL, SELECTION
     study.construct, study.attempt = construct, attempt
     study.select, study.launch = select, launch
-    study.p41_campaign.PYTHON_BACKEND = c6_ecm.load_backend(ORIGINAL_BACKEND)
+    study.p41_campaign.PYTHON_BACKEND = c6_b4.load_backend(ORIGINAL_BACKEND)
 
 
 if __name__ == "__main__":
