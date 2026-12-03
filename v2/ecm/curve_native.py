@@ -1,4 +1,5 @@
-"""Explicit resident ordinary-GMP execution of F2 full-point certificates.
+"""Explicit resident ordinary-GMP execution of curve-package full-point
+certificates.
 
 Configuration and durable state remain Python-owned. This feature never
 activates automatically and never substitutes an incumbent Suyama curve.

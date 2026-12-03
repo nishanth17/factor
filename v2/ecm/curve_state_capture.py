@@ -1,7 +1,9 @@
-"""F2-owned producers observing actual native setup and stage-one boundaries.
+"""curve-package-owned producers observing actual native setup and stage-one
+boundaries.
 
-These opt-in wrappers inherit the original search version/configuration/RNG.
-Their export/checkpoint namespace is separate; existing owners are unchanged.
+These opt-in wrappers inherit the original search
+version/configuration/RNG. Their export/checkpoint namespace is separate;
+existing owners are unchanged.
 """
 
 import json

@@ -1,4 +1,4 @@
-"""Opt-in complete F2 package with explicit, identity-bound ablations."""
+"""Opt-in complete curve package with explicit, identity-bound ablations."""
 
 from dataclasses import dataclass
 from math import gcd, prod

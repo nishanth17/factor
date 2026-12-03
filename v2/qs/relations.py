@@ -404,10 +404,11 @@ def combine_relations(atoms, factor_base, *, budget=None):
     """Combine a bounded explicit tuple of checked atoms, without inversion.
 
     Retain residual square corrections rather than dividing U by residuals.
-    GCD-check residuals before combination and validate every returned split.
-    Matching/storage policy is left to P3.2; this helper does no searching.
-    Referenced atoms count toward a conservative owned-memory reservation;
-    refusal raises MemoryError before combination or relation publication.
+    GCD-check residuals before combination and validate every returned
+    split. Matching/storage policy is left to relation matching; this
+    helper does no searching. Referenced atoms count toward a conservative
+    owned-memory reservation; refusal raises MemoryError before combination
+    or relation publication.
     """
     if not isinstance(atoms, tuple):
         raise TypeError("atoms must be a tuple")

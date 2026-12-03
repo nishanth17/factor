@@ -362,7 +362,9 @@ def _restore(checkpoint, identity, budget, version):
 
 
 def f2_permutation(n, stream, family):
-    """Derive the same F2 parameter permutation used in the matched probe."""
+    """Derive the same curve-package parameter permutation used in the matched
+    probe.
+    """
     from ..curve_optimized_setup import GKL, SUYAMA
     from ..curve_quotients import CD_STREAM
 
@@ -785,8 +787,9 @@ class NativeECM:
                 raise RuntimeError("reference ECM owner is closed")
             identity = self._identity(n, len(stream), digest(stream))
             if len(source_stream) != len(stream):
-                # F2 samples from the original tier. The native batch and
-                # checkpoint count only the curves permitted by the limit.
+                # curve-package samples from the original tier. The native
+                # batch and checkpoint count only the curves permitted by the
+                # limit.
                 identity["f2_source_stream"] = digest(source_stream)
             completed, saturated = (0, 0)
             if checkpoint is not None:

@@ -40,9 +40,10 @@ class QSJob:
     """In-memory resumable fixed-polynomial job, independent of dispatch.
 
     Collection batches are half-open. Singleton-filtered usable-row excess
-    controls solve attempts, with zero-row kernels tried immediately. Trivial
-    dependencies permit further collection. Window/store/budget caps bound
-    every retry; SIQS families and serialized checkpoints belong to P3.4.
+    controls solve attempts, with zero-row kernels tried immediately.
+    Trivial dependencies permit further collection. Window/store/budget
+    caps bound every retry; SIQS families and serialized checkpoints belong
+    to SIQS.
     """
 
     def __init__(

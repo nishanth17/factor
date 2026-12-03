@@ -606,7 +606,7 @@ static void dispatch(ref_team *team, unsigned actions, unsigned millis)
         team->progress.actions += lane->progress.actions - lane->charged;
         lane->charged = lane->progress.actions;
         if (team->plan->wheel) {
-            /* Workers are now parked. No callback reads live F3 counters. */
+            /* Workers are now parked. No callback reads live polynomial counters. */
             uint64_t wide = ref_batch_wide_work(lane->batch);
             team->polynomial_work += wide - lane->charged_polynomial;
             lane->charged_polynomial = wide;

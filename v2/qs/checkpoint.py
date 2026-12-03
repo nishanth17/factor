@@ -597,9 +597,10 @@ def restore_job(checkpoint, *, budget, config=None, allow_extension=False):
     ):
         raise ValueError("collection checkpoint lacks its policy identity")
     policies = {"polynomial_policy", "multiplier_policy"}
-    # C9a schemas11–13 predate coupled-policy fields. Old checkpoints keep
-    # standard arithmetic; new combinations bind the C10a marker separately
-    # without losing the collector's indexed/provenance/resume schema.
+    # collector policy schemas11–13 predate coupled-policy fields. Old
+    # checkpoints keep standard arithmetic; new combinations bind the coupled
+    # policy marker separately without losing the collector's
+    # indexed/provenance/resume schema.
     arithmetic_version = (
         _arithmetic_version(values)
         if payload["version"] >= 11

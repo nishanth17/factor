@@ -1,4 +1,6 @@
-"""Shared bounded metadata and actual-setup bindings for native F2 owners."""
+"""Shared bounded metadata and actual-setup bindings for native curve-package
+owners.
+"""
 
 from . import curve_optimized_setup as construction
 from .curve_native import PROGRAM_CACHE_BYTES

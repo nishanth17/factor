@@ -49,8 +49,8 @@ SHORT_CURVE_SOURCE = "curve_arm64_short4.c"
 SHORT_RADIX_HEADER = "short4.h"
 LIBRARY = "libfactor_ecm_reference.dylib"
 WIDE_LIBRARY = "libfactor_ecm_reference_polynomial.dylib"
-# The paired ECM image has its own C source set. A polynomial build
-# explicitly adds the F3 arithmetic and its stage-two bridge.
+# The paired ECM image has its own C source set. A polynomial build explicitly
+# adds the polynomial arithmetic and its stage-two bridge.
 C_SOURCES = (
     "auxiliary.c",
     "batch.c",
@@ -96,7 +96,8 @@ F3_NAMES = (
 )
 F2_SOURCE = SOURCE.parent / "native"
 F2_UNITS = ("packet.c", "team.c", "openmp.c")
-# packet.c includes the private F2 implementation in the opt-in build.
+# packet.c includes the private curve-package implementation in the opt-in
+# build.
 F2_NAMES = (
     *F2_UNITS,
     "packet.h",

@@ -1,4 +1,4 @@
-"""Selected A7a Y0 parameters and digit-based process recipes."""
+"""Selected process SIQS Y0 parameters and digit-based process recipes."""
 
 from dataclasses import dataclass
 
@@ -79,7 +79,9 @@ def default_qs_workers(n, config):
 
 
 def y0_config(n):
-    """Reproduce the H3-adapted frozen Y0 numerical anchors exactly."""
+    """Reproduce the observed-resource-adapted frozen Y0 numerical anchors
+    exactly.
+    """
     from .extended_policy import BoundedYieldSieveConfig
     from .siqs import CountedSIQSConfig, SIQSConfig
 

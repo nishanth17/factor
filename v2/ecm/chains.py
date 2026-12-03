@@ -1,4 +1,6 @@
-"""Finite run-owned C6 PRAC/Lucas plans for atomic production chunks."""
+"""Finite run-owned scalar-chain PRAC/Lucas plans for atomic production
+chunks.
+"""
 
 from collections import OrderedDict
 from types import SimpleNamespace
@@ -29,7 +31,7 @@ MAX_MODULUS = 10**80
 
 
 def point_add(px, pz, qx, qz, rx, rz, n):
-    """B4's two early addition reductions, with identical canonical exits."""
+    """Two early addition reductions with canonical exits."""
     u = (px - pz) * (qx + qz) % n
     v = (px + pz) * (qx - qz) % n
     total, difference = u + v, u - v
@@ -37,7 +39,7 @@ def point_add(px, pz, qx, qz, rx, rz, n):
 
 
 def point_double(px, pz, n, a24):
-    """B4's two early square reductions, with identical canonical exits."""
+    """Two early square reductions with canonical exits."""
     total, difference = px + pz, px - pz
     aa = total * total % n
     bb = difference * difference % n
@@ -46,7 +48,9 @@ def point_double(px, pz, n, a24):
 
 
 def supports_modulus(n):
-    """Keep inputs outside the C6 measured size band on the B4 ladder."""
+    """Keep inputs outside the measured scalar-chain size band on the binary
+    ladder.
+    """
     return MIN_MODULUS <= n < MAX_MODULUS
 
 

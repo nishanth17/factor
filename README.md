@@ -9,6 +9,23 @@ ECM with quadratic-sieve and experimental relation engines. Results preserve
 factor multiplicities and unfinished cofactors, and distinguish probable
 primes from proven primes.
 
+The optional native engines execute ECM and SIQS in C with GMP arithmetic
+and pthread teams. Eligible ordinary ECM calls use the checked scalar or
+threaded owner. The explicit reference ECM backend adds curve families,
+polynomial continuation, exact modular transforms and ARM64 multiplication
+kernels. Native SIQS runs polynomial collection, relation recovery and
+matrix solving in C, with selected NEON kernels and scalar builds.
+
+| Engine | Algorithms and execution |
+| --- | --- |
+| ECM | Montgomery ladders and verified PRAC chains; Suyama curves; explicit Edwards, Hessian and quotient packages; classical, paired and polynomial stage two. Process workers and native curve teams have checked cancellation and ordered results. |
+| Polynomial continuation | Product/remainder trees, scaled evaluation, packed GMP products, exact number-theoretic transforms with CRT reconstruction, and explicit linear, Dickson cubic and positive quadratic extensions. |
+| SIQS | CRT/Gray polynomial families, root reuse, sparse sieving and hit recovery, large-prime relation graphs, cached elimination and block Lanczos. Python process collectors and native pthread collectors use their own resource and resume contracts. |
+
+The package guides describe automatic admission and explicit selections.
+Timing and completion claims apply to the measured inputs and grants in
+the [benchmark results](v2/benchmarks/RESULTS.md).
+
 ## Quick start
 
 With PyPy 3.11 installed, run from the repository root:

@@ -1,4 +1,4 @@
-"""Opt-in current SIQS collection on the retained A7 executor."""
+"""Opt-in SIQS collection on the retained process executor."""
 
 import hashlib
 import json

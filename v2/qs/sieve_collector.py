@@ -348,9 +348,10 @@ class _CollectionProgress:
 class SieveCollector:
     """Cache one polynomial's roots/logs and reuse bounded working blocks.
 
-    Constructor setup can raise ValueError, MemoryError or budget exhaustion.
-    Collection refusals return a checked prefix. Single-thread use only;
-    state is in-memory, not the serialized SIQS checkpoint of P3.4.
+    Constructor setup can raise ValueError, MemoryError or budget
+    exhaustion. Collection refusals return a checked prefix. Single-thread
+    use only; state is in-memory, not the serialized SIQS checkpoint of
+    SIQS.
     """
 
     @property

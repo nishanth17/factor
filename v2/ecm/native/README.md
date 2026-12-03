@@ -9,10 +9,12 @@ Explicit native overrides remain available. No build, CFFI import or native
 library load occurs merely because an earlier-method call enables auto intent.
 The dated implementation screens below retain their historical scope.
 
-## Explicit F2 curve packages
+<a id="explicit-f2-curve familys"></a>
 
-Build with `--f2` to create the separate checked F2 image in
-`build/f2/`. The build uses the F2 sources at
+## Explicit curve packages
+
+Build with `--f2` to create the separate checked curve family image in
+`build/f2/`. The build uses the curve family sources at
 `26125eff72992c6400aeeca2110d68d430a030ac` and the shared resource
 contract. Its C feature guards isolate the extra curve entry points.
 
@@ -31,9 +33,9 @@ within the same transport limit as the native point interface.
 
 The [state producers](../curve_state_capture.py) export actual native
 stage-one work with exact coverage. The ordinary Montgomery export can
-continue with the [in-tree F3 owner](../polynomial_native/README.md).
+continue with the [in-tree polynomial owner](../polynomial_native/README.md).
 The translated Hessian state keeps its own curve coefficients and can
-use the F2 classical cubic continuation.
+use the curve family classical cubic continuation.
 
 Pthread owners accept 1–16 threads; higher-level worker settings require
 `allow_wide_workers=True` for counts outside 1, 2 and 4. The fixed handle and
@@ -48,30 +50,17 @@ Both retain the five-ms target, native clock/cancellation checks, root CPU/RSS
 polling and publication ordering. An explicit smaller scalar `packet.actions`
 override still takes precedence. Legacy generic packet callers keep 128 actions.
 
-Python integers on PyPy3.11 remain the arithmetic backend. Historically, B4a admitted
-whole-classical scalar/pthread correctness on `fa2a4cc`: full QA runs 1,741 tests
-with 20 explicit optional skips, lint and 308 ordinary benchmark imports. All
-20 new whole-native test methods execute. The earlier `c-gmp` stage-one owner
-remains an independent control; `c-gmp-full` requests the complete C owner
-explicitly. The later automatic activation supersedes the original opt-in-only
-recommendation within its documented scope.
+The native owner executes arithmetic with GMP while the Python orchestration
+retains exact Python integers. The `c-gmp` packet owner and `c-gmp-full`
+whole-curve owner remain selectable. Automatic activation is scoped by input
+size, configuration, available build and ownership lifetime.
 
-The Phase-2 experimental whole-ECM driver observes a childless macOS root
-through one CFFI bridge using the same libproc usage/child queries as the
-Python resource provider. Poll locations, cancellation, wall/CPU/RSS decisions
-and publication ordering are retained. A live child, multiple roots or a
-custom provider uses the original provider. Observations are never replaced
-with a cancellation flag or an estimated memory quota. The provider is restored
-after each poll, including errors, and its buffer is released before unload.
-The initial sizing-query implementation is superseded by an actual child-ID
-query with explicit fast-path admission. Focused correctness and matched
-three-input complete-cost screens support the corrected driver and generated
-bindings. Final ordinary and optional-limb committed-only builds on `b620d6f`
-each pass 1,751 tests (20 optional skips), lint and 308 benchmark imports.
-The final cold size matrix and separate warm anchors are complete; comparisons
-retain Python, C1, uncertainty, historical failures and all charges locally.
-That historical Phase-2 delivery did not change automatic selection. Later
-activation uses fresh actual-production-plan calibration and confirmation.
+A childless macOS root can use the native resource-observation bridge.
+It samples the same wall, CPU and RSS quantities as the Python provider.
+Live children and custom providers use the general observer. Cancellation
+and resource checks precede publication, and native buffers are released
+before their library handle closes. Historical implementation and timing
+records are in the [benchmark results](../../benchmarks/RESULTS.md).
 
 Build explicitly from the repository root under the shared performance lock:
 

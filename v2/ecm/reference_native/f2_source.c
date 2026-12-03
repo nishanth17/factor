@@ -1,5 +1,6 @@
-/* F2 owns construction and the checked quotient map. B4c owns both ECM
- * stages after receiving the resulting Montgomery chart. */
+/* curve-package owns construction and the checked quotient map. reference
+ * ECM owns both ECM stages after receiving the resulting Montgomery
+ * chart. */
 #include "f2_source.h"
 #include "transport.h"
 #include "packet.h"
@@ -10,7 +11,7 @@
 #include <string.h>
 
 #define REF_F2_MAX_BYTES 48u
-/* Match the retained duplicate checker in the F2 packet. */
+/* Match the retained duplicate checker in the curve-package packet. */
 #define REF_F2_MAX_CURVES 1024u
 
 /* Auxiliary reuse, lazy preparation, cached terms and inverse-first. */
@@ -125,8 +126,9 @@ static ref_source_status setup_action(ref_f2_source *source, bool replay,
     }
     if (source->phase == F2_HISTORY) return check_chart(source, replay, x, z, a24);
 
-    /* One F2 action leaves a cooperative clock/cancellation boundary in
-     * B4c even during initial auxiliary multiplication or prefix replay. */
+    /* One curve-package action leaves a cooperative clock/cancellation boundary
+ * in reference ECM even during initial auxiliary multiplication or prefix
+ * replay. */
     int status = b4_f2_step(engine, 1, 1);
     b4_f2_info info;
     if (b4_f2_info_get(engine, &info) || info.work < source->prior_work) return REF_SOURCE_ERROR;
@@ -143,7 +145,7 @@ static ref_source_status setup_action(ref_f2_source *source, bool replay,
         import_atom(factor, &atom);
         return REF_SOURCE_FACTOR;
     }
-    /* F2 retries a singular starting chart at the next parameter. */
+    /* curve-package retries a singular starting chart at the next parameter. */
     if (info.status == 4) return REF_SOURCE_SKIP;
     if (info.status != 2) return REF_SOURCE_ERROR;
     if (source->phase == F2_CONSTRUCTION) {

@@ -16,7 +16,7 @@ C10_POWER_PLAN_BYTES = 2 * 1024 * 1024
 
 
 def uses_c9_defaults(n, *, backend="python-int"):
-    """Return the observable size/backend scope of fresh C9 default routing."""
+    """Return the size/backend scope of fresh SIQS default routing."""
     utils.require_integer(n)
     return backend == "python-int" and 10**49 <= abs(n) < 10**51
 
@@ -30,11 +30,13 @@ def uses_siqs_defaults(n, *, backend="python-int"):
 
 
 def _coupled_policies(config):
-    """Apply the selected C10a-01 bundle only to a fresh automatic config.
+    """Apply the selected coupled collection policy bundle only to a fresh
+    automatic config.
 
     Explicit constructors and saved configurations retain their own fields.
-    Parity arithmetic and the two-power initializer keep exact fallbacks for
-    unsupported discriminants, backends and existing score/kernel choices.
+    Parity arithmetic and the two-power initializer keep exact fallbacks
+    for unsupported discriminants, backends and existing score/kernel
+    choices.
     """
     marking = combine((*components(config.collector.marking), "parity_two"))
     return replace(
@@ -70,15 +72,17 @@ def legacy_siqs_config(n, *, backend="python-int", recipe="calibrated"):
     if recipe not in ("calibrated", "reference"):
         raise ValueError("unknown SIQS recipe")
     calibrated = recipe == "calibrated"
-    # A1a passed at 50; the user extends routing through 55 despite drift at
-    # 55 and unmeasured intermediate sizes. Keep the tested owned allowance.
+    # sieve-kernel passed at 50; the user extends routing through 55 despite
+    # drift at 55 and unmeasured intermediate sizes. Keep the tested owned
+    # allowance.
     selected_marking = (
         "density+presieve+scan_fused"
         if 10**49 <= abs(n) < 10**55 and calibrated
         else "sparse"
     )
-    # C10 isolated this plan at 40/50 digits; the later 51-digit default study
-    # confirms the same bundle. Other owned allowances were not tested.
+    # collection policy isolated this plan at 40/50 digits; the later 51-digit
+    # default study confirms the same bundle. Other owned allowances were not
+    # tested.
     plan_bytes = C10_POWER_PLAN_BYTES if calibrated else 0
 
     larger = abs(n) >= 10**51
@@ -107,9 +111,9 @@ def legacy_siqs_config(n, *, backend="python-int", recipe="calibrated"):
         row_excess=32,
         batch_width=4096,
         filter_row_growth=32,
-        # C10a-05 passed fresh complete-cost gates at 50 digits. The later
-        # 51-digit default study confirms this bundle's completion gain; 40
-        # digits retains window pacing after its inconclusive comparison.
+        # collection pacing passed fresh complete-cost gates at 50 digits. The
+        # later 51-digit default study confirms this bundle's completion gain;
+        # 40 digits retains window pacing after its inconclusive comparison.
         solve_policy=(
             "collection" if not forty_digits and calibrated else "window"
         ),

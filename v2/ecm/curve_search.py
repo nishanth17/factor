@@ -1,7 +1,9 @@
-"""Finite, serial, opt-in F2 first-divisor searches using current stage jobs.
+"""Finite, serial, opt-in curve-package first-divisor searches using current
+stage jobs.
 
-Only attempt-boundary resume is supported. An interrupted attempt is retained
-as censored work and skipped on resume; no partial point is deserialized.
+Only attempt-boundary resume is supported. An interrupted attempt is
+retained as censored work and skipped on resume; no partial point is
+deserialized.
 """
 
 import random

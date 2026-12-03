@@ -1,10 +1,10 @@
-# Native F3 continuation
+# Native polynomial continuation
 
 The C sources in this directory originate in the Factor implementation at
 `827f30d556d75d2cb12a3067c553ca0c1c4d5537`. The experimental ECM
 [polynomial image](../reference_native/README.md#polynomial-continuation)
-builds them with the B4c owner. The C interface is in [f3.h](f3.h).
-B4c's opt-in direct codec adds packed coefficient transport through the
+builds them with the reference ECM owner. The C interface is in [f3.h](f3.h).
+The reference ECM direct codec adds packed coefficient transport through the
 public GMP limb API. It decodes the requested coefficient windows and lifts
 the polynomial reciprocal by computing only the newly required coefficients.
 For final evaluation, it descends the product tree with transposed coefficient
@@ -106,7 +106,7 @@ Regenerate the certified table with
 `pypy3 -m v2.ecm.polynomial_native.generate_rns_basis`. Pass `--check`
 to verify the checked-in header.
 
-F3 receives checked canonical Montgomery X, Z and a24. It generates
+The polynomial kernel receives checked canonical Montgomery X, Z and a24. It generates
 affine baby and giant roots, reduces one giant block at a time against
 the baby product, and uses exact composite-ring checks to recover
 factors from nonunit normalization or a saturated evaluation. Its
@@ -128,16 +128,16 @@ reciprocal when the single giant product fits below the baby degree.
 The low product has a known zero prefix from reversing the giant
 coefficients. It restores those zeros before transposed descent.
 Select `execution="rns-short-root-projection"` and scaled evaluation
-for standalone F3, or select the codec through the reference executor.
+for standalone polynomial execution, or select the codec through the reference executor.
 
 ## Standalone continuation
 
 The standalone Python owner in [native_polynomial.py](../native_polynomial.py)
-loads the existing B4c polynomial build and checks its source, binary,
+loads the existing reference ECM polynomial build and checks its source, binary,
 GMP dependency and native ABI. `NativePolynomialKernel` exposes the
 coarse polynomial operations. `NativeContinuation` accepts a checked
 degree-one stage-one point and retains paid block progress, state export
-and resume. The checked F2 adapter can construct it through
+and resume. The checked curve family adapter can construct it through
 `curve_state.make_continuation`. The original P and G reference
 implementations remain available through the same adapter.
 

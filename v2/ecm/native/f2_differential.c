@@ -1,6 +1,6 @@
-/* Exact residual-power batches. Reuse B4a's independently checked compact
- * certificates and Montgomery primitives; cubic alpha/beta stay distinct.
- */
+/* Exact residual-power batches. Reuse whole-native ECM's independently
+ * checked compact certificates and Montgomery primitives; cubic
+ * alpha/beta stay distinct. */
 struct b4_f2_differential_program {
     b4_curve_unit units[16];
     size_t count;

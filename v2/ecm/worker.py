@@ -1,4 +1,6 @@
-"""Private arithmetic adapter and spawn entry point for the B12 ECM owner."""
+"""Private arithmetic adapter and spawn entry point for the process ECM ECM
+owner.
+"""
 
 import os
 import resource

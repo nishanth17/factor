@@ -39,7 +39,7 @@ GMP square control uses its specialized mpn_sqr.
 | arithmetic-gmp-mpn | Two mpn_mul_n or mpn_sqr calls on prepacked 64-bit limbs and disjoint preallocated outputs |
 | arithmetic-scalar26 | Two scalar products with exactly the NEON layout, diagonal order and carries; auto-vectorization disabled |
 | arithmetic-neon26 | One two-lane NEON product/square on prepacked radix26 input, preallocated output |
-| complete-production-mpz | Two reusable-object mpz_mul followed by mpz_mod, matching the actual B4a production operation pattern; equal operands select squaring |
+| complete-production-mpz | Two reusable-object mpz_mul followed by mpz_mod, matching the actual whole-native ECM production operation pattern; equal operands select squaring |
 | complete-hybrid-scalar26 | Export, interleave, scalar26 product, deinterleave, leading-zero normalization, import and GMP reduction |
 | complete-hybrid-neon26 | The identical hybrid path with the explicit NEON product |
 | layout-only-diagnostic | Identical packing/import/normalization/reduction around a precomputed correct product; not a candidate multiplication or a subtractable exact overhead |
@@ -85,13 +85,13 @@ or benchmark warmup. Ordinary scalar/OpenMP QA does not require this optional
 prototype; future Stage Q --with-neon explicitly enables its additional admission
 and committed-source build checks. Only a frozen v3 Stage A cell may run timing.
 A negative complete-path result closes this prototype without blocking other
-B4a arms or ruling out every SIMD design.
+whole-native ECM arms or ruling out every SIMD design.
 
 The authorized 4 November screen is complete on source c485f2b. All six complete
-hybrid cases lose to the B4a scalar GMP path by 2.27–3.14x. This prototype is
+hybrid cases lose to the whole-native ECM scalar GMP path by 2.27–3.14x. This prototype is
 closed without integration; scalar/OpenMP evaluation remains independent. See
 [recorded results](../../../benchmarks/RESULTS.md#b4a-optional-ecm-neon-screen-4-november-2026).
 
 Arithmetic alone also loses to GMP mpn at every width/operation (1.53–3.54x
-cost). ECM SIMD is parked; scalar B4a/native threads remain the ECM focus and
-NEON work remains under B5a QS scans/root updates.
+cost). ECM SIMD is parked; scalar whole-native ECM/native threads remain the ECM focus and
+NEON work remains under native SIQS QS scans/root updates.

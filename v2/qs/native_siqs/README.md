@@ -6,6 +6,14 @@ Python supplies configuration and coarse resource/cancellation control. Searches
 use pthreads and GMP arithmetic, with NEON on admitted ARM builds and a scalar
 build for fallback. External factorers are never production delegates.
 
+The collector distributes polynomial families with an atomic counter. Each
+pthread retains its own roots, sieve and recovery scratch. Threads drain
+before relation postprocessing, matrix solving and factor publication.
+NEON is selected per kernel and recipe, including root setup, vector candidate
+checks and cached matrix XOR operations. Larger sparse systems use the native
+block-Lanczos implementation with verified dependency recovery. The scalar
+build retains the same exact arithmetic and validation contracts.
+
 The packaged recipes cover odd positive inputs of exactly 60, 70, 80 or 90
 decimal digits. Negative inputs retain their sign through the public interface.
 These are the validated regimes, not a claim of optimal parameters or performance
@@ -101,7 +109,7 @@ the larger image uses the native block-Lanczos path with the exact shared
 matrix fallback. The selected cofactor path is independently generated word ECM with a
 bounded Brent fallback; the 60-digit recipe is single-large-prime-only.
 
-Source lineage starts at B5a `f6b830177a765191a3890efcce23567bab134ef5` from
+Source lineage starts at native SIQS `f6b830177a765191a3890efcce23567bab134ef5` from
 mainline `0bf2c3e0abf9a11c91b6fa210c94be1cea956628`. The standalone engine,
 matrix dependencies, independent generator and tests are selectively integrated.
 The earlier packet/parent executor and its Python collector modifications are

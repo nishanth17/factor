@@ -81,8 +81,9 @@ class ChainPlan(core.ChainPlan):
         actions, owned = {}, 4096
         for scalar, code, masks, output, slots in rows:
             steps = len(code) // 4
-            # Keep the production verification/reservation contract even
-            # though these records were independently certified in C6.
+            # Keep the production verification/reservation contract even though
+            # these records were independently certified by the scalar- chain
+            # verifier.
             budget.consume(4 * steps + slots + 1)
             record = core.Record(scalar, code, output, slots)
             actions[scalar] = core.Action(record, masks, engine)

@@ -1,4 +1,4 @@
-"""Bounded exact polynomial primitives for the opt-in F3 experiment.
+"""Bounded exact polynomial primitives for the opt-in polynomial experiment.
 
 Coefficients are ascending and canonical modulo n. Only monic divisors and
 series with constant coefficient one are supported. No field assumption.

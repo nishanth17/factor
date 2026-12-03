@@ -36,19 +36,46 @@ routing; explicit settings and saved configurations take precedence.
 | Preprocessing and certainty | Trial division, exact perfect-power detection, integer roots, prime sieves and primality classification. |
 | Pollard rho | Seeded Brent cycle search with batched GCDs, retries and saturation recovery. |
 | Pollard p−1 | Two-stage smoothness search with finite bounds and reusable prime-gap arithmetic. |
-| Elliptic-curve method | Two-stage Montgomery ECM with Suyama curves, ladder/verified-chain scalar multiplication and optional paired continuation. |
+| Elliptic-curve method | Suyama Montgomery curves, binary ladders and verified PRAC/Lucas/continued-fraction plans; classical and paired stage two. Explicit curve packages include twisted Edwards, Hessian and quotient charts, with checked maps and nonunit recovery. |
+| Native reference ECM | C/GMP scalar and pthread owners; explicit ARM64 PRAC multiplication/squaring, ordered chart sources, and linear, Dickson cubic or square-13 polynomial continuation. |
+| Exact polynomial arithmetic | Packed GMP coefficient products, reciprocal lifting, product/remainder trees and scaled evaluation; RNS number-theoretic transforms, radix-two/radix-three Good–Thomas composition and exact CRT reconstruction. |
 | Quadratic-sieve family | QS, multiple-polynomial QS and self-initializing QS; CRT/Gray root reuse, prime-power scores, sparse hit queues and single/double-large-prime relations. |
 | Experimental relation search | SSS/SSSf use CRT collision candidates and exact smooth-part recovery; optional collector policies extend intake, compact storage and graph processing. |
 | Shared relation processing | Checked provenance, graph cycles, duplicate/singleton/weight-two filtering, GF(2) dependencies and congruence-of-squares extraction. |
+| Native SIQS | C/GMP setup, polynomial families, root updates, sieving, cofactor recovery and graph processing; cached elimination and sparse block Lanczos, with pthread collection and selected NEON kernels. |
 
 These methods have different selection and resource contracts. Experimental
 collectors and family workers are explicit options; GNFS is roadmap work.
 The package guides below describe the available techniques and configuration.
 
-The [experimental native ECM search](ecm/reference_native/README.md)
+## Native kernels and parallel execution
+
+| Route | Work and ownership |
+| --- | --- |
+| Python process ECM | Spawned PyPy workers search independent assigned curves. The parent validates results and accounts for startup, useful work and discarded work under the root budget. |
+| Whole-native ECM | Scalar C or pthread curve teams run the classical stages. Optional OpenMP requires an explicitly supplied compatible runtime. Automatic admission uses the documented size, recipe and lifetime scope. |
+| Explicit reference ECM | Each pthread lane owns curve and continuation scratch. The team shares immutable plans and eligible RNS twiddle tables, parks idle workers, publishes a settled ordered prefix and joins before SIQS. |
+| Python SIQS processes | Workers collect polynomial packets. The parent owns verified relations, partials, cycles and extraction. Explicit pools retain processes across jobs. |
+| Native SIQS | Pthreads take polynomial families from a shared work counter and retain private sieve/recovery buffers. Collection drains before graph/matrix postprocessing and factor publication. |
+
+ARM64 PRAC multiplication uses dedicated scalar assembly for eligible limb
+widths. NEON accelerates selected SIQS root, recovery and matrix operations,
+and explicit polynomial coefficient/root kernels. Kernel availability depends
+on the chosen build and recipe. The older two-curve multiprecision NEON ECM
+prototype remains an explicit measured control.
+
+Builds are optional and explicit. Normal calls can use the checked native
+ECM and SIQS routes within their admission rules. Selecting the reference
+ECM executor, a nondefault continuation, a curve package or a packed SIQS
+image requires the corresponding options. Each guide documents source/build
+identity, cooperative limits, cancellation, and the applicable resume contract.
+
+## Explicit ECM continuations and curve sources
+
+The [opt-in native ECM search](ecm/reference_native/README.md)
 accepts explicit Suyama curve batches through Python and C and can be selected
 through the portfolio's executor interface. The executor accepts explicit
-paired wheels, polynomial continuation geometry, and per-tier F3
+paired wheels, polynomial continuation geometry, and per-tier polynomial
 options for selected numerical tiers. The [image and recipe guide](ecm/reference_native/README.md#choosing-an-image-and-search-recipe)
 summarizes build requirements, resume identities and measured scopes.
 Exact RNS middle products and a
@@ -111,9 +138,9 @@ The explicit [Edwards source image](ecm/reference_native/README.md#native-edward
 maps ordered twisted Edwards points to Montgomery coordinates inside
 scalar or pthread setup. Saved searches bind the original records.
 
-The [F2 curve packages](ecm/native/README.md#explicit-f2-curve-packages)
+The [curve packages](ecm/native/README.md#explicit-f2-curve familys)
 are available as a separate explicit native build. Checked stage-one exports
-can continue in the [standalone F3 owner](ecm/polynomial_native/README.md#standalone-continuation).
+can continue in the [standalone polynomial owner](ecm/polynomial_native/README.md#standalone-continuation).
 
 An explicit `ECMAllocation(mode="native-siqs-short-child-pretest", ...)`
 uses the checked short native SIQS image for fresh 46–49-digit children of
@@ -198,7 +225,7 @@ image permits the original ECM search. The wide curve plans are the same
 as the follow-up mode, and the short allocation has a separate saved identity.
 
 Use `mode="native-siqs-72-77-child-reference-ecm"` with automatic
-whole-native ECM to try the B4c reference engine on odd 72–77-digit
+whole-native ECM to try the reference ECM reference engine on odd 72–77-digit
 descendants of 80-digit inputs. It uses eight workers, ARM64 PRAC and
 paired continuation with wheel 210 on the 140-start schedule
 `((200, 7700, 10), (2000, 81000, 30), (10000, 554000, 100))`, using the

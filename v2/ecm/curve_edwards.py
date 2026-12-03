@@ -1,9 +1,10 @@
-"""Bounded a=-1 extended Edwards stage-one arithmetic for F2 only.
+"""Bounded a=-1 extended Edwards stage-one arithmetic for curve-package only.
 
 Independently implemented HWCD 2008 addition (3.1) and doubling (3.3):
-https://www.hyperelliptic.org/EFD/g1p/auto-twisted-extended-1.html
-No completeness assumption is made about unknown prime factors. Every output
-scale is retained for one bounded chunk and checked before accepting its map.
+https://www.hyperelliptic.org/EFD/g1p/auto-twisted-extended-1.html No
+completeness assumption is made about unknown prime factors. Every output
+scale is retained for one bounded chunk and checked before accepting its
+map.
 """
 
 from math import gcd

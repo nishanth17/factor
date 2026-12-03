@@ -1,4 +1,4 @@
-"""Scheduled HWCD arithmetic and bounded immutable F2 scalar plans.
+"""Scheduled HWCD arithmetic and bounded immutable curve-package scalar plans.
 
 The projective/extended schedule follows the dependency in the formulas:
 only addition reads T. Readdition caches retain projective Z and introduce

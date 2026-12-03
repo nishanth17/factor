@@ -465,7 +465,9 @@ def _process_cpu_reader(state):
 
 
 def execute_packet(task, state=None):
-    """Adapt the computational packet to the retained A7 executor."""
+    """Adapt the computational packet to the retained process collection
+    executor.
+    """
     from . import parallel
 
     if "context_key" in task:

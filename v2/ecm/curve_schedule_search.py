@@ -1,4 +1,6 @@
-"""Versioned optional F2 coordinate scheduling and scalar-plan reuse."""
+"""Versioned optional curve-package coordinate scheduling and scalar-plan
+reuse.
+"""
 
 from dataclasses import dataclass
 
@@ -31,7 +33,8 @@ class ScheduledSearch(AblationSearch):
     def __init__(self, n, seed, config, budget):
         super().__init__(n, seed, config, budget)
         # Charged plans are disposable owner state, within the existing 8 MiB
-        # F2 reserve. Resume starts an empty store and retains earlier charges.
+        # curve-package reserve. Resume starts an empty store and retains
+        # earlier charges.
         self.scalar_plans = curve_edwards_schedule.ScalarPlans()
 
     def _multiply(self, job, scalar):

@@ -91,8 +91,8 @@ ref_plan *ref_plan_create_dickson3(uint32_t b1, uint32_t b2, uint32_t wheel,
  * be divisible by 210 and coprime to 13. */
 ref_plan *ref_plan_create_square13(uint32_t b1, uint32_t b2, uint32_t wheel,
                                   uint32_t block, unsigned codec, unsigned prac);
-/* Polynomial builds expose the existing F3 settings. Configure a plan
- * at most once before publishing it to a batch or worker team. */
+/* Polynomial builds expose the existing polynomial settings. Configure a
+ * plan at most once before publishing it to a batch or worker team. */
 int ref_plan_wide_defaults(const ref_plan *plan, struct f3_options *options);
 int ref_plan_set_wide_options(ref_plan *plan, const struct f3_options *options);
 void ref_plan_destroy(ref_plan *plan);

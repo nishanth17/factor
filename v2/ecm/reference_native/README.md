@@ -9,9 +9,9 @@ modulus state.
 
 ## Choosing an image and search recipe
 
-B4c is selected explicitly through `NativeECM`, `ReferenceECMExecutor`, or
+The reference ECM backend is selected explicitly through `NativeECM`, `ReferenceECMExecutor`, or
 one of the documented `ECMAllocation` modes. Ordinary Factor calls keep
-the existing Python and B4a dispatch. The selected build, ordered starts,
+the existing Python and whole-native ECM dispatch. The selected build, ordered starts,
 and numerical options govern checkpoint compatibility. Use the same
 settings when resuming a paid prefix.
 
@@ -20,12 +20,12 @@ settings when resuming a paid prefix.
 | Paired Suyama | Base reference image with `prime-powers` or `prac` and an explicit worker count. Use the [ARM64 image](#padded-point-radix) only with its matching stage-one selection. | The paired plan led the early 80-digit 50K/5M component comparison. The packed and prepared wheel variants have separate build and resume identities. |
 | Polynomial Suyama | Add `--polynomial` and select bounds, wheel, block, codec, extension and workers explicitly. | Wide bounds increase feasible coverage. Linear, cubic and square continuations cover different orders, even with the same requested bounds. |
 | Square continuation | Use the [square-13 recipe](#polynomial-continuation). At 80 digits the measured geometry was 80K/32.5M, wheel 9,240, block 960, 17 Suyama starts and four workers. | The wider square layout preserved 10 observed splits across 32 enriched inputs. It used 13.545 s CPU on 19 shared misses, versus 16.055 s for cubic and 25.210 s for the pinned GMP-ECM arm. Those are pretest costs for that panel. |
-| Explicit curve sources | Use [ordered charts](#ordered-chart-records), [native Edwards](#native-edwards-curve-source), or [F2 families](#f2-quotient-and-cd-tiers) with their specified image and geometry. | Author starts, prepared points, and ordinary sigma assignments have different setup costs and hit distributions. A representation comparison holds the curve fixed. |
+| Explicit curve sources | Use [ordered charts](#ordered-chart-records), [native Edwards](#native-edwards-curve-source), or [curve family families](#f2-quotient-and-cd-tiers) with their specified image and geometry. | Author starts, prepared points, and ordinary sigma assignments have different setup costs and hit distributions. A representation comparison holds the curve fixed. |
 | ECM before native SIQS | Use the [portfolio options](#portfolio-use) with a matching native SIQS image and a finite pretest allowance. | Descendant size, actual factor finds, prior work and fallback determine whether the pretest pays for itself. Confirm complete calls under the intended grants. |
 
 The portable owner uses C, GMP and pthreads. The explicit macOS ARM64
 variants add their own multiplication or continuation kernels. Factor's
-exact polynomial transforms live in [F3](../polynomial_native/README.md).
+exact polynomial transforms live in [the polynomial kernel](../polynomial_native/README.md).
 The measured recipes are documented in the [benchmark results](../../benchmarks/RESULTS.md).
 
 Build explicitly under the shared performance lock from the repository root.
@@ -207,7 +207,7 @@ The five-word Montgomery radix is the same. Relaxed PRAC omits the
 known zero word of the modulus. The canonical product also omits the
 zero input words and reduces its result before returning. Use the same
 stage-one option and native image when resuming. The build supports
-paired, polynomial and F2 images.
+paired, polynomial and curve family images.
 
 C callers can submit one existing Montgomery curve with
 `ref_batch_begin_mapped`, supplying the canonical `(X, Z, a24)` residues.
@@ -244,7 +244,7 @@ The normal and PRAC prime-power schedules share their existing ordered
 recovery logic with this chart. The first paid setup action checks the
 projective coordinates and the two discriminant factors separately.
 `ref_batch_translated_stage_one` exports all four residues at the
-stage-one boundary. F3 lifts the supplied x-coordinate and uses the
+stage-one boundary. The polynomial kernel lifts the supplied x-coordinate and uses the
 same polynomial and recovery owner for the continuation.
 
 With `--prac-arm64`, translated PRAC uses the integrated products for
@@ -281,17 +281,19 @@ suffix enters the native source after restoration. C callers can use
 [edwards_source.h](edwards_source.h) and retain the record buffer and
 source through drain or abandonment.
 
-### F2 quotient and Cd tiers
+<a id="f2-quotient-and-cd-tiers"></a>
+
+### Quotient and Cd curve tiers
 
 Build a separate image with `--f2-curves`. Combine it with `--polynomial`
 for polynomial tiers and `--prac-arm64` to use the ARM64 PRAC kernels.
 Choose `curve_family="suyama11-quotient"`, `"gkl4-quotient"`, or `"cd"` on
-`NativeECM`. The F2 image accepts odd moduli up to 384 bits and quotas of up
+`NativeECM`. The curve family image accepts odd moduli up to 384 bits and quotas of up
 to 1,024 curve attempts per tier. C consumers use
 [f2_source.h](f2_source.h).
 
 The portfolio selects the family by explicit `(B1, B2)` bounds. For example,
-with the ARM64 polynomial F2 image installed:
+with the ARM64 polynomial curve family image installed:
 
 ```python
 from v2.ecm.reference_native.executor import ReferenceECMExecutor
@@ -305,14 +307,14 @@ executor = ReferenceECMExecutor(
 )
 ```
 
-The selected tier derives a deterministic F2 parameter permutation from the
-modulus and ordered assignments. F2 supplies the Montgomery chart and the
-regular B4c plan runs both ECM stages. Checkpoints bind the family, image,
-assignment stream and completed prefix. Resume replays the prefix's F2
+The selected tier derives a deterministic curve family parameter permutation from the
+modulus and ordered assignments. curve family supplies the Montgomery chart and the
+regular reference ECM plan runs both ECM stages. Checkpoints bind the family, image,
+assignment stream and completed prefix. Resume replays the prefix's curve family
 setup to restore auxiliary and duplicate state, then searches the suffix.
 The replay and fresh setup both consume bounded actions on the same ledger.
-Tier receipts report F2 setup work, replay actions and duplicates separately
-from B4c's action ledger. The scalar owner starts one curve at a time.
+Tier receipts report curve family setup work, replay actions and duplicates separately
+from reference ECM's action ledger. The scalar owner starts one curve at a time.
 With explicit `workers` or `polynomial_workers`, one native source prepares
 the next wave in assignment order before running independent ECM lanes.
 Setup observes the wave's action and wall allowance. A setup factor prevents
@@ -363,13 +365,13 @@ exceptional coordinates can change the stage that first exposes a split.
 | [prac_first_row5.S](prac_first_row5.S) | Generated five-limb startup row uses the multiplication frame and continues at the shared loop. The builder links it last to keep the measured code addresses fixed. |
 | [curve_arm64_packed4.c](curve_arm64_packed4.c), [paired_term4.S](paired_term4.S) | The explicit packed image shares the standard curve phases. Its paired continuation stores a canonical four-word difference while accumulating its Montgomery product, with exact recovery on a saturated GCD. |
 | [batch.c](batch.c), [team.c](team.c), [owner.py](owner.py) | Each native worker owns modulus-dependent scratch. The controller charges every lane and publishes complete curves in assignment order. |
-| [wide.c](wide.c) | Export the checked stage-one point to the F3 product-tree continuation. |
+| [wide.c](wide.c) | Export the checked stage-one point to the polynomial product-tree continuation. |
 
 ## Polynomial continuation
 
 Build the separate continuation image with `--polynomial` and select it with
 `NativeECM(B1, B2, budget, polynomial=(wheel, block))`. It uses the same
-Suyama curve and stage-one prime powers. The [F3 continuation](../polynomial_native/README.md)
+Suyama curve and stage-one prime powers. The [polynomial continuation](../polynomial_native/README.md)
 adopts the canonical stage-one point and searches the degree-one baby and
 giant rectangle. That rectangle covers the admitted interval and can expose
 additional factors outside its prime coverage.
@@ -384,7 +386,7 @@ Polynomial work can exceed the outer four-millisecond slice. A coalesced
 callback observes the root budget inside polynomial preparation, block
 evaluation, recovery and finalization. An individual GMP operation can
 run to completion before the next poll. The owner counts outer batch
-actions on the root ledger and exposes the F3 arithmetic count separately
+actions on the root ledger and exposes the polynomial arithmetic count separately
 as `polynomial_work`. On checkpoint resume, an unfinished curve restarts
 and the input, geometry, build and completed prefix remain bound. The
 wide image retains scratch for repeated curves on one modulus, releases
@@ -396,7 +398,7 @@ spends a finite action grant per lane in stage one and checks the slice
 before starting polynomial preparation. Later incurred work stays
 charged. The owner joins all lanes before returning to SIQS.
 Use `polynomial_codec="c"`, `"neon"`, `"direct"` or `"rns"` to select an
-available F3 limb codec explicitly. Direct mode reads and writes packed
+available polynomial limb codec explicitly. Direct mode reads and writes packed
 coefficient slots in little-endian, nail-free 64-bit GMP limb arrays.
 The ordinary packed product uses one reusable integer to reduce each
 slot directly into the canonical polynomial output.
@@ -451,10 +453,10 @@ The default `"gmp"` uses GMP's byte codec. The selected codec is bound
 to a saved search.
 
 The explicit codecs `"roots-c"`, `"roots-neon"` and `"codec-roots-neon"`
-exercise the F3 root kernels by themselves or with NEON byte conversion.
+exercise the polynomial root kernels by themselves or with NEON byte conversion.
 
 Pass `polynomial_options={"tree_layout": 1, "giant_reuse": 1}` to
-`NativeECM` to override F3 settings for a linear continuation. The keys
+`NativeECM` to override polynomial settings for a linear continuation. The keys
 are the fields of [f3_options](../polynomial_native/f3.h). Unspecified
 fields use the selected codec’s settings. Tree layouts are nested (0),
 flat (1) and compact (2). Compact trees store limb counts for lower
@@ -536,7 +538,7 @@ executor.
 Set `ReferenceECMExecutor(native_pretest_curve_limit=10)` with that
 allocation mode to allow at most the first ten scheduled curves on each
 cofactor that admits native SIQS. The prefix can end within a tier. It keeps
-the original Suyama assignments and F2 chart order, along with the caller's
+the original Suyama assignments and curve family chart order, along with the caller's
 work and time allowances. The checkpoint records whether the cap applied to the
 interrupted cofactor, and resume requires the same executor settings.
 

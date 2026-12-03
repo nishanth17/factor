@@ -1,6 +1,6 @@
-/* Feature-specific F2 full-point arithmetic over ordinary GMP. Included by
- * packet.c only for the explicit F2 build. No Python APIs or global scratch.
- */
+/* Feature-specific curve-package full-point arithmetic over ordinary GMP.
+ * Included by packet.c only for the explicit curve-package build. No
+ * Python APIs or global scratch. */
 
 #define F2_MAX_NODES 2048u
 #define F2_GUARDS 256u
@@ -785,8 +785,9 @@ static int f2_normalize(b4_f2_context *context,
     return 0;
 }
 
-/* Other F2 tasks share inverse_d scratch. The proof cache therefore owns a
- * separate value and binds both the actual modulus and centered parameter. */
+/* Other curve-package tasks share inverse_d scratch. The proof cache
+ * therefore owns a separate value and binds both the actual modulus and
+ * centered parameter. */
 static int f2_hessian_inverse(b4_f2_context *context) {
     f2_arithmetic *w = &context->math;
     mpz_srcptr n = w->arithmetic->n;

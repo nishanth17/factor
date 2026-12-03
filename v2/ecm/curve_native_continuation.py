@@ -1,7 +1,9 @@
-"""Classical native continuation of actual checked F2 Montgomery/cubic state.
+"""Classical native continuation of actual checked curve-package
+Montgomery/cubic state.
 
-The imported-state binding reuses the native classical continuation.
-The separate state producer exports checked boundaries for polynomial F3.
+The imported-state binding reuses the native classical continuation. The
+separate state producer exports checked boundaries for polynomial
+continuation.
 """
 
 from dataclasses import dataclass

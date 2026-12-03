@@ -288,8 +288,9 @@ class NativePolynomialKernel:
         delta = work - self.charged
         if delta < 0:
             raise ValueError("native F3 incurred work moved backwards")
-        # The same B4a bridge records incurred work before a root poll may
-        # refuse publication, including work discarded by an interrupted block.
+        # The same whole-native ECM bridge records incurred work before a root
+        # poll may refuse publication, including work discarded by an
+        # interrupted block.
         self.charged = work
         self.root.record_incurred_work(delta)
 

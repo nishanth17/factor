@@ -1,4 +1,4 @@
-# Montgomery ECM
+# Elliptic-curve factorization
 
 This package implements Suyama Montgomery-curve setup, scalar arithmetic,
 two-stage ECM, verified stage-one plans and optional paired continuations.
@@ -9,6 +9,27 @@ curves must share root resource limits and checkpoints.
 process workers, explicit pthread/OpenMP ownership and saved execution policy.
 The [native guide](native/README.md) covers optional C/GMP builds and their
 low-level resource and lifecycle contracts.
+
+## Engines and continuations
+
+| Engine | Available techniques |
+| --- | --- |
+| Python and whole-native Montgomery ECM | Suyama setup, binary ladders, verified PRAC/Lucas/continued-fraction stage-one plans, prime-power schedules and exact setup/saturation recovery. Native execution uses scalar C/GMP or curve teams. |
+| [Reference native ECM](reference_native/README.md) | Explicit scalar/pthread search with PRAC, ARM64 multiplication kernels, larger paired wheels, packed/prepared layouts and checked ordered charts. |
+| [Curve packages](native/README.md#explicit-f2-curve familys) | Suyama-11 and GKL construction, twisted Edwards and Hessian full-point arithmetic, Kummer/quotient and Cd models, scalar-program variants and checked stage-one state transfer. Exact supported combinations live in the package adapters. |
+| [Polynomial continuation](polynomial_native/README.md) | Product/remainder trees, scaled evaluation, reciprocal lifting, GMP packed products and exact RNS transforms with CRT reconstruction. The reference owner supplies linear, Dickson cubic and square-13 searches. |
+
+The model used for curve construction can differ from the stage-one coordinate
+representation. The native Edwards source maps ordered supplied points to
+Montgomery form. Translated Hessian charts use their own cubic formulas and
+continuation. Check the selected path before comparing curve families.
+
+The ordinary owner selects its admitted native routes automatically. The
+reference executor and alternative curve/continuation recipes are opt-in.
+Python process workers and native pthread teams have distinct ownership.
+Native polynomial lanes share immutable plans and twiddle tables, keep private
+scratch, and settle the ordered curve prefix before joining at handoff.
+ARM64 PRAC assembly and NEON polynomial kernels are separate build choices.
 
 ## Standalone split
 
@@ -31,7 +52,7 @@ resources. It has no portable standalone checkpoint.
 ## Bounded stage-one plans
 
 `PortfolioConfig.ecm_chain_mode` accepts `auto`, `off` and `reuse`.
-`off` keeps the B4 ladder. Supported native automatic jobs use reduced
+`off` keeps the binary ladder. Supported native automatic jobs use reduced
 PRAC/batch16; explicit Lucas/CF alternatives use `ecm_chain_family`.
 Automatic GMP jobs keep the ladder, while explicit GMP reuse has its own
 validated route. The [status table](../STATUS.md#current-automatic-defaults)

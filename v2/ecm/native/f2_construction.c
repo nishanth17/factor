@@ -1,6 +1,6 @@
-/* F2's existing Suyama-11/GKL construction and checked Edwards maps.
- * Auxiliary stream state survives later package/map rejection independently.
- */
+/* curve-package's existing Suyama-11/GKL construction and checked Edwards
+ * maps. Auxiliary stream state survives later package/map rejection
+ * independently. */
 struct f2_construction_state {
     mpz_t n, value[16], package[5], denominators[4], inverses[4];
     f2_point edwards;

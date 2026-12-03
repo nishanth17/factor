@@ -167,8 +167,9 @@ ref_status ref_wide_step(ref_batch *batch)
 
 uint64_t ref_batch_wide_work(const ref_batch *batch)
 {
-    /* The pinned F3 counter at index zero measures incurred arithmetic work.
-     * It stays separate from the outer batch's cooperative action counter. */
+    /* The pinned polynomial counter at index zero measures incurred arithmetic
+ * work. It stays separate from the outer batch's cooperative action
+ * counter. */
     return batch && batch->wide ? f3_counter(batch->wide, 0) : 0;
 }
 

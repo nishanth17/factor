@@ -1,4 +1,6 @@
-"""Explicit resident paired/wheel continuation of an actual F2 curve state."""
+"""Explicit resident paired/wheel continuation of an actual curve-package
+curve state.
+"""
 
 from struct import pack
 

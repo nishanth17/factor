@@ -1,4 +1,6 @@
-"""F2 reuse of production compact certificates, batch guards and recovery."""
+"""curve-package reuse of production compact certificates, batch guards and
+recovery.
+"""
 
 from math import gcd
 from types import SimpleNamespace

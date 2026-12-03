@@ -159,9 +159,9 @@ def entries(context):
 def _incumbent_manifest(owner, n, config, budget, lineage):
     """Determine the incumbent seed contract without running any curves.
 
-    The B12 cost policy determines only whether the old call used Manifest
-    seeds or parent RNG draws. Its process economics do not veto native scalar
-    engagement or choose a native team size.
+    The process ECM cost policy determines only whether the old call used
+    Manifest seeds or parent RNG draws. Its process economics do not veto
+    native scalar engagement or choose a native team size.
     """
     from .auto import _size_supported, cold_serial_default, selected_context
 

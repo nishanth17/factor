@@ -1,7 +1,7 @@
-"""C6 scalar/coordinate certificates and strict finite recovery, reused by B3.
+"""Scalar/coordinate certificates with bounded strict recovery.
 
-These interpreters retain C6's arithmetic and independent verification. No
-chain generator, allocator or search is part of production preparation.
+The interpreters retain independently verified scalar arithmetic. No chain
+generator, allocator or search is part of production preparation.
 """
 
 from dataclasses import dataclass

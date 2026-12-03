@@ -1,4 +1,6 @@
-"""Explicit, serializable algorithm choices for the experimental F3 path."""
+"""Explicit, serializable algorithm choices for the experimental polynomial
+path.
+"""
 
 from dataclasses import asdict, dataclass
 

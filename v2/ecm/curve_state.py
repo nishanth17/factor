@@ -1,8 +1,10 @@
-"""Versioned F2 stage-one exports and direct ordinary-F3 continuation input.
+"""Versioned curve-package stage-one exports and direct ordinary-polynomial
+continuation input.
 
 The caller retains the export identity separately from transported JSON.
 Checksums bind an issued export; they are not a cryptographic proof of an
-untrusted party's factoring history. Only the actual producer issues coverage.
+untrusted party's factoring history. Only the actual producer issues
+coverage.
 """
 
 import hashlib
@@ -38,7 +40,9 @@ def producer_source(budget, *, incurred=False):
 
 
 def build_identity(budget):
-    """Check the current optional F2 image without loading another backend."""
+    """Check the current optional curve-package image without loading another
+    backend.
+    """
     from .native_packet import SOURCE
 
     directory = SOURCE / "build/f2"
@@ -374,7 +378,9 @@ def _load_export(data, expected_identity, budget):
 def make_continuation(
     state, geometry, budget, *, backend="N", options=None, point=None
 ):
-    """Continue directly through the installed F3 package's native/P/G API."""
+    """Continue directly through the installed polynomial package's native/P/G
+    API.
+    """
     if type(state) is not StageOneExport or backend not in ("P", "G", "N"):
         raise ValueError("invalid F2/F3 continuation request")
     data = json.loads(state.document)

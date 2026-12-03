@@ -1,4 +1,6 @@
-"""Checked, opt-in F2 setup and auxiliary preparation for the v4 package."""
+"""Checked, opt-in curve-package setup and auxiliary preparation for the v4
+package.
+"""
 
 from dataclasses import dataclass
 from math import gcd

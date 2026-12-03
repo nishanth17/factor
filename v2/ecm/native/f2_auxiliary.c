@@ -1,6 +1,6 @@
-/* F2 Suyama-11/GKL auxiliary Jacobian streams. State is private and disposable;
- * pending cached steps publish together, and failed updates retain current.
- */
+/* curve-package Suyama-11/GKL auxiliary Jacobian streams. State is private
+ * and disposable; pending cached steps publish together, and failed
+ * updates retain current. */
 #define F2_A_CAPACITY (UINT64_C(1) << 32)
 #define F2_A_REUSE 1u
 #define F2_A_LAZY 2u

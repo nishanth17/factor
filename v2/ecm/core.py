@@ -183,7 +183,8 @@ def multiply_prac(scalar, px, pz, n, a24):
 
     The exception carries a proper factor, or factor=None for curve retry.
     Large scalars and exceptional differences use a checked ladder. This
-    entry point is opt-in; factoring jobs retain scalar_multiply until B3.
+    entry point is opt-in. Factoring jobs use their configured scalar
+    plans.
     """
     return prac.multiply(scalar, (px, pz), n, a24, point_add, point_double)
 

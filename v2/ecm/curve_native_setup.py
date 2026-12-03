@@ -1,4 +1,6 @@
-"""Resident native auxiliary preparation for F2's actual parameter streams."""
+"""Resident native auxiliary preparation for curve-package's actual parameter
+streams.
+"""
 
 from . import curve_optimized_setup as reference
 from .curve_families import (

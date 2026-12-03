@@ -1,9 +1,10 @@
 """Bounded, independently verified differential chains for experimental ECM.
 
 PRAC's nine reductions follow Montgomery's Table 4 (also in GMP-ECM's
-ecm.c). Records describe arithmetic, not the reduction algorithm: a separate
-integer interpreter proves every differential relation and the final scalar.
-See ROADMAP.md P4.1 for references, exceptional states and promotion limits.
+ecm.c). Records describe arithmetic, not the reduction algorithm: a
+separate integer interpreter proves every differential relation and the
+final scalar. See the ECM guide for the supported plans, exceptional
+states and selection limits.
 """
 
 from dataclasses import dataclass

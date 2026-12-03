@@ -67,6 +67,21 @@ The engines combine exact arithmetic with bounded collection and reuse.
 The papers linked here describe algorithmic foundations; buffer layouts,
 resource accounting and policy combinations are specific to this implementation.
 
+The native SIQS route also implements Knuth–Schroeppel multiplier scoring,
+Tonelli–Shanks roots, word-root and GMP polynomial paths, generated cofactor
+ECM with shared baby steps, and bounded Brent fallback. Its short/numeric
+recipes use cached GF(2) elimination. The larger recipe uses sparse block
+Lanczos with exact dependency recovery and a dense fallback. Selected NEON
+kernels accelerate root setup, candidate recovery and matrix XOR operations.
+The native guide lists the complete recipe flags and their eligibility.
+
+Native collection uses pthreads with private polynomial/sieve workspaces and
+a shared family counter. Workers join before postprocessing. Python process
+collection instead validates returned packets in the authoritative parent
+store and supports checked checkpoint resume. An interrupted native one-shot
+collection records its spent resources and discards native state before the
+portfolio's documented Python resume boundary.
+
 | Area | Techniques available |
 | --- | --- |
 | Polynomial setup | Exact factor-base roots and eligible-prime counts; parity-aware polynomial forms; coupled multiplier scoring and optional norm previews; streamed A assignments with reachable product windows and paired completion; CRT/Gray families and adjacent sign schedules. |
@@ -108,7 +123,7 @@ storage does not automatically spill the growing relation graph.
 
 `v2.qs.current_parallel.CurrentParallelSIQSJob` accepts a concrete current
 `SIQSConfig` or `CountedSIQSConfig`, a root `Budget`, and `QSWorkerConfig`.
-Growing DLP and the C9a cost-report configuration are supported. The interface
+Growing DLP and the collector-policy cost-report configuration are supported. The interface
 preserves width, multiplier, parity/sign, roots, queues and exact recovery,
 with one authoritative parent relation/partial/cycle store.
 

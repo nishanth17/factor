@@ -22,7 +22,9 @@ _OPENMP_BINDINGS = []
 
 
 def poll_budget(budget):
-    """Force a real poll on B12 budgets and preserve policy-wrapper checks."""
+    """Force a real poll on process ECM budgets and preserve policy-wrapper
+    checks.
+    """
     method = getattr(budget, "publication", None)
     if method is None:
         method = getattr(budget, "poll", None)

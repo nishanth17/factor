@@ -139,9 +139,10 @@ int f3_load_bytes(f3_context *c, mpz_t out,
     return F3_OK;
 }
 
-/* F3 consumer prototype for C5-owned reusable multiprecision subtraction:
- * two independent canonical roots, limb-major [8][2], n <= 512 bits.
- * Borrow propagates along limbs and never between the two coefficient lanes. */
+/* polynomial consumer prototype for native arithmetic-owned reusable
+ * multiprecision subtraction: two independent canonical roots, limb-major
+ * [8][2], n <= 512 bits. Borrow propagates along limbs and never between
+ * the two coefficient lanes. */
 __attribute__((noinline))
 static unsigned roots_c(uint64_t out[restrict 8][2], const uint64_t in[restrict 8][2],
                           const uint64_t modulus[restrict 8], size_t words)

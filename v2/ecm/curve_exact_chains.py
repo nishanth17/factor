@@ -1,4 +1,6 @@
-"""Owner-cached full-point and differential scalar certificates for F2."""
+"""Owner-cached full-point and differential scalar certificates for curve-
+package.
+"""
 
 from dataclasses import dataclass
 from math import gcd

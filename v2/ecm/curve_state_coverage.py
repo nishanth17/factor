@@ -1,4 +1,6 @@
-"""Exact scalar coverage metadata for the F2-owned stage-one export."""
+"""Exact scalar coverage metadata for the curve-package-owned stage-one
+export.
+"""
 
 import hashlib
 import json

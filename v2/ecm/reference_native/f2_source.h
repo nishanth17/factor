@@ -17,9 +17,10 @@ typedef struct {
 
 unsigned ref_f2_source_abi(void);
 /* Bind an odd modulus, a 32-bit affine parameter permutation and a finite
- * attempt count. Setting prefix rebuilds F2 setup and duplicate state as paid
- * batch actions before searching the suffix. The caller owns the source on
- * success and must drain or abandon the batch before destroying it. */
+ * attempt count. Setting prefix rebuilds curve-package setup and
+ * duplicate state as paid batch actions before searching the suffix. The
+ * caller owns the source on success and must drain or abandon the batch
+ * before destroying it. */
 int ref_f2_source_begin(ref_f2_source **out, ref_batch *batch, const ref_plan *plan,
                         const unsigned char *n, size_t width, ref_f2_family family,
                         uint32_t offset, uint32_t stride, size_t count, size_t prefix);

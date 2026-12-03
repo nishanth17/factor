@@ -1,7 +1,9 @@
-"""Curve-specific full-point programs for resident F2 native execution.
+"""Curve-specific full-point programs for resident curve-package native
+execution.
 
-Only exact operation graphs cross this boundary. Formula/model parameters and
-point state belong to the executing owner, never to a scalar-program cache.
+Only exact operation graphs cross this boundary. Formula/model parameters
+and point state belong to the executing owner, never to a scalar-program
+cache.
 """
 
 from dataclasses import dataclass
