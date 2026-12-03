@@ -42,7 +42,7 @@ class NativeRootProvider:
 
     def __init__(self, owner, resource_provider):
         self.ffi, self.lib = owner.ffi, owner.lib
-        self.output = self.ffi.new("b4_root_observation *")
+        self.output = self.ffi.new("ecm_root_observation *")
         self.fallback = None
         self.pid = os.getpid()
         self.cpu_numer = resource_provider._cpu_numer
@@ -52,7 +52,7 @@ class NativeRootProvider:
         if not isinstance(roots, dict) or set(roots) != {self.pid}:
             return self.fallback.sample(roots)
 
-        status = self.lib.b4_observe_root(self.pid, self.output)
+        status = self.lib.ecm_observe_root(self.pid, self.output)
         if status == 1:
             return self.fallback.sample(roots)
         if status == -errno.ESRCH:

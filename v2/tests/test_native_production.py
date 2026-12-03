@@ -113,7 +113,7 @@ class NativeProductionTests(unittest.TestCase):
                     self.assertEqual(team.actual[0], 4)
                     if isinstance(owner, OpenMPExecutor):
                         self.assertEqual(
-                            team.lib.b4_omp_participants(team.owner), 15
+                            team.lib.ecm_omp_participants(team.owner), 15
                         )
                 second = self.call(owner)
                 self.assertEqual(second.result, first.result)
@@ -304,7 +304,7 @@ class NativeProductionTests(unittest.TestCase):
             self.assertEqual(owner.team.variant, "openmp")
             self.assertEqual(owner.team.actual[0], 4)
             self.assertEqual(
-                owner.team.lib.b4_omp_participants(owner.team.owner), 15
+                owner.team.lib.ecm_omp_participants(owner.team.owner), 15
             )
             result = self.call(owner)
             self.assertEqual(result.result.reconstruct(), N)

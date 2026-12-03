@@ -38,7 +38,7 @@ class PolynomialOptions:
             (self.tree_layout, ("nested", "flat")),
         ):
             if type(value) is not str or value not in choices:
-                raise ValueError("unknown F3 polynomial algorithm")
+                raise ValueError("unknown POLYNOMIAL polynomial algorithm")
         if (
             type(self.evaluation_block_size) is not int
             or not 0 <= self.evaluation_block_size <= 8192
@@ -50,7 +50,7 @@ class PolynomialOptions:
             or type(self.packed_cache_bytes) is not int
             or not 0 <= self.packed_cache_bytes <= 64 * 2**20
         ):
-            raise ValueError("invalid F3 polynomial option")
+            raise ValueError("invalid POLYNOMIAL polynomial option")
         if self.products == "full" and self.middle_cutoff != 32:
             raise ValueError(
                 "middle cutoff requires windowed/clipped products"
@@ -67,7 +67,7 @@ class PolynomialOptions:
                 self.small_kernels,
             )
         ):
-            raise ValueError("invalid F3 redundant-work option")
+            raise ValueError("invalid POLYNOMIAL redundant-work option")
 
     @classmethod
     def from_dict(cls, value):

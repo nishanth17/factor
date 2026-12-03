@@ -34,7 +34,7 @@ class NativeTeam:
     """
 
     variant = "pthread"
-    owner_prefix = "b4_pthread_"
+    owner_prefix = "ecm_pthread_"
 
     def __init__(
         self, *, workers=2, schedule="dynamic", capacity=8, chunk_size=1
@@ -68,7 +68,7 @@ class NativeTeam:
 
     def _bind_owner_functions(self):
         """Resolve one admitted backend once, outside the generation loop."""
-        if self.variant == "openmp" and not self.lib.b4_omp_whole_kernel():
+        if self.variant == "openmp" and not self.lib.ecm_omp_whole_kernel():
             raise TeamRefusedError("whole-curve OpenMP capability required")
         for name in (
             "create",
@@ -107,7 +107,7 @@ class NativeTeam:
                 packet.available(n, budget)
                 if self.ffi is None:
                     self.ffi, self.lib = packet.ffi, packet.lib
-                    self.contexts = self.ffi.new("b4_context *[32]")
+                    self.contexts = self.ffi.new("ecm_context *[32]")
                     self.statuses = self.ffi.new("int[32]")
                     self.actual = self.ffi.new("unsigned *")
                     self._bind_owner_functions()
@@ -240,7 +240,7 @@ class NativeTeam:
                 return dict(actual=0, entered_mask=0, workers=[])
             actual = int(self.actual[0])
             if self.variant == "openmp":
-                mask = int(self.lib.b4_omp_participants(self.owner))
+                mask = int(self.lib.ecm_omp_participants(self.owner))
                 return dict(
                     actual=actual,
                     entered_mask=mask,
@@ -249,10 +249,10 @@ class NativeTeam:
                         dict(
                             identity=i,
                             tasks=int(
-                                self.lib.b4_omp_activity(self.owner, i, 0)
+                                self.lib.ecm_omp_activity(self.owner, i, 0)
                             ),
                             curves=int(
-                                self.lib.b4_omp_activity(self.owner, i, 1)
+                                self.lib.ecm_omp_activity(self.owner, i, 1)
                             ),
                         )
                         for i in range(actual)
@@ -261,7 +261,7 @@ class NativeTeam:
             actual = int(self._native_counter(self.owner, 0)) - int(
                 self._native_counter(self.owner, 1)
             )
-            query = self.lib.b4_pthread_diagnostic
+            query = self.lib.ecm_pthread_diagnostic
             values = [
                 [int(query(self.owner, rank, field)) for field in range(15)]
                 for rank in range(actual)
@@ -270,7 +270,9 @@ class NativeTeam:
                 raise RuntimeError("native worker metrics are unavailable")
             return dict(
                 actual=actual,
-                entered_mask=int(self.lib.b4_pthread_participants(self.owner)),
+                entered_mask=int(
+                    self.lib.ecm_pthread_participants(self.owner)
+                ),
                 identity_kind="opaque-pthread-token",
                 workers=[
                     dict(identity=row[14], tasks=row[12], curves=row[13])
@@ -294,7 +296,7 @@ class NativeTeam:
         try:
             if self.closed or self.owner is None:
                 raise RuntimeError("native team is not prepared")
-            if self.lib.b4_pthread_measure(self.owner, int(enabled)):
+            if self.lib.ecm_pthread_measure(self.owner, int(enabled)):
                 raise RuntimeError("native team is active")
         finally:
             self.lock.release()

@@ -43,7 +43,9 @@ class ScalarPlans:
             type(memory_bytes) is not int
             or not 4096 <= memory_bytes <= PLAN_MEMORY
         ):
-            raise ValueError("signed plan store exceeds its F2 reserve")
+            raise ValueError(
+                "signed plan store exceeds its CURVE_FAMILY reserve"
+            )
         self.memory_bytes, self.used_bytes = memory_bytes, 4096
         self.plans = {}
         self.hits = self.misses = self.unretained = 0

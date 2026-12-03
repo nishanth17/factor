@@ -53,9 +53,11 @@ class SearchConfig:
             "stage_one",
             "complete",
         ):
-            raise ValueError("unknown F2 arm or stage")
+            raise ValueError("unknown CURVE_FAMILY arm or stage")
         if not 2 <= self.b1 <= 250_000 or not self.b1 <= self.b2 <= 13_000_000:
-            raise ValueError("bounds exceed the F2 preparation domain")
+            raise ValueError(
+                "bounds exceed the CURVE_FAMILY preparation domain"
+            )
         if self.attempts > MAX_ATTEMPTS:
             raise ValueError("attempt storage cap exceeded")
         if type(self.stop_on_factor) is not bool:
@@ -83,11 +85,13 @@ class CurveSearch:
 
     def __init__(self, n, seed, config, budget):
         if type(config) is not self.config_type:
-            raise TypeError("configuration does not match F2 search version")
+            raise TypeError(
+                "configuration does not match CURVE_FAMILY search version"
+            )
         require_integer(n, "n", 3)
         require_integer(seed, "seed", 0)
         if type(n) is not int or type(seed) is not int:
-            raise TypeError("F2 v1 supports python-int only")
+            raise TypeError("CURVE_FAMILY v1 supports python-int only")
         if n.bit_length() > MAX_INPUT_BITS or seed >= 2**256:
             raise ValueError("input or seed exceeds finite domain")
         self.n, self.seed, self.config, self.budget = n, seed, config, budget
@@ -268,7 +272,7 @@ class CurveSearch:
             record = self._attempt(index)
             factor = record["factor"]
             if factor is not None and not valid_divisor(factor, self.n):
-                raise ArithmeticError("invalid F2 divisor")
+                raise ArithmeticError("invalid CURVE_FAMILY divisor")
             self.records.append(record)
             if record["status"] == "interrupted":
                 break
@@ -292,7 +296,7 @@ class CurveSearch:
         factor = next((r["factor"] for r in self.records if r["factor"]), None)
         parts = (factor, self.n // factor) if factor else (self.n,)
         if factor is not None and parts[0] * parts[1] != self.n:
-            raise ArithmeticError("F2 reconstruction failed")
+            raise ArithmeticError("CURVE_FAMILY reconstruction failed")
         return dict(
             resource_version=RESOURCE_VERSION,
             resource_stop=self.budget.stop,
@@ -339,30 +343,30 @@ class CurveSearch:
         """Resume the same protocol with fresh, charged context preparation."""
         require_resource_version(snapshot)
         if snapshot["version"] != cls.version:
-            raise ValueError("incompatible F2 checkpoint version")
+            raise ValueError("incompatible CURVE_FAMILY checkpoint version")
         config = cls.config_type(**snapshot["config"])
         budget = Budget(**snapshot["budget"], cancelled=cancelled)
         result = cls(snapshot["n"], snapshot["seed"], config, budget)
         if result.identity != snapshot["identity"]:
-            raise ValueError("changed F2 search identity")
+            raise ValueError("changed CURVE_FAMILY search identity")
         count = snapshot["next_attempt"]
         require_integer(count, "next_attempt", 0)
         records = snapshot["records"]
         if count > config.attempts or len(records) != count:
-            raise ValueError("invalid F2 attempt position")
+            raise ValueError("invalid CURVE_FAMILY attempt position")
         previous_work = 0
         for index, record in enumerate(records):
             if record["index"] != index or record["search_identity"] != digest(
                 [result.identity, index]
             ):
-                raise ValueError("invalid F2 attempt identity")
+                raise ValueError("invalid CURVE_FAMILY attempt identity")
             if (
                 not previous_work
                 <= record["work_before"]
                 <= record["work_after"]
                 <= budget.used
             ):
-                raise ValueError("invalid F2 cumulative charges")
+                raise ValueError("invalid CURVE_FAMILY cumulative charges")
             previous_work = record["work_after"]
             if record["factor"] is not None and not valid_divisor(
                 record["factor"], result.n

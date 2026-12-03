@@ -3,7 +3,7 @@
 #include <inttypes.h>
 
 static uint32_t rotate(uint32_t v, unsigned n) { return (v >> n) | (v << (32 - n)); }
-void d1_seed_word(uint64_t seed, uint64_t start, uint64_t coordinate, uint64_t *out) {
+void lanczos_seed_word(uint64_t seed, uint64_t start, uint64_t coordinate, uint64_t *out) {
     /* SHA256's standard compression, limited to this <=54byte counter message.
      * All additions intentionally wrap in unsigned32, never signed arithmetic. */
     static const uint32_t k[64] = {

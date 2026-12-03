@@ -1,4 +1,4 @@
-"""Verified mathematical chain data; regenerate with f2.chain_catalogue."""
+"""Verified mathematical scalar-chain data with independent certificates."""
 
 SOURCE_HASHES = (
     (256, "32dfbf4b10ac7109b890d27aafa00f1baecd65239a7b6ec2992b50d19dd97e96"),

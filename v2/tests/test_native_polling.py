@@ -20,7 +20,7 @@ class NativePollingTests(unittest.TestCase):
         wall = ffi.new("unsigned long long[]", walls)
         cpu = ffi.new("unsigned long long[]", cpus)
         self.assertEqual(
-            lib.b4_test_clocks(
+            lib.ecm_test_clocks(
                 packet.context, wall, len(walls), cpu, len(cpus)
             ),
             0,
@@ -28,13 +28,13 @@ class NativePollingTests(unittest.TestCase):
         return packet
 
     def step(self, packet, wall=10**9, cpu=10**9, actions=128):
-        return packet.lib.b4_slice(
+        return packet.lib.ecm_slice(
             packet.context, wall, cpu, actions, packet.ffi.NULL
         )
 
     def reads(self, packet):
         return tuple(
-            packet.lib.b4_test_clock_reads(packet.context, kind)
+            packet.lib.ecm_test_clock_reads(packet.context, kind)
             for kind in (0, 1)
         )
 
@@ -69,7 +69,7 @@ class NativePollingTests(unittest.TestCase):
             packet = self.packet(walls, cpus)
             self.assertEqual(self.step(packet, wall_end, cpu_end), expected)
             self.assertNotEqual(
-                packet.lib.b4_result(packet.context, packet.output), 0
+                packet.lib.ecm_result(packet.context, packet.output), 0
             )
 
     def test_action_cap_and_backward_clock_force_new_cpu_sample(self):
@@ -81,7 +81,7 @@ class NativePollingTests(unittest.TestCase):
     def test_test_hooks_reject_invalid_script_sizes(self):
         packet = self.packet([100], [10])
         self.assertEqual(
-            packet.lib.b4_test_clocks(
+            packet.lib.ecm_test_clocks(
                 packet.context, packet.ffi.NULL, 17, packet.ffi.NULL, 0
             ),
             -1,

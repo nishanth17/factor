@@ -251,7 +251,7 @@ class ReferencePortfolioAdmissionTests(unittest.TestCase):
         self.assertEqual(run.result.reconstruct(), 97)
         self.assertTrue(run.result.complete)
 
-    def test_explicit_f2_tier_binds_family_and_worker_count(self):
+    def test_explicit_curve_family_tier_binds_family_and_worker_count(self):
         settings = dict(curve_tiers={(11, 47): "suyama11-quotient"})
         chosen = ReferenceECMExecutor(**settings)
         team = ReferenceECMExecutor(workers=2, **settings)
@@ -262,8 +262,8 @@ class ReferencePortfolioAdmissionTests(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    (build_directory(f2_curves=True) / "manifest.json").is_file(),
-    "native ECM with F2 curves",
+    (build_directory(curve_families=True) / "manifest.json").is_file(),
+    "native ECM with CURVE_FAMILY curves",
 )
 class NativeF2SourcePortfolioTests(unittest.TestCase):
     def test_proper_setup_factor_routes_through_ecm_receipt(self):
@@ -285,7 +285,7 @@ class NativeF2SourcePortfolioTests(unittest.TestCase):
         self.assertEqual(first["progress"], "factor")
         self.assertEqual(first["curve_source"]["replay_actions"], 0)
         self.assertEqual(other["progress"], "not-reached")
-        self.assertIn("f2-paired", job["f2_builds"])
+        self.assertIn("curve_family-paired", job["curve_family_builds"])
 
     def test_team_handoff_reports_paid_setup_and_unused_workers(self):
         n = 7 * 1_000_003

@@ -173,7 +173,7 @@ class CompiledTeamTests(unittest.TestCase):
                     self.assertEqual(owner.completed, len(requests))
                     self.assertTrue(
                         all(
-                            p.lib.b4_step(p.context, 5, 128) == -1
+                            p.lib.ecm_step(p.context, 5, 128) == -1
                             for p in owner.packets
                         )
                     )
@@ -214,7 +214,7 @@ class CompiledTeamTests(unittest.TestCase):
             self.assertGreater(calls, 0)
             self.assertTrue(
                 all(
-                    p.lib.b4_step(p.context, 5, 128) == -1
+                    p.lib.ecm_step(p.context, 5, 128) == -1
                     for p in owner.packets
                 )
             )
@@ -236,7 +236,7 @@ class CompiledTeamTests(unittest.TestCase):
             packet.prepare_ladder(13, (2, 1), 1013, 2, budget())
             try:
                 owner.contexts[0] = owner.contexts[1] = packet.context
-                code = owner.lib.b4_pthread_step(
+                code = owner.lib.ecm_pthread_step(
                     owner.owner,
                     owner.contexts,
                     2,
@@ -251,7 +251,7 @@ class CompiledTeamTests(unittest.TestCase):
                 self.assertEqual(code, -1)
                 self.assertEqual(owner.actual[0], 0)
                 self.assertEqual(
-                    packet.lib.b4_result(packet.context, packet.output), -1
+                    packet.lib.ecm_result(packet.context, packet.output), -1
                 )
             finally:
                 packet.end()

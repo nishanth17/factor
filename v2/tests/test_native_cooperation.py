@@ -69,9 +69,9 @@ class NativeCooperationTests(unittest.TestCase):
                         if explicit is None
                         else explicit
                     )
-                    self.assertIn(packet.lib.b4_slice_actions(), (128, 256))
+                    self.assertIn(packet.lib.ecm_slice_actions(), (128, 256))
                     self.assertEqual(
-                        packet.lib.b4_slice_actions(),
+                        packet.lib.ecm_slice_actions(),
                         packet.manifest["slice_actions"],
                     )
                     self.assertLessEqual(actions - previous, limit)
@@ -128,7 +128,7 @@ class NativeCooperationTests(unittest.TestCase):
             actual = copy.deepcopy(job)
             self.assertEqual(actual, expected)
             self.assertTrue(any(observed))
-            self.assertIn(packet.lib.b4_coalesced_unit_yields(), (0, 1))
+            self.assertIn(packet.lib.ecm_coalesced_unit_yields(), (0, 1))
             self.assertFalse(packet.atomic_actions)
         finally:
             close_execution_context(source)

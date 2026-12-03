@@ -26,23 +26,23 @@ enum {
 
 typedef __uint128_t double_word;
 
-static bool uses_limb_crt(const f3_context *c)
+static bool uses_limb_crt(const polynomial_context *c)
 {
-    return c->execution == F3_RNS_MONTGOMERY_CRT_MODE ||
-        c->execution == F3_RNS_SHORT_MONTGOMERY_CRT_MODE ||
-        c->execution == F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE;
+    return c->execution == POLYNOMIAL_RNS_MONTGOMERY_CRT_MODE ||
+        c->execution == POLYNOMIAL_RNS_SHORT_MONTGOMERY_CRT_MODE ||
+        c->execution == POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE;
 }
 
-static bool uses_short_child_transforms(const f3_context *c)
+static bool uses_short_child_transforms(const polynomial_context *c)
 {
     return c->width == RNS_SHORT_CHILD_WIDTH &&
-        c->execution == F3_RNS_SHORT_MONTGOMERY_CRT_MODE;
+        c->execution == POLYNOMIAL_RNS_SHORT_MONTGOMERY_CRT_MODE;
 }
 
 /* This cubic geometry generates the measured small product shapes. */
-static bool uses_late_child_transforms(const f3_context *c)
+static bool uses_late_child_transforms(const polynomial_context *c)
 {
-    return c->execution == F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE &&
+    return c->execution == POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE &&
         c->width >= 30 && c->width <= 32 && c->extension == 3 &&
         c->wheel == 4620 && c->block == 480;
 }
@@ -81,15 +81,15 @@ typedef struct {
 
 /* Prime and binary length determine every twiddle. Publish complete tables
  * under the mutex and keep their addresses stable until the owner closes. */
-struct f3_rns_tables {
+struct polynomial_rns_tables {
     pthread_mutex_t lock;
     multiplier *powers[RNS_SIZE_COUNT][sizeof(rns_basis) / sizeof(*rns_basis)];
     uint64_t bytes;
 };
 
-f3_rns_tables *f3_rns_tables_create(void)
+polynomial_rns_tables *polynomial_rns_tables_create(void)
 {
-    f3_rns_tables *tables = calloc(1, sizeof(*tables));
+    polynomial_rns_tables *tables = calloc(1, sizeof(*tables));
     if (tables && pthread_mutex_init(&tables->lock, NULL)) {
         free(tables);
         return NULL;
@@ -97,7 +97,7 @@ f3_rns_tables *f3_rns_tables_create(void)
     return tables;
 }
 
-void f3_rns_tables_destroy(f3_rns_tables *tables)
+void polynomial_rns_tables_destroy(polynomial_rns_tables *tables)
 {
     if (!tables) return;
     for (size_t size = 0; size < RNS_SIZE_COUNT; ++size) {
@@ -109,17 +109,17 @@ void f3_rns_tables_destroy(f3_rns_tables *tables)
     free(tables);
 }
 
-uint64_t f3_rns_tables_bytes(const f3_rns_tables *tables)
+uint64_t polynomial_rns_tables_bytes(const polynomial_rns_tables *tables)
 {
     return tables ? sizeof(*tables) + tables->bytes : 0;
 }
 
-int f3_bind_rns_tables(f3_context *c, f3_rns_tables *tables)
+int polynomial_bind_rns_tables(polynomial_context *c, polynomial_rns_tables *tables)
 {
-    if (!c) return F3_INVALID;
-    if (atomic_exchange(&c->busy, 1)) return F3_BUSY;
-    int status = c->rns ? F3_INVALID : F3_OK;
-    if (status == F3_OK) c->rns_tables = tables;
+    if (!c) return POLYNOMIAL_INVALID;
+    if (atomic_exchange(&c->busy, 1)) return POLYNOMIAL_BUSY;
+    int status = c->rns ? POLYNOMIAL_INVALID : POLYNOMIAL_OK;
+    if (status == POLYNOMIAL_OK) c->rns_tables = tables;
     atomic_store(&c->busy, 0);
     return status;
 }
@@ -167,9 +167,9 @@ static uint64_t power_mod(uint64_t x, uint64_t exponent, uint64_t prime)
     return value;
 }
 
-static multiplier *create_powers(f3_context *c, size_t index, size_t length)
+static multiplier *create_powers(polynomial_context *c, size_t index, size_t length)
 {
-    multiplier *powers = f3_allocate(c, length / 2, sizeof(*powers));
+    multiplier *powers = polynomial_allocate(c, length / 2, sizeof(*powers));
     if (!powers) return NULL;
     uint64_t prime = rns_basis[index][0];
     uint64_t root = power_mod(rns_basis[index][1], RNS_ROOT_ORDER / length, prime);
@@ -182,13 +182,13 @@ static multiplier *create_powers(f3_context *c, size_t index, size_t length)
     return powers;
 }
 
-static const multiplier *transform_powers(f3_context *c, size_t index, size_t length)
+static const multiplier *transform_powers(polynomial_context *c, size_t index, size_t length)
 {
-    f3_rns_tables *tables = c->rns_tables;
+    polynomial_rns_tables *tables = c->rns_tables;
     if (!tables) return create_powers(c, index, length);
 
     if (pthread_mutex_lock(&tables->lock)) {
-        c->error = F3_INVALID;
+        c->error = POLYNOMIAL_INVALID;
         return NULL;
     }
     size_t size = __builtin_ctzl(length);
@@ -206,7 +206,7 @@ static const multiplier *transform_powers(f3_context *c, size_t index, size_t le
     return powers;
 }
 
-static int initialize(f3_context *c, transform *plan, size_t index, size_t length)
+static int initialize(polynomial_context *c, transform *plan, size_t index, size_t length)
 {
     plan->powers = transform_powers(c, index, length);
     if (!plan->powers) return c->error;
@@ -234,7 +234,7 @@ static int initialize(f3_context *c, transform *plan, size_t index, size_t lengt
         /* Divide by two modulo the odd prime for the next size. */
         inverse_scale = (inverse_scale + (inverse_scale & 1) * prime) / 2;
     }
-    return F3_OK;
+    return POLYNOMIAL_OK;
 }
 
 /* The radix-2 Cooley-Tukey forward transform uses decimation in
@@ -501,7 +501,7 @@ typedef struct {
     mp_limb_t weights[sizeof(rns_basis) / sizeof(*rns_basis)][RNS_MAX_LIMBS];
 } rns_limb_crt;
 
-struct f3_rns {
+struct polynomial_rns {
     size_t count, length;
     uint64_t *left, *right;
     double_word *scaled;
@@ -510,7 +510,7 @@ struct f3_rns {
     basis_prime plans[sizeof(rns_basis) / sizeof(*rns_basis)];
 };
 
-static void destroy(struct f3_rns *rns, bool shared_tables)
+static void destroy(struct polynomial_rns *rns, bool shared_tables)
 {
     if (!rns) return;
     for (size_t i = 0; i < rns->count; ++i) {
@@ -528,15 +528,15 @@ static void destroy(struct f3_rns *rns, bool shared_tables)
     free(rns);
 }
 
-void f3_rns_release(f3_context *c)
+void polynomial_rns_release(polynomial_context *c)
 {
     destroy(c->rns, c->rns_tables != NULL);
     c->rns = NULL;
 }
 
-uint64_t f3_rns_bytes(const f3_context *c)
+uint64_t polynomial_rns_bytes(const polynomial_context *c)
 {
-    const struct f3_rns *rns = c->rns;
+    const struct polynomial_rns *rns = c->rns;
     if (!rns) return 0;
     uint64_t total = sizeof(*rns) + rns->length *
         (2 * sizeof(uint64_t) + sizeof(double_word));
@@ -596,26 +596,26 @@ static void crt_reduce(mpz_ptr out, const mp_limb_t *words, const ref_modulus *m
     }
 }
 
-static int prepare(f3_context *c, size_t length)
+static int prepare(polynomial_context *c, size_t length)
 {
-    f3_rns_release(c);
-    struct f3_rns *rns = f3_allocate(c, 1, sizeof(*rns));
+    polynomial_rns_release(c);
+    struct polynomial_rns *rns = polynomial_allocate(c, 1, sizeof(*rns));
     if (!rns) return c->error;
     mpz_init(rns->product);
     rns->length = length;
-    rns->left = f3_allocate(c, length, sizeof(*rns->left));
-    rns->right = f3_allocate(c, length, sizeof(*rns->right));
-    rns->scaled = f3_allocate(c, length, sizeof(*rns->scaled));
+    rns->left = polynomial_allocate(c, length, sizeof(*rns->left));
+    rns->right = polynomial_allocate(c, length, sizeof(*rns->right));
+    rns->scaled = polynomial_allocate(c, length, sizeof(*rns->scaled));
     if (c->error) goto done;
     if (uses_limb_crt(c)) {
-        rns->crt = f3_allocate(c, 1, sizeof(*rns->crt));
+        rns->crt = polynomial_allocate(c, 1, sizeof(*rns->crt));
         if (!rns->crt) goto done;
         size_t limbs = mpz_size(c->n);
         if (limbs < 3 || limbs > RNS_MAX_LIMBS || !ref_modulus_init(&rns->crt->modulus, c->n)) {
-            c->error = F3_INVALID;
+            c->error = POLYNOMIAL_INVALID;
             goto done;
         }
-        rns->crt->accumulated = f3_allocate(c, length * (limbs + 2), sizeof(mp_limb_t));
+        rns->crt->accumulated = polynomial_allocate(c, length * (limbs + 2), sizeof(mp_limb_t));
         if (c->error) goto done;
     }
 
@@ -628,7 +628,7 @@ static int prepare(f3_context *c, size_t length)
     size_t count = 0;
     while (mpz_cmp(rns->product, bound) <= 0) {
         if (count == sizeof(rns_basis) / sizeof(*rns_basis)) {
-            c->error = F3_INVALID;
+            c->error = POLYNOMIAL_INVALID;
             break;
         }
         mpz_mul_ui(rns->product, rns->product, rns_basis[count++][0]);
@@ -639,7 +639,7 @@ static int prepare(f3_context *c, size_t length)
     size_t table = 1;
     while (table <= length / 2) table *= 2;
     for (size_t i = 0; i < count; ++i) {
-        if (f3_check(c)) break;
+        if (polynomial_check(c)) break;
         uint64_t prime = rns_basis[i][0];
         basis_prime *plan = &rns->plans[i];
         mpz_init(plan->coefficient);
@@ -695,16 +695,16 @@ static inline uint64_t project(mpz_srcptr value, const basis_prime *plan)
     return reduced;
 }
 
-static int check_coefficients(f3_context *c, const f3_poly *input)
+static int check_coefficients(polynomial_context *c, const polynomial_poly *input)
 {
     for (size_t i = 0; i < input->length; ++i) {
         if (mpz_sgn(input->v[i]) < 0 || mpz_cmp(input->v[i], c->n) >= 0)
-            return c->error = F3_INVALID;
+            return c->error = POLYNOMIAL_INVALID;
     }
-    return F3_OK;
+    return POLYNOMIAL_OK;
 }
 
-size_t f3_rns_period(const f3_context *c, const f3_poly *a, const f3_poly *b,
+size_t polynomial_rns_period(const polynomial_context *c, const polynomial_poly *a, const polynomial_poly *b,
                      size_t start, size_t stop, size_t full)
 {
     /* One long operand is enough for the transform to compete with
@@ -746,7 +746,7 @@ size_t f3_rns_period(const f3_context *c, const f3_poly *a, const f3_poly *b,
 
     /* The quadratic tree creates balanced medium products. The usual
      * cyclic bounds still prove each requested window. */
-    bool quadratic_medium = c->extension == F3_SQUARE_13 &&
+    bool quadratic_medium = c->extension == POLYNOMIAL_SQUARE_13 &&
         c->width >= 33 && c->width <= 34 &&
         a->length >= 440 && a->length <= 481 &&
         b->length >= 440 && b->length <= 481;
@@ -776,8 +776,8 @@ size_t f3_rns_period(const f3_context *c, const f3_poly *a, const f3_poly *b,
     return 0;
 }
 
-size_t f3_rns_monic_period(const f3_context *c, const f3_poly *a,
-                           const f3_poly *b, size_t length)
+size_t polynomial_rns_monic_period(const polynomial_context *c, const polynomial_poly *a,
+                           const polynomial_poly *b, size_t length)
 {
     if (!c->begun || !c->options.decode_window || c->options.packing ||
         c->width < RNS_MIN_WIDTH || c->width > RNS_MAX_WIDTH) {
@@ -805,11 +805,11 @@ size_t f3_rns_monic_period(const f3_context *c, const f3_poly *a,
     return period;
 }
 
-static int add_monic_tail(f3_context *c, f3_poly *out, const f3_poly *tail,
+static int add_monic_tail(polynomial_context *c, polynomial_poly *out, const polynomial_poly *tail,
                            size_t offset)
 {
     for (size_t first = 0; first < tail->length; first += 128) {
-        if (f3_check(c)) return c->error;
+        if (polynomial_check(c)) return c->error;
         size_t end = first + 128;
         if (end > tail->length) end = tail->length;
         for (size_t i = first; i < end; ++i) {
@@ -819,17 +819,17 @@ static int add_monic_tail(f3_context *c, f3_poly *out, const f3_poly *tail,
         }
         c->counts[C_WORK] += end - first;
     }
-    return F3_OK;
+    return POLYNOMIAL_OK;
 }
 
-int f3_rns_monic(f3_context *c, f3_poly *out, const f3_poly *a,
-                  const f3_poly *b, size_t period)
+int polynomial_rns_monic(polynomial_context *c, polynomial_poly *out, const polynomial_poly *a,
+                  const polynomial_poly *b, size_t period)
 {
-    f3_poly left = {.v = a->v, .length = a->length - 1};
-    f3_poly right = {.v = b->v, .length = b->length - 1};
+    polynomial_poly left = {.v = a->v, .length = a->length - 1};
+    polynomial_poly right = {.v = b->v, .length = b->length - 1};
     size_t low = left.length + right.length - 1;
-    if (f3_resize(c, out, low + 2) ||
-        f3_rns_window(c, out, &left, &right, 0, low, period)) {
+    if (polynomial_resize(c, out, low + 2) ||
+        polynomial_rns_window(c, out, &left, &right, 0, low, period)) {
         return c->error;
     }
 
@@ -843,7 +843,7 @@ int f3_rns_monic(f3_context *c, f3_poly *out, const f3_poly *a,
         add_monic_tail(c, out, &right, left.length)) {
         return c->error;
     }
-    return F3_OK;
+    return POLYNOMIAL_OK;
 }
 
 static inline uint64_t crt_weight(double_word *scaled, uint64_t residue,
@@ -860,11 +860,11 @@ static inline uint64_t crt_weight(double_word *scaled, uint64_t residue,
 /* Project coefficients into several word-prime fields, convolve within
  * each field, then reconstruct only the requested coefficients via CRT.
  * This coefficient CRT is separate from the Good-Thomas index mapping. */
-int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
-                  const f3_poly *b, size_t start, size_t stop, size_t length)
+int polynomial_rns_window(polynomial_context *c, polynomial_poly *out, const polynomial_poly *a,
+                  const polynomial_poly *b, size_t start, size_t stop, size_t length)
 {
     if (check_coefficients(c, a) || check_coefficients(c, b) ||
-        f3_resize(c, out, stop - start)) return c->error;
+        polynomial_resize(c, out, stop - start)) return c->error;
     bool limb_crt = uses_limb_crt(c);
     if (!c->rns || c->rns->length < length || (c->rns->crt != NULL) != limb_crt) {
         /* Reserve the continuation's enclosing binary size and grow if a
@@ -874,8 +874,8 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
         if (capacity < length) capacity = length;
         if (prepare(c, capacity)) return c->error;
     }
-    struct f3_rns *rns = c->rns;
-    const bool fused = c->execution == F3_RNS_RADIX4_MODE;
+    struct polynomial_rns *rns = c->rns;
+    const bool fused = c->execution == POLYNOMIAL_RNS_RADIX4_MODE;
     transform_pass forward_pass = fused ? forward_fused : forward;
     transform_pass backward_pass = fused ? backward_fused : backward;
     bool mixed = (length & (length - 1)) != 0;
@@ -897,7 +897,7 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
         }
     }
     for (size_t i = 0; i < rns->count; ++i) {
-        if (f3_check(c)) return c->error;
+        if (polynomial_check(c)) return c->error;
         const basis_prime *plan = &rns->plans[i];
         uint64_t *left = rns->left, *right = rns->right;
         if (mixed) {
@@ -939,7 +939,7 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
         c->counts[C_RNS_BUTTERFLIES] += butterflies;
         c->counts[C_WORK] += butterflies + a->length + b->length + stop - start;
     }
-    if (f3_check(c)) return c->error;
+    if (polynomial_check(c)) return c->error;
     if (limb_crt) {
         for (size_t j = 0; j < out->length; ++j) {
             mp_limb_t *words = rns->crt->accumulated + j * pitch;
@@ -953,5 +953,5 @@ int f3_rns_window(f3_context *c, f3_poly *out, const f3_poly *a,
         }
     }
     c->counts[C_RNS_PRODUCTS]++;
-    return F3_OK;
+    return POLYNOMIAL_OK;
 }

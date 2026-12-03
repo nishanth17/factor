@@ -11,7 +11,7 @@ from v2.benchmarks.infrastructure.resource_control import (
 from v2.portfolio import PortfolioConfig, factorize_bounded
 from v2.qs import SIQSConfig, SIQSJob, default_siqs_config
 from v2.qs.defaults import (
-    C10_POWER_PLAN_BYTES,
+    POWER_PLAN_BYTES,
     default_siqs_budget,
     uses_siqs_defaults,
 )
@@ -116,7 +116,7 @@ class C10DefaultTests(unittest.TestCase):
             self.assertFalse(hasattr(selected, "memory_bytes"))
             self.assertEqual(
                 selected.siqs.collector.power_plan_bytes,
-                C10_POWER_PLAN_BYTES,
+                POWER_PLAN_BYTES,
             )
             self.assertEqual(
                 adapt_resource_configuration(
@@ -128,7 +128,7 @@ class C10DefaultTests(unittest.TestCase):
                 PortfolioConfig()
                 .for_input(number)
                 .siqs.collector.power_plan_bytes,
-                C10_POWER_PLAN_BYTES,
+                POWER_PLAN_BYTES,
             )
             self.assertIsNone(
                 PortfolioConfig(siqs=None).for_input(number).siqs
@@ -139,7 +139,7 @@ class C10DefaultTests(unittest.TestCase):
             saved = first.checkpoint["payload"]["config"]
             self.assertEqual(
                 saved["siqs"]["collector"]["power_plan_bytes"],
-                C10_POWER_PLAN_BYTES,
+                POWER_PLAN_BYTES,
             )
             restored = factorize_bounded(
                 number, checkpoint=first.checkpoint, budget=no_work()
@@ -164,7 +164,7 @@ class C10DefaultTests(unittest.TestCase):
             self.assertNotIn("memory_bytes", saved)
             self.assertEqual(
                 saved["siqs"]["collector"]["power_plan_bytes"],
-                C10_POWER_PLAN_BYTES,
+                POWER_PLAN_BYTES,
             )
 
             restored = cli(

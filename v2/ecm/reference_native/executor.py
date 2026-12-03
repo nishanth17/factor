@@ -16,9 +16,9 @@ from ..workers import WorkerRun, arithmetic_options
 from .owner import (
     ARM64_PRAC_PROGRAMS,
     CANONICAL_PRAC_PROGRAMS,
-    F2_CURVES,
-    F2_MAX_BITS,
-    F2_MAX_CURVES,
+    CURVE_FAMILIES,
+    CURVE_FAMILY_MAX_BITS,
+    CURVE_FAMILY_MAX_CURVES,
     MAX_B2,
     MAX_CURVES,
     MAX_WORKERS,
@@ -42,7 +42,7 @@ POLYNOMIAL_TEAM_VERSION = "reference-native-portfolio-polynomial-team-v1"
 STAGE_ONE_VERSION = "reference-native-portfolio-stage-one-v1"
 EXTENSION_VERSION = "reference-native-portfolio-polynomial-extension-v1"
 SQUARE_VERSION = "reference-native-portfolio-square-13-v1"
-F2_VERSION = "reference-native-portfolio-f2-source-v1"
+CURVE_FAMILY_VERSION = "reference-native-portfolio-f2-source-v1"
 PRETEST_PREFIX_VERSION = "reference-native-portfolio-pretest-prefix-v1"
 CHILD_PRETEST_PREFIX_VERSION = "reference-native-portfolio-child-prefix-v1"
 CHART_TIER_VERSION = "reference-native-portfolio-chart-tiers-v1"
@@ -219,8 +219,10 @@ class ReferenceECMExecutor:
                 maximum = WIDE_MAX_B2 if wide else MAX_B2
                 integer(b1, "curve tier B1", 2, maximum)
                 integer(b2, "curve tier B2", b1, maximum)
-                if family not in F2_CURVES:
-                    raise ValueError("unsupported F2 curve tier family")
+                if family not in CURVE_FAMILIES:
+                    raise ValueError(
+                        "unsupported CURVE_FAMILY curve tier family"
+                    )
                 curves[b1, b2] = family
         self.curve_tiers = tuple(sorted(curves.items()))
         self._chart_tiers = ()
@@ -270,7 +272,7 @@ class ReferenceECMExecutor:
         if self.native_pretest_curve_limit is not None:
             return PRETEST_PREFIX_VERSION
         if self.curve_tiers:
-            return F2_VERSION
+            return CURVE_FAMILY_VERSION
         if self.polynomial_extension != "linear":
             return EXTENSION_VERSION
         if self.stage_one != "prime-powers":
@@ -387,9 +389,12 @@ class ReferenceECMExecutor:
             if quota > MAX_CURVES:
                 raise ValueError("reference ECM tier exceeds its curve limit")
             if (b1, b2) in curves and (
-                n.bit_length() > F2_MAX_BITS or quota > F2_MAX_CURVES
+                n.bit_length() > CURVE_FAMILY_MAX_BITS
+                or quota > CURVE_FAMILY_MAX_CURVES
             ):
-                raise ValueError("F2 tier exceeds its modulus or curve limit")
+                raise ValueError(
+                    "CURVE_FAMILY tier exceeds its modulus or curve limit"
+                )
             if (b1, b2) in polynomial:
                 if n.bit_length() > WIDE_MAX_BITS:
                     raise ValueError("polynomial ECM modulus exceeds 512 bits")
@@ -459,7 +464,7 @@ class ReferenceECMExecutor:
         if self._version != VERSION:
             families = ("paired", "polynomial")
             if self.curve_tiers:
-                families += ("f2-paired", "f2-polynomial")
+                families += ("curve_family-paired", "curve_family-polynomial")
             if (
                 payload.get("executor") != self.identity
                 or not isinstance(build, dict)
@@ -563,7 +568,7 @@ class ReferenceECMExecutor:
                 settings["curve_family"] = decision["curve_family"] = curves[
                     b1, b2
                 ]
-                family = "f2-" + family
+                family = "curve_family-" + family
             if self.paired_in_polynomial_image and family == "paired":
                 settings["paired_in_polynomial_image"] = True
             if tier < start_tier:
@@ -584,9 +589,11 @@ class ReferenceECMExecutor:
                         )
                     end = first + quota
                     source = {}
-                    if quota < scheduled and family.startswith("f2-"):
+                    if quota < scheduled and family.startswith(
+                        "curve_family-"
+                    ):
                         end = offset
-                        source["f2_curve_limit"] = quota
+                        source["family_curve_limit"] = quota
                     if chart is None:
                         result = owner.run(
                             manifest.n,
@@ -655,7 +662,7 @@ class ReferenceECMExecutor:
                         owner.discarded_polynomial_work
                     )
                     if (
-                        family.startswith("f2-")
+                        family.startswith("curve_family-")
                         and owner.source_progress is not None
                     ):
                         decision["curve_source"] = owner.source_progress
@@ -681,10 +688,10 @@ class ReferenceECMExecutor:
         if self.stage_one != "prime-powers":
             execution["stage_one"] = self.stage_one
         if polynomial:
-            if "polynomial" in builds or "f2-polynomial" in builds:
+            if "polynomial" in builds or "curve_family-polynomial" in builds:
                 threaded = self.polynomial_workers > 1
                 if (
-                    "paired" in builds or "f2-paired" in builds
+                    "paired" in builds or "curve_family-paired" in builds
                 ) and threaded != (self.workers > 1):
                     execution["topology"] = "mixed"
                 else:
@@ -701,10 +708,10 @@ class ReferenceECMExecutor:
                 else None
             )
         if self.curve_tiers:
-            execution["f2_builds"] = {
+            execution["curve_family_builds"] = {
                 name: build
                 for name, build in builds.items()
-                if name.startswith("f2-")
+                if name.startswith("curve_family-")
             }
         stats = {"ecm_execution": execution}
         if handoff:

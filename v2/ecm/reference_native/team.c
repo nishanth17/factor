@@ -13,7 +13,7 @@
 
 #include "curve.h"
 #ifdef REF_WITH_POLYNOMIAL
-#include "../polynomial_native/f3.h"
+#include "../polynomial_native/polynomial.h"
 #endif
 
 typedef struct {
@@ -45,7 +45,7 @@ struct ref_team {
     size_t chart_width;
     const ref_plan *plan;
 #ifdef REF_WITH_POLYNOMIAL
-    f3_rns_tables *rns_tables;
+    polynomial_rns_tables *rns_tables;
     ref_translated_source translated_source;
 #endif
     mpz_t modulus, factor;
@@ -167,7 +167,7 @@ void ref_team_destroy(ref_team *team)
         ref_batch_destroy(team->lanes[i].batch);
     }
 #ifdef REF_WITH_POLYNOMIAL
-    f3_rns_tables_destroy(team->rns_tables);
+    polynomial_rns_tables_destroy(team->rns_tables);
 #endif
     mpz_clears(team->modulus, team->factor, NULL);
     must(pthread_cond_destroy(&team->settled));
@@ -195,7 +195,7 @@ static int bind_team(ref_team *team, const ref_plan *plan,
 #ifdef REF_WITH_POLYNOMIAL
     bool rns = plan->wheel && ref_wide_uses_rns(plan->codec);
     if (rns && !team->rns_tables) {
-        team->rns_tables = f3_rns_tables_create();
+        team->rns_tables = polynomial_rns_tables_create();
         if (!team->rns_tables) return -1;
     }
 #endif
@@ -218,7 +218,7 @@ static int bind_team(ref_team *team, const ref_plan *plan,
     }
 #ifdef REF_WITH_POLYNOMIAL
     if (!rns) {
-        f3_rns_tables_destroy(team->rns_tables);
+        polynomial_rns_tables_destroy(team->rns_tables);
         team->rns_tables = NULL;
     }
 #endif
@@ -389,7 +389,7 @@ uint64_t ref_team_wide_work(const ref_team *team)
 uint64_t ref_team_rns_table_bytes(const ref_team *team)
 {
 #ifdef REF_WITH_POLYNOMIAL
-    return team ? f3_rns_tables_bytes(team->rns_tables) : 0;
+    return team ? polynomial_rns_tables_bytes(team->rns_tables) : 0;
 #else
     (void)team;
     return 0;

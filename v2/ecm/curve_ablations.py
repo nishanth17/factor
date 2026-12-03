@@ -37,12 +37,12 @@ class AblationConfig(SearchConfig):
         ):
             raise TypeError("setup flags must be boolean")
         if self.stage_one_model not in ("edwards", "montgomery"):
-            raise ValueError("unsupported F2 stage-one model")
+            raise ValueError("unsupported CURVE_FAMILY stage-one model")
         if type(self.signed_width) is not int or self.signed_width not in (
             2,
             4,
         ):
-            raise ValueError("unsupported F2 signed width")
+            raise ValueError("unsupported CURVE_FAMILY signed width")
         if self.stage_one_model == "montgomery" and self.signed_width != 4:
             raise ValueError(
                 "signed width is inactive for incumbent Montgomery"

@@ -75,10 +75,10 @@ WIDE_OPTION_MAXIMUM = {
 }
 SQUARE_EXTENSION = "square-13"
 WIDE_EXTENSIONS = ("linear", "dickson-3", SQUARE_EXTENSION)
-F2_CURVES = ("suyama11-quotient", "gkl4-quotient", "cd")
-F2_MAX_BITS = 384
-F2_MAX_CURVES = 1024
-CURVE_FAMILIES = ("suyama", "batch-square", "batch-2", *F2_CURVES)
+CURVE_FAMILIES = ("suyama11-quotient", "gkl4-quotient", "cd")
+CURVE_FAMILY_MAX_BITS = 384
+CURVE_FAMILY_MAX_CURVES = 1024
+CURVE_FAMILIES = ("suyama", "batch-square", "batch-2", *CURVE_FAMILIES)
 PADDED_PRAC_PROGRAM = "prac-arm64-padded"
 PADDED_ZERO_WORD_PROGRAM = "prac-arm64-padded-zero-word"
 CANONICAL_PRAC_PROGRAM = "prac-arm64-canonical"
@@ -113,7 +113,7 @@ MAX_WORKERS = 16
 # A durable checkpoint advances only across completed curves. The native
 # owner can reconstruct plans and resume the unprocessed sigma suffix.
 CHECKPOINT_VERSION = "reference-ecm-scalar-v1"
-F2_CHECKPOINT_VERSION = "reference-ecm-f2-source-v1"
+CURVE_FAMILY_CHECKPOINT_VERSION = "reference-ecm-f2-source-v1"
 SQUARE_CHECKPOINT_VERSION = "reference-ecm-square-13-v1"
 
 
@@ -171,7 +171,7 @@ def _build(
     *,
     polynomial=False,
     arm64_prac=False,
-    f2_curves=False,
+    curve_families=False,
     padded_point_radix=False,
     padded_zero_word=False,
     canonical_four_limb=False,
@@ -192,7 +192,7 @@ def _build(
     options = dict(
         polynomial=polynomial,
         arm64_prac=arm64_prac,
-        f2_curves=f2_curves,
+        curve_families=curve_families,
         padded_zero_word=padded_zero_word,
         canonical_four_limb=canonical_four_limb,
         short_32k_products=short_32k_products,
@@ -222,7 +222,7 @@ def _build(
         directory /= "edwards-source"
         options["edwards_source"] = True
     library_path = directory / library_name(
-        polynomial=polynomial, f2_curves=f2_curves
+        polynomial=polynomial, curve_families=curve_families
     )
     try:
         raw_manifest = (directory / "manifest.json").read_text()
@@ -232,7 +232,7 @@ def _build(
             manifest["abi"] == 1
             and manifest.get("polynomial", False) is polynomial
             and manifest.get("arm64_prac", False) is arm64_prac
-            and manifest.get("f2_curves", False) is f2_curves
+            and manifest.get("curve_families", False) is curve_families
             and manifest.get("padded_point_radix", False) is padded_point_radix
             and manifest.get("padded_zero_word", False) is padded_zero_word
             and manifest.get("canonical_four_limb", False)
@@ -297,8 +297,9 @@ def _build(
             and getattr(library, "ref_edwards_source_abi", lambda: 0)() != 1
         )
         or (
-            f2_curves
-            and getattr(library, "ref_f2_source_abi", lambda: 0)() != 1
+            curve_families
+            and getattr(library, "ref_curve_family_source_abi", lambda: 0)()
+            != 1
         )
     ):
         ffi.dlclose(library)
@@ -361,7 +362,7 @@ def _restore(checkpoint, identity, budget, version):
     return completed, saturated
 
 
-def f2_permutation(n, stream, family):
+def curve_family_permutation(n, stream, family):
     """Derive the same curve-package parameter permutation used in the matched
     probe.
     """
@@ -461,12 +462,12 @@ class NativeECM:
             raise ValueError(
                 "Edwards input requires a variable-base Suyama plan"
             )
-        f2_family = (
-            F2_CURVES.index(curve_family)
-            if curve_family in F2_CURVES
+        source_family = (
+            CURVE_FAMILIES.index(curve_family)
+            if curve_family in CURVE_FAMILIES
             else None
         )
-        variable_base = curve_family == "suyama" or f2_family is not None
+        variable_base = curve_family == "suyama" or source_family is not None
         if stage_one not in STAGE_ONE_PROGRAMS:
             raise ValueError("unknown native ECM stage-one program")
         if type(vector_row5) is not bool:
@@ -484,7 +485,7 @@ class NativeECM:
         if stage_one in CANONICAL_PRAC_PROGRAMS and (
             polynomial is not None
             or paired_in_polynomial_image
-            or f2_family is not None
+            or source_family is not None
         ):
             raise ValueError(
                 "canonical four-limb products require paired Suyama ECM"
@@ -543,7 +544,7 @@ class NativeECM:
             cubic_cursor_32k or polynomial_codec == SHORT_32K_CODEC
         )
         if short_32k_products and (
-            stage_one != "prac-arm64" or f2_family is not None
+            stage_one != "prac-arm64" or source_family is not None
         ):
             raise ValueError(
                 "32K short products require ordinary ARM64 Suyama ECM"
@@ -588,10 +589,10 @@ class NativeECM:
         self.polynomial_options = options
         self.curve_family = curve_family
         self.edwards_source = edwards_source
-        self.f2_family = f2_family
+        self.source_family = source_family
         self.checkpoint_version = (
-            F2_CHECKPOINT_VERSION
-            if f2_family is not None
+            CURVE_FAMILY_CHECKPOINT_VERSION
+            if source_family is not None
             else CHECKPOINT_VERSION
         )
         if polynomial_extension == SQUARE_EXTENSION:
@@ -631,7 +632,7 @@ class NativeECM:
         self.ffi, self.lib, self.build = open_image(
             polynomial=polynomial is not None or paired_in_polynomial_image,
             arm64_prac=stage_one in ARM64_PRAC_PROGRAMS,
-            f2_curves=f2_family is not None,
+            curve_families=source_family is not None,
             padded_point_radix=stage_one in PADDED_PRAC_PROGRAMS,
             padded_zero_word=stage_one == PADDED_ZERO_WORD_PROGRAM,
             canonical_four_limb=stage_one in CANONICAL_PRAC_PROGRAMS,
@@ -698,7 +699,7 @@ class NativeECM:
             if self.plan == self.ffi.NULL:
                 raise MemoryError("reference ECM plan allocation failed")
             if options:
-                native_options = self.ffi.new("f3_options *")
+                native_options = self.ffi.new("polynomial_options *")
                 if self.lib.ref_plan_wide_defaults(self.plan, native_options):
                     raise ValueError("invalid polynomial plan")
                 for name, value in options:
@@ -759,13 +760,23 @@ class NativeECM:
                 "this short-product image requires 33-byte moduli"
             )
 
-    def run(self, n, sigmas, budget, *, checkpoint=None, f2_curve_limit=None):
+    def run(
+        self,
+        n,
+        sigmas,
+        budget,
+        *,
+        checkpoint=None,
+        family_curve_limit=None,
+    ):
         self._check_modulus(n)
         maximum = MAX_CURVES
-        if self.f2_family is not None:
-            if n.bit_length() > F2_MAX_BITS:
-                raise ValueError("F2 ECM supports moduli up to 384 bits")
-            maximum = F2_MAX_CURVES
+        if self.source_family is not None:
+            if n.bit_length() > CURVE_FAMILY_MAX_BITS:
+                raise ValueError(
+                    "CURVE_FAMILY ECM supports moduli up to 384 bits"
+                )
+            maximum = CURVE_FAMILY_MAX_CURVES
         stream = tuple(islice(sigmas, maximum + 1))
         if not stream or len(stream) > maximum:
             raise ValueError(f"expected 1..{maximum} curve parameters")
@@ -776,10 +787,18 @@ class NativeECM:
                 raise ValueError(f"native ECM sigma exceeds {sigma_bits} bits")
 
         source_stream = stream
-        if f2_curve_limit is not None:
-            if self.f2_family is None:
-                raise ValueError("F2 curve limit requires an F2 curve source")
-            limit = integer(f2_curve_limit, "F2 curve limit", 1, len(stream))
+        if family_curve_limit is not None:
+            if self.source_family is None:
+                raise ValueError(
+                    "CURVE_FAMILY curve limit requires an "
+                    "CURVE_FAMILY curve source"
+                )
+            limit = integer(
+                family_curve_limit,
+                "CURVE_FAMILY curve limit",
+                1,
+                len(stream),
+            )
             stream = stream[:limit]
 
         with self.lock:
@@ -790,7 +809,7 @@ class NativeECM:
                 # curve-package samples from the original tier. The native
                 # batch and checkpoint count only the curves permitted by the
                 # limit.
-                identity["f2_source_stream"] = digest(source_stream)
+                identity["curve_family_source_stream"] = digest(source_stream)
             completed, saturated = (0, 0)
             if checkpoint is not None:
                 completed, saturated = _restore(
@@ -987,7 +1006,7 @@ class NativeECM:
                         len(stream) - offset,
                         count - start,
                     )
-            elif self.f2_family is None:
+            elif self.source_family is None:
                 with ffi.new("uint64_t[]", stream[start:]) as sigmas:
                     status = self.begin(
                         batch,
@@ -998,14 +1017,14 @@ class NativeECM:
                         count - start,
                     )
             else:
-                offset, stride = f2_permutation(
-                    n, source_stream, self.f2_family
+                offset, stride = curve_family_permutation(
+                    n, source_stream, self.source_family
                 )
-                with ffi.new("ref_f2_source **") as pointer:
+                with ffi.new("ref_curve_family_source **") as pointer:
                     begin_source = (
-                        library.ref_f2_source_begin
+                        library.ref_curve_family_source_begin
                         if self.workers == 1
-                        else library.ref_f2_team_begin
+                        else library.ref_curve_family_team_begin
                     )
                     status = begin_source(
                         pointer,
@@ -1013,7 +1032,7 @@ class NativeECM:
                         self.plan,
                         encoded,
                         len(encoded),
-                        self.f2_family,
+                        self.source_family,
                         offset,
                         stride,
                         count,
@@ -1022,7 +1041,7 @@ class NativeECM:
                     source = pointer[0]
                 if status == -3:
                     raise MemoryError(
-                        "native F2 curve source allocation failed"
+                        "native CURVE_FAMILY curve source allocation failed"
                     )
             if status:
                 raise ArithmeticError("native reference ECM rejected batch")
@@ -1116,15 +1135,15 @@ class NativeECM:
                 ffi.release(chart_buffer)
             if source != ffi.NULL:
                 try:
-                    with ffi.new("ref_f2_source_progress *") as info:
-                        library.ref_f2_source_read(source, info)
+                    with ffi.new("ref_curve_family_source_progress *") as info:
+                        library.ref_curve_family_source_read(source, info)
                         self.source_progress = dict(
                             work=int(info.work),
                             replay_actions=int(info.replay_actions),
                             duplicates=int(info.duplicates),
                         )
                 finally:
-                    library.ref_f2_source_destroy(source)
+                    library.ref_curve_family_source_destroy(source)
             if poll is not None:
                 self.attach_poll(batch, ffi.NULL, ffi.NULL)
                 if wide_start is not None:

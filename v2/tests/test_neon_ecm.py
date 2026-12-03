@@ -85,7 +85,8 @@ class CompiledNEONTests(unittest.TestCase):
                     probe.values[index].data = probe.ffi.NULL
                     probe.values[index].size = 2**32 - 1
                 self.assertEqual(
-                    probe.lib.b4n_set(probe.context, 0, probe.values, 1), 0
+                    probe.lib.neon_ecm_set(probe.context, 0, probe.values, 1),
+                    0,
                 )
                 for arm in ARMS:
                     for operation in ("multiply", "square"):
@@ -108,10 +109,10 @@ class CompiledNEONTests(unittest.TestCase):
             probe.ffi.memmove(probe.values[0].data, b"\0\1", 2)
             probe.values[0].size = 2
             self.assertEqual(
-                probe.lib.b4n_set(probe.context, 0, probe.values, 2), -1
+                probe.lib.neon_ecm_set(probe.context, 0, probe.values, 2), -1
             )
             self.assertEqual(
-                probe.lib.b4n_export(probe.context, probe.output), -1
+                probe.lib.neon_ecm_export(probe.context, probe.output), -1
             )
             with self.assertRaises(ValueError):
                 probe.once(ARMS[2], "multiply")
@@ -151,8 +152,8 @@ class CompiledNEONTests(unittest.TestCase):
             return match.group(1)
 
         vector_product = r"\b(?:umull|umlal)2?[^\n]*\bv[0-9]+"
-        self.assertRegex(body("b4n_neon_product"), vector_product)
-        self.assertNotRegex(body("b4n_scalar_product"), vector_product)
+        self.assertRegex(body("neon_ecm_neon_product"), vector_product)
+        self.assertNotRegex(body("neon_ecm_scalar_product"), vector_product)
 
 
 if __name__ == "__main__":

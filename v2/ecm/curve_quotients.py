@@ -111,8 +111,8 @@ def quotient_step(
     if formula == "standard":
         doubled = e * (aa - coefficient * e) % n, aa * bb % n
     elif formula == "squares":
-        a4, b4, ee = aa * aa % n, bb * bb % n, e * e % n
-        f = (a4 + b4 - ee) % n
+        a4, ecm, ee = aa * aa % n, bb * bb % n, e * e % n
+        f = (a4 + ecm - ee) % n
         doubled = (2 * (a4 - coefficient * ee) - f) % n, f
     elif formula == "sqrt":
         # A caller must supply and certify this root. Never infer residuosity

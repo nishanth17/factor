@@ -1,7 +1,7 @@
 /* This image uses the same affine formulas and seeding as ordinary cubic ECM. */
-#define f3_cubic_roots f3_cubic_roots_reseeded
+#define polynomial_cubic_roots polynomial_cubic_roots_reseeded
 #include "cubic.c"
-#undef f3_cubic_roots
+#undef polynomial_cubic_roots
 
 #include <string.h>
 
@@ -31,7 +31,7 @@ static void load_point(cubic_point *point, const mp_limb_t *words)
            CURSOR_COORDINATE_WORDS * sizeof(*words));
 }
 
-static void store_cursor(f3_context *c, const cubic_progression work[CUBIC_LANES])
+static void store_cursor(polynomial_context *c, const cubic_progression work[CUBIC_LANES])
 {
     /* The owner already reserves its giant cursor for this recurrence.
      * A high sentinel gives its packed limb payload a fixed GMP size. */
@@ -52,7 +52,7 @@ static void store_cursor(f3_context *c, const cubic_progression work[CUBIC_LANES
     c->giant_cursor.length = 1;
 }
 
-static void load_cursor(f3_context *c, cubic_progression work[CUBIC_LANES],
+static void load_cursor(polynomial_context *c, cubic_progression work[CUBIC_LANES],
                         uint32_t first, uint32_t stride)
 {
     const mp_limb_t *words = mpz_limbs_read(c->giant_cursor.v[0]);
@@ -69,13 +69,13 @@ static void load_cursor(f3_context *c, cubic_progression work[CUBIC_LANES],
     }
 }
 
-int f3_cubic_roots(f3_context *c, f3_poly *out, uint32_t first_giant,
+int polynomial_cubic_roots(polynomial_context *c, polynomial_poly *out, uint32_t first_giant,
                    uint32_t stop_giant)
 {
     /* The configured first block spans ten complete 48-lane groups.
      * Only a live block has first_giant == next. Recovery replays start
      * from independent seeds after the polynomial has settled. */
-    const bool scope = c->execution == F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE &&
+    const bool scope = c->execution == POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE &&
         c->extension == 3 && c->width >= 30 && c->width <= 32 && c->b1 == 32000 &&
         c->b2 == 3000000 && c->wheel == 4620 && c->block == 480;
     const bool first_block = first_giant == c->first && stop_giant == c->first + c->block;
@@ -83,10 +83,10 @@ int f3_cubic_roots(f3_context *c, f3_poly *out, uint32_t first_giant,
         stop_giant == c->last + 1 && c->giant_cursor.length == 1 &&
         mpz_size(c->giant_cursor.v[0]) == CURSOR_WORDS;
     if (!scope || first_giant != c->next || (!first_block && !second_block)) {
-        return f3_cubic_roots_reseeded(c, out, first_giant, stop_giant);
+        return polynomial_cubic_roots_reseeded(c, out, first_giant, stop_giant);
     }
 
-    unsigned phase = c->observed ? f3_trace_enter(c, P_POINTS) : 0;
+    unsigned phase = c->observed ? polynomial_trace_enter(c, P_POINTS) : 0;
     const uint32_t first = first_giant * c->wheel;
     const uint32_t stop = stop_giant * c->wheel;
     const uint32_t stride = CUBIC_LANES * c->wheel;
@@ -95,7 +95,7 @@ int f3_cubic_roots(f3_context *c, f3_poly *out, uint32_t first_giant,
     cubic_curve curve;
     mpz_init(curve.scratch);
 
-    if (initialize(c, &curve) || f3_resize(c, out, expected)) goto done;
+    if (initialize(c, &curve) || polynomial_resize(c, out, expected)) goto done;
     if (first_block) {
         unsigned lanes = 0;
         if (seed(c, &curve, work, &lanes, first, c->wheel,
@@ -109,7 +109,7 @@ int f3_cubic_roots(f3_context *c, f3_poly *out, uint32_t first_giant,
 
     size_t written = 0;
     while (written < expected) {
-        if (f3_check(c)) goto done;
+        if (polynomial_check(c)) goto done;
         for (unsigned lane = 0; lane < CUBIC_LANES && written < expected; ++lane) {
             if (work[lane].point[0].infinity) {
                 saturated(c, 32, work[lane].position);
@@ -127,6 +127,6 @@ int f3_cubic_roots(f3_context *c, f3_poly *out, uint32_t first_giant,
     if (first_block) store_cursor(c, work);
 done:
     mpz_clear(curve.scratch);
-    f3_trace_leave(c, phase);
+    polynomial_trace_leave(c, phase);
     return c->error;
 }

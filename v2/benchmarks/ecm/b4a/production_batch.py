@@ -77,7 +77,7 @@ class ProductionSession:
                 backend=team.variant,
                 metadata=self.metadata_state(team.blocks),
                 participants=(
-                    int(team.lib.b4_omp_participants(team.owner))
+                    int(team.lib.ecm_omp_participants(team.owner))
                     if team.variant == "openmp" and team.owner is not None
                     else None
                 ),
@@ -114,13 +114,13 @@ class ProductionSession:
                 stats=dict(metadata.stats),
                 indexed_native_blocks=0
                 if index is None
-                else int(store.lib.b4_index_stat(index, 3)),
+                else int(store.lib.ecm_index_stat(index, 3)),
                 indexed_owned_bytes=0
                 if index is None
-                else int(store.lib.b4_index_stat(index, 1)),
+                else int(store.lib.ecm_index_stat(index, 1)),
                 indexed_metadata_work=0
                 if index is None
-                else int(store.lib.b4_index_stat(index, 2)),
+                else int(store.lib.ecm_index_stat(index, 2)),
                 catalogue_bytes=metadata.used,
                 cache_directory=None
                 if metadata.cache_directory is None

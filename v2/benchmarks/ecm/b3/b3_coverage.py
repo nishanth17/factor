@@ -123,7 +123,7 @@ def freeze():
             routing=(
                 "Explicit reuse, B1=2000, chunk16, tier >=8, "
                 "40-80 digits; off default. Unsupported small recursive "
-                "cofactors retain B4."
+                "cofactors retain ECM."
             ),
             source_sha256=study.digest(Path(__file__)),
             corpus_sha256=study.digest(CORPUS),

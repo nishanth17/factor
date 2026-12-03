@@ -79,7 +79,7 @@ class NativeDifferentialBatch(NativeFullPoints):
     identity = "f2-c-gmp-differential-v1"
 
     def _begin_native(self, pointer, model, pooled):
-        return self.lib.b4_f2_differential_begin(
+        return self.lib.ecm_curve_family_differential_begin(
             self.context,
             pointer,
             *self._values[0:5],
@@ -90,16 +90,18 @@ class NativeDifferentialBatch(NativeFullPoints):
     def _ensure_loaded(self, n, budget):
         super()._ensure_loaded(n, budget)
         if (
-            self.packet.manifest.get("f2_differential_abi") != 1
-            or self.lib.b4_f2_differential_abi() != 1
+            self.packet.manifest.get("curve_family_differential_abi") != 1
+            or self.lib.ecm_curve_family_differential_abi() != 1
         ):
             raise ValueError("native differential ABI mismatch")
 
     def _destroy_program(self, pointer):
-        return self.lib.b4_f2_differential_program_destroy(pointer)
+        return self.lib.ecm_curve_family_differential_program_destroy(pointer)
 
     def _get(self, field):
-        return self.lib.b4_f2_differential_get(self.context, field, self._atom)
+        return self.lib.ecm_curve_family_differential_get(
+            self.context, field, self._atom
+        )
 
     def _register(self, program, budget):
         if program in self._programs:
@@ -119,9 +121,9 @@ class NativeDifferentialBatch(NativeFullPoints):
         ffi, lib = self.ffi, self.lib
         owners = []
         try:
-            units = ffi.new("b4_curve_unit[]", len(program.units))
+            units = ffi.new("ecm_curve_unit[]", len(program.units))
             owners.append(units)
-            output = ffi.new("b4_f2_differential_program **")
+            output = ffi.new("ecm_curve_family_differential_program **")
             owners.append(output)
             for target, entry in zip(units, program.units):
                 target.prime, target.power = entry.prime, entry.power
@@ -139,7 +141,7 @@ class NativeDifferentialBatch(NativeFullPoints):
                         len(masks),
                     )
                     dest.slots, dest.output = record.slots, record.output
-            status = lib.b4_f2_differential_program_create(
+            status = lib.ecm_curve_family_differential_program_create(
                 output, units, len(program.units)
             )
             if status == -2:
@@ -231,10 +233,14 @@ class NativeDifferentialBatch(NativeFullPoints):
                 poll_native_budget(budget, self)
                 if info["status"] != 1:
                     break
-                status = self.lib.b4_f2_step(self.context, 5, actions)
+                status = self.lib.ecm_curve_family_step(
+                    self.context, 5, actions
+                )
                 if status < 0 and status != -3:
                     raise ValueError("native differential execution refused")
-            replayed = bool(self.lib.b4_f2_differential_replayed(self.context))
+            replayed = bool(
+                self.lib.ecm_curve_family_differential_replayed(self.context)
+            )
             if info["status"] == 3:
                 factor = self._export(2, n)
                 if not 1 < factor < n or n % factor:
@@ -259,7 +265,7 @@ class NativeDifferentialBatch(NativeFullPoints):
                         )
                         self.last_info = info
                     finally:
-                        self.lib.b4_f2_abort(self.context)
+                        self.lib.ecm_curve_family_abort(self.context)
             finally:
                 self._lock.release()
 
@@ -272,15 +278,15 @@ class NativeLadderReplay(NativeDifferentialBatch):
     def _ensure_loaded(self, n, budget):
         super()._ensure_loaded(n, budget)
         if (
-            self.packet.manifest.get("f2_ladder_replay_abi") != 1
-            or self.lib.b4_f2_ladder_replay_abi() != 1
+            self.packet.manifest.get("curve_family_ladder_replay_abi") != 1
+            or self.lib.ecm_curve_family_ladder_replay_abi() != 1
         ):
             raise ValueError("native ladder replay ABI mismatch")
 
     def _begin_native(self, pointer, model, pooled):
         if model != "montgomery" or not pooled:
             raise ValueError("native ladder replay requires its exact mode")
-        return self.lib.b4_f2_differential_begin(
+        return self.lib.ecm_curve_family_differential_begin(
             self.context,
             pointer,
             *self._values[0:5],

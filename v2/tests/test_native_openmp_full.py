@@ -87,7 +87,7 @@ class WholeOpenMPTests(unittest.TestCase):
                             self.assertEqual(job, expected)
                             self.assertEqual(actual_trace, trace)
                             self.assertEqual(
-                                team.lib.b4_omp_participants(team.owner),
+                                team.lib.ecm_omp_participants(team.owner),
                                 (1 << workers) - 1,
                             )
                             self.assertEqual(team.actual[0], workers)

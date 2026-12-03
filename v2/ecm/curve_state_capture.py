@@ -67,9 +67,13 @@ class _Capture:
     def __init__(self, n, seed, config, budget):
         budget.consume(1)
         if type(n) is not int or not 3 <= n < 2**512 or not n % 2:
-            raise ValueError("F2/F3 producer requires odd 3..512-bit N")
+            raise ValueError(
+                "CURVE_FAMILY/POLYNOMIAL producer requires odd 3..512-bit N"
+            )
         if config.stage != "stage_one":
-            raise ValueError("F2 producer must stop before continuation")
+            raise ValueError(
+                "CURVE_FAMILY producer must stop before continuation"
+            )
         super().__init__(n, seed, config, budget)
         self._exports = []
         self._capture = self._active_job = None
@@ -155,7 +159,9 @@ class _Capture:
         if self._capture is None:
             return super()._advance(job)
         if job["phase"] != "stage_one":
-            raise ArithmeticError("F2 producer attempted continuation work")
+            raise ArithmeticError(
+                "CURVE_FAMILY producer attempted continuation work"
+            )
         capture = self._capture
         covered = capture["covered"]
         before = [*_position(job), covered]
@@ -339,17 +345,17 @@ class _Capture:
     def export_state(self, index):
         """Return an issued state only at a quiescent attempt boundary."""
         if not self._run_lock.acquire(blocking=False):
-            raise RuntimeError("cannot export an active F2 producer")
+            raise RuntimeError("cannot export an active CURVE_FAMILY producer")
         try:
             if self.closed:
-                raise RuntimeError("F2 producer is closed")
+                raise RuntimeError("CURVE_FAMILY producer is closed")
             self.budget.consume(1)
             if type(index) is not int or not 0 <= index < len(self._exports):
                 raise ValueError("no completed export for this attempt")
             state = self._exports[index]
             if state is None:
                 raise ValueError(
-                    "interrupted F2 attempt has no exported point"
+                    "interrupted CURVE_FAMILY attempt has no exported point"
                 )
             return state
         finally:
@@ -359,10 +365,12 @@ class _Capture:
         from .curve_search import CurveSearch
 
         if not self._run_lock.acquire(blocking=False):
-            raise RuntimeError("cannot checkpoint an active F2 producer")
+            raise RuntimeError(
+                "cannot checkpoint an active CURVE_FAMILY producer"
+            )
         try:
             if self.closed:
-                raise RuntimeError("F2 producer is closed")
+                raise RuntimeError("CURVE_FAMILY producer is closed")
             return self._checkpoint(CurveSearch.checkpoint(self))
         finally:
             self._run_lock.release()
@@ -395,23 +403,29 @@ class _Capture:
     def from_checkpoint(cls, snapshot, *, expected_identity, budget):
         budget.consume(64 + len(canonical(snapshot)))
         if type(snapshot) is not dict or set(snapshot) != {"data", "identity"}:
-            raise ValueError("expected the versioned F2 producer checkpoint")
+            raise ValueError(
+                "expected the versioned CURVE_FAMILY producer checkpoint"
+            )
         data = snapshot["data"]
         if (
             digest(data) != expected_identity
             or snapshot["identity"] != expected_identity
         ):
-            raise ValueError("F2 producer checkpoint corruption refused")
+            raise ValueError(
+                "CURVE_FAMILY producer checkpoint corruption refused"
+            )
         if data["version"] != CHECKPOINT_VERSION or (
             data["source"] != producer_source(budget)
             or data["package"] != cls.package
         ):
-            raise ValueError("changed F2 producer checkpoint source")
+            raise ValueError("changed CURVE_FAMILY producer checkpoint source")
         saved_budget = data["search"]["budget"]
         for key in ("seconds", "cpu_seconds", "rss_bytes"):
             saved, requested = saved_budget[key], getattr(budget, key)
             if saved is not None and (requested is None or requested > saved):
-                raise ValueError("resume cannot enlarge the original F2 grant")
+                raise ValueError(
+                    "resume cannot enlarge the original CURVE_FAMILY grant"
+                )
         owner = super().from_checkpoint(
             data["search"], cancelled=budget.cancelled
         )
@@ -423,11 +437,15 @@ class _Capture:
             )
             owner.budget = budget
             if len(data["states"]) != owner.next_attempt:
-                raise ValueError("F2 export/attempt position mismatch")
+                raise ValueError(
+                    "CURVE_FAMILY export/attempt position mismatch"
+                )
             for index, item in enumerate(data["states"]):
                 if item is None:
                     if owner.records[index]["status"] != "interrupted":
-                        raise ValueError("missing completed F2 export")
+                        raise ValueError(
+                            "missing completed CURVE_FAMILY export"
+                        )
                     owner._exports.append(None)
                 else:
                     state = load_export(item["data"], item["identity"], budget)
@@ -435,7 +453,7 @@ class _Capture:
                         item["data"]["index"] != index
                         or item["data"]["owner_identity"] != owner.identity
                     ):
-                        raise ValueError("changed F2 export history")
+                        raise ValueError("changed CURVE_FAMILY export history")
                     owner._exports.append(state)
         except BaseException:
             owner.close()

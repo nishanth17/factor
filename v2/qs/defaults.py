@@ -8,14 +8,14 @@ from .collector_kernels import combine, components
 from .sieve_collector import GrowingDoubleLargeSieveConfig
 from .siqs import CountedSIQSConfig, SIQSConfig
 
-C9_WORK_LIMIT = 10**13
-C9_SECONDS = 1200
-C9_MEMORY_BYTES = 1024 * 1024 * 1024
-C9_PORTFOLIO_MEMORY_BYTES = C9_MEMORY_BYTES + 16 * 1024 * 1024
-C10_POWER_PLAN_BYTES = 2 * 1024 * 1024
+SIQS_WORK_LIMIT = 10**13
+SIQS_SECONDS = 1200
+SIQS_MEMORY_BYTES = 1024 * 1024 * 1024
+SIQS_PORTFOLIO_MEMORY_BYTES = SIQS_MEMORY_BYTES + 16 * 1024 * 1024
+POWER_PLAN_BYTES = 2 * 1024 * 1024
 
 
-def uses_c9_defaults(n, *, backend="python-int"):
+def uses_measured_siqs_defaults(n, *, backend="python-int"):
     """Return the size/backend scope of fresh SIQS default routing."""
     utils.require_integer(n)
     return backend == "python-int" and 10**49 <= abs(n) < 10**51
@@ -83,7 +83,7 @@ def legacy_siqs_config(n, *, backend="python-int", recipe="calibrated"):
     # collection policy isolated this plan at 40/50 digits; the later 51-digit
     # default study confirms the same bundle. Other owned allowances were not
     # tested.
-    plan_bytes = C10_POWER_PLAN_BYTES if calibrated else 0
+    plan_bytes = POWER_PLAN_BYTES if calibrated else 0
 
     larger = abs(n) >= 10**51
     config_type = CountedSIQSConfig if larger else SIQSConfig

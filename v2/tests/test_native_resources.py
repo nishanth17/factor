@@ -55,12 +55,12 @@ class NativeResourceTests(unittest.TestCase):
 
         owner = SimpleNamespace(
             ffi=packet.ffi,
-            lib=SimpleNamespace(b4_observe_root=Mock(side_effect=observe)),
+            lib=SimpleNamespace(ecm_observe_root=Mock(side_effect=observe)),
         )
         return owner
 
     @unittest.skipUnless(
-        os.environ.get("FACTOR_B4A_LIFECYCLE_QA") == "1",
+        os.environ.get("FACTOR_ECM_LIFECYCLE_QA") == "1",
         "compiled libproc proof requires the locked native QA window",
     )
     def test_checked_child_query_distinguishes_empty_and_denied(self):
@@ -83,7 +83,7 @@ class NativeResourceTests(unittest.TestCase):
                 "-Werror",
                 "-isysroot",
                 manifest["sysroot"],
-                '-DB4_PACKET_SOURCE="' + str(SOURCE / "packet.c") + '"',
+                '-DECM_PACKET_SOURCE="' + str(SOURCE / "packet.c") + '"',
                 str(probe),
                 "-I" + str(prefix / "include"),
                 "-L" + str(prefix / "lib"),
@@ -97,7 +97,7 @@ class NativeResourceTests(unittest.TestCase):
             subprocess.run([str(binary)], check=True, timeout=3)
 
     @unittest.skipUnless(
-        os.environ.get("FACTOR_B4A_LIFECYCLE_QA") == "1",
+        os.environ.get("FACTOR_ECM_LIFECYCLE_QA") == "1",
         "compiled pthread proof requires the locked native QA window",
     )
     def test_entry_observer_progresses_without_pausing_workers(self):
@@ -117,11 +117,11 @@ class NativeResourceTests(unittest.TestCase):
                 "-Wextra",
                 "-Werror",
                 "-pthread",
-                "-DB4_PTHREAD",
+                "-DECM_PTHREAD",
                 "-isysroot",
                 manifest["sysroot"],
-                '-DB4_PACKET_SOURCE="' + str(SOURCE / "packet.c") + '"',
-                '-DB4_TEAM_SOURCE="' + str(SOURCE / "team.c") + '"',
+                '-DECM_PACKET_SOURCE="' + str(SOURCE / "packet.c") + '"',
+                '-DECM_TEAM_SOURCE="' + str(SOURCE / "team.c") + '"',
                 str(probe),
                 "-I" + str(prefix / "include"),
                 "-L" + str(prefix / "lib"),
@@ -212,7 +212,7 @@ class NativeResourceTests(unittest.TestCase):
         poll_native_budget(budget, owner)
 
         self.assertIs(budget.provider, original)
-        owner.lib.b4_observe_root.assert_not_called()
+        owner.lib.ecm_observe_root.assert_not_called()
         budget.cancelled = lambda: True
         with self.assertRaisesRegex(BudgetExhaustedError, "cancelled"):
             poll_native_budget(budget, owner)
@@ -226,10 +226,10 @@ class NativeResourceTests(unittest.TestCase):
             SimpleNamespace(
                 ffi=packet.ffi,
                 lib=SimpleNamespace(
-                    b4_observe_root=owner.lib.b4_observe_root,
-                    b4_block_create=packet.lib.b4_block_create,
-                    b4_block_destroy=packet.lib.b4_block_destroy,
-                    b4_block_prepare=packet.lib.b4_block_prepare,
+                    ecm_observe_root=owner.lib.ecm_observe_root,
+                    ecm_block_create=packet.lib.ecm_block_create,
+                    ecm_block_destroy=packet.lib.ecm_block_destroy,
+                    ecm_block_prepare=packet.lib.ecm_block_prepare,
                 ),
             )
         )
@@ -262,7 +262,7 @@ class NativeResourceTests(unittest.TestCase):
 
         self.assertIs(first, cached)
         self.assertIs(store._resource_provider, provider)
-        self.assertEqual(store.lib.b4_observe_root.call_count, 2)
+        self.assertEqual(store.lib.ecm_observe_root.call_count, 2)
         self.assertIs(budget.provider, original)
         self.assertIsNone(provider.fallback)
         store.close()

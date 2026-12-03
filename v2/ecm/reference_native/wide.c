@@ -3,11 +3,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "../polynomial_native/f3.h"
+#include "../polynomial_native/polynomial.h"
 
 unsigned ref_wide_codecs(void)
 {
-    unsigned capabilities = f3_simd_capabilities();
+    unsigned capabilities = polynomial_simd_capabilities();
     unsigned rns = capabilities & 4u ?
         (1u << REF_WIDE_RNS) | (1u << REF_WIDE_RNS_RADIX4) |
         (1u << REF_WIDE_RNS_MONTGOMERY_CRT) | (1u << REF_WIDE_RNS_SHORT_MONTGOMERY_CRT) |
@@ -18,23 +18,23 @@ unsigned ref_wide_codecs(void)
     return 1u | (capabilities << 1) | rns | roots_c | roots_neon;
 }
 
-int ref_plan_wide_defaults(const ref_plan *plan, f3_options *options)
+int ref_plan_wide_defaults(const ref_plan *plan, polynomial_options *options)
 {
     if (!plan || !plan->wheel || !options) return REF_ECM_ERROR;
     bool rns = ref_wide_uses_rns(plan->codec);
     bool direct = plan->codec == REF_WIDE_DIRECT || rns;
-    *options = (f3_options){
+    *options = (polynomial_options){
         .evaluation = direct,
         .middle_cutoff = 32,
         .decode_window = direct,
-        .tree_layout = rns ? F3_TREE_COMPACT : F3_TREE_NESTED,
+        .tree_layout = rns ? POLYNOMIAL_TREE_COMPACT : POLYNOMIAL_TREE_NESTED,
     };
     return 0;
 }
 
-int ref_plan_set_wide_options(ref_plan *plan, const f3_options *options)
+int ref_plan_set_wide_options(ref_plan *plan, const polynomial_options *options)
 {
-    if (!plan || !plan->wheel || plan->wide_options || !f3_valid_options(options) ||
+    if (!plan || !plan->wheel || plan->wide_options || !polynomial_valid_options(options) ||
         ((plan->dickson3 || plan->square13) && options->giant_reuse)) return REF_ECM_ERROR;
     plan->wide_options = malloc(sizeof(*options));
     if (!plan->wide_options) return REF_ECM_ALLOCATION;
@@ -45,13 +45,13 @@ int ref_plan_set_wide_options(ref_plan *plan, const f3_options *options)
 bool ref_wide_matches(const ref_batch *batch, const ref_plan *plan)
 {
     if (!batch->wide_custom && !plan->wide_options) return true;
-    f3_options defaults;
-    const f3_options *options = plan->wide_options;
+    polynomial_options defaults;
+    const polynomial_options *options = plan->wide_options;
     if (!options) {
         ref_plan_wide_defaults(plan, &defaults);
         options = &defaults;
     }
-    return f3_matches_options(batch->wide, options);
+    return polynomial_matches_options(batch->wide, options);
 }
 
 static int should_stop(void *opaque)
@@ -78,24 +78,24 @@ ref_status ref_wide_begin(ref_batch *batch)
     unsigned char bytes[3][REF_WIDE_INTEGER_BYTES];
     if (!batch->wide) {
         export_fixed(bytes[0], width, batch->n);
-        f3_options defaults;
-        const f3_options *options = plan->wide_options;
+        polynomial_options defaults;
+        const polynomial_options *options = plan->wide_options;
         if (!options) {
             ref_plan_wide_defaults(plan, &defaults);
             options = &defaults;
         }
-        batch->wide = f3_create(bytes[0], width, options, should_stop, batch);
+        batch->wide = polynomial_create(bytes[0], width, options, should_stop, batch);
         if (!batch->wide) {
             return REF_ECM_ALLOCATION;
         }
         static const unsigned execution[] = {
-            0, 1, 2, F3_DIRECT_MODE, F3_RNS_MODE, 3, 4, 5, F3_RNS_RADIX4_MODE,
-            F3_RNS_MONTGOMERY_CRT_MODE, F3_RNS_SHORT_MONTGOMERY_CRT_MODE,
-            F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, F3_RNS_SHORT_ROOT_PROJECTION_MODE,
+            0, 1, 2, POLYNOMIAL_DIRECT_MODE, POLYNOMIAL_RNS_MODE, 3, 4, 5, POLYNOMIAL_RNS_RADIX4_MODE,
+            POLYNOMIAL_RNS_MONTGOMERY_CRT_MODE, POLYNOMIAL_RNS_SHORT_MONTGOMERY_CRT_MODE,
+            POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, POLYNOMIAL_RNS_SHORT_ROOT_PROJECTION_MODE,
         };
-        if ((batch->rns_tables && f3_bind_rns_tables(batch->wide, batch->rns_tables) != F3_OK) ||
-            f3_poll_mode(batch->wide, 1) != F3_OK ||
-            f3_execution(batch->wide, execution[plan->codec]) != F3_OK) {
+        if ((batch->rns_tables && polynomial_bind_rns_tables(batch->wide, batch->rns_tables) != POLYNOMIAL_OK) ||
+            polynomial_poll_mode(batch->wide, 1) != POLYNOMIAL_OK ||
+            polynomial_execution(batch->wide, execution[plan->codec]) != POLYNOMIAL_OK) {
             ref_wide_release(batch);
             return REF_ECM_ERROR;
         }
@@ -115,50 +115,50 @@ ref_status ref_wide_begin(ref_batch *batch)
         export_fixed(bytes[2], width, temporary);
         ref_decode(temporary, &batch->translated.beta, &batch->mod);
         export_fixed(beta, width, temporary);
-        status = f3_begin_translated_cubic(batch->wide, bytes[0], bytes[1], bytes[2], beta,
+        status = polynomial_begin_translated_cubic(batch->wide, bytes[0], bytes[1], bytes[2], beta,
                                             plan->b1, plan->wide_b2, plan->wheel, plan->block);
     } else {
         ref_decode(temporary, &batch->a24.encoded, &batch->mod);
         export_fixed(bytes[2], width, temporary);
         status = plan->square13 ?
-            f3_begin_square13(batch->wide, bytes[0], bytes[1], bytes[2],
+            polynomial_begin_square13(batch->wide, bytes[0], bytes[1], bytes[2],
                               plan->b1, plan->wide_b2, plan->wheel, plan->block) :
-            f3_begin_extended(batch->wide, bytes[0], bytes[1], bytes[2],
+            polynomial_begin_extended(batch->wide, bytes[0], bytes[1], bytes[2],
                               plan->b1, plan->wide_b2, plan->wheel, plan->block,
                               plan->dickson3 ? 3 : 1);
     }
-    if (status == F3_OK) {
+    if (status == POLYNOMIAL_OK) {
         return REF_ECM_MORE;
     }
-    if (status == F3_CANCELLED) {
+    if (status == POLYNOMIAL_CANCELLED) {
         return REF_ECM_CANCELLED;
     }
-    return status == F3_ALLOC ? REF_ECM_ALLOCATION : REF_ECM_ERROR;
+    return status == POLYNOMIAL_ALLOC ? REF_ECM_ALLOCATION : REF_ECM_ERROR;
 }
 
 ref_status ref_wide_step(ref_batch *batch)
 {
-    int status = f3_advance(batch->wide, 1, 1);
+    int status = polynomial_advance(batch->wide, 1, 1);
     switch (status) {
-    case F3_OK:
+    case POLYNOMIAL_OK:
         return REF_ECM_MORE;
-    case F3_FACTOR: {
+    case POLYNOMIAL_FACTOR: {
         size_t width = (mpz_sizeinbase(batch->n, 2) + 7) / 8;
         unsigned char bytes[REF_WIDE_INTEGER_BYTES];
-        if (f3_factor(batch->wide, bytes, width) != F3_OK) {
+        if (polynomial_factor(batch->wide, bytes, width) != POLYNOMIAL_OK) {
             return REF_ECM_ERROR;
         }
         mpz_import(batch->factor, width, 1, 1, 1, 0, bytes);
         return REF_ECM_FACTOR;
     }
-    case F3_SATURATED:
+    case POLYNOMIAL_SATURATED:
         batch->saturated = true;
         return REF_ECM_MISS;
-    case F3_COMPLETE:
+    case POLYNOMIAL_COMPLETE:
         return REF_ECM_MISS;
-    case F3_CANCELLED:
+    case POLYNOMIAL_CANCELLED:
         return REF_ECM_CANCELLED;
-    case F3_ALLOC:
+    case POLYNOMIAL_ALLOC:
         return REF_ECM_ALLOCATION;
     default:
         return REF_ECM_ERROR;
@@ -170,11 +170,11 @@ uint64_t ref_batch_wide_work(const ref_batch *batch)
     /* The pinned polynomial counter at index zero measures incurred arithmetic
  * work. It stays separate from the outer batch's cooperative action
  * counter. */
-    return batch && batch->wide ? f3_counter(batch->wide, 0) : 0;
+    return batch && batch->wide ? polynomial_counter(batch->wide, 0) : 0;
 }
 
 void ref_wide_release(ref_batch *batch)
 {
-    f3_destroy(batch->wide);
+    polynomial_destroy(batch->wide);
     batch->wide = NULL;
 }

@@ -15,7 +15,7 @@ from v2.benchmarks.ecm.b4a.runner import ROOT, run_owned
 
 
 @unittest.skipUnless(
-    os.environ.get("FACTOR_B4A_LIFECYCLE_QA") == "1",
+    os.environ.get("FACTOR_ECM_LIFECYCLE_QA") == "1",
     "future Stage Q lifecycle lane",
 )
 class OwnershipTests(unittest.TestCase):

@@ -132,16 +132,18 @@ class NativeScheduledPoints(NativeFullPoints):
     def _ensure_loaded(self, n, budget):
         super()._ensure_loaded(n, budget)
         if (
-            self.packet.manifest.get("f2_schedule_abi") != 1
-            or self.lib.b4_f2_scheduled_abi() != 1
+            self.packet.manifest.get("curve_family_schedule_abi") != 1
+            or self.lib.ecm_curve_family_scheduled_abi() != 1
         ):
-            raise ValueError("native F2 scheduled ABI mismatch")
+            raise ValueError("native CURVE_FAMILY scheduled ABI mismatch")
 
     def _destroy_program(self, pointer):
-        return self.lib.b4_f2_schedule_destroy(pointer)
+        return self.lib.ecm_curve_family_schedule_destroy(pointer)
 
     def _get(self, field):
-        return self.lib.b4_f2_scheduled_get(self.context, field, self._atom)
+        return self.lib.ecm_curve_family_scheduled_get(
+            self.context, field, self._atom
+        )
 
     def _register_scheduled(self, program, budget):
         if program in self._programs:
@@ -157,14 +159,14 @@ class NativeScheduledPoints(NativeFullPoints):
         try:
             scalar = ffi.new("unsigned char[]", raw_scalar)
             owners.append(scalar)
-            value = ffi.new("b4_value *")
+            value = ffi.new("ecm_value *")
             owners.append(value)
             value.data, value.size = scalar, len(raw_scalar)
             code = ffi.new("unsigned char[]", program.operations)
             owners.append(code)
-            output = ffi.new("b4_f2_schedule **")
+            output = ffi.new("ecm_curve_family_schedule **")
             owners.append(output)
-            status = lib.b4_f2_schedule_create(
+            status = lib.ecm_curve_family_schedule_create(
                 output,
                 value[0],
                 code,
@@ -262,7 +264,7 @@ class NativeScheduledPoints(NativeFullPoints):
             )
             begun = True
             self.native_entries += 1
-            status = self.lib.b4_f2_scheduled_begin(
+            status = self.lib.ecm_curve_family_scheduled_begin(
                 self.context,
                 pointer,
                 self._values[0],
@@ -285,7 +287,9 @@ class NativeScheduledPoints(NativeFullPoints):
                 poll_native_budget(budget, self)
                 if info["status"] != 1:
                     break
-                status = self.lib.b4_f2_step(self.context, 5, actions)
+                status = self.lib.ecm_curve_family_step(
+                    self.context, 5, actions
+                )
                 if status < 0 and status != -3:
                     raise ValueError("native scheduled execution refused")
             if info["status"] == 3:
@@ -319,7 +323,7 @@ class NativeScheduledPoints(NativeFullPoints):
                             )
                             self.last_info = info
                         finally:
-                            self.lib.b4_f2_abort(self.context)
+                            self.lib.ecm_curve_family_abort(self.context)
                 finally:
                     if transient and pointer is not None:
                         if self._destroy_program(pointer):

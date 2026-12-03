@@ -295,7 +295,7 @@ class NativeAdmissionTests(unittest.TestCase):
             calls=0,
             variant="scalar",
             available=lambda n, budget: True,
-            lib=SimpleNamespace(b4_whole_ecm=lambda: 0),
+            lib=SimpleNamespace(ecm_whole_ecm=lambda: 0),
         )
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory)

@@ -265,7 +265,7 @@ class WholeScalarTests(unittest.TestCase):
             (1, 0, MemoryError),
         ):
             config, budget, source, job, packet = self.environment(case)
-            packet.lib.b4_curve_faults(packet.context, preparation, cancel)
+            packet.lib.ecm_curve_faults(packet.context, preparation, cancel)
             with self.assertRaises(error):
                 for _ in range(10000):
                     stage_jobs.advance_job(job, budget, source, config)
@@ -301,8 +301,8 @@ class WholeScalarTests(unittest.TestCase):
                 def __getattr__(self, name):
                     return getattr(original, name)
 
-                def b4_step(self, *args):
-                    result = original.b4_step(*args)
+                def ecm_step(self, *args):
+                    result = original.ecm_step(*args)
                     if cause == "wall":
                         wall.value = 10
                     elif cause == "cpu":
@@ -336,7 +336,7 @@ class WholeScalarTests(unittest.TestCase):
         try:
             for distance, status in ((65536, 0), (65537, -2)):
                 self.assertEqual(
-                    packet.lib.b4_curve_begin(
+                    packet.lib.ecm_curve_begin(
                         packet.context,
                         values[0][0],
                         values[1][0],
@@ -349,7 +349,7 @@ class WholeScalarTests(unittest.TestCase):
                     status,
                 )
             self.assertNotEqual(
-                packet.lib.b4_curve_info_get(packet.context, packet.info), 0
+                packet.lib.ecm_curve_info_get(packet.context, packet.info), 0
             )
         finally:
             for item in reversed(values + owners):
@@ -436,8 +436,8 @@ class WholeScalarTests(unittest.TestCase):
             def __getattr__(self, name):
                 return getattr(original, name)
 
-            def b4_step(self, *args):
-                result = original.b4_step(*args)
+            def ecm_step(self, *args):
+                result = original.ecm_step(*args)
                 budget.cancelled = lambda: True
                 return result
 
@@ -608,7 +608,7 @@ class WholeThreadTests(unittest.TestCase):
             with self.subTest(workers=count):
                 config, budget, source, team, job = self.environment(count)
                 self.assertEqual(
-                    team.lib.b4_pthread_inject(team.owner, 16, -1, 0), -1
+                    team.lib.ecm_pthread_inject(team.owner, 16, -1, 0), -1
                 )
                 for _ in range(10000):
                     team.advance_jobs([(0, job)], budget, source, config)
@@ -643,15 +643,17 @@ class WholeThreadTests(unittest.TestCase):
             (-1, 0, RuntimeError),
         ):
             config, budget, source, team, job = self.environment()
-            team.lib.b4_pthread_inject(team.owner, create_at, job_at, 0)
+            team.lib.ecm_pthread_inject(team.owner, create_at, job_at, 0)
             with self.assertRaises(error):
                 team.advance_jobs([(0, job)], budget, source, config)
             self.assertFalse(job["done"])
             if create_at >= 0:
                 self.assertEqual(team.bindings[0]._read().setup_ops, 0)
-                self.assertEqual(team.lib.b4_pthread_counter(team.owner, 2), 0)
+                self.assertEqual(
+                    team.lib.ecm_pthread_counter(team.owner, 2), 0
+                )
                 self.assertEqual(team.worker_activity()["actual"], 0)
-            team.lib.b4_pthread_inject(team.owner, -1, -1, 0)
+            team.lib.ecm_pthread_inject(team.owner, -1, -1, 0)
             for _ in range(10000):
                 team.advance_jobs([(0, job)], budget, source, config)
                 if job["done"]:
@@ -683,7 +685,7 @@ class WholeThreadTests(unittest.TestCase):
         config, budget, source, team, job = self.environment()
         team.advance_jobs([(0, job)], budget, source, config)
         self.assertGreater(team.bindings[0]._read().setup_ops, 0)
-        team.lib.b4_pthread_inject(team.owner, -1, -1, 1)
+        team.lib.ecm_pthread_inject(team.owner, -1, -1, 1)
         errors = []
 
         def execute():
@@ -695,7 +697,7 @@ class WholeThreadTests(unittest.TestCase):
         caller = threading.Thread(target=execute)
         caller.start()
         try:
-            team.lib.b4_pthread_wait(team.owner, 4)
+            team.lib.ecm_pthread_wait(team.owner, 4)
             with self.assertRaises(RuntimeError):
                 team.close()
             with self.assertRaises(RuntimeError):
@@ -706,13 +708,13 @@ class WholeThreadTests(unittest.TestCase):
             finally:
                 signal.signal(signal.SIGUSR1, previous)
         finally:
-            team.lib.b4_pthread_release(team.owner)
+            team.lib.ecm_pthread_release(team.owner)
             caller.join(10)
         self.assertFalse(caller.is_alive())
         self.assertEqual(len(errors), 1)
         self.assertIsInstance(errors[0], BudgetExhaustedError)
         self.assertFalse(job["done"])
-        team.lib.b4_pthread_inject(team.owner, -1, -1, 0)
+        team.lib.ecm_pthread_inject(team.owner, -1, -1, 0)
         for _ in range(10000):
             team.advance_jobs([(0, job)], budget, source, config)
             if job["done"]:
@@ -794,8 +796,8 @@ class WholeThreadTests(unittest.TestCase):
                 def __getattr__(self, name):
                     return getattr(original, name)
 
-                def b4_pthread_step(self, *args):
-                    result = original.b4_pthread_step(*args)
+                def ecm_pthread_step(self, *args):
+                    result = original.ecm_pthread_step(*args)
                     if cause == "wall":
                         wall.value = 10
                     elif cause == "cpu":

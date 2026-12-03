@@ -10,7 +10,7 @@ from v2.benchmarks.infrastructure.resource_control import (
 )
 from v2.portfolio import PortfolioConfig, factorize_bounded
 from v2.qs import SIQSConfig, SIQSJob, default_siqs_config
-from v2.qs.defaults import C9_MEMORY_BYTES
+from v2.qs.defaults import SIQS_MEMORY_BYTES
 from v2.tests.qs_default_controls import previous_siqs_config
 from v2.tests.resource_stops import recipe_values as asdict
 from v2.tests.test_siqs import allowance
@@ -56,7 +56,11 @@ class PacingDefaultTests(unittest.TestCase):
 
     def test_other_resources_backends_and_explicit_configs_keep_window(self):
         number = 10**49 + 123
-        for memory in (128 * 2**20, C9_MEMORY_BYTES - 1, C9_MEMORY_BYTES + 1):
+        for memory in (
+            128 * 2**20,
+            SIQS_MEMORY_BYTES - 1,
+            SIQS_MEMORY_BYTES + 1,
+        ):
             self.assertEqual(
                 adapt_resource_configuration(
                     default_siqs_config,

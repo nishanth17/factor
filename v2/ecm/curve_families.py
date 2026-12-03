@@ -168,7 +168,7 @@ def setup_suyama11(n, parameter, budget, *, _auxiliary=None):
     require_integer(n, "n", 3)
     require_integer(parameter, "parameter", 1)
     if type(n) is not int or type(parameter) is not int:
-        raise TypeError("F2 v1 supports python-int only")
+        raise TypeError("CURVE_FAMILY v1 supports python-int only")
     if n.bit_length() > MAX_INPUT_BITS or parameter > PARAMETER_CAPACITY:
         raise ValueError("Suyama-11 input or parameter exceeds finite domain")
     try:

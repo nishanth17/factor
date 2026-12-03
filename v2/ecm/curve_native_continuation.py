@@ -28,11 +28,13 @@ class _ImportedPacket(NativeCurvePacket):
     source_phase = "stage_two_setup"
 
     def __init__(self, **options):
-        super().__init__(_feature="f2", **options)
+        super().__init__(_feature="curve_family", **options)
         self.imports = 0
 
     def _binding_identity(self, job, config):
-        return super()._binding_identity(job, config) + (job["f2_source"],)
+        return super()._binding_identity(job, config) + (
+            job["curve_family_source"],
+        )
 
     @staticmethod
     def _curve_parameter(job):
@@ -45,17 +47,17 @@ class _ImportedPacket(NativeCurvePacket):
     def _start_job(self, job, budget, context, config):
         from ..execution.ecm_workers import _base_budget
 
-        source = job["f2_source"]
+        source = job["curve_family_source"]
         if (
             type(source) is not _ImportedCurve
             or job["phase"] != self.source_phase
             or job["n"] != source.n
             or tuple(job["value"]) != source.point
-            or self.manifest.get("f2_continuation_abi") != 1
-            or self.lib.b4_f2_continuation_abi() != 1
+            or self.manifest.get("curve_family_continuation_abi") != 1
+            or self.lib.ecm_curve_family_continuation_abi() != 1
         ):
             raise ValueError(
-                "native F2 continuation source/capability refused"
+                "native CURVE_FAMILY continuation source/capability refused"
             )
         budget.consume(640)
         for index, value in enumerate(
@@ -75,14 +77,14 @@ class _ImportedPacket(NativeCurvePacket):
             self.charged = incurred
         self._status(status)
         self._status(
-            self.lib.b4_curve_options(
+            self.lib.ecm_curve_options(
                 self.context, int(self.atomic_actions), int(self.phase_clocks)
             )
         )
         self.imports += 1
 
     def _begin_import(self, job, source, config):
-        return self.lib.b4_f2_continuation_begin(
+        return self.lib.ecm_curve_family_continuation_begin(
             self.context,
             self.inputs,
             int(source.model == "cubic"),
@@ -104,11 +106,11 @@ class _PreparedPacket(_ImportedPacket):
     def _begin_import(self, job, source, config):
         if (
             source.model != "montgomery"
-            or self.manifest.get("f2_prepared_abi") != 1
-            or self.lib.b4_f2_prepared_abi() != 1
+            or self.manifest.get("curve_family_prepared_abi") != 1
+            or self.lib.ecm_curve_family_prepared_abi() != 1
         ):
             raise ValueError("native prepared stage-one capability refused")
-        return self.lib.b4_f2_prepared_begin(
+        return self.lib.ecm_curve_family_prepared_begin(
             self.context,
             self.inputs,
             job["b1"],
@@ -195,7 +197,7 @@ class NativeContinuation:
                 value=list(point),
                 a24=coefficient if model == "montgomery" else 0,
                 cursor=stage_jobs.prime_cursor(b1 + 1, b2 + 1),
-                f2_source=source,
+                curve_family_source=source,
             )
             try:
                 while not job["done"]:
@@ -258,7 +260,7 @@ class NativePreparedStageOne(NativeContinuation):
             if (
                 job["phase"] != "stage_one"
                 or job["done"] is not False
-                or "f2_source" in job
+                or "curve_family_source" in job
                 or type(n) is not int
                 or not 3 <= n < 2**1024
                 or not n % 2
@@ -274,7 +276,7 @@ class NativePreparedStageOne(NativeContinuation):
                 or len(family) > 64
             ):
                 raise ValueError("invalid native prepared stage-one import")
-            job["f2_source"] = _ImportedCurve(
+            job["curve_family_source"] = _ImportedCurve(
                 n, point, a24, 1, "montgomery", family
             )
             try:
@@ -298,6 +300,6 @@ class NativePreparedStageOne(NativeContinuation):
                         self.last_phase = PHASES[int(self.packet.info.phase)]
                 finally:
                     self.packet.discard(sync=False)
-                    job.pop("f2_source", None)
+                    job.pop("curve_family_source", None)
         finally:
             self._lock.release()

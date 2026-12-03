@@ -111,7 +111,7 @@ class NativePacket:
             raise ValueError("invalid native packet mode")
         if _variant not in ("scalar", "pthread", "openmp"):
             raise ValueError("invalid native packet variant")
-        if _feature not in (None, "f2"):
+        if _feature not in (None, "curve_family"):
             raise ValueError("invalid native packet feature")
         self.mode = mode
         self.ffi = self.lib = self.context = None
@@ -142,7 +142,7 @@ class NativePacket:
             if (
                 type(manifest.get("native_team_max_workers")) is not int
                 or manifest["native_team_max_workers"] != maximum
-                or int(lib.b4_team_max_workers()) != maximum
+                or int(lib.ecm_team_max_workers()) != maximum
             ):
                 raise ValueError("native team-count capability mismatch")
             self._allocate(ffi, lib, manifest)
@@ -172,23 +172,23 @@ class NativePacket:
         )
         if (SOURCE / "openmp.c").exists():
             paths.append(SOURCE / "openmp.c")
-        if self.feature == "f2":
+        if self.feature == "curve_family":
             paths.extend(
                 SOURCE / name
                 for name in (
-                    "f2.c",
-                    "f2.h",
-                    "f2_scheduled.c",
-                    "f2_auxiliary.c",
-                    "f2_construction.c",
-                    "f2_differential.c",
-                    "f2_kummer.c",
-                    "f2_models.c",
-                    "f2_recovery.c",
-                    "f2_continuation.c",
-                    "f2_checks.c",
-                    "f2_pairs.c",
-                    "f2_sequence.c",
+                    "curve_family.c",
+                    "curve_family.h",
+                    "curve_family_scheduled.c",
+                    "curve_family_auxiliary.c",
+                    "curve_family_construction.c",
+                    "curve_family_differential.c",
+                    "curve_family_kummer.c",
+                    "curve_family_models.c",
+                    "curve_family_recovery.c",
+                    "curve_family_continuation.c",
+                    "curve_family_checks.c",
+                    "curve_family_pairs.c",
+                    "curve_family_sequence.c",
                 )
             )
         ffi = lib = None
@@ -232,24 +232,26 @@ class NativePacket:
             }
             if "whole_curve_openmp" in manifest:
                 expected_sources.add("openmp.c")
-            if self.feature == "f2":
-                if manifest.get("features") != {"f2": 1}:
-                    raise ValueError("native F2 feature identity mismatch")
+            if self.feature == "curve_family":
+                if manifest.get("features") != {"curve_family": 1}:
+                    raise ValueError(
+                        "native CURVE_FAMILY feature identity mismatch"
+                    )
                 expected_sources.update(
                     (
-                        "f2.c",
-                        "f2.h",
-                        "f2_scheduled.c",
-                        "f2_auxiliary.c",
-                        "f2_construction.c",
-                        "f2_differential.c",
-                        "f2_kummer.c",
-                        "f2_models.c",
-                        "f2_recovery.c",
-                        "f2_continuation.c",
-                        "f2_checks.c",
-                        "f2_pairs.c",
-                        "f2_sequence.c",
+                        "curve_family.c",
+                        "curve_family.h",
+                        "curve_family_scheduled.c",
+                        "curve_family_auxiliary.c",
+                        "curve_family_construction.c",
+                        "curve_family_differential.c",
+                        "curve_family_kummer.c",
+                        "curve_family_models.c",
+                        "curve_family_recovery.c",
+                        "curve_family_continuation.c",
+                        "curve_family_checks.c",
+                        "curve_family_pairs.c",
+                        "curve_family_sequence.c",
                     )
                 )
             if set(manifest["source"]) != expected_sources:
@@ -272,8 +274,8 @@ class NativePacket:
 
                 ffi = cffi.FFI()
                 headers = [SOURCE / "packet.h"]
-                if self.feature == "f2":
-                    headers.append(SOURCE / "f2.h")
+                if self.feature == "curve_family":
+                    headers.append(SOURCE / "curve_family.h")
                 ffi.cdef(
                     "\n".join(
                         line
@@ -307,48 +309,48 @@ class NativePacket:
                 if self.variant == "openmp":
                     _OPENMP_BINDINGS.append((ffi, lib, manifest))
             if (
-                ffi.string(lib.b4_gmp_version()).decode("ascii")
+                ffi.string(lib.ecm_gmp_version()).decode("ascii")
                 != manifest["gmp_runtime"]
             ):
                 raise ValueError("loaded native GMP version mismatch")
-            if bool(lib.b4_openmp()) != (self.variant == "openmp"):
+            if bool(lib.ecm_openmp()) != (self.variant == "openmp"):
                 raise ValueError("native team capability mismatch")
-            if bool(lib.b4_pthread()) != (self.variant == "pthread"):
+            if bool(lib.ecm_pthread()) != (self.variant == "pthread"):
                 raise ValueError("native pthread capability mismatch")
-            if lib.b4_abi() != ABI:
+            if lib.ecm_abi() != ABI:
                 raise ValueError("native library ABI mismatch")
-            if bool(lib.b4_limb_division()) != manifest.get(
+            if bool(lib.ecm_limb_division()) != manifest.get(
                 "limb_division", False
             ):
                 raise ValueError("native limb build identity mismatch")
             if (
                 "wide_gmp_remainder" in manifest
-                and bool(lib.b4_wide_remainder())
+                and bool(lib.ecm_wide_remainder())
                 != manifest["wide_gmp_remainder"]
             ):
                 raise ValueError("native wide-remainder identity mismatch")
             if (
                 "coalesce_unit_yields" in manifest
-                and bool(lib.b4_coalesced_unit_yields())
+                and bool(lib.ecm_coalesced_unit_yields())
                 != manifest["coalesce_unit_yields"]
             ):
                 raise ValueError("native unit-yield build identity mismatch")
             if (
                 "whole_curve_openmp" in manifest
-                and bool(lib.b4_omp_whole_kernel())
+                and bool(lib.ecm_omp_whole_kernel())
                 != manifest["whole_curve_openmp"]
             ):
                 raise ValueError("native whole-curve OpenMP identity mismatch")
             if (
                 "slice_actions" in manifest
-                and int(lib.b4_slice_actions()) != manifest["slice_actions"]
+                and int(lib.ecm_slice_actions()) != manifest["slice_actions"]
             ):
                 raise ValueError("native action quantum identity mismatch")
             maximum = 0 if self.variant == "scalar" else NATIVE_MAX_WORKERS
             if (
                 type(manifest.get("native_team_max_workers")) is not int
                 or manifest["native_team_max_workers"] != maximum
-                or int(lib.b4_team_max_workers()) != maximum
+                or int(lib.ecm_team_max_workers()) != maximum
             ):
                 raise ValueError("native team-count capability mismatch")
             self._allocate(ffi, lib, manifest)
@@ -373,16 +375,16 @@ class NativePacket:
         return True
 
     def _allocate(self, ffi, lib, manifest):
-        context = lib.b4_create()
+        context = lib.ecm_create()
         if context == ffi.NULL:
             raise MemoryError("native context allocation failed")
         buffers = []
         try:
             for declaration in (
                 "unsigned char[1024]",
-                "b4_value[5]",
-                "b4_record[16]",
-                "b4_output *",
+                "ecm_value[5]",
+                "ecm_record[16]",
+                "ecm_output *",
             ):
                 buffers.append(ffi.new(declaration))
             transport, inputs = buffers[:2]
@@ -394,7 +396,7 @@ class NativePacket:
                 for name in ("x", "z", "guard")
             }
         except BaseException:
-            lib.b4_destroy(context)
+            lib.ecm_destroy(context)
             for owner in reversed(buffers):
                 ffi.release(owner)
             raise
@@ -404,7 +406,7 @@ class NativePacket:
         self.output_views = views
         self.manifest = manifest
         self.build = dict(
-            manifest, gmp=ffi.string(lib.b4_gmp_version()).decode()
+            manifest, gmp=ffi.string(lib.ecm_gmp_version()).decode()
         )
 
     def available(self, n, budget):
@@ -433,7 +435,7 @@ class NativePacket:
         owners = [
             ffi.new("unsigned char[]", _bytes(value)) for value in values
         ]
-        records = [ffi.new("b4_value *") for _ in values]
+        records = [ffi.new("ecm_value *") for _ in values]
         for record, owner, value in zip(records, owners, values):
             record.data = owner
             record.size = max(1, (value.bit_length() + 7) // 8)
@@ -460,7 +462,7 @@ class NativePacket:
 
     def _export(self):
         output = self.output
-        if self.lib.b4_result(self.context, output):
+        if self.lib.ecm_result(self.context, output):
             raise ValueError("native output is not committed")
         values = []
         for name in ("x", "z", "guard"):
@@ -476,7 +478,7 @@ class NativePacket:
     def _finish(self, budget):
         while True:
             poll_budget(budget)
-            result = self.lib.b4_step(self.context, 5, 128)
+            result = self.lib.ecm_step(self.context, 5, 128)
             if result < 0:
                 raise ValueError("native packet step refused")
             if result:
@@ -497,7 +499,7 @@ class NativePacket:
     def end(self):
         """Discard private state after a scalar call or drained team region."""
         if self.context is not None:
-            self.lib.b4_abort(self.context)
+            self.lib.ecm_abort(self.context)
         self._lock.release()
 
     def prepare_ladder(self, scalar, point, n, a24, budget):
@@ -510,7 +512,7 @@ class NativePacket:
         try:
             budget.consume(7 * ((n.bit_length() + 7) // 8) + 512)
             values = self._inputs([n, *point, a24, scalar])
-            if self.lib.b4_ladder(self.context, ABI, *values):
+            if self.lib.ecm_ladder(self.context, ABI, *values):
                 raise ValueError("native ladder input refused")
         except BaseException:
             self.end()
@@ -560,7 +562,7 @@ class NativePacket:
                     action.record.output,
                 )
             values = self._inputs([n, *point, a24])
-            if self.lib.b4_records(
+            if self.lib.ecm_records(
                 self.context, ABI, *values, self.records_buffer, len(entries)
             ):
                 raise ValueError("native program input refused")
@@ -598,7 +600,7 @@ class NativePacket:
             raise RuntimeError("cannot close an active native packet")
         try:
             if self.context is not None:
-                self.lib.b4_destroy(self.context)
+                self.lib.ecm_destroy(self.context)
             self.context = None
             if self.owns_programs and self.ffi is not None:
                 self.store.close(self.ffi)

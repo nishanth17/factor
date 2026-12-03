@@ -64,8 +64,8 @@ class PthreadTests(unittest.TestCase):
                                 )
                                 self.assertGreater(actual[3], 0)
                                 self.assertGreater(owner.slices, 0)
-                                self.assertEqual(owner.lib.b4_pthread(), 1)
-                                self.assertEqual(owner.lib.b4_openmp(), 0)
+                                self.assertEqual(owner.lib.ecm_pthread(), 1)
+                                self.assertEqual(owner.lib.ecm_openmp(), 0)
                                 rows.append(
                                     dict(
                                         case=case["id"],
@@ -126,7 +126,9 @@ class PthreadTests(unittest.TestCase):
             (-1, 0, RuntimeError),
         ):
             self.assertEqual(
-                owner.lib.b4_pthread_inject(owner.owner, create_at, job_at, 0),
+                owner.lib.ecm_pthread_inject(
+                    owner.owner, create_at, job_at, 0
+                ),
                 0,
             )
             seen = []
@@ -139,7 +141,7 @@ class PthreadTests(unittest.TestCase):
             self.assertEqual(seen, [])
             self.assertTrue(all(not p._lock.locked() for p in owner.packets))
             self.assertEqual(
-                owner.lib.b4_pthread_inject(owner.owner, -1, -1, 0), 0
+                owner.lib.ecm_pthread_inject(owner.owner, -1, -1, 0), 0
             )
             owner.execute(
                 [("ladder", 13, (2, 1), 1013, 2)],
@@ -164,7 +166,7 @@ class PthreadTests(unittest.TestCase):
         owner = self.owner(workers=4)
         owner._grow(1, 1013, deterministic_budget())
         self.assertEqual(
-            owner.lib.b4_pthread_inject(owner.owner, -1, -1, 1), 0
+            owner.lib.ecm_pthread_inject(owner.owner, -1, -1, 1), 0
         )
         errors, seen = [], []
 
@@ -183,7 +185,7 @@ class PthreadTests(unittest.TestCase):
         try:
             # A C condition handshake proves all workers entered the gate.
             # No assertion depends on native arithmetic taking a chosen time.
-            owner.lib.b4_pthread_wait(owner.owner, 4)
+            owner.lib.ecm_pthread_wait(owner.owner, 4)
             with self.assertRaises(RuntimeError):
                 owner.close()
             previous = signal.signal(signal.SIGUSR1, lambda *_: owner.cancel())
@@ -192,7 +194,7 @@ class PthreadTests(unittest.TestCase):
             finally:
                 signal.signal(signal.SIGUSR1, previous)
         finally:
-            owner.lib.b4_pthread_release(owner.owner)
+            owner.lib.ecm_pthread_release(owner.owner)
             thread.join(10)
         self.assertFalse(thread.is_alive())
         self.assertEqual(seen, [])
@@ -200,7 +202,7 @@ class PthreadTests(unittest.TestCase):
         self.assertIsInstance(errors[0], BudgetExhaustedError)
         self.assertEqual(str(errors[0]), "cancelled")
         self.assertEqual(
-            owner.lib.b4_pthread_inject(owner.owner, -1, -1, 0), 0
+            owner.lib.ecm_pthread_inject(owner.owner, -1, -1, 0), 0
         )
         owner.execute(
             [("ladder", 13, (2, 1), 1013, 2)],
@@ -295,8 +297,8 @@ class PthreadTests(unittest.TestCase):
                 def __getattr__(self, name):
                     return getattr(original, name)
 
-                def b4_pthread_step(self, *args):
-                    result = original.b4_pthread_step(*args)
+                def ecm_pthread_step(self, *args):
+                    result = original.ecm_pthread_step(*args)
                     if cause == "wall":
                         wall.value = 10
                     elif cause == "cpu":

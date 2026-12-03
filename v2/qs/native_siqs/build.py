@@ -53,7 +53,7 @@ def build_recipe(args, group, scalar):
         "-gline-tables-only",
         "-fno-omit-frame-pointer",
         "-DNQS_NEON=" + str(int(neon)),
-        "-DB5M_NEON=" + str(int(neon)),
+        "-DMATRIX_NEON=" + str(int(neon)),
     ]
     for name, value in options.items():
         macro = _MACROS.get(name, name.upper())
@@ -66,7 +66,7 @@ def build_recipe(args, group, scalar):
     paths = sorted((SOURCE / "siqs").glob("*.c"))
     lanczos = SOURCE / "siqs/lanczos"
     solver_identity = None
-    if options["matrix_d1"]:
+    if options["matrix_lanczos"]:
         paths += sorted(lanczos.glob("*.c"))
         solver_identity = hashlib.sha256(
             "".join(
@@ -75,7 +75,7 @@ def build_recipe(args, group, scalar):
                 if p.suffix in (".c", ".h")
             ).encode()
         ).hexdigest()
-        flags += ['-DFACTOR_D1_SOURCE="' + solver_identity + '"']
+        flags += ['-DFACTOR_LANCZOS_SOURCE="' + solver_identity + '"']
     # The shared exact GF(2) implementation remains the dense fallback.
     paths.append(SOURCE / "matrix.c")
     command = [args.cc, *flags, "-dynamiclib", *map(str, paths), str(image)]
@@ -86,7 +86,7 @@ def build_recipe(args, group, scalar):
     result.check_returncode()
     tracked = paths + sorted((SOURCE / "siqs").glob("*.h"))
     tracked.append(SOURCE / "matrix.h")
-    if options["matrix_d1"]:
+    if options["matrix_lanczos"]:
         tracked += sorted(lanczos.glob("*.h"))
 
     declarations = "\n".join(
@@ -103,7 +103,7 @@ def build_recipe(args, group, scalar):
         abi=1,
         neon=neon,
         **options,
-        d1_source=solver_identity,
+        lanczos_source=solver_identity,
         abi_binding=dict(
             file=binding_path.name,
             sha256=sha(binding_path),

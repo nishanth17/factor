@@ -63,7 +63,7 @@ class BlockStore:
             + (
                 0
                 if self.index is None
-                else 256 * 1024 + int(self.lib.b4_index_stat(self.index, 1))
+                else 256 * 1024 + int(self.lib.ecm_index_stat(self.index, 1))
             )
         )
 
@@ -72,18 +72,18 @@ class BlockStore:
             if self.used + 256 * 1024 > 64 * 2**20:
                 return None
             budget.consume(256 * 1024)
-            index = self.lib.b4_index_create()
+            index = self.lib.ecm_index_create()
             if index == self.ffi.NULL:
                 raise MemoryError("native block index allocation failed")
             self.index = index
             for key in self.bulk_keys:
                 block, _ = self.blocks[key]
-                if self.lib.b4_index_add(index, block, key[-2], key[-1]):
+                if self.lib.ecm_index_add(index, block, key[-2], key[-1]):
                     raise ValueError("native block index registration refused")
         metadata_bytes = 0 if self.metadata is None else self.metadata.used
         catalogues = {} if self.metadata is None else self.metadata.catalogues
         cap = 64 * 2**20 - self._used - metadata_bytes - 256 * 1024
-        if self.lib.b4_index_configure(
+        if self.lib.ecm_index_configure(
             self.index,
             catalogues.get(False, self.ffi.NULL),
             catalogues.get(True, self.ffi.NULL),
@@ -96,7 +96,7 @@ class BlockStore:
     def indexed(self, key):
         if self.index is None:
             return None
-        block = self.lib.b4_index_get(
+        block = self.lib.ecm_index_get(
             self.index,
             key[-2],
             key[-1],
@@ -129,11 +129,11 @@ class BlockStore:
     def close(self):
         close_resource_checks(self)
         if self.index is not None:
-            if self.lib.b4_index_destroy(self.index):
+            if self.lib.ecm_index_destroy(self.index):
                 raise RuntimeError("native block index is still borrowed")
             self.index = None
         for block, _ in self.blocks.values():
-            if self.lib.b4_block_destroy(block):
+            if self.lib.ecm_block_destroy(block):
                 raise RuntimeError("native metadata still borrowed by a curve")
         self.blocks.clear()
         self.bulk_keys.clear()
@@ -162,8 +162,8 @@ class BlockStore:
         result = metadata.block(lo, hi, bound, plan, budget, b1=b1, b2=b2)
         self.blocks[key] = result
         self.bulk_keys.add(key)
-        self._used += 512 + int(self.lib.b4_block_bytes(result[0]))
-        if self.index is not None and self.lib.b4_index_add(
+        self._used += 512 + int(self.lib.ecm_block_bytes(result[0]))
+        if self.index is not None and self.lib.ecm_index_add(
             self.index, result[0], b1, b2
         ):
             raise ValueError("native bulk block index registration refused")
@@ -196,7 +196,7 @@ class BlockStore:
             )
         budget.consume(reserve)
         ffi, lib = self.ffi, self.lib
-        units = ffi.new("b4_curve_unit[]", max(1, len(values)))
+        units = ffi.new("ecm_curve_unit[]", max(1, len(values)))
         owners = [units]
         try:
             for target, prime in zip(units, values):
@@ -230,7 +230,7 @@ class BlockStore:
                         action.record.slots,
                         action.record.output,
                     )
-            block = lib.b4_block_create(
+            block = lib.ecm_block_create(
                 lo, hi, bound or 0, int(plan is not None), units, len(values)
             )
             if block == ffi.NULL:
@@ -238,14 +238,14 @@ class BlockStore:
                     "native immutable prime/program block refused"
                 )
             try:
-                if not bound and lib.b4_block_prepare(block, b1, b2):
+                if not bound and lib.ecm_block_prepare(block, b1, b2):
                     raise ValueError(
                         "native prepared stage-two indices refused"
                     )
                 self.blocks[key] = block, values
                 self._used += reserve
             except BaseException:
-                lib.b4_block_destroy(block)
+                lib.ecm_block_destroy(block)
                 raise
         finally:
             for owner in reversed(owners):
@@ -288,20 +288,20 @@ class NativeCurvePacket(NativePacket):
 
     def _buffers(self):
         if self.info is None:
-            if not self.lib.b4_whole_ecm():
+            if not self.lib.ecm_whole_ecm():
                 raise ValueError("native library lacks whole-ECM capability")
-            self.info = self.ffi.new("b4_curve_info *")
-            self.atom = self.ffi.new("b4_atom *")
+            self.info = self.ffi.new("ecm_curve_info *")
+            self.atom = self.ffi.new("ecm_atom *")
             self.pair = self.ffi.new("unsigned long long[2]")
             self.blocks.bind(self)
 
     def _read(self):
-        if self.lib.b4_curve_info_get(self.context, self.info):
+        if self.lib.ecm_curve_info_get(self.context, self.info):
             raise ValueError("native curve has no checked state")
         return self.info[0]
 
     def _field(self, field, index=0):
-        if self.lib.b4_curve_get(self.context, field, index, self.atom):
+        if self.lib.ecm_curve_get(self.context, field, index, self.atom):
             raise ValueError("invalid native canonical field")
         size = int(self.atom.size)
         if not 1 <= size <= 128:
@@ -346,9 +346,11 @@ class NativeCurvePacket(NativePacket):
     def attach_index(self, index, budget):
         hint = self.chain_hint(budget)
         status = (
-            self.lib.b4_curve_attach_index(self.context, index)
+            self.lib.ecm_curve_attach_index(self.context, index)
             if hint == 2
-            else self.lib.b4_curve_attach_index_hint(self.context, index, hint)
+            else self.lib.ecm_curve_attach_index_hint(
+                self.context, index, hint
+            )
         )
         self._status(status)
 
@@ -476,7 +478,7 @@ class NativeCurvePacket(NativePacket):
         sigma = self._curve_parameter(job)
         owners, values = self._values([job["n"], sigma])
         try:
-            status = self.lib.b4_curve_begin(
+            status = self.lib.ecm_curve_begin(
                 self.context,
                 values[0][0],
                 values[1][0],
@@ -491,7 +493,7 @@ class NativeCurvePacket(NativePacket):
                 self.ffi.release(item)
         self._status(status)
         self._status(
-            self.lib.b4_curve_options(
+            self.lib.ecm_curve_options(
                 self.context, int(self.atomic_actions), int(self.phase_clocks)
             )
         )
@@ -522,7 +524,7 @@ class NativeCurvePacket(NativePacket):
         hi = min(int(info.hi), lo + 2 * self.config.segment_size)
         bound = self.job["b1"] if info.phase == 1 else None
         block, _ = self._block(lo, hi, bound, budget)
-        self._status(self.lib.b4_curve_feed(self.context, block))
+        self._status(self.lib.ecm_curve_feed(self.context, block))
 
     def settle(self, budget):
         info = self._read()
@@ -560,9 +562,9 @@ class NativeCurvePacket(NativePacket):
                 else self.actions
             )
             status = (
-                self.lib.b4_step(self.context, 5, actions)
+                self.lib.ecm_step(self.context, 5, actions)
                 if segment is None
-                else self.lib.b4_segment(
+                else self.lib.ecm_segment(
                     self.context, actions, segment.policy, segment.info
                 )
             )
@@ -583,7 +585,7 @@ class NativeCurvePacket(NativePacket):
                 segment.check(budget, self)
                 self.feed(budget)
                 try:
-                    status = self.lib.b4_step(self.context, 5, actions)
+                    status = self.lib.ecm_step(self.context, 5, actions)
                     self.calls += 1
                 finally:
                     self.settle(budget)
@@ -686,7 +688,7 @@ class NativeCurvePacket(NativePacket):
         job["cursor"] = cursor
         powers = []
         for index in range(int(info.powers_count)):
-            if self.lib.b4_curve_power(self.context, index, self.pair):
+            if self.lib.ecm_curve_power(self.context, index, self.pair):
                 raise ValueError("native checkpoint lost a prime power")
             powers.append([int(self.pair[0]), int(self.pair[1])])
         job["powers"] = powers
@@ -751,7 +753,7 @@ class NativeCurvePacket(NativePacket):
 
     def restore(self, job, budget):
         ffi = self.ffi
-        info = ffi.new("b4_curve_info *")
+        info = ffi.new("ecm_curve_info *")
         info.phase = PHASES.index(job["phase"])
         info.b1, info.b2 = job["b1"], job["b2"]
         info.setup_done = int(job["phase"] != "setup")
@@ -814,7 +816,7 @@ class NativeCurvePacket(NativePacket):
         owners = []
 
         def pack(items):
-            records = ffi.new("b4_value[]", max(1, len(items)))
+            records = ffi.new("ecm_value[]", max(1, len(items)))
             owners.append(records)
             for target, value in zip(records, items):
                 raw = _bytes(value)
@@ -830,7 +832,7 @@ class NativeCurvePacket(NativePacket):
                 pack(job["terms"]),
             )
             self._status(
-                self.lib.b4_curve_restore(
+                self.lib.ecm_curve_restore(
                     self.context,
                     info,
                     fields,
@@ -848,12 +850,12 @@ class NativeCurvePacket(NativePacket):
     def discard(self, *, sync=True):
         if self.job is not None:
             try:
-                if sync and not self.lib.b4_curve_info_get(
+                if sync and not self.lib.ecm_curve_info_get(
                     self.context, self.info
                 ):
                     self.sync(allow_result=False)
             finally:
-                self.lib.b4_abort(self.context)
+                self.lib.ecm_abort(self.context)
                 self.job = self.context_source = self.config = None
                 self.canonical_ready = False
 

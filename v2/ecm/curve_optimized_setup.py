@@ -253,7 +253,7 @@ def _package(n, parameter, parameter_value, a24, xm, ym, budget):
 def setup(n, index, stream, config, budget):
     """Return a checked package and optional prepared Edwards coefficient."""
     if type(n) is not int or not 3 <= n < 2**MAX_INPUT_BITS:
-        raise ValueError("setup exceeds the F2 integer domain")
+        raise ValueError("setup exceeds the CURVE_FAMILY integer domain")
     parameter = stream.parameter(index)
     try:
         for prime in stream.curve.bad_primes:

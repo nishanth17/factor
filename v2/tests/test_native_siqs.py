@@ -1640,7 +1640,7 @@ class NativeBackendTests(unittest.TestCase):
                 )
                 selected = owner.manifest.get("cached_matrix", False)
                 self.assertEqual(bool(matrix_counts[0]), selected)
-                if owner.manifest.get("matrix_d1"):
+                if owner.manifest.get("matrix_lanczos"):
                     lanczos = owner.ffi.new("nqs_lanczos_stats *")
                     self.assertTrue(
                         owner.lib.nqs_debug_lanczos_stats(
@@ -3161,7 +3161,7 @@ class NativeBackendTests(unittest.TestCase):
                 replayed = lib.nqs_debug_postprocess_replay(
                     owner.context, cached
                 )
-                if owner.manifest.get("matrix_d1"):
+                if owner.manifest.get("matrix_lanczos"):
                     self.assertIn(replayed, (1, 2))
                 else:
                     self.assertEqual(replayed, 1)

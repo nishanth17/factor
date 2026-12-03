@@ -22,7 +22,7 @@ class NativeLimbDivisionTests(unittest.TestCase):
             try:
                 packet.prepare_ladder(1, (2, 1), n, 2, deterministic_budget())
                 ffi, lib = packet.ffi, packet.lib
-                enabled = bool(lib.b4_limb_division())
+                enabled = bool(lib.ecm_limb_division())
                 self.assertEqual(enabled, packet.manifest["limb_division"])
                 values = [0, 1, n - 1, n, n + 1, 2 * n, -1, 1 - n]
                 values.extend(rng.randrange(-2 * n, 2 * n) for _ in range(12))
@@ -36,13 +36,13 @@ class NativeLimbDivisionTests(unittest.TestCase):
                                     "big",
                                 )
                                 data = ffi.new("unsigned char[]", raw)
-                                record = ffi.new("b4_value *")
+                                record = ffi.new("ecm_value *")
                                 record.data, record.size = data, len(raw)
                                 records.append(record)
                                 owners.append(data)
-                            output = ffi.new("b4_atom *")
+                            output = ffi.new("ecm_atom *")
                             try:
-                                path = lib.b4_test_product(
+                                path = lib.ecm_test_product(
                                     packet.context,
                                     records[0][0],
                                     records[1][0],

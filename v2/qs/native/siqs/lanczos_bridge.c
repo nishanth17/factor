@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#if NQS_MATRIX_D1
+#if NQS_MATRIX_LANCZOS
 #include "lanczos/internal.h"
 #endif
 
@@ -50,8 +50,8 @@ int nqs_debug_lanczos_stats(nqs_context *ctx, nqs_lanczos_stats *out) {
     if (!ctx || !out || (ctx->started
         && !atomic_load_explicit(&ctx->finished, memory_order_acquire))) return 0;
     *out = ctx->lanczos;
-    out->enabled = NQS_MATRIX_D1;
-    out->table4 = NQS_D1_TABLE4;
+    out->enabled = NQS_MATRIX_LANCZOS;
+    out->table4 = NQS_LANCZOS_TABLE4;
     return 1;
 }
 
@@ -61,17 +61,17 @@ uint32_t nqs_debug_lanczos_kernel(nqs_context *ctx) {
     if (!ctx || !atomic_load_explicit(&ctx->finished, memory_order_acquire)
         || !ctx->lanczos.proof[5] || !ctx->lanczos.proof[2]
         || !ctx->lanczos.proof[3]) return NQS_NONE;
-    return NQS_D1_TABLE8 ? 4 : NQS_D1_TABLE4;
+    return NQS_LANCZOS_TABLE8 ? 4 : NQS_LANCZOS_TABLE4;
 }
 
 int nqs_debug_lanczos_stop(nqs_context *ctx, uint64_t polls) {
-    if (!ctx || ctx->started || !NQS_MATRIX_D1) return 0;
+    if (!ctx || ctx->started || !NQS_MATRIX_LANCZOS) return 0;
     ctx->debug_lanczos_stop = polls;
     return 1;
 }
 
 int nqs_debug_hold_lanczos(nqs_context *ctx, uint32_t hold) {
-    if (!ctx || hold > 1 || !NQS_MATRIX_D1) return 0;
+    if (!ctx || hold > 1 || !NQS_MATRIX_LANCZOS) return 0;
     pthread_mutex_lock(&ctx->mutex);
     int allowed = !hold || !ctx->started;
     if (allowed) {
@@ -87,7 +87,7 @@ uint32_t nqs_debug_lanczos_ready(nqs_context *ctx) {
 }
 
 int nqs_debug_lanczos_replay(nqs_context *ctx) {
-    if (!ctx || !NQS_MATRIX_D1
+    if (!ctx || !NQS_MATRIX_LANCZOS
         || !atomic_load_explicit(&ctx->finished, memory_order_acquire)
         || atomic_load_explicit(&ctx->stop, memory_order_relaxed)
         || mpz_cmp_ui(ctx->factor, 1) <= 0) return 0;
@@ -103,7 +103,7 @@ int nqs_debug_lanczos_replay(nqs_context *ctx) {
     return same ? 1 : 2;
 }
 
-#if NQS_MATRIX_D1
+#if NQS_MATRIX_LANCZOS
 static uint64_t thread_clock(void) {
     struct timespec now;
     if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &now)) return 0;
@@ -144,7 +144,7 @@ static int solver_stop(void *arg) {
     return atomic_load_explicit(&ctx->stop, memory_order_relaxed);
 }
 
-static void account(nqs_context *ctx, const d1_snapshot *s) {
+static void account(nqs_context *ctx, const lanczos_snapshot *s) {
     if (s->peak_bytes > ctx->lanczos.peak_bytes)
         ctx->lanczos.peak_bytes = s->peak_bytes;
     ctx->lanczos.status = s->status;
@@ -154,7 +154,7 @@ static void account(nqs_context *ctx, const d1_snapshot *s) {
 #endif
 
 int nqs_postprocess_lanczos(nqs_context *ctx) {
-#if NQS_MATRIX_D1
+#if NQS_MATRIX_LANCZOS
     uint32_t m = ctx->base.count + 1, n = ctx->row_count;
     if (!n || n > 65536 || m > 100001 || n <= m) {
         ++ctx->lanczos.ineligible;
@@ -166,28 +166,28 @@ int nqs_postprocess_lanczos(nqs_context *ctx) {
     size_t bytes = (size_t)n * ((m + 63) / 64) * 8;
     unsigned char *packed = malloc(bytes);
     uint32_t *map = malloc((size_t)m * sizeof(uint32_t));
-    d1_context *solver = NULL;
-    d1_snapshot snapshot = {0};
-    int code = D1_ALLOC, result = 0;
+    lanczos_context *solver = NULL;
+    lanczos_snapshot snapshot = {0};
+    int code = LANCZOS_ALLOC, result = 0;
     if (!packed || !map) goto done;
     if (!parity_columns(ctx, packed, bytes)) {
         code = atomic_load_explicit(&ctx->stop, memory_order_relaxed)
-               ? D1_STOP : D1_INVARIANT;
+               ? LANCZOS_STOP : LANCZOS_INVARIANT;
         goto done;
     }
     ctx->lanczos.packed_bytes += bytes;
     for (uint32_t i = 0; i < m; ++i) map[i] = i;
-    d1_input input = {.original_rows = m, .original_cols = n,
+    lanczos_input input = {.original_rows = m, .original_cols = n,
         .working_rows = m, .working_cols = n, .original = packed,
         .working = packed, .original_bytes = bytes, .working_bytes = bytes,
         .identity_lift = 1, .working_from_bits = 1,
         .constraint_map = map, .map_count = m};
-    uint32_t kernel = NQS_D1_TABLE8 ? 4 : NQS_D1_TABLE4;
-    d1_options options = {.right_kernel = kernel, .inner_kernel = kernel};
+    uint32_t kernel = NQS_LANCZOS_TABLE8 ? 4 : NQS_LANCZOS_TABLE4;
+    lanczos_options options = {.right_kernel = kernel, .inner_kernel = kernel};
     uint64_t limits[7] = {UINT64_MAX, UINT64_MAX, UINT64_MAX, UINT64_MAX,
                           4, UINT64_MAX, UINT64_MAX};
     const uint64_t used[7] = {0};
-    solver = d1_open(&input, &options, 64, ctx->config.seed, 8, limits, used,
+    solver = lanczos_open(&input, &options, 64, ctx->config.seed, 8, limits, used,
                      UINT64_C(1) << 30, solver_stop, ctx, -1, &code, &snapshot);
     free(packed); packed = NULL; free(map); map = NULL;
     if (!solver) { account(ctx, &snapshot); goto done; }
@@ -197,17 +197,17 @@ int nqs_postprocess_lanczos(nqs_context *ctx) {
     diagnostic_hold(ctx);
     while (solver->phase != DONE) {
         uint64_t diagonal;
-        code = d1_step(solver, &diagonal);
+        code = lanczos_step(solver, &diagonal);
         ++ctx->lanczos.steps;
         if (code) break;
     }
-    d1_snapshot_get(solver, &snapshot);
+    lanczos_snapshot_get(solver, &snapshot);
     account(ctx, &snapshot);
     if (code) goto done;
     phase_charge(phase_counter, &phase_start);
     phase_counter = &ctx->lanczos.extract_ns;
     for (uint32_t i = 0; i < solver->dep_count; ++i) {
-        if (solver_stop(ctx)) { code = D1_STOP; break; }
+        if (solver_stop(ctx)) { code = LANCZOS_STOP; break; }
         ++ctx->lanczos.checked;
         if (nqs_extract(ctx, solver->dependencies + (size_t)i * solver->dep_words,
                          solver->dep_words)) { result = 1; break; }
@@ -216,12 +216,12 @@ int nqs_postprocess_lanczos(nqs_context *ctx) {
 done:
     phase_charge(phase_counter, &phase_start);
     phase_counter = &ctx->lanczos.cleanup_ns;
-    d1_close(solver); free(packed); free(map);
+    lanczos_close(solver); free(packed); free(map);
     phase_charge(phase_counter, &phase_start);
-    if (code == D1_INVALID || code == D1_INVARIANT) {
+    if (code == LANCZOS_INVALID || code == LANCZOS_INVARIANT) {
         atomic_fetch_add_explicit(&ctx->counts.verification_failures, 1, memory_order_relaxed);
         nqs_fail(ctx, "native Lanczos contract or invariant failed");
-    } else if (code == D1_ALLOC || code == D1_LIMIT) {
+    } else if (code == LANCZOS_ALLOC || code == LANCZOS_LIMIT) {
         nqs_fail(ctx, "native Lanczos allocation or finite allowance failed");
     } else if (!result && !atomic_load_explicit(&ctx->stop, memory_order_relaxed)) {
         /* Finite seeded exhaustion or only trivial square congruences may use

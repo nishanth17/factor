@@ -1,27 +1,27 @@
-#ifndef FACTOR_F3_INTERNAL_H
-#define FACTOR_F3_INTERNAL_H
+#ifndef FACTOR_POLYNOMIAL_INTERNAL_H
+#define FACTOR_POLYNOMIAL_INTERNAL_H
 
-#include "f3.h"
+#include "polynomial.h"
 #include <gmp.h>
 #include <stdatomic.h>
 
 typedef struct {
     mpz_t *v;
     size_t length, capacity;
-} f3_poly;
+} polynomial_poly;
 
 typedef struct {
-    f3_poly **slots;
+    polynomial_poly **slots;
     size_t used, count, capacity;
-} f3_arena;
+} polynomial_arena;
 
-typedef struct f3_cache f3_cache;
-typedef struct f3_tree f3_tree;
-typedef struct { unsigned char *data; size_t capacity; } f3_buffer;
+typedef struct polynomial_cache polynomial_cache;
+typedef struct polynomial_tree polynomial_tree;
+typedef struct { unsigned char *data; size_t capacity; } polynomial_buffer;
 typedef struct {
     unsigned phase;
     uint64_t wall, cpu, children_wall, children_cpu;
-} f3_frame;
+} polynomial_frame;
 
 enum {
     P_CONTROL, P_ARITHMETIC, P_PACKING, P_TREES, P_POINTS,
@@ -45,15 +45,15 @@ enum {
 /* Truncated products, transposed evaluation and normalization share
  * owner-local scratch. The published H and giant cursor advance only
  * at a completed block boundary. */
-struct f3_context {
+struct polynomial_context {
     mpz_t n, factor, coefficient_square;
 #if GMP_NUMB_BITS == 64
     size_t packed_reciprocal_limbs;
     mp_limb_t packed_reciprocal[6];
 #endif
     size_t width;
-    f3_options options;
-    f3_poll poll;
+    polynomial_options options;
+    polynomial_poll poll;
     void *opaque;
     int error;
     _Atomic int busy;
@@ -61,17 +61,17 @@ struct f3_context {
     uint64_t last_poll_ns;
     unsigned coalesce, poll_actions, execution;
     unsigned observed, trace_depth;
-    f3_frame trace_stack[128];
+    polynomial_frame trace_stack[128];
     uint64_t phase_wall[P_COUNT], phase_cpu[P_COUNT];
-    f3_arena scratch;
-    f3_buffer buffers[24];
+    polynomial_arena scratch;
+    polynomial_buffer buffers[24];
     size_t buffers_used;
-    f3_poly output, roots, h, inverse;
-    f3_poly point, curve_coefficients, giant_cursor;
-    f3_cache *cache;
-    struct f3_rns *rns;
-    f3_rns_tables *rns_tables;
-    f3_tree *tree, *working_tree;
+    polynomial_poly output, roots, h, inverse;
+    polynomial_poly point, curve_coefficients, giant_cursor;
+    polynomial_cache *cache;
+    struct polynomial_rns *rns;
+    polynomial_rns_tables *rns_tables;
+    polynomial_tree *tree, *working_tree;
     uint32_t b1, b2, wheel, block, first, last, next;
     unsigned begun, ready, terminal, extension;
     unsigned event;
@@ -81,70 +81,70 @@ struct f3_context {
     size_t degree, baby_capacity, baby_degree;
 };
 
-void *f3_allocate(f3_context *c, size_t count, size_t size);
-unsigned char *f3_bytes(f3_context *, size_t);
-int f3_resize(f3_context *c, f3_poly *p, size_t length);
-void f3_clear(f3_poly *p);
-f3_poly *f3_temp(f3_context *c, size_t length);
-int f3_check(f3_context *c);
-int f3_copy(f3_context *c, f3_poly *out, const f3_poly *input);
-int f3_slice(f3_context *c, f3_poly *out, const f3_poly *input,
+void *polynomial_allocate(polynomial_context *c, size_t count, size_t size);
+unsigned char *polynomial_bytes(polynomial_context *, size_t);
+int polynomial_resize(polynomial_context *c, polynomial_poly *p, size_t length);
+void polynomial_clear(polynomial_poly *p);
+polynomial_poly *polynomial_temp(polynomial_context *c, size_t length);
+int polynomial_check(polynomial_context *c);
+int polynomial_copy(polynomial_context *c, polynomial_poly *out, const polynomial_poly *input);
+int polynomial_slice(polynomial_context *c, polynomial_poly *out, const polynomial_poly *input,
              size_t start, size_t length, int reverse);
-void f3_trim(f3_poly *p);
-int f3_import(f3_context *c, f3_poly *out,
+void polynomial_trim(polynomial_poly *p);
+int polynomial_import(polynomial_context *c, polynomial_poly *out,
               const unsigned char *data, size_t count);
-int f3_codec_enabled(const f3_context *);
-int f3_direct_slots(const f3_context *);
-int f3_roots_enabled(const f3_context *);
-int f3_load_bytes(f3_context *, mpz_t, const unsigned char *, size_t, unsigned);
-int f3_store_bytes(f3_context *, unsigned char *, const mpz_t, size_t, unsigned);
-int f3_negate_roots(f3_context *, f3_poly *, const f3_poly *);
+int polynomial_codec_enabled(const polynomial_context *);
+int polynomial_direct_slots(const polynomial_context *);
+int polynomial_roots_enabled(const polynomial_context *);
+int polynomial_load_bytes(polynomial_context *, mpz_t, const unsigned char *, size_t, unsigned);
+int polynomial_store_bytes(polynomial_context *, unsigned char *, const mpz_t, size_t, unsigned);
+int polynomial_negate_roots(polynomial_context *, polynomial_poly *, const polynomial_poly *);
 
-int f3_multiply(f3_context *, f3_poly *, const f3_poly *, const f3_poly *);
-int f3_window(f3_context *, f3_poly *, const f3_poly *, const f3_poly *,
+int polynomial_multiply(polynomial_context *, polynomial_poly *, const polynomial_poly *, const polynomial_poly *);
+int polynomial_window(polynomial_context *, polynomial_poly *, const polynomial_poly *, const polynomial_poly *,
                size_t, size_t);
-int f3_monic(f3_context *, f3_poly *, const f3_poly *, const f3_poly *);
-int f3_inverse(f3_context *, f3_poly *, const f3_poly *, size_t);
-int f3_remainder(f3_context *, f3_poly *, const f3_poly *, const f3_poly *,
-                  const f3_poly *);
-int f3_packed(f3_context *, f3_poly *, const f3_poly *, const f3_poly *,
+int polynomial_monic(polynomial_context *, polynomial_poly *, const polynomial_poly *, const polynomial_poly *);
+int polynomial_inverse(polynomial_context *, polynomial_poly *, const polynomial_poly *, size_t);
+int polynomial_remainder(polynomial_context *, polynomial_poly *, const polynomial_poly *, const polynomial_poly *,
+                  const polynomial_poly *);
+int polynomial_packed(polynomial_context *, polynomial_poly *, const polynomial_poly *, const polynomial_poly *,
                size_t, size_t);
-int f3_evaluate(f3_context *, f3_poly *, const f3_poly *, const f3_poly *);
-int f3_build_tree(f3_context *, f3_tree **, const f3_poly *, int);
-const f3_poly *f3_tree_root(f3_tree *);
-int f3_tree_evaluate(f3_context *, f3_poly *, const f3_poly *, f3_tree *, const f3_poly *);
-int f3_scalar(f3_context *, f3_poly *, uint64_t);
-int f3_point_add(f3_context *, f3_poly *, const f3_poly *, const f3_poly *, const f3_poly *);
-int f3_normalize(f3_context *, f3_poly *, const f3_poly *, const unsigned char *, const uint64_t *, unsigned);
-int f3_cubic_roots(f3_context *, f3_poly *, uint32_t, uint32_t);
-int f3_found(f3_context *, const mpz_t, unsigned, uint64_t, uint64_t);
-void f3_clear_tree(f3_tree *);
-void f3_clear_cache(f3_context *);
-void f3_rns_release(f3_context *);
-uint64_t f3_rns_bytes(const f3_context *);
-size_t f3_rns_period(const f3_context *, const f3_poly *, const f3_poly *,
+int polynomial_evaluate(polynomial_context *, polynomial_poly *, const polynomial_poly *, const polynomial_poly *);
+int polynomial_build_tree(polynomial_context *, polynomial_tree **, const polynomial_poly *, int);
+const polynomial_poly *polynomial_tree_root(polynomial_tree *);
+int polynomial_tree_evaluate(polynomial_context *, polynomial_poly *, const polynomial_poly *, polynomial_tree *, const polynomial_poly *);
+int polynomial_scalar(polynomial_context *, polynomial_poly *, uint64_t);
+int polynomial_point_add(polynomial_context *, polynomial_poly *, const polynomial_poly *, const polynomial_poly *, const polynomial_poly *);
+int polynomial_normalize(polynomial_context *, polynomial_poly *, const polynomial_poly *, const unsigned char *, const uint64_t *, unsigned);
+int polynomial_cubic_roots(polynomial_context *, polynomial_poly *, uint32_t, uint32_t);
+int polynomial_found(polynomial_context *, const mpz_t, unsigned, uint64_t, uint64_t);
+void polynomial_clear_tree(polynomial_tree *);
+void polynomial_clear_cache(polynomial_context *);
+void polynomial_rns_release(polynomial_context *);
+uint64_t polynomial_rns_bytes(const polynomial_context *);
+size_t polynomial_rns_period(const polynomial_context *, const polynomial_poly *, const polynomial_poly *,
                     size_t, size_t, size_t);
-size_t f3_rns_monic_period(const f3_context *, const f3_poly *, const f3_poly *,
+size_t polynomial_rns_monic_period(const polynomial_context *, const polynomial_poly *, const polynomial_poly *,
                            size_t length);
-int f3_rns_monic(f3_context *, f3_poly *, const f3_poly *, const f3_poly *,
+int polynomial_rns_monic(polynomial_context *, polynomial_poly *, const polynomial_poly *, const polynomial_poly *,
                   size_t period);
-int f3_rns_window(f3_context *, f3_poly *, const f3_poly *, const f3_poly *,
+int polynomial_rns_window(polynomial_context *, polynomial_poly *, const polynomial_poly *, const polynomial_poly *,
                   size_t, size_t, size_t);
-uint64_t f3_tree_bytes(const f3_tree *);
-uint64_t f3_cache_bytes(const f3_context *);
-uint64_t f3_poly_bytes(const f3_poly *);
-uint64_t f3_now(f3_context *, int);
-unsigned f3_trace_enter(f3_context *, unsigned);
-void f3_trace_leave(f3_context *, unsigned);
+uint64_t polynomial_tree_bytes(const polynomial_tree *);
+uint64_t polynomial_cache_bytes(const polynomial_context *);
+uint64_t polynomial_poly_bytes(const polynomial_poly *);
+uint64_t polynomial_now(polynomial_context *, int);
+unsigned polynomial_trace_enter(polynomial_context *, unsigned);
+void polynomial_trace_leave(polynomial_context *, unsigned);
 
-enum { F3_SQUARE_13 = 2, F3_SQUARE_STRIDE = 13 };
+enum { POLYNOMIAL_SQUARE_13 = 2, POLYNOMIAL_SQUARE_STRIDE = 13 };
 
 /* Choose the representative congruent to 1 modulo 6 from the two signs
  * of an odd, coprime wheel offset. The caller supplies a wheel divisible
  * by 210. */
-static inline uint32_t f3_square_baby(uint32_t wheel, uint32_t offset)
+static inline uint32_t polynomial_square_baby(uint32_t wheel, uint32_t offset)
 {
-    return (offset % 6 == 1 ? offset : wheel - offset) * F3_SQUARE_STRIDE;
+    return (offset % 6 == 1 ? offset : wheel - offset) * POLYNOMIAL_SQUARE_STRIDE;
 }
 
 #endif

@@ -402,7 +402,7 @@ class PortfolioConfig:
 
 
 def _chain_bounds(config):
-    """Keep fresh/unsupported schedules on the measured B4 ladder."""
+    """Keep fresh/unsupported schedules on the measured ECM ladder."""
     if config.ecm_chain_mode == "off" or config.chunk_size != 16:
         return ()
     return tuple(

@@ -37,13 +37,15 @@ class NativeModels(NativeFullPoints):
     def _ensure_loaded(self, n, budget):
         super()._ensure_loaded(n, budget)
         if (
-            self.packet.manifest.get("f2_models_abi") != 1
-            or self.lib.b4_f2_models_abi() != 1
+            self.packet.manifest.get("curve_family_models_abi") != 1
+            or self.lib.ecm_curve_family_models_abi() != 1
         ):
-            raise ValueError("native F2 model ABI mismatch")
+            raise ValueError("native CURVE_FAMILY model ABI mismatch")
 
     def _model_get(self, field):
-        return self.lib.b4_f2_models_get(self.context, field, self._atom)
+        return self.lib.ecm_curve_family_models_get(
+            self.context, field, self._atom
+        )
 
     def _model_export(self, field, n):
         return self._export(field, n, getter=self._model_get)
@@ -94,7 +96,9 @@ class NativeModels(NativeFullPoints):
                 if info["status"] != 1:
                     if info["status"] in (3, 4):
                         reason = int(
-                            self.lib.b4_f2_models_reason(self.context)
+                            self.lib.ecm_curve_family_models_reason(
+                                self.context
+                            )
                         )
                         if not 0 < reason < len(REASONS):
                             raise ArithmeticError(
@@ -117,7 +121,9 @@ class NativeModels(NativeFullPoints):
                     if info["status"] != 2:
                         raise ArithmeticError("native model arithmetic failed")
                     return publish()
-                status = self.lib.b4_f2_step(self.context, 5, actions)
+                status = self.lib.ecm_curve_family_step(
+                    self.context, 5, actions
+                )
                 if status < 0 and status != -3:
                     raise ValueError("native model execution refused")
         finally:
@@ -129,7 +135,7 @@ class NativeModels(NativeFullPoints):
                     )
                     self.last_info = info
                 finally:
-                    self.lib.b4_f2_abort(self.context)
+                    self.lib.ecm_curve_family_abort(self.context)
 
     def setup(self, n, index, model, budget):
         """Preserve the finite catalogue, signed point and named recovery."""
@@ -180,7 +186,7 @@ class NativeModels(NativeFullPoints):
             return self._run_model(
                 n,
                 budget,
-                lambda: self.lib.b4_f2_models_setup_begin(
+                lambda: self.lib.ecm_curve_family_models_setup_begin(
                     self.context,
                     self._values[0],
                     self._values + 1,
@@ -221,7 +227,7 @@ class NativeModels(NativeFullPoints):
             return self._run_model(
                 n,
                 budget,
-                lambda: self.lib.b4_f2_models_montgomery_begin(
+                lambda: self.lib.ecm_curve_family_models_montgomery_begin(
                     self.context,
                     self._values[0],
                     self._values[1],
@@ -253,7 +259,7 @@ class NativeModels(NativeFullPoints):
             return self._run_model(
                 n,
                 budget,
-                lambda: self.lib.b4_f2_models_cubic_begin(
+                lambda: self.lib.ecm_curve_family_models_cubic_begin(
                     self.context,
                     *self._values[0:4],
                     self._values + 4,

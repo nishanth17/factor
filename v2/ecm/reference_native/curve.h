@@ -31,8 +31,8 @@ struct ref_batch {
     ref_status status;
     ref_phase phase;
     atomic_bool cancelled;
-    struct f3_context *wide;
-    struct f3_rns_tables *rns_tables;
+    struct polynomial_context *wide;
+    struct polynomial_rns_tables *rns_tables;
     unsigned wide_codec;
     bool wide_custom;
 #ifdef REF_WITH_POLYNOMIAL

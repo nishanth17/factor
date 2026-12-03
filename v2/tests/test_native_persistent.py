@@ -16,7 +16,7 @@ from v2.tests.test_native_correctness import deterministic_budget
 class PersistentTeamTests(unittest.TestCase):
     def counters(self, owner):
         return tuple(
-            int(owner.lib.b4_pthread_counter(owner.owner, kind))
+            int(owner.lib.ecm_pthread_counter(owner.owner, kind))
             for kind in range(4)
         )
 
@@ -50,7 +50,7 @@ class PersistentTeamTests(unittest.TestCase):
         owner = NativeTeam(workers=10)
         self.addCleanup(owner.close)
         owner._grow(1, 1013, deterministic_budget())
-        owner.lib.b4_pthread_inject(owner.owner, 9, -1, 0)
+        owner.lib.ecm_pthread_inject(owner.owner, 9, -1, 0)
         with self.assertRaises(TeamRefusedError):
             owner.execute(
                 [("ladder", 1, (2, 1), 1013, 2)],
@@ -58,7 +58,7 @@ class PersistentTeamTests(unittest.TestCase):
                 lambda *_: self.fail("partial startup published"),
             )
         self.assertEqual(self.counters(owner), (9, 9, 0, 0))
-        owner.lib.b4_pthread_inject(owner.owner, -1, -1, 0)
+        owner.lib.ecm_pthread_inject(owner.owner, -1, -1, 0)
         owner.execute(
             [("ladder", 1, (2, 1), 1013, 2)],
             deterministic_budget(),
@@ -72,7 +72,7 @@ class PersistentTeamTests(unittest.TestCase):
         owner = NativeTeam(workers=10)
         self.addCleanup(owner.close)
         owner._grow(1, 1013, deterministic_budget())
-        owner.lib.b4_pthread_inject(owner.owner, -1, -1, 1)
+        owner.lib.ecm_pthread_inject(owner.owner, -1, -1, 1)
         errors = []
 
         def dispatch():
@@ -88,17 +88,17 @@ class PersistentTeamTests(unittest.TestCase):
         caller = threading.Thread(target=dispatch)
         caller.start()
         try:
-            owner.lib.b4_pthread_wait(owner.owner, 10)
-            self.assertEqual(owner.lib.b4_pthread_shutdown(owner.owner), -1)
+            owner.lib.ecm_pthread_wait(owner.owner, 10)
+            self.assertEqual(owner.lib.ecm_pthread_shutdown(owner.owner), -1)
             owner.cancel()
         finally:
-            owner.lib.b4_pthread_release(owner.owner)
+            owner.lib.ecm_pthread_release(owner.owner)
             caller.join(10)
         self.assertFalse(caller.is_alive())
         self.assertEqual(len(errors), 1)
         self.assertIsInstance(errors[0], BudgetExhaustedError)
         self.assertEqual(self.counters(owner), (10, 0, 1, 10))
-        owner.lib.b4_pthread_inject(owner.owner, -1, -1, 0)
+        owner.lib.ecm_pthread_inject(owner.owner, -1, -1, 0)
         owner.execute(
             [("ladder", 1, (2, 1), 1013, 2)],
             deterministic_budget(),

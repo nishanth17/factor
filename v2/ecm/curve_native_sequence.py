@@ -42,7 +42,7 @@ def multiply_batch(
     Cancellation publishes no point and still settles every incurred charge.
     """
     if not owner._lock.acquire(blocking=False):
-        raise RuntimeError("native F2 owner is active")
+        raise RuntimeError("native CURVE_FAMILY owner is active")
     begun, charged, pointers = False, 0, None
     try:
         options = (
@@ -54,20 +54,24 @@ def multiply_batch(
             final,
         )
         if any(type(value) is not bool for value in options):
-            raise ValueError("native F2 arithmetic flags must be boolean")
+            raise ValueError(
+                "native CURVE_FAMILY arithmetic flags must be boolean"
+            )
         if (
             type(programs) is not tuple
             or not 1 <= len(programs) <= 16
             or any(type(program) is not FullProgram for program in programs)
         ):
-            raise ValueError("invalid native F2 program sequence")
+            raise ValueError("invalid native CURVE_FAMILY program sequence")
         first = programs[0]
         if any(
             (program.model, program.native_tripling)
             != (first.model, first.native_tripling)
             for program in programs
         ) or (final and first.model != "edwards"):
-            raise ValueError("incompatible native F2 sequence models/flags")
+            raise ValueError(
+                "incompatible native CURVE_FAMILY sequence models/flags"
+            )
         fields = 3 if first.model == "hessian" else 4
         if (
             type(n) is not int
@@ -82,24 +86,28 @@ def multiply_batch(
                 fields == 4 and (type(mapped) is not tuple or len(mapped) != 2)
             )
         ):
-            raise ValueError("invalid canonical native F2 sequence input")
+            raise ValueError(
+                "invalid canonical native CURVE_FAMILY sequence input"
+            )
         if any(
             type(value) is not int or not 0 <= value < n
             for value in (*point, *(mapped or ()))
         ):
-            raise ValueError("invalid canonical native F2 sequence coordinate")
+            raise ValueError(
+                "invalid canonical native CURVE_FAMILY sequence coordinate"
+            )
         owner._ensure_loaded(n, budget)
         if (
-            owner.packet.manifest.get("f2_sequence_abi") != 1
-            or owner.lib.b4_f2_sequence_abi() != 1
+            owner.packet.manifest.get("curve_family_sequence_abi") != 1
+            or owner.lib.ecm_curve_family_sequence_abi() != 1
         ):
-            raise ValueError("native F2 sequence ABI mismatch")
+            raise ValueError("native CURVE_FAMILY sequence ABI mismatch")
         poll_native_budget(budget, owner)
         # Every selected program fits the fixed cache simultaneously: at most
         # 16 * (512 + 8*2048 + 2*64) = 272384 bytes, below 1 MiB. LRU hits
         # move selected entries after unselected ones before later eviction.
         pointers = owner.ffi.new(
-            "b4_f2_program *[]",
+            "ecm_curve_family_program *[]",
             [owner._register(program, budget) for program in programs],
         )
         for index, value in enumerate((n, a % n, d % n, *point)):
@@ -122,7 +130,7 @@ def multiply_batch(
         )
         begun = True
         owner.native_entries += 1
-        status = owner.lib.b4_f2_sequence_begin(
+        status = owner.lib.ecm_curve_family_sequence_begin(
             owner.context,
             pointers,
             len(programs),
@@ -132,9 +140,9 @@ def multiply_batch(
             flags,
         )
         if status == -2:
-            raise MemoryError("native F2 sequence allocation failed")
+            raise MemoryError("native CURVE_FAMILY sequence allocation failed")
         if status:
-            raise ValueError("native F2 sequence input refused")
+            raise ValueError("native CURVE_FAMILY sequence input refused")
         actions = 32 if native_bulk_allowed(budget) else 1
         while True:
             info = owner._read()
@@ -142,7 +150,11 @@ def multiply_batch(
                 zip(
                     ("completed", "attempted", "sequence_position", "count"),
                     (
-                        int(owner.lib.b4_f2_sequence_stat(owner.context, i))
+                        int(
+                            owner.lib.ecm_curve_family_sequence_stat(
+                                owner.context, i
+                            )
+                        )
                         for i in range(4)
                     ),
                 )
@@ -153,28 +165,38 @@ def multiply_batch(
             poll_native_budget(budget, owner)
             if info["status"] != 1:
                 break
-            status = owner.lib.b4_f2_step(owner.context, 5, actions)
+            status = owner.lib.ecm_curve_family_step(owner.context, 5, actions)
             if status < 0 and status != -3:
-                raise ValueError("native F2 sequence execution refused")
+                raise ValueError(
+                    "native CURVE_FAMILY sequence execution refused"
+                )
         if info["status"] == 5:
-            raise InterruptedError("native F2 sequence was cancelled")
+            raise InterruptedError(
+                "native CURVE_FAMILY sequence was cancelled"
+            )
         if info["status"] not in (2, 3, 4, 8):
-            raise ArithmeticError("native F2 sequence membership failed")
+            raise ArithmeticError(
+                "native CURVE_FAMILY sequence membership failed"
+            )
 
         def export(field):
             return owner._export(
                 field,
                 n,
-                getter=lambda index: owner.lib.b4_f2_sequence_get(
+                getter=lambda index: owner.lib.ecm_curve_family_sequence_get(
                     owner.context, index, owner._atom
                 ),
             )
 
         factor = export(4) if info["status"] == 3 else None
         if factor is not None and (not 1 < factor < n or n % factor):
-            raise ArithmeticError("invalid native F2 sequence factor")
+            raise ArithmeticError(
+                "invalid native CURVE_FAMILY sequence factor"
+            )
         if not 0 <= info["completed"] <= info["attempted"] <= len(programs):
-            raise ArithmeticError("invalid native F2 sequence coverage")
+            raise ArithmeticError(
+                "invalid native CURVE_FAMILY sequence coverage"
+            )
         return SequenceResult(
             point=None
             if info["status"] == 8
@@ -198,7 +220,7 @@ def multiply_batch(
                             (
                                 key,
                                 int(
-                                    owner.lib.b4_f2_sequence_stat(
+                                    owner.lib.ecm_curve_family_sequence_stat(
                                         owner.context, index
                                     )
                                 ),
@@ -214,7 +236,7 @@ def multiply_batch(
                         )
                     owner.last_info = info
                 finally:
-                    owner.lib.b4_f2_abort(owner.context)
+                    owner.lib.ecm_curve_family_abort(owner.context)
         finally:
             if pointers is not None:
                 owner.ffi.release(pointers)

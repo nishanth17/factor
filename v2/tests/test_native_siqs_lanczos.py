@@ -15,7 +15,11 @@ from v2.qs.native_siqs_parameters import NativeSIQSConfig
 
 class NativeSolverBuildArgumentTests(unittest.TestCase):
     def test_retired_experimental_build_options_are_rejected(self):
-        for flag in ("--word-ecm", "--d1-table8", "--generated-full-word"):
+        for flag in (
+            "--word-ecm",
+            "--lanczos-table8",
+            "--generated-full-word",
+        ):
             with self.subTest(flag=flag):
                 result = subprocess.run(
                     [
@@ -47,10 +51,10 @@ class NativeLanczosTests(unittest.TestCase):
 
         self.directory = Path(os.environ["FACTOR_NATIVE_SIQS_BUILD"])
         manifest = json.loads((self.directory / "manifest.json").read_text())
-        if not manifest.get("matrix_d1"):
+        if not manifest.get("matrix_lanczos"):
             self.skipTest("optional Lanczos build not selected")
-        self.table4 = int(manifest.get("d1_table4", False))
-        self.kernel = 4 if manifest.get("d1_table8") else self.table4
+        self.table4 = int(manifest.get("lanczos_table4", False))
+        self.kernel = 4 if manifest.get("lanczos_table8") else self.table4
         self.ffi = cffi.FFI()
         header = (
             Path(__file__).resolve().parents[1]
@@ -66,11 +70,11 @@ class NativeLanczosTests(unittest.TestCase):
         self.lib = self.ffi.dlopen(
             str(self.directory / "libfactor_siqs.dylib")
         )
-        self.assertEqual(self.lib.d1_live_bytes(), 0)
+        self.assertEqual(self.lib.lanczos_live_bytes(), 0)
 
     def tearDown(self):
         if hasattr(self, "lib"):
-            self.assertEqual(self.lib.d1_live_bytes(), 0)
+            self.assertEqual(self.lib.lanczos_live_bytes(), 0)
             self.ffi.dlclose(self.lib)
 
     def owner(self):
@@ -109,7 +113,7 @@ class NativeLanczosTests(unittest.TestCase):
                 ),
             )
         data = ffi.new(
-            "d1_input *",
+            "lanczos_input *",
             dict(
                 original_rows=rows,
                 original_cols=len(columns),
@@ -126,7 +130,7 @@ class NativeLanczosTests(unittest.TestCase):
             ),
         )
         options = ffi.new(
-            "d1_options *",
+            "lanczos_options *",
             dict(
                 right_kernel=self.kernel,
                 inner_kernel=self.kernel,
@@ -137,8 +141,8 @@ class NativeLanczosTests(unittest.TestCase):
         limits = ffi.new("uint64_t[7]", [2**64 - 1] * 7)
         limits[4] = 4
         limits[3] = iteration_limit
-        status, attempt = ffi.new("int *"), ffi.new("d1_snapshot *")
-        solver = self.lib.d1_open(
+        status, attempt = ffi.new("int *"), ffi.new("lanczos_snapshot *")
+        solver = self.lib.lanczos_open(
             data,
             options,
             width,
@@ -163,7 +167,7 @@ class NativeLanczosTests(unittest.TestCase):
         try:
             yield pointer
         finally:
-            self.lib.d1_close(pointer)
+            self.lib.lanczos_close(pointer)
 
     @staticmethod
     def fixture():
@@ -183,7 +187,7 @@ class NativeLanczosTests(unittest.TestCase):
                 values[:3] = [0, mask, 1 << (width - 1)]
                 output = ffi.new("uint64_t[14]")
                 self.assertEqual(
-                    lib.d1_product(
+                    lib.lanczos_product(
                         solver,
                         1,
                         0,
@@ -204,7 +208,7 @@ class NativeLanczosTests(unittest.TestCase):
 
                 transposed = ffi.new("uint64_t[]", len(columns))
                 self.assertEqual(
-                    lib.d1_product(
+                    lib.lanczos_product(
                         solver,
                         0,
                         1,
@@ -236,7 +240,7 @@ class NativeLanczosTests(unittest.TestCase):
                 for kernel in (0, 1, 4):
                     product = ffi.new("uint64_t[]", len(values))
                     self.assertEqual(
-                        lib.d1_right(
+                        lib.lanczos_right(
                             solver,
                             ffi.new("uint64_t[]", values),
                             len(values),
@@ -259,7 +263,7 @@ class NativeLanczosTests(unittest.TestCase):
                 for kernel in (0, 1, 4):
                     product = ffi.new("uint64_t[]", width)
                     self.assertEqual(
-                        lib.d1_inner(
+                        lib.lanczos_inner(
                             solver,
                             ffi.new("uint64_t[]", values),
                             ffi.new("uint64_t[]", right_values),
@@ -283,22 +287,26 @@ class NativeLanczosTests(unittest.TestCase):
                 self.subTest(width=width),
                 self.solver(columns, 14, width) as solver,
             ):
-                snapshot = ffi.new("d1_snapshot *")
+                snapshot = ffi.new("lanczos_snapshot *")
                 for _ in range(120):
-                    self.assertEqual(lib.d1_snapshot_get(solver, snapshot), 0)
+                    self.assertEqual(
+                        lib.lanczos_snapshot_get(solver, snapshot), 0
+                    )
                     if snapshot.phase == 3:
                         break
                     self.assertEqual(
-                        lib.d1_step(solver, ffi.new("uint64_t *")), 0
+                        lib.lanczos_step(solver, ffi.new("uint64_t *")), 0
                     )
                 self.assertEqual(snapshot.phase, 3)
                 self.assertGreater(snapshot.proof[5], 0)
                 self.assertGreater(snapshot.proof[7], 0)
                 self.assertGreater(snapshot.dependencies, 0)
                 dependencies = ffi.new("uint64_t[]", snapshot.dependencies)
-                histories = ffi.new("d1_history[]", snapshot.history_count)
+                histories = ffi.new(
+                    "lanczos_history[]", snapshot.history_count
+                )
                 self.assertEqual(
-                    lib.d1_export(
+                    lib.lanczos_export(
                         solver,
                         ffi.NULL,
                         ffi.NULL,
@@ -337,7 +345,7 @@ class NativeLanczosTests(unittest.TestCase):
             corrected = ffi.new("uint64_t[64]")
             count = ffi.new("uint32_t *")
             self.assertEqual(
-                lib.d1_correct(
+                lib.lanczos_correct(
                     solver, candidates, 2, 1, 0, corrected, 64, count
                 ),
                 0,
@@ -356,27 +364,31 @@ class NativeLanczosTests(unittest.TestCase):
         self.assertEqual(code, 0)
         try:
             for _ in range(2):
-                self.assertEqual(lib.d1_step(solver, ffi.new("uint64_t *")), 0)
-            before = ffi.new("d1_snapshot *")
-            self.assertEqual(lib.d1_snapshot_get(solver, before), 0)
+                self.assertEqual(
+                    lib.lanczos_step(solver, ffi.new("uint64_t *")), 0
+                )
+            before = ffi.new("lanczos_snapshot *")
+            self.assertEqual(lib.lanczos_snapshot_get(solver, before), 0)
             self.assertEqual(before.phase, 1)
             self.assertEqual(before.proof[5], 1)
             v, p = (ffi.new("uint64_t[]", len(columns)) for _ in range(2))
             self.assertEqual(
-                lib.d1_export(
+                lib.lanczos_export(
                     solver, v, p, len(columns), ffi.NULL, 0, ffi.NULL, 0
                 ),
                 0,
             )
             expected = list(v), list(p)
-            self.assertEqual(lib.d1_step(solver, ffi.new("uint64_t *")), 5)
-            after = ffi.new("d1_snapshot *")
-            self.assertEqual(lib.d1_snapshot_get(solver, after), 0)
+            self.assertEqual(
+                lib.lanczos_step(solver, ffi.new("uint64_t *")), 5
+            )
+            after = ffi.new("lanczos_snapshot *")
+            self.assertEqual(lib.lanczos_snapshot_get(solver, after), 0)
             self.assertEqual(after.phase, before.phase)
             self.assertEqual(after.iteration, before.iteration)
             self.assertEqual(list(after.used), list(before.used))
             self.assertEqual(
-                lib.d1_export(
+                lib.lanczos_export(
                     solver, v, p, len(columns), ffi.NULL, 0, ffi.NULL, 0
                 ),
                 0,
@@ -384,17 +396,19 @@ class NativeLanczosTests(unittest.TestCase):
             self.assertEqual((list(v), list(p)), expected)
             limits = ffi.new("uint64_t[7]", [2**64 - 1] * 7)
             limits[4] = 4
-            self.assertEqual(lib.d1_limits(solver, limits), 0)
+            self.assertEqual(lib.lanczos_limits(solver, limits), 0)
             for _ in range(120):
-                self.assertEqual(lib.d1_step(solver, ffi.new("uint64_t *")), 0)
-                self.assertEqual(lib.d1_snapshot_get(solver, after), 0)
+                self.assertEqual(
+                    lib.lanczos_step(solver, ffi.new("uint64_t *")), 0
+                )
+                self.assertEqual(lib.lanczos_snapshot_get(solver, after), 0)
                 if after.phase == 3:
                     break
             self.assertEqual(after.phase, 3)
             self.assertGreater(after.dependencies, 0)
             self.assertGreater(after.used[3], before.used[3])
         finally:
-            lib.d1_close(solver)
+            lib.lanczos_close(solver)
 
     def test_allocation_refusals_and_injected_stop_release_every_owner(self):
         columns = self.fixture()
@@ -406,17 +420,17 @@ class NativeLanczosTests(unittest.TestCase):
                     columns, 14, fail=fail, layout=layout
                 )
                 if solver != ffi.NULL:
-                    lib.d1_close(solver)
+                    lib.lanczos_close(solver)
                     success = True
                     break
                 self.assertEqual(code, 2)
-                self.assertEqual(lib.d1_live_bytes(), 0)
+                self.assertEqual(lib.lanczos_live_bytes(), 0)
             self.assertTrue(success)
         callback = ffi.callback("int(void *)", lambda _: 1)
         solver, code, _ = self.open_solver(columns, 14, poll=callback)
         self.assertEqual(solver, ffi.NULL)
         self.assertEqual(code, 3)
-        self.assertEqual(lib.d1_live_bytes(), 0)
+        self.assertEqual(lib.lanczos_live_bytes(), 0)
 
     def test_shared_operator_registration_map_validation_and_layout_ownership(
         self,
@@ -434,7 +448,7 @@ class NativeLanczosTests(unittest.TestCase):
             try:
                 snapshots.append((int(snapshot.bytes), int(snapshot.used[0])))
             finally:
-                lib.d1_close(solver)
+                lib.lanczos_close(solver)
         canonical_bytes = (len(columns) + 1) * 8 + sum(
             value.bit_count() for value in columns
         ) * 4
@@ -457,11 +471,11 @@ class NativeLanczosTests(unittest.TestCase):
             if valid:
                 self.assertEqual(code, 0)
                 self.assertNotEqual(solver, ffi.NULL)
-                lib.d1_close(solver)
+                lib.lanczos_close(solver)
             else:
                 self.assertEqual(code, 1)
                 self.assertEqual(solver, ffi.NULL)
-            self.assertEqual(lib.d1_live_bytes(), 0)
+            self.assertEqual(lib.lanczos_live_bytes(), 0)
 
         for layout in (0, 1, 2):
             solver, code, _ = self.open_solver(columns, 14, layout=layout)
@@ -472,17 +486,21 @@ class NativeLanczosTests(unittest.TestCase):
                 )
                 original, working = (ffi.new("uint64_t[14]") for _ in range(2))
                 self.assertEqual(
-                    lib.d1_product(solver, 0, 0, inputs, 25, 64, original, 14),
+                    lib.lanczos_product(
+                        solver, 0, 0, inputs, 25, 64, original, 14
+                    ),
                     0,
                 )
                 self.assertEqual(
-                    lib.d1_product(solver, 1, 0, inputs, 25, 64, working, 14),
+                    lib.lanczos_product(
+                        solver, 1, 0, inputs, 25, 64, working, 14
+                    ),
                     0,
                 )
                 self.assertEqual(list(working), list(original))
             finally:
-                lib.d1_close(solver)
-            self.assertEqual(lib.d1_live_bytes(), 0)
+                lib.lanczos_close(solver)
+            self.assertEqual(lib.lanczos_live_bytes(), 0)
 
     def test_integrated_path_packing_proof_and_cleanup(self):
         with self.owner() as owner:
@@ -512,7 +530,7 @@ class NativeLanczosTests(unittest.TestCase):
             self.assertGreater(counters.proof[5], 0)
             self.assertGreater(counters.proof[7], 0)
             self.assertGreater(counters.used[4], 0)
-            self.assertEqual(self.lib.d1_live_bytes(), 0)
+            self.assertEqual(self.lib.lanczos_live_bytes(), 0)
             self.assertGreater(counters.register_ns, 0)
             self.assertGreater(counters.iterate_ns, 0)
             self.assertGreater(counters.extract_ns, 0)
@@ -530,7 +548,7 @@ class NativeLanczosTests(unittest.TestCase):
                 lib.nqs_debug_lanczos_stats(owner.context, counters)
             )
             self.assertGreater(counters.used[0], before[0])
-            self.assertEqual(self.lib.d1_live_bytes(), 0)
+            self.assertEqual(self.lib.lanczos_live_bytes(), 0)
 
             count = result.stats["cycles"]
             rows = result.stats["factor_base_size"] + 1
@@ -587,7 +605,7 @@ class NativeLanczosTests(unittest.TestCase):
             self.assertEqual(counters.runs, 1)
             self.assertGreater(counters.used[0], 0)
             self.assertEqual(counters.fallbacks, 0)
-            self.assertEqual(self.lib.d1_live_bytes(), 0)
+            self.assertEqual(self.lib.lanczos_live_bytes(), 0)
             self.assertEqual(
                 lib.nqs_debug_lanczos_kernel(owner.context), 2**32 - 1
             )
@@ -632,7 +650,7 @@ raise SystemExit(not result.wasSuccessful())
                     if not lib.nqs_debug_lanczos_ready(owner.context):
                         return False
                     observed.append(True)
-                    self.assertGreater(self.lib.d1_live_bytes(), 0)
+                    self.assertGreater(self.lib.lanczos_live_bytes(), 0)
                     self.assertFalse(
                         lib.nqs_debug_hold_lanczos(owner.context, 1)
                     )
@@ -667,7 +685,7 @@ raise SystemExit(not result.wasSuccessful())
                         self.assertEqual(result.status, "factored")
                 self.assertTrue(observed)
                 self.assertFalse(lib.nqs_debug_lanczos_ready(owner.context))
-                self.assertEqual(self.lib.d1_live_bytes(), 0)
+                self.assertEqual(self.lib.lanczos_live_bytes(), 0)
 
 
 if __name__ == "__main__":

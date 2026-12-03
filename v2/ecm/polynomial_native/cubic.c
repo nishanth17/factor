@@ -62,30 +62,30 @@ static bool zero(const ref_residue *value, const cubic_curve *curve)
     return mpn_zero_p(value->limb, curve->mod.size);
 }
 
-static int saturated(f3_context *c, unsigned event, uint64_t position)
+static int saturated(polynomial_context *c, unsigned event, uint64_t position)
 {
     c->event = event;
     c->event_a = position;
-    return c->terminal = c->error = F3_SATURATED;
+    return c->terminal = c->error = POLYNOMIAL_SATURATED;
 }
 
-static int invert_integer(f3_context *c, mpz_ptr out, mpz_srcptr den,
+static int invert_integer(polynomial_context *c, mpz_ptr out, mpz_srcptr den,
                           mpz_ptr scratch)
 {
     mpz_gcd(scratch, den, c->n);
     c->counts[C_GCD]++;
     if (mpz_cmp_ui(scratch, 1) == 0) {
-        return mpz_invert(out, den, c->n) ? F3_OK : (c->error = F3_INVALID);
+        return mpz_invert(out, den, c->n) ? POLYNOMIAL_OK : (c->error = POLYNOMIAL_INVALID);
     }
     if (mpz_cmp(scratch, c->n) == 0) return saturated(c, 32, 0);
-    return f3_found(c, scratch, 30, 0, 0);
+    return polynomial_found(c, scratch, 30, 0, 0);
 }
 
-static int initialize(f3_context *c, cubic_curve *curve)
+static int initialize(polynomial_context *c, cubic_curve *curve)
 {
     mpz_t a, b, x, third, value;
     mpz_inits(a, b, x, third, value, NULL);
-    int status = F3_INVALID;
+    int status = POLYNOMIAL_INVALID;
     if (!ref_point_modulus_init(&curve->mod, c->n)) goto done;
 
     bool beta_saturated = false;
@@ -95,7 +95,7 @@ static int initialize(f3_context *c, cubic_curve *curve)
         c->counts[C_GCD]++;
         beta_saturated = mpz_cmp(curve->scratch, c->n) == 0;
         if (!beta_saturated && mpz_cmp_ui(curve->scratch, 1) != 0) {
-            status = f3_found(c, curve->scratch, 1, 0, 0);
+            status = polynomial_found(c, curve->scratch, 1, 0, 0);
             goto done;
         }
         mpz_mul_ui(b, c->curve_coefficients.v[1], 4);
@@ -112,7 +112,7 @@ static int initialize(f3_context *c, cubic_curve *curve)
     c->counts[C_GCD]++;
     if (mpz_cmp_ui(curve->scratch, 1) != 0) {
         status = mpz_cmp(curve->scratch, c->n) == 0 ?
-            saturated(c, 2, 0) : f3_found(c, curve->scratch, 1, 0, 0);
+            saturated(c, 2, 0) : polynomial_found(c, curve->scratch, 1, 0, 0);
         goto done;
     }
     if (beta_saturated) {
@@ -136,7 +136,7 @@ static int initialize(f3_context *c, cubic_curve *curve)
     c->counts[C_GCD]++;
     if (mpz_cmp_ui(curve->scratch, 1) != 0) {
         status = mpz_cmp(curve->scratch, c->n) == 0 ?
-            saturated(c, 32, 0) : f3_found(c, curve->scratch, 30, 0, 0);
+            saturated(c, 32, 0) : polynomial_found(c, curve->scratch, 30, 0, 0);
         goto done;
     }
     mpz_set_ui(third, 3);
@@ -145,7 +145,7 @@ static int initialize(f3_context *c, cubic_curve *curve)
     mpz_add(value, value, x);
     mpz_mul(value, value, b);
     mpz_mod(value, value, c->n);
-    status = F3_INVALID;
+    status = POLYNOMIAL_INVALID;
     if (!ref_encode(&curve->base.x, value, &curve->mod)) goto done;
 
     mpz_mul(value, b, b);
@@ -159,20 +159,20 @@ static int initialize(f3_context *c, cubic_curve *curve)
     mpz_mod(value, value, c->n);
     if (!ref_encode(&curve->alpha, value, &curve->mod)) goto done;
     curve->base.infinity = false;
-    status = F3_OK;
+    status = POLYNOMIAL_OK;
 done:
     mpz_clears(a, b, x, third, value, NULL);
     return c->error = status;
 }
 
-static int invert(f3_context *c, cubic_curve *curve, ref_residue *out,
+static int invert(polynomial_context *c, cubic_curve *curve, ref_residue *out,
                    const ref_residue *products, const ref_residue *denominators,
                    const uint32_t *labels, unsigned count)
 {
     ref_decode(curve->scratch, products, &curve->mod);
     if (mpz_invert(curve->scratch, curve->scratch, c->n)) {
         return ref_encode(out, curve->scratch, &curve->mod) ?
-            F3_OK : (c->error = F3_INVALID);
+            POLYNOMIAL_OK : (c->error = POLYNOMIAL_INVALID);
     }
 
     /* The product is a nonunit. Its Montgomery factor preserves gcd.
@@ -180,16 +180,16 @@ static int invert(f3_context *c, cubic_curve *curve, ref_residue *out,
     ref_gcd(curve->scratch, products, c->n, &curve->mod);
     c->counts[C_GCD]++;
     if (mpz_cmp(curve->scratch, c->n) < 0) {
-        return f3_found(c, curve->scratch, 30, count == 1 ? labels[0] : 0, 0);
+        return polynomial_found(c, curve->scratch, 30, count == 1 ? labels[0] : 0, 0);
     }
     for (unsigned i = 0; i < count; ++i) {
-        if (f3_check(c)) return c->error;
+        if (polynomial_check(c)) return c->error;
         c->counts[C_RECOVERY]++;
         c->counts[C_WORK]++;
         ref_gcd(curve->scratch, &denominators[i], c->n, &curve->mod);
         c->counts[C_GCD]++;
         if (mpz_cmp_ui(curve->scratch, 1) > 0 && mpz_cmp(curve->scratch, c->n) < 0) {
-            return f3_found(c, curve->scratch, 31, labels[i], 0);
+            return polynomial_found(c, curve->scratch, 31, labels[i], 0);
         }
     }
     return saturated(c, 32, 0);
@@ -209,7 +209,7 @@ static void from_slope(cubic_point *out, const cubic_point *left,
     *out = (cubic_point){x, y, false};
 }
 
-static int add(f3_context *c, cubic_curve *curve, cubic_point *out,
+static int add(polynomial_context *c, cubic_curve *curve, cubic_point *out,
                 const cubic_point *left, const cubic_point *right,
                 uint32_t label)
 {
@@ -217,7 +217,7 @@ static int add(f3_context *c, cubic_curve *curve, cubic_point *out,
     c->counts[C_WORK] += 12;
     if (left->infinity || right->infinity) {
         *out = left->infinity ? *right : *left;
-        return F3_OK;
+        return POLYNOMIAL_OK;
     }
 
     ref_residue denominator, numerator, slope;
@@ -227,16 +227,16 @@ static int add(f3_context *c, cubic_curve *curve, cubic_point *out,
         ref_add(&denominator, &right->y, &left->y, &curve->mod);
         if (zero(&denominator, curve)) {
             *out = (cubic_point){.infinity = true};
-            return F3_OK;
+            return POLYNOMIAL_OK;
         }
         if (!zero(&numerator, curve)) {
             /* Equal X can pair opposite signs modulo only some primes. */
             ref_gcd(curve->scratch, &numerator, c->n, &curve->mod);
             c->counts[C_GCD]++;
             if (mpz_cmp_ui(curve->scratch, 1) > 0 && mpz_cmp(curve->scratch, c->n) < 0) {
-                return f3_found(c, curve->scratch, 31, label, 0);
+                return polynomial_found(c, curve->scratch, 31, label, 0);
             }
-            return c->error = F3_INVALID;
+            return c->error = POLYNOMIAL_INVALID;
         }
         ref_residue square;
         cubic_square(&square, &left->x, &curve->mod);
@@ -250,7 +250,7 @@ static int add(f3_context *c, cubic_curve *curve, cubic_point *out,
     }
     cubic_product(&slope, &slope, &numerator, &curve->mod);
     from_slope(out, left, right, &slope, curve);
-    return F3_OK;
+    return POLYNOMIAL_OK;
 }
 
 typedef struct {
@@ -259,7 +259,7 @@ typedef struct {
     unsigned known;
 } cubic_powers;
 
-static int multiply(f3_context *c, cubic_curve *curve, cubic_powers *powers,
+static int multiply(polynomial_context *c, cubic_curve *curve, cubic_powers *powers,
                      cubic_point *out, __int128 scalar, uint32_t label)
 {
     *out = (cubic_point){.infinity = true};
@@ -285,10 +285,10 @@ static int multiply(f3_context *c, cubic_curve *curve, cubic_powers *powers,
             ++powers->known;
         }
     }
-    return F3_OK;
+    return POLYNOMIAL_OK;
 }
 
-static int advance(f3_context *c, cubic_curve *curve, cubic_progression *work,
+static int advance(polynomial_context *c, cubic_curve *curve, cubic_progression *work,
                     unsigned lanes, uint32_t stop, uint32_t stride)
 {
     ref_residue prefixes[CUBIC_LANES * CUBIC_DEGREE + 1];
@@ -344,7 +344,7 @@ static int advance(f3_context *c, cubic_curve *curve, cubic_progression *work,
             work[i].point[j] = next[i * CUBIC_DEGREE + j];
         }
     }
-    return F3_OK;
+    return POLYNOMIAL_OK;
 }
 
 static unsigned gcd_word(unsigned a, unsigned b)
@@ -367,7 +367,7 @@ static void differences(__int128 values[CUBIC_DEGREE + 1], unsigned degree)
     }
 }
 
-static int seed(f3_context *c, cubic_curve *curve, cubic_progression *out,
+static int seed(polynomial_context *c, cubic_curve *curve, cubic_progression *out,
                 unsigned *lanes, uint32_t first, uint32_t step,
                 uint32_t stop, uint32_t stride, bool coprime)
 {
@@ -391,13 +391,13 @@ static int seed(f3_context *c, cubic_curve *curve, cubic_progression *out,
             __int128 values[CUBIC_DEGREE + 1];
             for (unsigned j = 0; j <= d; ++j) {
                 __int128 x = first + (__int128)e * step + (__int128)j * stride;
-                if (degree == F3_SQUARE_13) {
+                if (degree == POLYNOMIAL_SQUARE_13) {
                     if (coprime) {
                         /* The seeds stay in a single residue class mod 6.
                          * Reflect that whole progression, including its
                          * extrapolated positions past the wheel. */
                         if (x % 6 != 1) x = c->wheel - x;
-                        x *= F3_SQUARE_STRIDE;
+                        x *= POLYNOMIAL_SQUARE_STRIDE;
                     }
                     values[j] = x * x;
                 } else {
@@ -408,7 +408,7 @@ static int seed(f3_context *c, cubic_curve *curve, cubic_progression *out,
             net[e] = values[0];
         }
         for (unsigned e = 0; e <= work->degree; ++e) {
-            if (f3_check(c) || multiply(c, curve, &powers, &work->point[e], net[0], first)) {
+            if (polynomial_check(c) || multiply(c, curve, &powers, &work->point[e], net[0], first)) {
                 return c->error;
             }
             differences(net, work->degree - e);
@@ -416,11 +416,11 @@ static int seed(f3_context *c, cubic_curve *curve, cubic_progression *out,
     }
 
     for (uint32_t position = first; position < stop; position += step) {
-        if (f3_check(c)) return c->error;
+        if (polynomial_check(c)) return c->error;
         bool selected = coprime ? gcd_word(position, stride) == 1 :
-            degree != F3_SQUARE_13 || (position / c->wheel) % F3_SQUARE_STRIDE != 0;
+            degree != POLYNOMIAL_SQUARE_13 || (position / c->wheel) % POLYNOMIAL_SQUARE_STRIDE != 0;
         if (selected) {
-            if (*lanes == CUBIC_LANES) return c->error = F3_INVALID;
+            if (*lanes == CUBIC_LANES) return c->error = POLYNOMIAL_INVALID;
             cubic_progression *work = &out[(*lanes)++];
             work->position = position;
             work->degree = degree;
@@ -432,7 +432,7 @@ static int seed(f3_context *c, cubic_curve *curve, cubic_progression *out,
             return c->error;
         }
     }
-    return F3_OK;
+    return POLYNOMIAL_OK;
 }
 
 static int by_position(const void *left, const void *right)
@@ -442,26 +442,26 @@ static int by_position(const void *left, const void *right)
     return (a > b) - (a < b);
 }
 
-int f3_cubic_roots(f3_context *c, f3_poly *out, uint32_t first_giant,
+int polynomial_cubic_roots(polynomial_context *c, polynomial_poly *out, uint32_t first_giant,
                     uint32_t stop_giant)
 {
     /* Publish in the same order as the evaluator and saturation replay. */
     bool babies = first_giant == 0;
-    bool square = c->extension == F3_SQUARE_13;
-    unsigned phase = c->observed ? f3_trace_enter(c, P_POINTS) : 0;
+    bool square = c->extension == POLYNOMIAL_SQUARE_13;
+    unsigned phase = c->observed ? polynomial_trace_enter(c, P_POINTS) : 0;
     /* A quadratic giant lane advances by a multiple of 13 rows, keeping
      * included and omitted residues in separate lanes. */
     unsigned lane_span = square ?
-        CUBIC_LANES / F3_SQUARE_STRIDE * F3_SQUARE_STRIDE : CUBIC_LANES;
+        CUBIC_LANES / POLYNOMIAL_SQUARE_STRIDE * POLYNOMIAL_SQUARE_STRIDE : CUBIC_LANES;
     uint32_t stride = babies ? 210 : lane_span * c->wheel;
     uint32_t stop = babies ? c->wheel / 2 : stop_giant * c->wheel;
     size_t expected = babies ? c->degree : stop_giant - first_giant;
     if (square && !babies) {
-        expected -= (stop_giant - 1) / F3_SQUARE_STRIDE -
-                    (first_giant - 1) / F3_SQUARE_STRIDE;
+        expected -= (stop_giant - 1) / POLYNOMIAL_SQUARE_STRIDE -
+                    (first_giant - 1) / POLYNOMIAL_SQUARE_STRIDE;
         if (!expected) {
-            int status = f3_resize(c, out, 0);
-            f3_trace_leave(c, phase);
+            int status = polynomial_resize(c, out, 0);
+            polynomial_trace_leave(c, phase);
             return status;
         }
     }
@@ -469,7 +469,7 @@ int f3_cubic_roots(f3_context *c, f3_poly *out, uint32_t first_giant,
     unsigned lanes = 0, written = 0;
     cubic_curve curve;
     mpz_init(curve.scratch);
-    if (initialize(c, &curve) || f3_resize(c, out, expected)) goto done;
+    if (initialize(c, &curve) || polynomial_resize(c, out, expected)) goto done;
     if (babies) {
         if (square) {
             /* The 5 mod 6 offsets are reflected within their own lanes.
@@ -488,7 +488,7 @@ int f3_cubic_roots(f3_context *c, f3_poly *out, uint32_t first_giant,
     }
 
     while (written < expected) {
-        if (f3_check(c)) goto done;
+        if (polynomial_check(c)) goto done;
         bool remaining = false;
         for (unsigned i = 0; i < lanes; ++i) {
             uint32_t position = work[i].position;
@@ -504,13 +504,13 @@ int f3_cubic_roots(f3_context *c, f3_poly *out, uint32_t first_giant,
             c->counts[C_WORK]++;
         }
         if (!remaining) {
-            c->error = F3_INVALID;
+            c->error = POLYNOMIAL_INVALID;
             goto done;
         }
         if (written < expected && advance(c, &curve, work, lanes, stop, stride)) goto done;
     }
 done:
     mpz_clear(curve.scratch);
-    f3_trace_leave(c, phase);
+    polynomial_trace_leave(c, phase);
     return c->error;
 }

@@ -50,6 +50,19 @@ The package guides below describe the available techniques and configuration.
 
 ## Native kernels and parallel execution
 
+Native interfaces use descriptive namespaces. ECM packets expose `ecm_*`,
+curve-family operations expose `ecm_curve_family_*`, polynomial continuation
+exposes `polynomial_*`, and SIQS matrix interfaces use `matrix_*` and
+`lanczos_*`. Python wrappers, manifest fields and source filenames follow
+the same names. Build curve packages with `--curve-families`; the standalone
+ECM build places them under `native/build/curve_family/`.
+
+Rebuild optional libraries when updating from the milestone-named interfaces.
+The checked source, ABI declarations and manifest must come from the same
+checkout. Native saved searches remain bound to their original build and
+must use that build to resume. Durable historical schema tags and immutable
+benchmark fixture names retain their recorded values.
+
 | Route | Work and ownership |
 | --- | --- |
 | Python process ECM | Spawned PyPy workers search independent assigned curves. The parent validates results and accounts for startup, useful work and discarded work under the root budget. |
@@ -84,7 +97,7 @@ search. A resumed call needs the same source/build and configuration.
 | Polynomial stage two | Linear, Dickson cubic and `square-13` extensions. The caller selects geometry, worker count and coefficient codec. [Continuation options](ecm/reference_native/README.md#polynomial-continuation) |
 | Exact transforms | Packed GMP products and exact RNS transforms; explicit fixed-limb CRT, short products and scaled root projection. [Polynomial arithmetic](ecm/polynomial_native/README.md) |
 | Curve construction | Native Suyama-11/GKL quotient and Cd providers; ordered twisted Edwards points mapped to Montgomery charts; supplied Montgomery and translated cubic records. [Chart formats](ecm/reference_native/README.md#ordered-chart-records) |
-| Full-point curves | Separate checked curve-package build with Edwards, Hessian and differential formulas, resident scalar programs and checked state exports. [Curve packages](ecm/native/README.md#explicit-f2-curve-packages) |
+| Full-point curves | Separate checked curve-package build with Edwards, Hessian and differential formulas, resident scalar programs and checked state exports. [Curve packages](ecm/native/README.md#explicit-curve_family-curve-packages) |
 | ECM before SIQS | Explicit pretest allowances, curve prefixes and selected descendant modes. Each preserves paid work and the documented fallback/resume boundary. [Portfolio choices](ecm/reference_native/README.md#portfolio-use) |
 
 The public APIs validate geometry and supported combinations. For example,

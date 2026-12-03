@@ -41,7 +41,7 @@ ARMS = ("ladder", "checked", "compact", "lucas", "rolling")
 
 @contextmanager
 def performance_window(phase):
-    """Share the machine lease with B4/A6, failing closed on contention."""
+    """Share the machine lease with ECM/A6, failing closed on contention."""
     owner = Path("/private/tmp/factor-performance-owner.json")
     with open("/private/tmp/factor-performance.lock", "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

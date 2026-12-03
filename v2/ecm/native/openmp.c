@@ -3,25 +3,25 @@
 #include "packet.h"
 #include <stdlib.h>
 
-#ifdef B4_OPENMP
+#ifdef ECM_OPENMP
 #include <omp.h>
 #include <stdatomic.h>
 #include <stdint.h>
 #include <time.h>
 
-struct b4_omp_team {
+struct ecm_omp_team {
     atomic_uint active, cancelled, failed, entered, pause, participants;
     atomic_ullong counters[4];
     int job_at;
     /* Each rank writes only its own slot; region exit drains all writers. */
     struct { uint64_t tasks, curves; unsigned char spacing[112]; }
-        activity[B4_NATIVE_MAX_WORKERS];
+        activity[ECM_NATIVE_MAX_WORKERS];
 };
 
-unsigned b4_omp_whole_kernel(void) { return 1; }
+unsigned ecm_omp_whole_kernel(void) { return 1; }
 
-b4_omp_team *b4_omp_create(void) {
-    b4_omp_team *t = calloc(1, sizeof(*t));
+ecm_omp_team *ecm_omp_create(void) {
+    ecm_omp_team *t = calloc(1, sizeof(*t));
     if (!t) return NULL;
     atomic_init(&t->active, 0); atomic_init(&t->cancelled, 0);
     atomic_init(&t->failed, 0); atomic_init(&t->entered, 0);
@@ -31,44 +31,44 @@ b4_omp_team *b4_omp_create(void) {
     return t;
 }
 
-int b4_omp_shutdown(b4_omp_team *t) {
+int ecm_omp_shutdown(ecm_omp_team *t) {
     return !t || atomic_load(&t->active) ? -1 : 0;
 }
 
-void b4_omp_destroy(b4_omp_team *t) {
+void ecm_omp_destroy(ecm_omp_team *t) {
     if (!t) return;
-    if (b4_omp_shutdown(t)) abort();
+    if (ecm_omp_shutdown(t)) abort();
     /* No implicit task can reference the owner after the region barrier.
      * Runtime-owned idle workers and the DSO have process lifetime. */
     free(t);
 }
 
-unsigned long long b4_omp_counter(b4_omp_team *t, unsigned kind) {
+unsigned long long ecm_omp_counter(ecm_omp_team *t, unsigned kind) {
     return !t || kind >= 4 ? 0 : atomic_load(&t->counters[kind]);
 }
 
-unsigned b4_omp_participants(b4_omp_team *t) {
+unsigned ecm_omp_participants(ecm_omp_team *t) {
     return t ? atomic_load(&t->participants) : 0;
 }
 
-unsigned long long b4_omp_activity(b4_omp_team *t, unsigned rank,
+unsigned long long ecm_omp_activity(ecm_omp_team *t, unsigned rank,
                                     unsigned field) {
-    if (!t || rank >= B4_NATIVE_MAX_WORKERS || field > 1 ||
+    if (!t || rank >= ECM_NATIVE_MAX_WORKERS || field > 1 ||
         atomic_load(&t->active)) return UINT64_MAX;
     return field ? t->activity[rank].curves : t->activity[rank].tasks;
 }
 
-void b4_omp_cancel(b4_omp_team *t) {
+void ecm_omp_cancel(ecm_omp_team *t) {
     if (t) atomic_store(&t->cancelled, 1);
 }
 
-int b4_omp_reset(b4_omp_team *t) {
+int ecm_omp_reset(ecm_omp_team *t) {
     if (!t || atomic_load(&t->active)) return -1;
     atomic_store(&t->cancelled, 0);
     return 0;
 }
 
-int b4_omp_inject(b4_omp_team *t, int create_at, int job_at, unsigned pause) {
+int ecm_omp_inject(ecm_omp_team *t, int create_at, int job_at, unsigned pause) {
     /* libomp owns thread creation: actual constrained teams test refusal.
      * A pthread creation-rank injection cannot impersonate that mechanism. */
     if (!t || atomic_load(&t->active) || create_at != -1 ||
@@ -84,13 +84,13 @@ static void pause_briefly(void) {
     nanosleep(&delay, NULL);
 }
 
-void b4_omp_wait(b4_omp_team *t, unsigned waiting) {
-    if (!t || !waiting || waiting > B4_NATIVE_MAX_WORKERS) return;
+void ecm_omp_wait(ecm_omp_team *t, unsigned waiting) {
+    if (!t || !waiting || waiting > ECM_NATIVE_MAX_WORKERS) return;
     while (atomic_load(&t->entered) < waiting && !atomic_load(&t->cancelled))
         pause_briefly();
 }
 
-void b4_omp_release(b4_omp_team *t) {
+void ecm_omp_release(ecm_omp_team *t) {
     if (t) atomic_store(&t->pause, 0);
 }
 
@@ -100,12 +100,12 @@ static uint64_t clock_ns(clockid_t id) {
     return (uint64_t)ts.tv_sec * 1000000000u + (uint64_t)ts.tv_nsec;
 }
 
-static void execute_one(b4_omp_team *t, b4_context *context, size_t index,
+static void execute_one(ecm_omp_team *t, ecm_context *context, size_t index,
                         int *status, uint64_t wall_end, uint64_t cpu_end,
                         unsigned actions) {
     if (atomic_load(&t->cancelled)) return;
     int result = (int)index == t->job_at ? -4 :
-        b4_slice(context, wall_end, cpu_end, actions, &t->cancelled);
+        ecm_slice(context, wall_end, cpu_end, actions, &t->cancelled);
     unsigned rank = (unsigned)omp_get_thread_num();
     ++t->activity[rank].tasks;
     if (result == 1) ++t->activity[rank].curves;
@@ -116,19 +116,19 @@ static void execute_one(b4_omp_team *t, b4_context *context, size_t index,
     }
 }
 
-static int omp_dispatch(b4_omp_team *t, b4_context *const *contexts, size_t count,
+static int omp_dispatch(ecm_omp_team *t, ecm_context *const *contexts, size_t count,
                 unsigned workers, unsigned schedule, unsigned chunk,
                 unsigned milliseconds, unsigned actions, int *statuses,
                 unsigned *actual_workers, uint64_t fixed_wall, uint64_t fixed_cpu) {
     if (actual_workers) *actual_workers = 0;
     if (!t || !actual_workers || count > 32 ||
-        (count && (!contexts || !statuses)) || !workers || workers > B4_NATIVE_MAX_WORKERS ||
+        (count && (!contexts || !statuses)) || !workers || workers > ECM_NATIVE_MAX_WORKERS ||
         schedule > 1 || !chunk || chunk > 32 || !milliseconds || milliseconds > 5 ||
-        !actions || actions > b4_slice_actions() || omp_get_level()) return -1;
+        !actions || actions > ecm_slice_actions() || omp_get_level()) return -1;
     unsigned inactive = 0;
     if (!atomic_compare_exchange_strong(&t->active, &inactive, 1)) return -1;
     for (size_t i = 0; i < count; ++i) {
-        if (!b4_ready(contexts[i])) { atomic_store(&t->active, 0); return -1; }
+        if (!ecm_ready(contexts[i])) { atomic_store(&t->active, 0); return -1; }
         for (size_t j = 0; j < i; ++j)
             if (contexts[i] == contexts[j]) { atomic_store(&t->active, 0); return -1; }
         statuses[i] = -3;
@@ -188,7 +188,7 @@ static int omp_dispatch(b4_omp_team *t, b4_context *const *contexts, size_t coun
     return result;
 }
 
-int b4_omp_step(b4_omp_team *t, b4_context *const *contexts, size_t count,
+int ecm_omp_step(ecm_omp_team *t, ecm_context *const *contexts, size_t count,
                 unsigned workers, unsigned schedule, unsigned chunk,
                 unsigned milliseconds, unsigned actions, int *statuses,
                 unsigned *actual_workers) {
@@ -196,7 +196,7 @@ int b4_omp_step(b4_omp_team *t, b4_context *const *contexts, size_t count,
                           actions, statuses, actual_workers, 0, 0);
 }
 
-static int omp_segment_dispatch(void *team, b4_context *const *contexts,
+static int omp_segment_dispatch(void *team, ecm_context *const *contexts,
                                   size_t count, unsigned workers,
                                   unsigned schedule, unsigned chunk,
                                   unsigned milliseconds, unsigned actions,
@@ -207,43 +207,43 @@ static int omp_segment_dispatch(void *team, b4_context *const *contexts,
                           milliseconds, actions, statuses, actual, wall_end, cpu_end);
 }
 
-int b4_omp_segment(b4_omp_team *t, b4_context *const *contexts,
+int ecm_omp_segment(ecm_omp_team *t, ecm_context *const *contexts,
                      size_t count, unsigned workers, unsigned schedule,
                      unsigned chunk, unsigned actions, int *statuses,
-                     unsigned *actual, const b4_segment_policy *policy,
-                     b4_segment_info *info) {
-    return b4_team_segment(t, omp_segment_dispatch, contexts, count, workers,
+                     unsigned *actual, const ecm_segment_policy *policy,
+                     ecm_segment_info *info) {
+    return ecm_team_segment(t, omp_segment_dispatch, contexts, count, workers,
                             schedule, chunk, actions, statuses, actual, policy, info);
 }
 #else
-unsigned b4_omp_whole_kernel(void) { return 0; }
-b4_omp_team *b4_omp_create(void) { return NULL; }
-int b4_omp_shutdown(b4_omp_team *t) { (void)t; return -2; }
-void b4_omp_destroy(b4_omp_team *t) { (void)t; }
-unsigned long long b4_omp_counter(b4_omp_team *t, unsigned k) {
+unsigned ecm_omp_whole_kernel(void) { return 0; }
+ecm_omp_team *ecm_omp_create(void) { return NULL; }
+int ecm_omp_shutdown(ecm_omp_team *t) { (void)t; return -2; }
+void ecm_omp_destroy(ecm_omp_team *t) { (void)t; }
+unsigned long long ecm_omp_counter(ecm_omp_team *t, unsigned k) {
     (void)t; (void)k; return 0;
 }
-unsigned b4_omp_participants(b4_omp_team *t) { (void)t; return 0; }
-unsigned long long b4_omp_activity(b4_omp_team *t, unsigned r, unsigned f) {
+unsigned ecm_omp_participants(ecm_omp_team *t) { (void)t; return 0; }
+unsigned long long ecm_omp_activity(ecm_omp_team *t, unsigned r, unsigned f) {
     (void)t; (void)r; (void)f; return ~0ull;
 }
-void b4_omp_cancel(b4_omp_team *t) { (void)t; }
-int b4_omp_reset(b4_omp_team *t) { (void)t; return -2; }
-int b4_omp_inject(b4_omp_team *t, int c, int j, unsigned p) {
+void ecm_omp_cancel(ecm_omp_team *t) { (void)t; }
+int ecm_omp_reset(ecm_omp_team *t) { (void)t; return -2; }
+int ecm_omp_inject(ecm_omp_team *t, int c, int j, unsigned p) {
     (void)t; (void)c; (void)j; (void)p; return -2;
 }
-void b4_omp_wait(b4_omp_team *t, unsigned n) { (void)t; (void)n; }
-void b4_omp_release(b4_omp_team *t) { (void)t; }
-int b4_omp_step(b4_omp_team *t, b4_context *const *c, size_t n, unsigned w,
+void ecm_omp_wait(ecm_omp_team *t, unsigned n) { (void)t; (void)n; }
+void ecm_omp_release(ecm_omp_team *t) { (void)t; }
+int ecm_omp_step(ecm_omp_team *t, ecm_context *const *c, size_t n, unsigned w,
                 unsigned s, unsigned k, unsigned m, unsigned a, int *r, unsigned *v) {
     (void)t; (void)c; (void)n; (void)w; (void)s; (void)k; (void)m; (void)a; (void)r;
     if (v) *v = 0;
     return -2;
 }
-int b4_omp_segment(b4_omp_team *t, b4_context *const *c, size_t n,
+int ecm_omp_segment(ecm_omp_team *t, ecm_context *const *c, size_t n,
                      unsigned w, unsigned s, unsigned k, unsigned a,
-                     int *r, unsigned *actual, const b4_segment_policy *p,
-                     b4_segment_info *i) {
+                     int *r, unsigned *actual, const ecm_segment_policy *p,
+                     ecm_segment_info *i) {
     (void)t; (void)c; (void)n; (void)w; (void)s; (void)k; (void)a;
     (void)r; (void)p; (void)i;
     if (actual) *actual = 0;

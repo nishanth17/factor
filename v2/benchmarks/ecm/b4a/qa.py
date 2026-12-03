@@ -134,7 +134,7 @@ def main():
         passed = False
         environment = execution_environment()
         if args.stage == "Q":
-            environment["FACTOR_B4A_LIFECYCLE_QA"] = "1"
+            environment["FACTOR_ECM_LIFECYCLE_QA"] = "1"
         if args.with_neon:
             environment["FACTOR_B4A_NEON_QA"] = "1"
             environment["RAYON_NUM_THREADS"] = "1"

@@ -3,10 +3,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifndef B5M_NEON
-#define B5M_NEON 0
+#ifndef MATRIX_NEON
+#define MATRIX_NEON 0
 #endif
-#if B5M_NEON
+#if MATRIX_NEON
 #include <arm_neon.h>
 #endif
 
@@ -14,9 +14,9 @@ enum { OK, YIELD, CANCEL, INVALID };
 enum { FINISHED, TIMED, DEPENDENCY, STOPPED };
 enum { REGISTER, RESTORE, READY, FAILED };
 
-struct b5m_context {
-    b5m_hooks hooks;
-    b5m_progress progress;
+struct matrix_context {
+    matrix_hooks hooks;
+    matrix_progress progress;
     uint32_t row_count, columns, originals, row_words, mask_words, highest;
     uint32_t phase, registered, restored, expected_pivots;
     uint64_t restored_nonzeros;
@@ -26,10 +26,10 @@ struct b5m_context {
 };
 
 static _Atomic size_t live_bytes;
-uint32_t b5m_abi(void) { return 1; }
-uint32_t b5m_neon(void) { return B5M_NEON; }
-size_t b5m_live_bytes(void) { return atomic_load(&live_bytes); }
-size_t b5m_bytes(const b5m_context *s) { return s ? s->bytes : 0; }
+uint32_t matrix_abi(void) { return 1; }
+uint32_t matrix_neon(void) { return MATRIX_NEON; }
+size_t matrix_live_bytes(void) { return atomic_load(&live_bytes); }
+size_t matrix_bytes(const matrix_context *s) { return s ? s->bytes : 0; }
 
 static int product(size_t a, size_t b, size_t *out) {
     if (b && a > SIZE_MAX / b) return 0;
@@ -49,7 +49,7 @@ static int disjoint(const void *a, size_t a_bytes, const void *b,
         && (!a_bytes || !b_bytes || x + a_bytes <= y || y + b_bytes <= x);
 }
 
-static int external(const b5m_context *s, const void *p, size_t bytes,
+static int external(const matrix_context *s, const void *p, size_t bytes,
                       size_t alignment) {
     return source(p, bytes, alignment)
         && disjoint(p, bytes, s, sizeof(*s))
@@ -58,12 +58,12 @@ static int external(const b5m_context *s, const void *p, size_t bytes,
         && disjoint(p, bytes, s->pivots, s->pivot_bytes);
 }
 
-static int refused(b5m_context *s) {
+static int refused(matrix_context *s) {
     if (s) s->phase = FAILED;
     return INVALID;
 }
 
-static int tile(const b5m_context *s, uint32_t count) {
+static int tile(const matrix_context *s, uint32_t count) {
     return count && count <= 64
         && (uint64_t)count * (s->row_words + s->mask_words) <= 65536;
 }
@@ -77,7 +77,7 @@ static int fits(const uint64_t *row, uint32_t words, uint32_t bits) {
     return bit_length(row, words) <= bits;
 }
 
-static uint32_t pivot_bit(const b5m_context *s, const uint64_t *row,
+static uint32_t pivot_bit(const matrix_context *s, const uint64_t *row,
                            uint32_t length) {
     if (s->highest) return length - 1;
     uint32_t index = 0;
@@ -85,7 +85,7 @@ static uint32_t pivot_bit(const b5m_context *s, const uint64_t *row,
     return 64 * index + (uint32_t)__builtin_ctzll(row[index]);
 }
 
-static void *allocate(b5m_context *s, size_t bytes, int *remaining) {
+static void *allocate(matrix_context *s, size_t bytes, int *remaining) {
     if (!*remaining) return NULL;
     if (*remaining > 0) --*remaining;
     void *pointer = malloc(bytes);
@@ -96,7 +96,7 @@ static void *allocate(b5m_context *s, size_t bytes, int *remaining) {
     return pointer;
 }
 
-void b5m_destroy(b5m_context *s) {
+void matrix_destroy(matrix_context *s) {
     if (!s) return;
     atomic_fetch_sub(&live_bytes, s->bytes);
     free(s->rows);
@@ -105,7 +105,7 @@ void b5m_destroy(b5m_context *s) {
     free(s);
 }
 
-b5m_context *b5m_create(const b5m_hooks *hooks,
+matrix_context *matrix_create(const matrix_hooks *hooks,
                        uint32_t rows, uint32_t columns, uint32_t originals,
                        unsigned highest, int fail_after) {
     if (!hooks || !hooks->context || !hooks->stop || !hooks->clock
@@ -122,11 +122,11 @@ b5m_context *b5m_create(const b5m_hooks *hooks,
         || !product(columns ? columns : 1, 4, &pivot_bytes)
         || row_bytes > SIZE_MAX - mask_bytes
         || row_bytes + mask_bytes > SIZE_MAX - pivot_bytes
-        || row_bytes + mask_bytes + pivot_bytes > SIZE_MAX - sizeof(b5m_context))
+        || row_bytes + mask_bytes + pivot_bytes > SIZE_MAX - sizeof(matrix_context))
         return NULL;
     if (!fail_after) return NULL;
     if (fail_after > 0) --fail_after;
-    b5m_context *s = calloc(1, sizeof(*s));
+    matrix_context *s = calloc(1, sizeof(*s));
     if (!s) return NULL;
     s->bytes = sizeof(*s);
     atomic_fetch_add(&live_bytes, s->bytes);
@@ -144,14 +144,14 @@ b5m_context *b5m_create(const b5m_hooks *hooks,
     s->masks = allocate(s, mask_bytes, &fail_after);
     s->pivots = allocate(s, pivot_bytes, &fail_after);
     if (!s->rows || !s->masks || !s->pivots) {
-        b5m_destroy(s);
+        matrix_destroy(s);
         return NULL;
     }
     memset(s->pivots, 255, pivot_bytes);
     return s;
 }
 
-int b5m_register(b5m_context *s, uint32_t first, uint32_t count,
+int matrix_register(matrix_context *s, uint32_t first, uint32_t count,
                  const uint64_t *rows, const uint64_t *masks) {
     if (!s || s->phase != REGISTER || first != s->registered
         || !tile(s, count) || count > s->row_count - first
@@ -171,7 +171,7 @@ int b5m_register(b5m_context *s, uint32_t first, uint32_t count,
     return OK;
 }
 
-int b5m_restore_begin(b5m_context *s, uint32_t next, unsigned pending,
+int matrix_restore_begin(matrix_context *s, uint32_t next, unsigned pending,
                 uint32_t count,
                 uint64_t xors, uint64_t nonzeros, uint64_t peak) {
     if (!s || s->phase != REGISTER || s->registered != s->row_count
@@ -189,7 +189,7 @@ int b5m_restore_begin(b5m_context *s, uint32_t next, unsigned pending,
     return OK;
 }
 
-int b5m_restore_pivots(b5m_context *s, uint32_t first, uint32_t count,
+int matrix_restore_pivots(matrix_context *s, uint32_t first, uint32_t count,
                 const uint32_t *bits, const uint64_t *rows,
                 const uint64_t *masks) {
     if (!s || s->phase != RESTORE || first != s->restored
@@ -219,7 +219,7 @@ int b5m_restore_pivots(b5m_context *s, uint32_t first, uint32_t count,
     return OK;
 }
 
-int b5m_restore_finish(b5m_context *s, const uint64_t *pending_row,
+int matrix_restore_finish(matrix_context *s, const uint64_t *pending_row,
                         const uint64_t *pending_mask) {
     if (!s || s->phase != RESTORE || s->restored != s->expected_pivots
         || s->restored_nonzeros != s->progress.pivot_nonzeros)
@@ -245,7 +245,7 @@ int b5m_restore_finish(b5m_context *s, const uint64_t *pending_row,
 static void xor_words(uint64_t *target, const uint64_t *source,
                        uint32_t words) {
     uint32_t i = 0;
-#if B5M_NEON
+#if MATRIX_NEON
     for (; i + 1 < words; i += 2)
         vst1q_u64(target + i, veorq_u64(vld1q_u64(target + i),
                                        vld1q_u64(source + i)));
@@ -256,7 +256,7 @@ static void xor_words(uint64_t *target, const uint64_t *source,
 /* Packed Gaussian elimination over GF(2). A pivot removes its leading
  * bit with XOR while the same operation updates the row-selection mask.
  * A zero arithmetic row yields a dependency in the input rows. */
-int b5m_step(b5m_context *s, uint64_t slice_ns) {
+int matrix_step(matrix_context *s, uint64_t slice_ns) {
     if (!s || s->phase != READY || !slice_ns || slice_ns > 1000000)
         return refused(s);
     uint64_t began = s->hooks.clock(s->hooks.context);
@@ -319,7 +319,7 @@ int b5m_step(b5m_context *s, uint64_t slice_ns) {
     return OK;
 }
 
-int b5m_accept_dependency(b5m_context *s) {
+int matrix_accept_dependency(matrix_context *s) {
     if (!s || s->phase != READY || !s->progress.waiting
         || s->progress.next_row >= s->row_count) return refused(s);
     s->progress.waiting = s->progress.pending = 0;
@@ -327,9 +327,9 @@ int b5m_accept_dependency(b5m_context *s) {
     return OK;
 }
 
-const b5m_progress *b5m_info(const b5m_context *s) {
+const matrix_progress *matrix_info(const matrix_context *s) {
     return s ? &s->progress : NULL;
 }
-const uint64_t *b5m_rows(const b5m_context *s) { return s ? s->rows : NULL; }
-const uint64_t *b5m_masks(const b5m_context *s) { return s ? s->masks : NULL; }
-const uint32_t *b5m_pivots(const b5m_context *s) { return s ? s->pivots : NULL; }
+const uint64_t *matrix_rows(const matrix_context *s) { return s ? s->rows : NULL; }
+const uint64_t *matrix_masks(const matrix_context *s) { return s ? s->masks : NULL; }
+const uint32_t *matrix_pivots(const matrix_context *s) { return s ? s->pivots : NULL; }

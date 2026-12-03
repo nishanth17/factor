@@ -21,7 +21,7 @@ def digest(value):
 def prime_powers(bound, budget):
     """Compute independent bounded prime-power certificate metadata."""
     if type(bound) is not int or not 2 <= bound <= 250000:
-        raise ValueError("unsupported F2 coverage bound")
+        raise ValueError("unsupported CURVE_FAMILY coverage bound")
     budget.consume(bound + 1)
     sieve = bytearray(b"\1") * (bound + 1)
     sieve[:2] = b"\0\0"
@@ -64,7 +64,7 @@ def make_plan(owner, package):
     if package == "exact-chains-v5":
         if powers != [list(pair) for pair in owner.powers]:
             raise ArithmeticError(
-                "F2 prime plan differs from independent sieve"
+                "CURVE_FAMILY prime plan differs from independent sieve"
             )
         for chain in owner.prefix:
             prefix.append(
@@ -96,9 +96,9 @@ def verify_plan(plan, budget, *, expected=None):
         != {"version", "package", "b1", "powers", "prefix", "residual"}
         or plan["version"] != "f2-maximal-power-coverage-v1"
     ):
-        raise ValueError("invalid F2 coverage certificate")
+        raise ValueError("invalid CURVE_FAMILY coverage certificate")
     if plan["package"] not in ("exact-chains-v5", "optimized-v4"):
-        raise ValueError("unknown F2 coverage package")
+        raise ValueError("unknown CURVE_FAMILY coverage package")
     expected = expected or prime_powers(plan["b1"], budget)
     if plan["powers"] != expected:
         raise ValueError("maximal prime-power coverage changed")

@@ -15,8 +15,8 @@ from v2.qs import (
     default_siqs_config,
 )
 from v2.qs.defaults import (
-    C10_POWER_PLAN_BYTES,
-    uses_c9_defaults,
+    POWER_PLAN_BYTES,
+    uses_measured_siqs_defaults,
 )
 from v2.tests.qs_default_controls import previous_siqs_config
 from v2.tests.resource_stops import InterruptBudget as Budget
@@ -47,7 +47,7 @@ class C9DefaultTests(unittest.TestCase):
         )
         self.assertEqual(selected.pop("solve_policy"), "collection")
         self.assertEqual(
-            selected["collector"]["power_plan_bytes"], C10_POWER_PLAN_BYTES
+            selected["collector"]["power_plan_bytes"], POWER_PLAN_BYTES
         )
         self.assertEqual(
             selected["collector"]["marking"], "density+presieve+scan_fused"
@@ -92,8 +92,10 @@ class C9DefaultTests(unittest.TestCase):
             (10**39, False),
         ):
             for signed in (number, -number):
-                self.assertEqual(uses_c9_defaults(signed), enabled)
-        self.assertFalse(uses_c9_defaults(NUMBER, backend="gmpy2-mpz"))
+                self.assertEqual(uses_measured_siqs_defaults(signed), enabled)
+        self.assertFalse(
+            uses_measured_siqs_defaults(NUMBER, backend="gmpy2-mpz")
+        )
 
     def test_parent_default_and_explicit_memory_are_finite(self):
         for original in (

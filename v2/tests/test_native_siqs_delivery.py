@@ -129,7 +129,7 @@ class NativeDeliverySelectionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "not the packaged"):
                     validate_manifest(data, group)
         data = manifest("short")
-        data["matrix_d1"] = True
+        data["matrix_lanczos"] = True
         with self.assertRaisesRegex(ValueError, "not the packaged"):
             validate_manifest(data, "short")
 

@@ -13,28 +13,28 @@ static unsigned slots_for(unsigned width, unsigned bits) {
 }
 static int check_words(const uint64_t *a, size_t n, unsigned width) {
     if (!width || width > 64 || (n && !a)) return 0;
-    uint64_t mask = d1_mask(width);
+    uint64_t mask = lanczos_mask(width);
     for (size_t i = 0; i < n; ++i) if (a[i] & ~mask) return 0;
     return 1;
 }
 /* Small GF(2) right products can tabulate row combinations using the
  * Method of Four Russians. One lookup per input bit group replaces
  * several conditional XOR operations. */
-int d1_right(d1_context *s, const uint64_t *a, size_t n, const uint64_t *b,
+int lanczos_right(lanczos_context *s, const uint64_t *a, size_t n, const uint64_t *b,
              uint32_t width, uint32_t output_width, uint32_t kernel, uint64_t *out) {
     if (!s || n > 100001 || kernel > 4 || (n && !out)
         || !check_words(a, n, width) || !check_words(b, width, output_width))
-        return s ? (s->error = D1_INVALID) : D1_INVALID;
+        return s ? (s->error = LANCZOS_INVALID) : LANCZOS_INVALID;
     unsigned bits = table_bits(kernel), slots = bits ? slots_for(width, bits) : 0;
     uint64_t cost = bits ? 8 * (slots + n * ((width + bits - 1) / bits) + width) : n * width;
-    if (d1_charge(s, cost, 0, cost, 0, 0, 0, 0)) return s->error;
+    if (lanczos_charge(s, cost, 0, cost, 0, 0, 0, 0)) return s->error;
     ++s->proof[2];
     uint64_t table[2048];
     unsigned offset[16], sizes[16], groups = 0;
     if (bits) {
         unsigned at = 0;
         for (unsigned start = 0; start < width; start += bits) {
-            if (d1_poll(s)) return s->error;
+            if (lanczos_poll(s)) return s->error;
             unsigned k = width - start < bits ? width - start : bits;
             offset[groups] = at; sizes[groups++] = k;
             table[at] = 0;
@@ -46,18 +46,18 @@ int d1_right(d1_context *s, const uint64_t *a, size_t n, const uint64_t *b,
         }
     }
     for (size_t i = 0; i < n; ++i) {
-        if (!(i % 128) && d1_poll(s)) return s->error;
+        if (!(i % 128) && lanczos_poll(s)) return s->error;
         uint64_t value = 0;
         if (!bits) {
             uint64_t word = a[i];
             while (word) { value ^= b[__builtin_ctzll(word)]; word &= word - 1; }
         } else {
             for (unsigned j = 0, start = 0; j < groups; start += sizes[j++])
-                value ^= table[offset[j] + ((a[i] >> start) & d1_mask(sizes[j]))];
+                value ^= table[offset[j] + ((a[i] >> start) & lanczos_mask(sizes[j]))];
         }
         out[i] = value;
     }
-    return d1_poll(s);
+    return lanczos_poll(s);
 }
 static void transpose_tile(const uint64_t *a, size_t count, unsigned width,
                             unsigned butterfly, uint32_t *out) {
@@ -83,13 +83,13 @@ static void transpose_tile(const uint64_t *a, size_t count, unsigned width,
         for (unsigned j = 0; j < 32 && first + j < width; ++j) out[first + j] = words[j];
     }
 }
-int d1_inner(d1_context *s, const uint64_t *a, const uint64_t *b, size_t n,
+int lanczos_inner(lanczos_context *s, const uint64_t *a, const uint64_t *b, size_t n,
              uint32_t width, uint32_t right_width, uint32_t kernel,
              uint32_t fold, uint32_t transpose, uint64_t *out) {
     if (!s || !out || n > 100001 || kernel > 5 || fold > 1 || transpose > 1
         || (fold && (!kernel || kernel == 5)) || (transpose && kernel != 5)
         || !check_words(a, n, width) || !check_words(b, n, right_width))
-        return s ? (s->error = D1_INVALID) : D1_INVALID;
+        return s ? (s->error = LANCZOS_INVALID) : LANCZOS_INVALID;
     unsigned bits = table_bits(kernel), slots = bits ? slots_for(width, bits) : 0;
     uint64_t cost = n * width;
     if (bits) cost = 8 * (slots * bits + n * ((width + bits - 1) / bits) + width);
@@ -98,12 +98,12 @@ int d1_inner(d1_context *s, const uint64_t *a, const uint64_t *b, size_t n,
         if (transpose) cost = 8 * ((n + 31) / 32) *
             (1024 * ((width + 31) / 32 + (right_width + 31) / 32) + width * right_width);
     }
-    if (d1_charge(s, cost, 0, cost, 0, 0, 0, 0)) return s->error;
+    if (lanczos_charge(s, cost, 0, cost, 0, 0, 0, 0)) return s->error;
     ++s->proof[3];
     memset(out, 0, width * 8);
     if (!kernel) {
         for (size_t i = 0; i < n; ++i) {
-            if (!(i % 128) && d1_poll(s)) return s->error;
+            if (!(i % 128) && lanczos_poll(s)) return s->error;
             uint64_t word = a[i];
             while (word) { out[__builtin_ctzll(word)] ^= b[i]; word &= word - 1; }
         }
@@ -115,12 +115,12 @@ int d1_inner(d1_context *s, const uint64_t *a, const uint64_t *b, size_t n,
             offset[groups] = at; sizes[groups++] = k; at += 1u << k;
         }
         for (size_t i = 0; i < n; ++i) {
-            if (!(i % 128) && d1_poll(s)) return s->error;
+            if (!(i % 128) && lanczos_poll(s)) return s->error;
             for (unsigned j = 0, start = 0; j < groups; start += sizes[j++])
-                buckets[offset[j] + ((a[i] >> start) & d1_mask(sizes[j]))] ^= b[i];
+                buckets[offset[j] + ((a[i] >> start) & lanczos_mask(sizes[j]))] ^= b[i];
         }
         for (unsigned j = 0, start = 0; j < groups; start += sizes[j++]) {
-            if (d1_poll(s)) return s->error;
+            if (lanczos_poll(s)) return s->error;
             uint64_t *table = buckets + offset[j];
             if (fold) {
                 for (int lane = (int)sizes[j] - 1; lane >= 0; --lane) {
@@ -137,7 +137,7 @@ int d1_inner(d1_context *s, const uint64_t *a, const uint64_t *b, size_t n,
         }
     } else {
         for (size_t start = 0; start < n; start += 32) {
-            if (d1_poll(s)) return s->error;
+            if (lanczos_poll(s)) return s->error;
             uint32_t left[64], right[64];
             size_t count = n - start < 32 ? n - start : 32;
             transpose_tile(a + start, count, width, transpose, left);
@@ -147,22 +147,22 @@ int d1_inner(d1_context *s, const uint64_t *a, const uint64_t *b, size_t n,
                     if (__builtin_parity(left[i] & right[j])) out[i] ^= UINT64_C(1) << j;
         }
     }
-    return d1_poll(s);
+    return lanczos_poll(s);
 }
-int d1_inverse(d1_context *s, const uint64_t *gram, uint32_t width,
+int lanczos_inverse(lanczos_context *s, const uint64_t *gram, uint32_t width,
                uint32_t compact, uint64_t *diagonal, uint64_t *out, uint32_t *rank) {
     if (!s || !diagonal || !out || !rank || compact > 1 || !check_words(gram, width, width))
-        return s ? (s->error = D1_INVALID) : D1_INVALID;
-    if (d1_charge(s, 8 * (uint64_t)width * width * width, 0,
+        return s ? (s->error = LANCZOS_INVALID) : LANCZOS_INVALID;
+    if (lanczos_charge(s, 8 * (uint64_t)width * width * width, 0,
                   8 * (uint64_t)width * width * width, 0, 0, 0, 0)) return s->error;
     ++s->proof[4];
     uint64_t pivots[64] = {0}, reduced[64] = {0}, inverse[64] = {0};
     uint32_t selected[64], count = 0;
     for (unsigned i = 0; i < width; ++i)
         for (unsigned j = 0; j < width; ++j)
-            if (((gram[i] >> j) & 1) != ((gram[j] >> i) & 1)) return s->error = D1_INVARIANT;
+            if (((gram[i] >> j) & 1) != ((gram[j] >> i) & 1)) return s->error = LANCZOS_INVARIANT;
     for (unsigned i = 0; i < width; ++i) {
-        if (d1_poll(s)) return s->error;
+        if (lanczos_poll(s)) return s->error;
         uint64_t row = gram[i];
         while (row) {
             unsigned bit = 63u - (unsigned)__builtin_clzll(row);
@@ -179,10 +179,10 @@ int d1_inverse(d1_context *s, const uint64_t *gram, uint32_t width,
         inverse[i] = UINT64_C(1) << i; principal[i] = reduced[i];
     }
     for (unsigned col = 0; col < count; ++col) {
-        if (d1_poll(s)) return s->error;
+        if (lanczos_poll(s)) return s->error;
         unsigned pivot = col;
         while (pivot < count && !((reduced[pivot] >> col) & 1)) ++pivot;
-        if (pivot == count) return s->error = D1_INVARIANT;
+        if (pivot == count) return s->error = LANCZOS_INVARIANT;
         uint64_t v = reduced[col]; reduced[col] = reduced[pivot]; reduced[pivot] = v;
         v = inverse[col]; inverse[col] = inverse[pivot]; inverse[pivot] = v;
         for (unsigned row = 0; row < count; ++row) if (row != col && ((reduced[row] >> col) & 1)) {
@@ -200,23 +200,23 @@ int d1_inverse(d1_context *s, const uint64_t *gram, uint32_t width,
             padded[i] = (diag >> i) & 1 ? gram[i] & diag : 0;
         }
         const uint64_t *x = compact ? principal : padded, *y = compact ? inverse : out;
-        if (d1_right(s, x, verify_width, y, verify_width, verify_width, 0, product)) return s->error;
-        if (memcmp(product, expected, verify_width * 8)) return s->error = D1_INVARIANT;
-        if (d1_right(s, y, verify_width, x, verify_width, verify_width, 0, product)) return s->error;
-        if (memcmp(product, expected, verify_width * 8)) return s->error = D1_INVARIANT;
+        if (lanczos_right(s, x, verify_width, y, verify_width, verify_width, 0, product)) return s->error;
+        if (memcmp(product, expected, verify_width * 8)) return s->error = LANCZOS_INVARIANT;
+        if (lanczos_right(s, y, verify_width, x, verify_width, verify_width, 0, product)) return s->error;
+        if (memcmp(product, expected, verify_width * 8)) return s->error = LANCZOS_INVARIANT;
     }
     *rank = count; *diagonal = diag;
-    return D1_OK;
+    return LANCZOS_OK;
 }
 
-int d1_fused(d1_context *s, const uint64_t *av, const uint64_t *c,
+int lanczos_fused(lanczos_context *s, const uint64_t *av, const uint64_t *c,
               const uint64_t *gd, const uint64_t *inverse, uint64_t diagonal,
               uint64_t *vn, uint64_t *pn) {
     unsigned n = s->working.n, width = s->width;
     unsigned bits = table_bits(s->opt.right_kernel);
     unsigned slots = bits ? slots_for(width, bits) : 0;
     uint64_t cost = bits ? 8 * (slots + (uint64_t)n * ((width + bits - 1) / bits) + width) : (uint64_t)n * width;
-    if (d1_charge(s, 3 * cost + 8 * (uint64_t)n, 0, 3 * cost, 0, 0, 0, 0)) return s->error;
+    if (lanczos_charge(s, 3 * cost + 8 * (uint64_t)n, 0, 3 * cost, 0, 0, 0, 0)) return s->error;
     s->proof[2] += 3;
     uint64_t tables[3][2048];
     const uint64_t *matrices[3] = {c, gd, inverse};
@@ -224,7 +224,7 @@ int d1_fused(d1_context *s, const uint64_t *av, const uint64_t *c,
     if (bits) {
         unsigned at = 0;
         for (unsigned start = 0; start < width; start += bits) {
-            if (d1_poll(s)) return s->error;
+            if (lanczos_poll(s)) return s->error;
             unsigned k = width - start < bits ? width - start : bits;
             offset[groups] = at; sizes[groups++] = k;
             for (unsigned m = 0; m < 3; ++m) {
@@ -236,9 +236,9 @@ int d1_fused(d1_context *s, const uint64_t *av, const uint64_t *c,
             at += 1u << k;
         }
     }
-    uint64_t complement = d1_mask(width) ^ diagonal;
+    uint64_t complement = lanczos_mask(width) ^ diagonal;
     for (unsigned i = 0; i < n; ++i) {
-        if (!(i % 128) && d1_poll(s)) return s->error;
+        if (!(i % 128) && lanczos_poll(s)) return s->error;
         uint64_t v = s->vectors[i], p = s->vectors[n + i], vc = 0, pgd = 0, ve = 0;
         if (!bits) {
             uint64_t word = v;
@@ -247,13 +247,13 @@ int d1_fused(d1_context *s, const uint64_t *av, const uint64_t *c,
             while (word) { pgd ^= gd[__builtin_ctzll(word)]; word &= word - 1; }
         } else {
             for (unsigned j = 0, start = 0; j < groups; start += sizes[j++]) {
-                unsigned vi = (unsigned)((v >> start) & d1_mask(sizes[j]));
-                unsigned pi = (unsigned)((p >> start) & d1_mask(sizes[j]));
+                unsigned vi = (unsigned)((v >> start) & lanczos_mask(sizes[j]));
+                unsigned pi = (unsigned)((p >> start) & lanczos_mask(sizes[j]));
                 vc ^= tables[0][offset[j] + vi]; pgd ^= tables[1][offset[j] + pi]; ve ^= tables[2][offset[j] + vi];
             }
         }
         vn[i] = (av[i] & diagonal) ^ (v & complement) ^ vc ^ pgd;
         pn[i] = ve ^ (p & complement);
     }
-    return d1_poll(s);
+    return lanczos_poll(s);
 }

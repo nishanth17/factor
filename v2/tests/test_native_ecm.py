@@ -192,7 +192,7 @@ class CompiledPacketTests(unittest.TestCase):
         self.packet.close()
 
     @unittest.skipUnless(
-        os.environ.get("FACTOR_B4A_LIFECYCLE_QA") == "1",
+        os.environ.get("FACTOR_ECM_LIFECYCLE_QA") == "1",
         "future Stage Q actual PyPy runtime lane",
     )
     def test_actual_cffi_foreign_call_releases_the_gil(self):
@@ -228,7 +228,7 @@ class CompiledPacketTests(unittest.TestCase):
             ffi.dlclose(libc)
 
     @unittest.skipUnless(
-        os.environ.get("FACTOR_B4A_LIFECYCLE_QA") == "1",
+        os.environ.get("FACTOR_ECM_LIFECYCLE_QA") == "1",
         "future Stage Q actual PyPy runtime lane",
     )
     def test_signal_interrupt_discards_private_packet_before_reuse(self):
@@ -251,7 +251,7 @@ class CompiledPacketTests(unittest.TestCase):
             signal.signal(signal.SIGALRM, previous)
         self.assertLess(time.monotonic() - started, 1)
         self.assertEqual(
-            self.packet.lib.b4_step(self.packet.context, 5, 128), -1
+            self.packet.lib.ecm_step(self.packet.context, 5, 128), -1
         )
         self.assertEqual(
             self.packet.ladder(13, (2, 1), 1013, 2, allowance()),
@@ -309,25 +309,25 @@ class CompiledPacketTests(unittest.TestCase):
         for owner in (*owners, *values):
             self.addCleanup(ffi.release, owner)
         self.assertEqual(
-            lib.b4_ladder(ctx, ABI + 1, *(v[0] for v in values)), -1
+            lib.ecm_ladder(ctx, ABI + 1, *(v[0] for v in values)), -1
         )
         malformed = ffi.new("unsigned char[]", b"\0\1")
         self.addCleanup(ffi.release, malformed)
         values[0].data, values[0].size = malformed, 2
-        self.assertEqual(lib.b4_ladder(ctx, ABI, *(v[0] for v in values)), -1)
+        self.assertEqual(lib.ecm_ladder(ctx, ABI, *(v[0] for v in values)), -1)
         owners, values = self.packet._values([1013, 2, 1, 2])
         for owner in (*owners, *values):
             self.addCleanup(ffi.release, owner)
         code = ffi.new("unsigned char[]", b"\1\1\1\xff")
         masks = ffi.new("unsigned char[]", b"\3\3")
-        records = ffi.new("b4_record[]", 1)
+        records = ffi.new("ecm_record[]", 1)
         for owner in (code, masks, records):
             self.addCleanup(ffi.release, owner)
         records[0].code, records[0].masks = code, masks
         records[0].code_size, records[0].masks_size = 4, 2
         records[0].slots, records[0].output = 2, 1
         self.assertEqual(
-            lib.b4_records(ctx, ABI, *(v[0] for v in values), records, 1), -1
+            lib.ecm_records(ctx, ABI, *(v[0] for v in values), records, 1), -1
         )
         self.assertTrue(owners)
         with self.assertRaises(ValueError):
@@ -361,7 +361,7 @@ class CompiledPacketTests(unittest.TestCase):
             with self.assertRaises(BudgetExhaustedError):
                 self.packet.ladder(13, (2, 1), 1013, 2, budget)
             self.assertEqual(
-                self.packet.lib.b4_step(self.packet.context, 5, 128), -1
+                self.packet.lib.ecm_step(self.packet.context, 5, 128), -1
             )
 
     def test_frontier_products_and_strict_saturated_recovery(self):
@@ -465,7 +465,7 @@ class CompiledPacketTests(unittest.TestCase):
                     advance_job(job, budget, programs or context, selected)
             self.assertEqual(job, saved)
             self.assertGreater(budget.used, used)
-            self.assertEqual(packet.lib.b4_step(packet.context, 5, 128), -1)
+            self.assertEqual(packet.lib.ecm_step(packet.context, 5, 128), -1)
             advance_job(job, budget, programs or context, selected)
             self.assertNotEqual(job, saved)
         finally:

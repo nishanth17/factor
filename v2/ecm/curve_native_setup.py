@@ -56,7 +56,7 @@ class NativeAuxiliaryStream(NativeFullPoints):
             or not 0 <= seed < 1 << 256
             or config.family not in ("suyama11", "gkl4")
         ):
-            raise ValueError("invalid native F2 auxiliary stream")
+            raise ValueError("invalid native CURVE_FAMILY auxiliary stream")
         super().__init__(_binding=_binding, _cancel_after=_cancel_after)
         self._n, self._seed, self._config = n, seed, config
         self._curve = (
@@ -109,10 +109,10 @@ class NativeAuxiliaryStream(NativeFullPoints):
     def _ensure_loaded(self, n, budget):
         super()._ensure_loaded(n, budget)
         if (
-            self.packet.manifest.get("f2_auxiliary_abi") != 1
-            or self.lib.b4_f2_auxiliary_abi() != 1
+            self.packet.manifest.get("curve_family_auxiliary_abi") != 1
+            or self.lib.ecm_curve_family_auxiliary_abi() != 1
         ):
-            raise ValueError("native F2 auxiliary ABI mismatch")
+            raise ValueError("native CURVE_FAMILY auxiliary ABI mismatch")
         if self._configured:
             return
         raw = _bytes(self.n)
@@ -131,7 +131,7 @@ class NativeAuxiliaryStream(NativeFullPoints):
             )
         )
         budget.consume(128)
-        if self.lib.b4_f2_aux_configure(
+        if self.lib.ecm_curve_family_aux_configure(
             self.context,
             self._values[0],
             int(self.config.family == "gkl4"),
@@ -139,11 +139,15 @@ class NativeAuxiliaryStream(NativeFullPoints):
             self.step,
             flags,
         ):
-            raise ValueError("native F2 auxiliary configuration refused")
+            raise ValueError(
+                "native CURVE_FAMILY auxiliary configuration refused"
+            )
         self._configured = True
 
     def _get(self, field):
-        return self.lib.b4_f2_aux_get(self.context, field, self._atom)
+        return self.lib.ecm_curve_family_aux_get(
+            self.context, field, self._atom
+        )
 
     def statistics(self):
         """Read metadata only; native point/step coordinates stay private."""
@@ -155,7 +159,9 @@ class NativeAuxiliaryStream(NativeFullPoints):
             if self.context is None:
                 return dict(current=False, steps=0, multiplies=0, updates=0)
             return {
-                name: int(self.lib.b4_f2_aux_stat(self.context, field))
+                name: int(
+                    self.lib.ecm_curve_family_aux_stat(self.context, field)
+                )
                 for name, field in (
                     ("current", 1),
                     ("index", 2),
@@ -181,7 +187,9 @@ class NativeAuxiliaryStream(NativeFullPoints):
             poll_native_budget(budget, self)
             begun = True
             self.native_entries += 1
-            if self.lib.b4_f2_aux_begin(self.context, index, parameter):
+            if self.lib.ecm_curve_family_aux_begin(
+                self.context, index, parameter
+            ):
                 raise ValueError("native auxiliary parameter/index refused")
             actions = 32 if native_bulk_allowed(budget) else 1
             while True:
@@ -196,11 +204,15 @@ class NativeAuxiliaryStream(NativeFullPoints):
                 poll_native_budget(budget, self)
                 if info["status"] != 1:
                     break
-                status = self.lib.b4_f2_step(self.context, 5, actions)
+                status = self.lib.ecm_curve_family_step(
+                    self.context, 5, actions
+                )
                 if status < 0 and status != -3:
                     raise ValueError("native auxiliary execution refused")
             if info["status"] in (3, 4):
-                reason = int(self.lib.b4_f2_aux_stat(self.context, 0))
+                reason = int(
+                    self.lib.ecm_curve_family_aux_stat(self.context, 0)
+                )
                 if not 0 < reason < len(REASONS):
                     raise ArithmeticError("invalid native auxiliary reason")
                 factor = (
@@ -227,7 +239,7 @@ class NativeAuxiliaryStream(NativeFullPoints):
                         )
                         self.last_info = info
                     finally:
-                        self.lib.b4_f2_abort(self.context)
+                        self.lib.ecm_curve_family_abort(self.context)
             finally:
                 self._lock.release()
 
@@ -248,13 +260,15 @@ class NativeCurveSetup(NativeAuxiliaryStream):
     def _ensure_loaded(self, n, budget):
         super()._ensure_loaded(n, budget)
         if (
-            self.packet.manifest.get("f2_construction_abi") != 1
-            or self.lib.b4_f2_construction_abi() != 1
+            self.packet.manifest.get("curve_family_construction_abi") != 1
+            or self.lib.ecm_curve_family_construction_abi() != 1
         ):
-            raise ValueError("native F2 construction ABI mismatch")
+            raise ValueError("native CURVE_FAMILY construction ABI mismatch")
 
     def _setup_get(self, field):
-        return self.lib.b4_f2_setup_get(self.context, field, self._atom)
+        return self.lib.ecm_curve_family_setup_get(
+            self.context, field, self._atom
+        )
 
     def _setup_export(self, field):
         return self._export(field, self.n, getter=self._setup_get)
@@ -279,7 +293,9 @@ class NativeCurveSetup(NativeAuxiliaryStream):
             return {
                 name: 0
                 if self.context is None
-                else int(self.lib.b4_f2_setup_stat(self.context, field))
+                else int(
+                    self.lib.ecm_curve_family_setup_stat(self.context, field)
+                )
                 for field, name in enumerate(names)
             }
         finally:
@@ -288,7 +304,7 @@ class NativeCurveSetup(NativeAuxiliaryStream):
     def _setup_result(self, info, *, mapping):
         status = info["status"]
         if status in (3, 4):
-            reason = int(self.lib.b4_f2_setup_stat(self.context, 0))
+            reason = int(self.lib.ecm_curve_family_setup_stat(self.context, 0))
             if not 0 < reason < len(REASONS):
                 raise ArithmeticError("invalid native setup reason")
             factor = self._setup_export(11) if status == 3 else self.n
@@ -311,7 +327,7 @@ class NativeCurveSetup(NativeAuxiliaryStream):
                 self._setup_export(10),
             )
         a24, b, x, y, sigma = (self._setup_export(field) for field in range(5))
-        parameter = int(self.lib.b4_f2_setup_stat(self.context, 5))
+        parameter = int(self.lib.ecm_curve_family_setup_stat(self.context, 5))
         package = CurvePackage(
             self.n,
             parameter,
@@ -336,9 +352,9 @@ class NativeCurveSetup(NativeAuxiliaryStream):
             begun = True
             self.native_entries += 1
             refused = (
-                self.lib.b4_f2_setup_map(self.context)
+                self.lib.ecm_curve_family_setup_map(self.context)
                 if mapping
-                else self.lib.b4_f2_setup_begin(
+                else self.lib.ecm_curve_family_setup_begin(
                     self.context,
                     index,
                     parameter,
@@ -358,7 +374,9 @@ class NativeCurveSetup(NativeAuxiliaryStream):
                 poll_native_budget(budget, self)
                 if info["status"] != 1:
                     return self._setup_result(info, mapping=mapping)
-                status = self.lib.b4_f2_step(self.context, 5, actions)
+                status = self.lib.ecm_curve_family_step(
+                    self.context, 5, actions
+                )
                 if status < 0 and status != -3:
                     raise ValueError("native curve setup execution refused")
         finally:
@@ -370,7 +388,7 @@ class NativeCurveSetup(NativeAuxiliaryStream):
                     )
                     self.last_info = info
                 finally:
-                    self.lib.b4_f2_abort(self.context)
+                    self.lib.ecm_curve_family_abort(self.context)
 
     def setup(self, index, budget):
         """Return the current Python setup outcome and optional prepared d."""

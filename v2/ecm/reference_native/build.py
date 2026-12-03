@@ -74,16 +74,16 @@ HEADERS = (
     "team.h",
     "transport.h",
 )
-F3_SOURCE = SOURCE.parent / "polynomial_native"
+POLYNOMIAL_SOURCE = SOURCE.parent / "polynomial_native"
 SHORT_32K_SOURCE = "rns_short_32k.c"
 DIRECT_SHORT_33_SOURCE = "rns_direct_33.c"
 CURSOR_32K_SOURCE = "cubic_cursor_32k.c"
-F3_NAMES = (
+POLYNOMIAL_NAMES = (
     "api.c",
     "arithmetic.c",
     "continuation.c",
     "cubic.c",
-    "f3.h",
+    "polynomial.h",
     "internal.h",
     "observation.c",
     "owner.c",
@@ -94,27 +94,27 @@ F3_NAMES = (
     "simd.c",
     "trees.c",
 )
-F2_SOURCE = SOURCE.parent / "native"
-F2_UNITS = ("packet.c", "team.c", "openmp.c")
+CURVE_FAMILY_SOURCE = SOURCE.parent / "native"
+CURVE_FAMILY_UNITS = ("packet.c", "team.c", "openmp.c")
 # packet.c includes the private curve-package implementation in the opt-in
 # build.
-F2_NAMES = (
-    *F2_UNITS,
+CURVE_FAMILY_NAMES = (
+    *CURVE_FAMILY_UNITS,
     "packet.h",
     "curve.c",
-    "f2.h",
-    "f2.c",
-    "f2_auxiliary.c",
-    "f2_checks.c",
-    "f2_construction.c",
-    "f2_continuation.c",
-    "f2_differential.c",
-    "f2_kummer.c",
-    "f2_models.c",
-    "f2_pairs.c",
-    "f2_recovery.c",
-    "f2_scheduled.c",
-    "f2_sequence.c",
+    "curve_family.h",
+    "curve_family.c",
+    "curve_family_auxiliary.c",
+    "curve_family_checks.c",
+    "curve_family_construction.c",
+    "curve_family_continuation.c",
+    "curve_family_differential.c",
+    "curve_family_kummer.c",
+    "curve_family_models.c",
+    "curve_family_pairs.c",
+    "curve_family_recovery.c",
+    "curve_family_scheduled.c",
+    "curve_family_sequence.c",
 )
 
 
@@ -126,7 +126,7 @@ def build_directory(
     *,
     polynomial=False,
     arm64_prac=False,
-    f2_curves=False,
+    curve_families=False,
     padded_point_radix=False,
     padded_zero_word=False,
     canonical_four_limb=False,
@@ -190,7 +190,7 @@ def build_directory(
         if (
             not polynomial
             or not arm64_prac
-            or f2_curves
+            or curve_families
             or padded_point_radix
             or padded_zero_word
             or canonical_four_limb
@@ -211,7 +211,12 @@ def build_directory(
             "zero-word arithmetic requires the padded point radix"
         )
     if canonical_four_limb:
-        if not arm64_prac or padded_point_radix or polynomial or f2_curves:
+        if (
+            not arm64_prac
+            or padded_point_radix
+            or polynomial
+            or curve_families
+        ):
             raise ValueError(
                 "canonical four-limb products require the paired ARM64 image"
             )
@@ -245,23 +250,27 @@ def build_directory(
         )
     elif arm64_prac:
         directory /= "prac-arm64"
-    if f2_curves:
-        directory /= "f2-curves"
+    if curve_families:
+        directory /= "curve-families"
     if polynomial:
         directory /= "polynomial"
     return directory / variant
 
 
-def library_name(*, polynomial=False, f2_curves=False):
+def library_name(*, polynomial=False, curve_families=False):
     base = WIDE_LIBRARY if polynomial else LIBRARY
-    return base.replace(".dylib", "_f2.dylib") if f2_curves else base
+    return (
+        base.replace(".dylib", "_curve_family.dylib")
+        if curve_families
+        else base
+    )
 
 
 def source_hashes(
     *,
     polynomial=False,
     arm64_prac=False,
-    f2_curves=False,
+    curve_families=False,
     padded_zero_word=False,
     canonical_four_limb=False,
     vector_row4=False,
@@ -284,15 +293,15 @@ def source_hashes(
     if polynomial:
         hashes["wide.c"] = sha(SOURCE / "wide.c")
         hashes.update(
-            (f"polynomial_native/{name}", sha(F3_SOURCE / name))
-            for name in F3_NAMES
+            (f"polynomial_native/{name}", sha(POLYNOMIAL_SOURCE / name))
+            for name in POLYNOMIAL_NAMES
         )
     if short_32k_products:
         name = DIRECT_SHORT_33_SOURCE if direct_short_33 else SHORT_32K_SOURCE
-        hashes[f"polynomial_native/{name}"] = sha(F3_SOURCE / name)
+        hashes[f"polynomial_native/{name}"] = sha(POLYNOMIAL_SOURCE / name)
     if cubic_cursor_32k:
         hashes[f"polynomial_native/{CURSOR_32K_SOURCE}"] = sha(
-            F3_SOURCE / CURSOR_32K_SOURCE
+            POLYNOMIAL_SOURCE / CURSOR_32K_SOURCE
         )
     if arm64_prac:
         for name in (ARM64_PRAC_SOURCE, ARM64_PRAC_FIRST_ROW_SOURCE):
@@ -346,13 +355,14 @@ def source_hashes(
             SHORT_CURVE_SOURCE,
         ):
             hashes[name] = sha(SOURCE / name)
-    if f2_curves:
+    if curve_families:
         hashes.update(
             (name, sha(SOURCE / name))
-            for name in ("f2_source.h", "f2_source.c")
+            for name in ("curve_family_source.h", "curve_family_source.c")
         )
         hashes.update(
-            (f"native/{name}", sha(F2_SOURCE / name)) for name in F2_NAMES
+            (f"native/{name}", sha(CURVE_FAMILY_SOURCE / name))
+            for name in CURVE_FAMILY_NAMES
         )
     return hashes
 
@@ -362,7 +372,7 @@ def main():
     parser.add_argument("--cc", default="/usr/bin/clang")
     parser.add_argument("--gmp-prefix", required=True, type=Path)
     parser.add_argument("--polynomial", action="store_true")
-    parser.add_argument("--f2-curves", action="store_true")
+    parser.add_argument("--curve-families", action="store_true")
     parser.add_argument("--edwards-source", action="store_true")
     parser.add_argument("--prepared-abi", action="store_true")
     parser.add_argument("--prac-arm64", dest="arm64_prac", action="store_true")
@@ -399,7 +409,7 @@ def main():
     options = dict(
         polynomial=args.polynomial,
         arm64_prac=args.arm64_prac,
-        f2_curves=args.f2_curves,
+        curve_families=args.curve_families,
         padded_zero_word=args.padded_zero_word,
         canonical_four_limb=args.canonical_four_limb,
         vector_row4=args.vector_row4,
@@ -424,7 +434,7 @@ def main():
         build /= "edwards-source"
         options["edwards_source"] = True
     filename = library_name(
-        polynomial=args.polynomial, f2_curves=args.f2_curves
+        polynomial=args.polynomial, curve_families=args.curve_families
     )
     build.mkdir(parents=True, exist_ok=True)
     sources = source_hashes(**options)
@@ -497,10 +507,12 @@ def main():
         )
     if args.padded_point_radix:
         flags.append("-DREF_PADDED_POINT_RADIX")
-    if args.f2_curves:
-        flags.extend(["-DB4_F2", "-I" + str(F2_SOURCE)])
-        compiled.append(SOURCE / "f2_source.c")
-        compiled.extend(F2_SOURCE / name for name in F2_UNITS)
+    if args.curve_families:
+        flags.extend(["-DECM_CURVE_FAMILY", "-I" + str(CURVE_FAMILY_SOURCE)])
+        compiled.append(SOURCE / "curve_family_source.c")
+        compiled.extend(
+            CURVE_FAMILY_SOURCE / name for name in CURVE_FAMILY_UNITS
+        )
     if args.polynomial:
         identity = dict(sources)
         if args.padded_point_radix:
@@ -509,7 +521,7 @@ def main():
             json.dumps(identity, sort_keys=True).encode()
         ).hexdigest()
         flags.extend(
-            ["-DREF_WITH_POLYNOMIAL", f'-DF3_BUILD_ID="{identifier}"']
+            ["-DREF_WITH_POLYNOMIAL", f'-DPOLYNOMIAL_BUILD_ID="{identifier}"']
         )
         compiled.append(SOURCE / "wide.c")
         replacements = {}
@@ -524,8 +536,8 @@ def main():
             flags.append("-DREF_CUBIC_CURSOR_32K")
             replacements["cubic.c"] = CURSOR_32K_SOURCE
         compiled.extend(
-            F3_SOURCE / replacements.get(name, name)
-            for name in F3_NAMES
+            POLYNOMIAL_SOURCE / replacements.get(name, name)
+            for name in POLYNOMIAL_NAMES
             if name.endswith(".c")
         )
 
@@ -593,8 +605,8 @@ def main():
                 ["/usr/bin/otool", "-L", library], text=True
             ),
         }
-        if args.f2_curves:
-            manifest["f2_curves"] = True
+        if args.curve_families:
+            manifest["curve_families"] = True
         if args.edwards_source:
             manifest["edwards_source"] = True
         if args.padded_point_radix:

@@ -87,14 +87,46 @@ class NativeOptimizedSearch(OptimizedSearch):
                 self.n,
                 self.budget,
                 (
-                    ("f2_auxiliary_abi", "b4_f2_auxiliary_abi", 1),
-                    ("f2_construction_abi", "b4_f2_construction_abi", 1),
-                    ("f2_schedule_abi", "b4_f2_scheduled_abi", 1),
-                    ("f2_kummer_abi", "b4_f2_kummer_abi", 1),
-                    ("f2_differential_abi", "b4_f2_differential_abi", 1),
-                    ("f2_ladder_replay_abi", "b4_f2_ladder_replay_abi", 1),
-                    ("f2_prepared_abi", "b4_f2_prepared_abi", 1),
-                    ("f2_continuation_abi", "b4_f2_continuation_abi", 1),
+                    (
+                        "curve_family_auxiliary_abi",
+                        "ecm_curve_family_auxiliary_abi",
+                        1,
+                    ),
+                    (
+                        "curve_family_construction_abi",
+                        "ecm_curve_family_construction_abi",
+                        1,
+                    ),
+                    (
+                        "curve_family_schedule_abi",
+                        "ecm_curve_family_scheduled_abi",
+                        1,
+                    ),
+                    (
+                        "curve_family_kummer_abi",
+                        "ecm_curve_family_kummer_abi",
+                        1,
+                    ),
+                    (
+                        "curve_family_differential_abi",
+                        "ecm_curve_family_differential_abi",
+                        1,
+                    ),
+                    (
+                        "curve_family_ladder_replay_abi",
+                        "ecm_curve_family_ladder_replay_abi",
+                        1,
+                    ),
+                    (
+                        "curve_family_prepared_abi",
+                        "ecm_curve_family_prepared_abi",
+                        1,
+                    ),
+                    (
+                        "curve_family_continuation_abi",
+                        "ecm_curve_family_continuation_abi",
+                        1,
+                    ),
                 ),
             )
             self._native_admitted = True
@@ -232,7 +264,7 @@ class NativeOptimizedSearch(OptimizedSearch):
             family=self.config.family,
         )
         for key, value in result.items():
-            if key not in ("n", "seed", "b1", "b2", "f2_source"):
+            if key not in ("n", "seed", "b1", "b2", "curve_family_source"):
                 job[key] = value
 
     def _owners(self):

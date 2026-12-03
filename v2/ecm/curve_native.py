@@ -28,19 +28,19 @@ PROGRAM_CACHE_BYTES = 1024**2
 def source_identity():
     digest = sha256(Path(__file__).read_bytes())
     for path in (
-        SOURCE / "f2.c",
-        SOURCE / "f2.h",
-        SOURCE / "f2_scheduled.c",
-        SOURCE / "f2_auxiliary.c",
-        SOURCE / "f2_construction.c",
-        SOURCE / "f2_differential.c",
-        SOURCE / "f2_kummer.c",
-        SOURCE / "f2_models.c",
-        SOURCE / "f2_recovery.c",
-        SOURCE / "f2_continuation.c",
-        SOURCE / "f2_checks.c",
-        SOURCE / "f2_pairs.c",
-        SOURCE / "f2_sequence.c",
+        SOURCE / "curve_family.c",
+        SOURCE / "curve_family.h",
+        SOURCE / "curve_family_scheduled.c",
+        SOURCE / "curve_family_auxiliary.c",
+        SOURCE / "curve_family_construction.c",
+        SOURCE / "curve_family_differential.c",
+        SOURCE / "curve_family_kummer.c",
+        SOURCE / "curve_family_models.c",
+        SOURCE / "curve_family_recovery.c",
+        SOURCE / "curve_family_continuation.c",
+        SOURCE / "curve_family_checks.c",
+        SOURCE / "curve_family_pairs.c",
+        SOURCE / "curve_family_sequence.c",
         Path(__file__).with_name("curve_native_sequence.py"),
         Path(__file__).with_name("curve_native_pairs.py"),
         Path(__file__).with_name("curve_native_pairs_programs.py"),
@@ -98,7 +98,7 @@ class NativeFullPoints:
     identity = IDENTITY
 
     def __init__(self, *, _binding=None, _cancel_after=0):
-        self.packet = NativePacket(_feature="f2", _binding=_binding)
+        self.packet = NativePacket(_feature="curve_family", _binding=_binding)
         self.ffi = self.lib = self.context = None
         self.closed = False
         self._lock = Lock()
@@ -111,34 +111,36 @@ class NativeFullPoints:
 
     def _ensure_loaded(self, n, budget):
         if self.closed:
-            raise RuntimeError("native F2 owner is closed")
+            raise RuntimeError("native CURVE_FAMILY owner is closed")
         if not self.packet.available(n, budget):
-            raise RuntimeError("native F2 feature was not admitted")
+            raise RuntimeError("native CURVE_FAMILY feature was not admitted")
         if self.context is not None:
             return
         ffi, lib = self.packet.ffi, self.packet.lib
-        if self.packet.manifest.get("features") != {"f2": 1}:
-            raise ValueError("native F2 build capability is missing")
-        if lib.b4_f2_abi() != 1:
-            raise ValueError("native F2 ABI mismatch")
-        context = lib.b4_f2_create(self.packet.context)
+        if self.packet.manifest.get("features") != {"curve_family": 1}:
+            raise ValueError("native CURVE_FAMILY build capability is missing")
+        if lib.ecm_curve_family_abi() != 1:
+            raise ValueError("native CURVE_FAMILY ABI mismatch")
+        context = lib.ecm_curve_family_create(self.packet.context)
         if context == ffi.NULL:
-            raise MemoryError("native F2 scratch allocation failed")
+            raise MemoryError("native CURVE_FAMILY scratch allocation failed")
         buffers = []
         try:
             for declaration in (
                 "unsigned char[1152]",
-                "b4_value[9]",
-                "b4_f2_info *",
-                "b4_atom *",
+                "ecm_value[9]",
+                "ecm_curve_family_info *",
+                "ecm_atom *",
             ):
                 buffers.append(ffi.new(declaration))
             for index in range(9):
                 buffers[1][index].data = buffers[0] + 128 * index
-            if lib.b4_f2_faults(context, self._cancel_after):
-                raise ValueError("invalid native F2 cancellation seam")
+            if lib.ecm_curve_family_faults(context, self._cancel_after):
+                raise ValueError(
+                    "invalid native CURVE_FAMILY cancellation seam"
+                )
         except BaseException:
-            lib.b4_f2_destroy(context)
+            lib.ecm_curve_family_destroy(context)
             for value in reversed(buffers):
                 ffi.release(value)
             raise
@@ -158,7 +160,7 @@ class NativeFullPoints:
         try:
             scalar = ffi.new("unsigned char[]", _bytes(program.scalar))
             owners.append(scalar)
-            value = ffi.new("b4_value *")
+            value = ffi.new("ecm_value *")
             owners.append(value)
             value.data = scalar
             value.size = max(1, (program.scalar.bit_length() + 7) // 8)
@@ -168,9 +170,9 @@ class NativeFullPoints:
                 "unsigned short[]", list(program.normalize_slots)
             )
             owners.append(normalization)
-            output = ffi.new("b4_f2_program **")
+            output = ffi.new("ecm_curve_family_program **")
             owners.append(output)
-            status = lib.b4_f2_program_create(
+            status = lib.ecm_curve_family_program_create(
                 output,
                 value[0],
                 code,
@@ -185,8 +187,12 @@ class NativeFullPoints:
             )
             if status:
                 if status == -2:
-                    raise MemoryError("native F2 program allocation failed")
-                raise ValueError("native F2 scalar/coordinate proof refused")
+                    raise MemoryError(
+                        "native CURVE_FAMILY program allocation failed"
+                    )
+                raise ValueError(
+                    "native CURVE_FAMILY scalar/coordinate proof refused"
+                )
             pointer = output[0]
         finally:
             for value in reversed(owners):
@@ -200,7 +206,7 @@ class NativeFullPoints:
                 _, (prior, charged) = self._programs.popitem(last=False)
                 if self._destroy_program(prior):
                     raise RuntimeError(
-                        "idle native F2 program remains borrowed"
+                        "idle native CURVE_FAMILY program remains borrowed"
                     )
                 self._cache_bytes -= charged
             self._programs[program] = pointer, size
@@ -214,11 +220,11 @@ class NativeFullPoints:
         return pointer
 
     def _destroy_program(self, pointer):
-        return self.lib.b4_f2_program_destroy(pointer)
+        return self.lib.ecm_curve_family_program_destroy(pointer)
 
     def _read(self):
-        if self.lib.b4_f2_info_get(self.context, self._info):
-            raise RuntimeError("native F2 progress read refused")
+        if self.lib.ecm_curve_family_info_get(self.context, self._info):
+            raise RuntimeError("native CURVE_FAMILY progress read refused")
         info = self._info[0]
         return {
             name: int(getattr(info, name))
@@ -238,20 +244,20 @@ class NativeFullPoints:
 
     def _export(self, field, n, *, getter=None):
         if (self._get if getter is None else getter)(field):
-            raise ValueError("native F2 output is unavailable")
+            raise ValueError("native CURVE_FAMILY output is unavailable")
         size = int(self._atom.size)
         if not 1 <= size <= 128:
-            raise ValueError("native F2 output length is invalid")
+            raise ValueError("native CURVE_FAMILY output length is invalid")
         raw = self.ffi.buffer(self._atom.data, size)[:]
         if len(raw) > 1 and raw[0] == 0:
-            raise ValueError("native F2 output is not canonical")
+            raise ValueError("native CURVE_FAMILY output is not canonical")
         value = int.from_bytes(raw, "big")
         if value >= n:
-            raise ValueError("native F2 output exceeds its modulus")
+            raise ValueError("native CURVE_FAMILY output exceeds its modulus")
         return value
 
     def _get(self, field):
-        return self.lib.b4_f2_get(self.context, field, self._atom)
+        return self.lib.ecm_curve_family_get(self.context, field, self._atom)
 
     def multiply_batch(self, programs, point, a, d, n, budget, **options):
         """Retain full points across an ordered, scalar-checked sequence."""
@@ -279,7 +285,7 @@ class NativeFullPoints:
     ):
         """Execute an exact full-point program with retained native scratch."""
         if not self._lock.acquire(blocking=False):
-            raise RuntimeError("native F2 owner is active")
+            raise RuntimeError("native CURVE_FAMILY owner is active")
         begun = False
         charged = 0
         try:
@@ -292,9 +298,11 @@ class NativeFullPoints:
                 final,
             )
             if any(type(value) is not bool for value in options):
-                raise ValueError("native F2 arithmetic flags must be boolean")
+                raise ValueError(
+                    "native CURVE_FAMILY arithmetic flags must be boolean"
+                )
             if type(program) is not FullProgram:
-                raise ValueError("invalid native F2 program")
+                raise ValueError("invalid native CURVE_FAMILY program")
             if final and program.model != "edwards":
                 raise ValueError("native fused XZ output requires Edwards")
             expected = 3 if program.model == "hessian" else 4
@@ -312,7 +320,7 @@ class NativeFullPoints:
                     for value in point
                 )
             ):
-                raise ValueError("invalid canonical native F2 input")
+                raise ValueError("invalid canonical native CURVE_FAMILY input")
             self._ensure_loaded(n, budget)
             poll_native_budget(budget, self)
             program_pointer = self._register(program, budget)
@@ -331,7 +339,7 @@ class NativeFullPoints:
             )
             begun = True
             self.native_entries += 1
-            status = self.lib.b4_f2_begin(
+            status = self.lib.ecm_curve_family_begin(
                 self.context,
                 program_pointer,
                 self._values[0],
@@ -341,7 +349,7 @@ class NativeFullPoints:
                 flags,
             )
             if status:
-                raise ValueError("native F2 curve input refused")
+                raise ValueError("native CURVE_FAMILY curve input refused")
             actions = 32 if native_bulk_allowed(budget) else 1
             while True:
                 info = self._read()
@@ -354,26 +362,34 @@ class NativeFullPoints:
                 poll_native_budget(budget, self)
                 if info["status"] != 1:
                     break
-                status = self.lib.b4_f2_step(self.context, 5, actions)
+                status = self.lib.ecm_curve_family_step(
+                    self.context, 5, actions
+                )
                 if status < 0 and status != -3:
-                    raise ValueError("native F2 execution refused")
+                    raise ValueError("native CURVE_FAMILY execution refused")
             if info["status"] == 3:
                 divisor = self._export(4, n)
                 if not 1 < divisor < n or n % divisor:
-                    raise ArithmeticError("invalid native F2 factor")
+                    raise ArithmeticError("invalid native CURVE_FAMILY factor")
                 return KernelResult(factor=divisor)
             if info["status"] == 4:
                 return KernelResult(exceptional=True)
             if info["status"] == 5:
-                raise InterruptedError("native F2 execution was cancelled")
+                raise InterruptedError(
+                    "native CURVE_FAMILY execution was cancelled"
+                )
             if info["status"] == 8:
                 if not final:
-                    raise ArithmeticError("unexpected native F2 mapped output")
+                    raise ArithmeticError(
+                        "unexpected native CURVE_FAMILY mapped output"
+                    )
                 return KernelResult(
                     mapped=tuple(self._export(index, n) for index in range(2))
                 )
             if info["status"] != 2:
-                raise ArithmeticError("native F2 point membership failed")
+                raise ArithmeticError(
+                    "native CURVE_FAMILY point membership failed"
+                )
             result = tuple(self._export(index, n) for index in range(expected))
             return KernelResult(point=result)
         finally:
@@ -388,21 +404,25 @@ class NativeFullPoints:
                         )
                         self.last_info = info
                     finally:
-                        self.lib.b4_f2_abort(self.context)
+                        self.lib.ecm_curve_family_abort(self.context)
             finally:
                 self._lock.release()
 
     def close(self):
         if not self._lock.acquire(blocking=False):
-            raise RuntimeError("cannot close an active native F2 owner")
+            raise RuntimeError(
+                "cannot close an active native CURVE_FAMILY owner"
+            )
         try:
             close_resource_checks(self)
             if self.context is not None:
-                self.lib.b4_f2_destroy(self.context)
+                self.lib.ecm_curve_family_destroy(self.context)
                 self.context = None
             for pointer, _ in self._programs.values():
                 if self._destroy_program(pointer):
-                    raise RuntimeError("native F2 program is still borrowed")
+                    raise RuntimeError(
+                        "native CURVE_FAMILY program is still borrowed"
+                    )
             self._programs.clear()
             self._cache_bytes = 0
             for value in reversed(self._buffers):
@@ -422,5 +442,6 @@ class NativeFullPoints:
 
     def __getstate__(self):
         raise TypeError(
-            "native F2 owners are private; checkpoint canonical search state"
+            "native CURVE_FAMILY owners are private; "
+            "checkpoint canonical search state"
         )

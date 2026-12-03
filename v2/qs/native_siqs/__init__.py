@@ -72,7 +72,7 @@ class NativeSIQS:
             for pattern in ("*.c", "*.h")
             for p in (SOURCE / "siqs").glob(pattern)
         } | {"matrix.c", "matrix.h"}
-        if data.get("matrix_d1") is True:
+        if data.get("matrix_lanczos") is True:
             expected |= {
                 str(p.relative_to(SOURCE))
                 for pattern in ("*.c", "*.h")

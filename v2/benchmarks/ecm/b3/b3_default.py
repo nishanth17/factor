@@ -24,7 +24,7 @@ from ...support.paths import (
     matches_source_pin,
     source_path,
 )
-from ..b4.b4_common import FrozenFinder
+from ..ecm.ecm_common import FrozenFinder
 from . import b3_coverage
 from . import b3_production as study
 

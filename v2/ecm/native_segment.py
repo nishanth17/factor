@@ -27,8 +27,8 @@ class NativeSegment:
     def __init__(self, owner):
         self.ffi, self.lib = owner.ffi, owner.lib
         self.blocks = owner.blocks
-        self.policy = self.ffi.new("b4_segment_policy *")
-        self.info = self.ffi.new("b4_segment_info *")
+        self.policy = self.ffi.new("ecm_segment_policy *")
+        self.info = self.ffi.new("ecm_segment_info *")
         self.returns = {}
         self.observations = self.waves = self.refills = 0
         self._recorded = True
@@ -80,7 +80,7 @@ class NativeSegment:
         # A signal can arrive before C entry. Seed the result with already
         # settled cursors, so the unconditional finally records zero new work
         # in that case. C replaces the snapshot only after it takes ownership.
-        size = self.ffi.sizeof("b4_segment_info")
+        size = self.ffi.sizeof("ecm_segment_info")
         self.ffi.memmove(self.info, b"\x00" * size, size)
         for index, packet in enumerate(packets):
             self.info.work[index] = packet.charged

@@ -39,13 +39,13 @@ class NativePairedContinuation(NativeFullPoints):
     def _ensure_loaded(self, n, budget):
         super()._ensure_loaded(n, budget)
         if (
-            self.packet.manifest.get("f2_pairs_abi") != 1
-            or self.lib.b4_f2_pairs_abi() != 1
+            self.packet.manifest.get("curve_family_pairs_abi") != 1
+            or self.lib.ecm_curve_family_pairs_abi() != 1
         ):
             raise ValueError("native paired ABI mismatch")
 
     def _destroy_program(self, pointer):
-        return self.lib.b4_f2_pair_program_destroy(pointer)
+        return self.lib.ecm_curve_family_pair_program_destroy(pointer)
 
     def _register(self, program, budget):
         if program in self._programs:
@@ -58,13 +58,13 @@ class NativePairedContinuation(NativeFullPoints):
         owners = []
         ffi, lib = self.ffi, self.lib
         try:
-            output = ffi.new("b4_f2_pair_program **")
+            output = ffi.new("ecm_curve_family_pair_program **")
             owners.append(output)
             primes = ffi.new("unsigned char[]", program.primes)
             owners.append(primes)
             records = ffi.new("unsigned char[]", program.records)
             owners.append(records)
-            status = lib.b4_f2_pair_program_create(
+            status = lib.ecm_curve_family_pair_program_create(
                 output,
                 program.b1,
                 program.b2,
@@ -106,7 +106,7 @@ class NativePairedContinuation(NativeFullPoints):
         return pointer, True
 
     def _plan(self, b1, b2, distance, wheel, context, budget):
-        lo = int(self.lib.b4_f2_pairs_stat(self.context, 1))
+        lo = int(self.lib.ecm_curve_family_pairs_stat(self.context, 1))
         hi = min(b2 + 1, lo + 2 * context.segment_size)
         if wheel and hi < b2 + 1:
             hi -= (hi - wheel // 2) % wheel
@@ -142,14 +142,16 @@ class NativePairedContinuation(NativeFullPoints):
         return self._export(
             field,
             n,
-            getter=lambda selected: self.lib.b4_f2_pairs_get(
+            getter=lambda selected: self.lib.ecm_curve_family_pairs_get(
                 self.context, selected, index, self._atom
             ),
         )
 
     def _diagnostics(self, n):
         def stat(field):
-            return int(self.lib.b4_f2_pairs_stat(self.context, field))
+            return int(
+                self.lib.ecm_curve_family_pairs_stat(self.context, field)
+            )
 
         distance = self._distance
         start = 0 if self._wheel else 1
@@ -233,7 +235,7 @@ class NativePairedContinuation(NativeFullPoints):
             poll_native_budget(budget, self)
             begun = True
             self.native_entries += 1
-            status = self.lib.b4_f2_pairs_begin(
+            status = self.lib.ecm_curve_family_pairs_begin(
                 self.context,
                 self._values,
                 b1,
@@ -255,7 +257,7 @@ class NativePairedContinuation(NativeFullPoints):
                 charged = info["work"]
                 self.last_info = info
                 self.last_phase = PHASES[
-                    int(self.lib.b4_f2_pairs_stat(self.context, 0))
+                    int(self.lib.ecm_curve_family_pairs_stat(self.context, 0))
                 ]
                 poll_native_budget(budget, self)
                 if info["status"] == 9:
@@ -273,13 +275,17 @@ class NativePairedContinuation(NativeFullPoints):
                     pointer, retained = self._register(program, budget)
                     if not retained:
                         temporary = pointer
-                    if self.lib.b4_f2_pairs_feed(self.context, pointer):
+                    if self.lib.ecm_curve_family_pairs_feed(
+                        self.context, pointer
+                    ):
                         raise ValueError(
                             "native paired contiguous program refused"
                         )
                     self.program_refills += 1
                 elif info["status"] == 1:
-                    status = self.lib.b4_f2_step(self.context, 5, actions)
+                    status = self.lib.ecm_curve_family_step(
+                        self.context, 5, actions
+                    )
                     if status < 0 and status != -3:
                         raise ValueError("native paired execution refused")
                 else:
@@ -293,7 +299,11 @@ class NativePairedContinuation(NativeFullPoints):
                 raise ArithmeticError("invalid native paired factor")
             if diagnostics:
                 budget.consume(
-                    2 * int(self.lib.b4_f2_pairs_stat(self.context, 3)) + 32
+                    2
+                    * int(
+                        self.lib.ecm_curve_family_pairs_stat(self.context, 3)
+                    )
+                    + 32
                 )
                 self.last_diagnostics = self._diagnostics(n)
             poll_native_budget(budget, self)
@@ -308,10 +318,14 @@ class NativePairedContinuation(NativeFullPoints):
                         )
                         self.last_info = info
                         self.last_phase = PHASES[
-                            int(self.lib.b4_f2_pairs_stat(self.context, 0))
+                            int(
+                                self.lib.ecm_curve_family_pairs_stat(
+                                    self.context, 0
+                                )
+                            )
                         ]
                     finally:
-                        self.lib.b4_f2_abort(self.context)
+                        self.lib.ecm_curve_family_abort(self.context)
             finally:
                 try:
                     if temporary is not None and self._destroy_program(

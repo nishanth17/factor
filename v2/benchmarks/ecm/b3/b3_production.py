@@ -33,7 +33,7 @@ from ...support.paths import (
     source_path,
 )
 from ...support.prac_oracle import affine_multiply, matches, twist_point
-from ..b4.b4_common import FrozenFinder
+from ..ecm.ecm_common import FrozenFinder
 
 ROOT = REPOSITORY_ROOT
 INPUTS = BENCHMARK_ROOT / "inputs"

@@ -493,14 +493,14 @@ class Continuation:
         }
         require_resource_version(saved)
         if set(saved) != expected_keys:
-            raise ValueError("invalid F3 checkpoint schema")
+            raise ValueError("invalid POLYNOMIAL checkpoint schema")
         content = {k: v for k, v in saved.items() if k != "digest"}
         if (
             saved["version"] != VERSION
             or saved["identity"] != self.identity
             or saved["digest"] != _digest(content)
         ):
-            raise ValueError("incompatible or corrupt F3 checkpoint")
+            raise ValueError("incompatible or corrupt POLYNOMIAL checkpoint")
         geom, target = self.geometry, saved["next_giant"]
         if any(
             type(saved[key]) not in (int, float)

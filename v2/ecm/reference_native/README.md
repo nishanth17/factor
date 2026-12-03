@@ -20,7 +20,7 @@ settings when resuming a paid prefix.
 | Paired Suyama | Base reference image with `prime-powers` or `prac` and an explicit worker count. Use the [ARM64 image](#padded-point-radix) only with its matching stage-one selection. | The paired plan led the early 80-digit 50K/5M component comparison. The packed and prepared wheel variants have separate build and resume identities. |
 | Polynomial Suyama | Add `--polynomial` and select bounds, wheel, block, codec, extension and workers explicitly. | Wide bounds increase feasible coverage. Linear, cubic and square continuations cover different orders, even with the same requested bounds. |
 | Square continuation | Use the [square-13 recipe](#polynomial-continuation). At 80 digits the measured geometry was 80K/32.5M, wheel 9,240, block 960, 17 Suyama starts and four workers. | The wider square layout preserved 10 observed splits across 32 enriched inputs. It used 13.545 s CPU on 19 shared misses, versus 16.055 s for cubic and 25.210 s for the pinned GMP-ECM arm. Those are pretest costs for that panel. |
-| Explicit curve sources | Use [ordered charts](#ordered-chart-records), [native Edwards](#native-edwards-curve-source), or [curve family families](#f2-quotient-and-cd-tiers) with their specified image and geometry. | Author starts, prepared points, and ordinary sigma assignments have different setup costs and hit distributions. A representation comparison holds the curve fixed. |
+| Explicit curve sources | Use [ordered charts](#ordered-chart-records), [native Edwards](#native-edwards-curve-source), or [curve family families](#curve_family-quotient-and-cd-tiers) with their specified image and geometry. | Author starts, prepared points, and ordinary sigma assignments have different setup costs and hit distributions. A representation comparison holds the curve fixed. |
 | ECM before native SIQS | Use the [portfolio options](#portfolio-use) with a matching native SIQS image and a finite pretest allowance. | Descendant size, actual factor finds, prior work and fallback determine whether the pretest pays for itself. Confirm complete calls under the intended grants. |
 
 The portable owner uses C, GMP and pthreads. The explicit macOS ARM64
@@ -281,16 +281,16 @@ suffix enters the native source after restoration. C callers can use
 [edwards_source.h](edwards_source.h) and retain the record buffer and
 source through drain or abandonment.
 
-<a id="f2-quotient-and-cd-tiers"></a>
+<a id="curve_family-quotient-and-cd-tiers"></a>
 
 ### Quotient and Cd curve tiers
 
-Build a separate image with `--f2-curves`. Combine it with `--polynomial`
+Build a separate image with `--curve-families`. Combine it with `--polynomial`
 for polynomial tiers and `--prac-arm64` to use the ARM64 PRAC kernels.
 Choose `curve_family="suyama11-quotient"`, `"gkl4-quotient"`, or `"cd"` on
 `NativeECM`. The curve family image accepts odd moduli up to 384 bits and quotas of up
 to 1,024 curve attempts per tier. C consumers use
-[f2_source.h](f2_source.h).
+[curve_family_source.h](curve_family_source.h).
 
 The portfolio selects the family by explicit `(B1, B2)` bounds. For example,
 with the ARM64 polynomial curve family image installed:
@@ -457,7 +457,7 @@ exercise the polynomial root kernels by themselves or with NEON byte conversion.
 
 Pass `polynomial_options={"tree_layout": 1, "giant_reuse": 1}` to
 `NativeECM` to override polynomial settings for a linear continuation. The keys
-are the fields of [f3_options](../polynomial_native/f3.h). Unspecified
+are the fields of [polynomial_options](../polynomial_native/polynomial.h). Unspecified
 fields use the selected codec’s settings. Tree layouts are nested (0),
 flat (1) and compact (2). Compact trees store limb counts for lower
 nodes and form read-only GMP views as each node is read. The root keeps

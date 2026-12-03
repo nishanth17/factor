@@ -21,7 +21,7 @@ def main():
     parser.add_argument("--sysroot", type=Path)
     parser.add_argument("--openmp-prefix", type=Path)
     parser.add_argument("--pthread", action="store_true")
-    parser.add_argument("--f2", action="store_true")
+    parser.add_argument("--curve-families", action="store_true")
     parser.add_argument("--vector-report", action="store_true")
     parser.add_argument("--limb-division", action="store_true")
     parser.add_argument("--coalesce-unit-yields", action="store_true")
@@ -52,8 +52,8 @@ def main():
 
     source = Path(__file__).resolve().parent
     output = source / "build"
-    if args.f2:
-        output /= "f2"
+    if args.curve_families:
+        output /= "curve_family"
     if args.openmp_prefix is not None:
         output /= "openmp"
     elif args.pthread:
@@ -70,13 +70,13 @@ def main():
     if args.cpu_target is not None:
         flags.append("-mcpu=" + args.cpu_target)
     if args.limb_division:
-        flags.append("-DB4_MPN_DIVISION")
-    if args.f2:
-        flags.append("-DB4_F2")
+        flags.append("-DECM_MPN_DIVISION")
+    if args.curve_families:
+        flags.append("-DECM_CURVE_FAMILY")
     if args.coalesce_unit_yields:
-        flags.append("-DB4_COALESCE_UNIT_YIELDS")
+        flags.append("-DECM_COALESCE_UNIT_YIELDS")
     if args.extended_quantum:
-        flags.append("-DB4_EXTENDED_QUANTUM")
+        flags.append("-DECM_EXTENDED_QUANTUM")
     if args.vector_report:
         flags += ["-Rpass=loop-vectorize", "-Rpass-missed=loop-vectorize"]
     if args.sysroot is not None:
@@ -85,10 +85,10 @@ def main():
         flags += ["-isysroot", str(args.sysroot.resolve())]
     omp_flags = []
     if args.pthread:
-        omp_flags = ["-DB4_PTHREAD", "-pthread"]
+        omp_flags = ["-DECM_PTHREAD", "-pthread"]
     if args.openmp_prefix is not None:
         omp_flags = [
-            "-DB4_OPENMP",
+            "-DECM_OPENMP",
             "-fopenmp",
             "-I" + str(args.openmp_prefix / "include"),
             "-L" + str(args.openmp_prefix / "lib"),
@@ -117,74 +117,115 @@ def main():
     subprocess.run(command, check=True)
     ffi = cffi.FFI()
     ffi.cdef(
-        "unsigned b4_wide_remainder(void); "
-        "unsigned b4_abi(void); unsigned b4_openmp(void); "
-        "unsigned b4_pthread(void); unsigned b4_team_max_workers(void); "
-        "const char *b4_gmp_version(void);"
+        "unsigned ecm_wide_remainder(void); "
+        "unsigned ecm_abi(void); unsigned ecm_openmp(void); "
+        "unsigned ecm_pthread(void); unsigned ecm_team_max_workers(void); "
+        "const char *ecm_gmp_version(void);"
         + (
-            " unsigned b4_f2_abi(void); unsigned b4_f2_scheduled_abi(void);"
-            " unsigned b4_f2_auxiliary_abi(void);"
-            " unsigned b4_f2_construction_abi(void);"
-            " unsigned b4_f2_differential_abi(void);"
-            " unsigned b4_f2_kummer_abi(void);"
-            " unsigned b4_f2_models_abi(void);"
-            " unsigned b4_f2_recovery_abi(void);"
-            " unsigned b4_f2_continuation_abi(void);"
-            " unsigned b4_f2_checks_abi(void);"
-            " unsigned b4_f2_ladder_replay_abi(void);"
-            " unsigned b4_f2_prepared_abi(void);"
-            " unsigned b4_f2_pairs_abi(void);"
-            " unsigned b4_f2_sequence_abi(void);"
-            if args.f2
+            " unsigned ecm_curve_family_abi(void);"
+            " unsigned ecm_curve_family_scheduled_abi(void);"
+            " unsigned ecm_curve_family_auxiliary_abi(void);"
+            " unsigned ecm_curve_family_construction_abi(void);"
+            " unsigned ecm_curve_family_differential_abi(void);"
+            " unsigned ecm_curve_family_kummer_abi(void);"
+            " unsigned ecm_curve_family_models_abi(void);"
+            " unsigned ecm_curve_family_recovery_abi(void);"
+            " unsigned ecm_curve_family_continuation_abi(void);"
+            " unsigned ecm_curve_family_checks_abi(void);"
+            " unsigned ecm_curve_family_ladder_replay_abi(void);"
+            " unsigned ecm_curve_family_prepared_abi(void);"
+            " unsigned ecm_curve_family_pairs_abi(void);"
+            " unsigned ecm_curve_family_sequence_abi(void);"
+            if args.curve_families
             else ""
         )
     )
     lib = ffi.dlopen(str(library))
     try:
-        if lib.b4_abi() != 1:
+        if lib.ecm_abi() != 1:
             raise RuntimeError("built ECM packet has an incompatible ABI")
-        if args.f2 and lib.b4_f2_abi() != 1:
-            raise RuntimeError("built F2 feature has an incompatible ABI")
-        if args.f2 and lib.b4_f2_scheduled_abi() != 1:
-            raise RuntimeError("built F2 scheduled feature ABI mismatch")
-        if args.f2 and lib.b4_f2_auxiliary_abi() != 1:
-            raise RuntimeError("built F2 auxiliary feature ABI mismatch")
-        if args.f2 and lib.b4_f2_construction_abi() != 1:
-            raise RuntimeError("built F2 construction feature ABI mismatch")
-        if args.f2 and lib.b4_f2_differential_abi() != 1:
-            raise RuntimeError("built F2 differential feature ABI mismatch")
-        if args.f2 and lib.b4_f2_kummer_abi() != 1:
-            raise RuntimeError("built F2 Kummer feature ABI mismatch")
-        if args.f2 and lib.b4_f2_models_abi() != 1:
-            raise RuntimeError("built F2 models feature ABI mismatch")
-        if args.f2 and lib.b4_f2_recovery_abi() != 1:
-            raise RuntimeError("built F2 recovery feature ABI mismatch")
-        if args.f2 and lib.b4_f2_continuation_abi() != 1:
-            raise RuntimeError("built F2 continuation feature ABI mismatch")
-        if args.f2 and lib.b4_f2_checks_abi() != 2:
-            raise RuntimeError("built F2 checks feature ABI mismatch")
-        if args.f2 and lib.b4_f2_ladder_replay_abi() != 1:
-            raise RuntimeError("built F2 ladder replay feature ABI mismatch")
-        if args.f2 and lib.b4_f2_prepared_abi() != 1:
-            raise RuntimeError("built F2 prepared-stage feature ABI mismatch")
-        if args.f2 and lib.b4_f2_pairs_abi() != 1:
-            raise RuntimeError("built F2 paired feature ABI mismatch")
-        if args.f2 and lib.b4_f2_sequence_abi() != 1:
-            raise RuntimeError("built F2 sequence feature ABI mismatch")
-        gmp_runtime = ffi.string(lib.b4_gmp_version()).decode("ascii")
-        wide_gmp_remainder = bool(lib.b4_wide_remainder())
-        native_team_max_workers = int(lib.b4_team_max_workers())
-        if bool(lib.b4_openmp()) != (args.openmp_prefix is not None):
+        if args.curve_families and lib.ecm_curve_family_abi() != 1:
+            raise RuntimeError(
+                "built CURVE_FAMILY feature has an incompatible ABI"
+            )
+        if args.curve_families and lib.ecm_curve_family_scheduled_abi() != 1:
+            raise RuntimeError(
+                "built CURVE_FAMILY scheduled feature ABI mismatch"
+            )
+        if args.curve_families and lib.ecm_curve_family_auxiliary_abi() != 1:
+            raise RuntimeError(
+                "built CURVE_FAMILY auxiliary feature ABI mismatch"
+            )
+        if (
+            args.curve_families
+            and lib.ecm_curve_family_construction_abi() != 1
+        ):
+            raise RuntimeError(
+                "built CURVE_FAMILY construction feature ABI mismatch"
+            )
+        if (
+            args.curve_families
+            and lib.ecm_curve_family_differential_abi() != 1
+        ):
+            raise RuntimeError(
+                "built CURVE_FAMILY differential feature ABI mismatch"
+            )
+        if args.curve_families and lib.ecm_curve_family_kummer_abi() != 1:
+            raise RuntimeError(
+                "built CURVE_FAMILY Kummer feature ABI mismatch"
+            )
+        if args.curve_families and lib.ecm_curve_family_models_abi() != 1:
+            raise RuntimeError(
+                "built CURVE_FAMILY models feature ABI mismatch"
+            )
+        if args.curve_families and lib.ecm_curve_family_recovery_abi() != 1:
+            raise RuntimeError(
+                "built CURVE_FAMILY recovery feature ABI mismatch"
+            )
+        if (
+            args.curve_families
+            and lib.ecm_curve_family_continuation_abi() != 1
+        ):
+            raise RuntimeError(
+                "built CURVE_FAMILY continuation feature ABI mismatch"
+            )
+        if args.curve_families and lib.ecm_curve_family_checks_abi() != 2:
+            raise RuntimeError(
+                "built CURVE_FAMILY checks feature ABI mismatch"
+            )
+        if (
+            args.curve_families
+            and lib.ecm_curve_family_ladder_replay_abi() != 1
+        ):
+            raise RuntimeError(
+                "built CURVE_FAMILY ladder replay feature ABI mismatch"
+            )
+        if args.curve_families and lib.ecm_curve_family_prepared_abi() != 1:
+            raise RuntimeError(
+                "built CURVE_FAMILY prepared-stage feature ABI mismatch"
+            )
+        if args.curve_families and lib.ecm_curve_family_pairs_abi() != 1:
+            raise RuntimeError(
+                "built CURVE_FAMILY paired feature ABI mismatch"
+            )
+        if args.curve_families and lib.ecm_curve_family_sequence_abi() != 1:
+            raise RuntimeError(
+                "built CURVE_FAMILY sequence feature ABI mismatch"
+            )
+        gmp_runtime = ffi.string(lib.ecm_gmp_version()).decode("ascii")
+        wide_gmp_remainder = bool(lib.ecm_wide_remainder())
+        native_team_max_workers = int(lib.ecm_team_max_workers())
+        if bool(lib.ecm_openmp()) != (args.openmp_prefix is not None):
             raise RuntimeError(
                 "built ECM team capability differs from request"
             )
-        if bool(lib.b4_pthread()) != args.pthread:
+        if bool(lib.ecm_pthread()) != args.pthread:
             raise RuntimeError("built pthread capability differs from request")
     finally:
         ffi.dlclose(lib)
     headers = [source / "packet.h"]
-    if args.f2:
-        headers.append(source / "f2.h")
+    if args.curve_families:
+        headers.append(source / "curve_family.h")
     declarations = "\n".join(
         line
         for header in headers
@@ -241,21 +282,21 @@ def main():
             )
             + (
                 (
-                    "f2.c",
-                    "f2.h",
-                    "f2_scheduled.c",
-                    "f2_auxiliary.c",
-                    "f2_construction.c",
-                    "f2_differential.c",
-                    "f2_kummer.c",
-                    "f2_models.c",
-                    "f2_recovery.c",
-                    "f2_continuation.c",
-                    "f2_checks.c",
-                    "f2_pairs.c",
-                    "f2_sequence.c",
+                    "curve_family.c",
+                    "curve_family.h",
+                    "curve_family_scheduled.c",
+                    "curve_family_auxiliary.c",
+                    "curve_family_construction.c",
+                    "curve_family_differential.c",
+                    "curve_family_kummer.c",
+                    "curve_family_models.c",
+                    "curve_family_recovery.c",
+                    "curve_family_continuation.c",
+                    "curve_family_checks.c",
+                    "curve_family_pairs.c",
+                    "curve_family_sequence.c",
                 )
-                if args.f2
+                if args.curve_families
                 else ()
             )
         },
@@ -276,21 +317,21 @@ def main():
             runtime_sha256=sha(args.openmp_prefix / "lib/libomp.dylib"),
         ),
     )
-    if args.f2:
-        manifest["features"] = {"f2": 1}
-        manifest["f2_schedule_abi"] = 1
-        manifest["f2_auxiliary_abi"] = 1
-        manifest["f2_construction_abi"] = 1
-        manifest["f2_differential_abi"] = 1
-        manifest["f2_kummer_abi"] = 1
-        manifest["f2_models_abi"] = 1
-        manifest["f2_recovery_abi"] = 1
-        manifest["f2_continuation_abi"] = 1
-        manifest["f2_checks_abi"] = 2
-        manifest["f2_ladder_replay_abi"] = 1
-        manifest["f2_prepared_abi"] = 1
-        manifest["f2_pairs_abi"] = 1
-        manifest["f2_sequence_abi"] = 1
+    if args.curve_families:
+        manifest["features"] = {"curve_family": 1}
+        manifest["curve_family_schedule_abi"] = 1
+        manifest["curve_family_auxiliary_abi"] = 1
+        manifest["curve_family_construction_abi"] = 1
+        manifest["curve_family_differential_abi"] = 1
+        manifest["curve_family_kummer_abi"] = 1
+        manifest["curve_family_models_abi"] = 1
+        manifest["curve_family_recovery_abi"] = 1
+        manifest["curve_family_continuation_abi"] = 1
+        manifest["curve_family_checks_abi"] = 2
+        manifest["curve_family_ladder_replay_abi"] = 1
+        manifest["curve_family_prepared_abi"] = 1
+        manifest["curve_family_pairs_abi"] = 1
+        manifest["curve_family_sequence_abi"] = 1
     (output / "manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n"
     )

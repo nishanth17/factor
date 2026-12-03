@@ -3,6 +3,15 @@
 Start with [current status](v2/STATUS.md) for present defaults and work. Entries
 below record decisions in their dated scope; later entries may supersede routes.
 
+## Descriptive ECM and SIQS native interfaces
+
+- Replace milestone prefixes in native functions, C types, fields, manifest
+  options and Python callers with ECM, curve-family, polynomial, matrix and
+  Lanczos names. Update source/header paths and current test/benchmark callers.
+- Select curve-family builds with `--curve-families`. Optional native images
+  require rebuilding with matching declarations and manifests. Historical
+  schema tags and immutable input fixtures retain their recorded identities.
+
 ## B4c opt-in integration review
 
 - Replay the native SIQS DLP fixture against the current committed checkout

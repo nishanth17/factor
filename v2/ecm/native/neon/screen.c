@@ -19,28 +19,28 @@
 typedef struct {
     mpz_t inputs[4], product[2][2], residue[2][2], result[2];
     mp_limb_t words[4][WORDS];
-    uint32_t a[B4N_LIMBS][2], b[B4N_LIMBS][2];
-    uint32_t work_a[B4N_LIMBS][2], work_b[B4N_LIMBS][2];
-    uint32_t packed[4][B4N_LIMBS], normalized[2][2 * B4N_LIMBS];
-    uint32_t known[2][2 * B4N_LIMBS][2];
+    uint32_t a[NEON_ECM_LIMBS][2], b[NEON_ECM_LIMBS][2];
+    uint32_t work_a[NEON_ECM_LIMBS][2], work_b[NEON_ECM_LIMBS][2];
+    uint32_t packed[4][NEON_ECM_LIMBS], normalized[2][2 * NEON_ECM_LIMBS];
+    uint32_t known[2][2 * NEON_ECM_LIMBS][2];
     union {
         mp_limb_t mpn[2][2 * WORDS];
-        uint32_t digits[2 * B4N_LIMBS][2];
+        uint32_t digits[2 * NEON_ECM_LIMBS][2];
     } raw;
     unsigned active;
 } entry;
 
-struct b4n_context {
+struct neon_ecm_context {
     mpz_t modulus, exported[2];
     entry entries[ENTRIES];
     uint64_t ready;
     unsigned width, limbs, words, last_arm, last_operation, last_index;
     unsigned last_repeats, last_offset, has_result, has_batch;
-    b4n_observation last_observation;
+    neon_ecm_observation last_observation;
 };
 
-unsigned b4n_abi(void) { return 1; }
-const char *b4n_gmp_version(void) { return gmp_version; }
+unsigned neon_ecm_abi(void) { return 1; }
+const char *neon_ecm_gmp_version(void) { return gmp_version; }
 
 static double seconds(clockid_t clock) {
     struct timespec value;
@@ -48,22 +48,22 @@ static double seconds(clockid_t clock) {
     return (double)value.tv_sec + (double)value.tv_nsec / 1e9;
 }
 
-static int canonical(b4n_value value, unsigned maximum) {
+static int canonical(neon_ecm_value value, unsigned maximum) {
     return value.data && value.size && value.size <= maximum &&
            (value.size == 1 || value.data[0] != 0);
 }
 
-static void read_value(mpz_t out, b4n_value value) {
+static void read_value(mpz_t out, neon_ecm_value value) {
     mpz_import(out, value.size, 1, 1, 1, 0, value.data);
 }
 
-b4n_context *b4n_create(unsigned width, b4n_value modulus) {
+neon_ecm_context *neon_ecm_create(unsigned width, neon_ecm_value modulus) {
     if ((width != 200 && width != 266 && width != 333) ||
         !canonical(modulus, (width + 7) / 8)) return NULL;
-    b4n_context *c = calloc(1, sizeof(*c));
+    neon_ecm_context *c = calloc(1, sizeof(*c));
     if (!c) return NULL;
     c->width = width;
-    c->limbs = (width + B4N_RADIX - 1) / B4N_RADIX;
+    c->limbs = (width + NEON_ECM_RADIX - 1) / NEON_ECM_RADIX;
     c->words = (width + 63) / 64;
     mpz_init2(c->modulus, width);
     mpz_init2(c->exported[0], 2 * width + 64);
@@ -88,7 +88,7 @@ b4n_context *b4n_create(unsigned width, b4n_value modulus) {
     return c;
 }
 
-void b4n_destroy(b4n_context *c) {
+void neon_ecm_destroy(neon_ecm_context *c) {
     if (!c) return;
     for (unsigned i = 0; i < ENTRIES; ++i) {
         entry *e = &c->entries[i];
@@ -124,7 +124,7 @@ static void pack(entry *e, unsigned limbs, unsigned square) {
         }
 }
 
-int b4n_set(b4n_context *c, unsigned index, const b4n_value values[4],
+int neon_ecm_set(neon_ecm_context *c, unsigned index, const neon_ecm_value values[4],
              unsigned active) {
     if (!c || !values || index >= ENTRIES || (active != 1 && active != 2)) return -1;
     c->ready &= ~(UINT64_C(1) << index);
@@ -161,7 +161,7 @@ int b4n_set(b4n_context *c, unsigned index, const b4n_value values[4],
     return 0;
 }
 
-static void reduce_digits(b4n_context *c, entry *e) {
+static void reduce_digits(neon_ecm_context *c, entry *e) {
     for (unsigned lane = 0; lane < 2; ++lane) {
         for (unsigned i = 0; i < 2 * c->limbs; ++i)
             e->normalized[lane][i] = e->raw.digits[i][lane];
@@ -173,7 +173,7 @@ static void reduce_digits(b4n_context *c, entry *e) {
     }
 }
 
-static void evaluate(b4n_context *c, entry *e, unsigned arm, unsigned op) {
+static void evaluate(neon_ecm_context *c, entry *e, unsigned arm, unsigned op) {
     if (arm == 0) {
         for (unsigned lane = 0; lane < 2; ++lane) {
             if (op) mpn_sqr(e->raw.mpn[lane], e->words[2 * lane], c->words);
@@ -182,8 +182,8 @@ static void evaluate(b4n_context *c, entry *e, unsigned arm, unsigned op) {
         }
     } else if (arm == 1 || arm == 2) {
         if (arm == 1)
-            b4n_scalar_product(e->raw.digits, e->a, op ? e->a : e->b, c->limbs);
-        else b4n_neon_product(e->raw.digits, e->a, op ? e->a : e->b, c->limbs);
+            neon_ecm_scalar_product(e->raw.digits, e->a, op ? e->a : e->b, c->limbs);
+        else neon_ecm_neon_product(e->raw.digits, e->a, op ? e->a : e->b, c->limbs);
     } else if (arm == 3) {
         /* Exactly the production packet's ordinary-GMP multiply/square then
          * reduction pattern, with reusable objects and no Python boundary.
@@ -196,16 +196,16 @@ static void evaluate(b4n_context *c, entry *e, unsigned arm, unsigned op) {
     } else {
         pack(e, c->limbs, op);
         if (arm == 4)
-            b4n_scalar_product(e->raw.digits, e->work_a, e->work_b, c->limbs);
+            neon_ecm_scalar_product(e->raw.digits, e->work_a, e->work_b, c->limbs);
         else if (arm == 5)
-            b4n_neon_product(e->raw.digits, e->work_a, e->work_b, c->limbs);
+            neon_ecm_neon_product(e->raw.digits, e->work_a, e->work_b, c->limbs);
         else memcpy(e->raw.digits, e->known[op],
                      2 * c->limbs * 2 * sizeof(uint32_t));
         reduce_digits(c, e);
     }
 }
 
-static void materialize(b4n_context *c, entry *e, unsigned arm) {
+static void materialize(neon_ecm_context *c, entry *e, unsigned arm) {
     for (unsigned lane = 0; lane < 2; ++lane) {
         if (arm == 0)
             mpz_import(c->exported[lane], 2 * c->words, -1,
@@ -219,7 +219,7 @@ static void materialize(b4n_context *c, entry *e, unsigned arm) {
     }
 }
 
-int b4n_once(b4n_context *c, unsigned arm, unsigned op, unsigned index) {
+int neon_ecm_once(neon_ecm_context *c, unsigned arm, unsigned op, unsigned index) {
     if (!c || arm > 6 || op > 1 || index >= ENTRIES ||
         !(c->ready & (UINT64_C(1) << index))) return -1;
     c->has_result = c->has_batch = 0;
@@ -234,7 +234,7 @@ int b4n_once(b4n_context *c, unsigned arm, unsigned op, unsigned index) {
     return 0;
 }
 
-int b4n_export(b4n_context *c, b4n_output *out) {
+int neon_ecm_export(neon_ecm_context *c, neon_ecm_output *out) {
     if (!c || !out || !c->has_result) return -1;
     materialize(c, &c->entries[c->last_index], c->last_arm);
     memset(out, 0, sizeof(*out));
@@ -252,7 +252,7 @@ static uint64_t mix(uint64_t checksum, uint32_t low0, uint32_t low1) {
            ((uint64_t)low0 + UINT64_C(0x9e3779b97f4a7c15) * low1);
 }
 
-void b4n_qos(b4n_observation *out) {
+void neon_ecm_qos(neon_ecm_observation *out) {
     if (!out) return;
     out->requested_qos = QOS_CLASS_USER_INTERACTIVE;
     out->qos_set = pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
@@ -265,15 +265,15 @@ void b4n_qos(b4n_observation *out) {
     out->thread_id = thread_id;
 }
 
-int b4n_batch(b4n_context *c, unsigned arm, unsigned op,
-               unsigned repeats, unsigned offset, b4n_observation *out) {
+int neon_ecm_batch(neon_ecm_context *c, unsigned arm, unsigned op,
+               unsigned repeats, unsigned offset, neon_ecm_observation *out) {
     if (!c || !out || arm > 6 || op > 1 || !repeats || repeats > 65536 ||
         offset >= ENTRIES || c->ready != UINT64_MAX) return -1;
     for (unsigned i = 0; i < ENTRIES; ++i)
         if (c->entries[i].active != 2) return -1;
     c->has_result = c->has_batch = 0;
     memset(out, 0, sizeof(*out));
-    b4n_qos(out);
+    neon_ecm_qos(out);
     double wall = seconds(CLOCK_MONOTONIC), cpu = seconds(CLOCK_PROCESS_CPUTIME_ID);
     if (wall < 0 || cpu < 0) return -1;
     uint64_t checksum = INITIAL_CHECKSUM;
@@ -290,13 +290,13 @@ int b4n_batch(b4n_context *c, unsigned arm, unsigned op,
             entry *e = &c->entries[(j + r + offset) & (ENTRIES - 1)];
             evaluate(c, e, arm, op);
             uint32_t low0, low1;
-            if (!arm) low0 = e->raw.mpn[0][0] & B4N_MASK,
-                      low1 = e->raw.mpn[1][0] & B4N_MASK;
-            else if (arm <= 2) low0 = e->raw.digits[0][0] & B4N_MASK,
-                              low1 = e->raw.digits[0][1] & B4N_MASK;
-            else low0 = mpz_get_ui(e->result[0]) & B4N_MASK,
-                 low1 = mpz_get_ui(e->result[1]) & B4N_MASK;
-            checksum = b4n_consume(checksum, low0, low1, e, sizeof(*e));
+            if (!arm) low0 = e->raw.mpn[0][0] & NEON_ECM_MASK,
+                      low1 = e->raw.mpn[1][0] & NEON_ECM_MASK;
+            else if (arm <= 2) low0 = e->raw.digits[0][0] & NEON_ECM_MASK,
+                              low1 = e->raw.digits[0][1] & NEON_ECM_MASK;
+            else low0 = mpz_get_ui(e->result[0]) & NEON_ECM_MASK,
+                 low1 = mpz_get_ui(e->result[1]) & NEON_ECM_MASK;
+            checksum = neon_ecm_consume(checksum, low0, low1, e, sizeof(*e));
         }
     }
     double wall_end = seconds(CLOCK_MONOTONIC);
@@ -313,7 +313,7 @@ int b4n_batch(b4n_context *c, unsigned arm, unsigned op,
     return r == repeats ? 0 : 1;
 }
 
-int b4n_validate(b4n_context *c, const b4n_observation *out) {
+int neon_ecm_validate(neon_ecm_context *c, const neon_ecm_observation *out) {
     if (!c || !out || !c->has_batch || out->pairs != c->last_observation.pairs ||
         out->checksum != c->last_observation.checksum) return -1;
     unsigned arm = c->last_arm, op = c->last_operation;
@@ -332,8 +332,8 @@ int b4n_validate(b4n_context *c, const b4n_observation *out) {
             entry *e = &c->entries[(j + r + c->last_offset) & (ENTRIES - 1)];
             mpz_srcptr value0 = arm <= 2 ? e->product[op][0] : e->residue[op][0];
             mpz_srcptr value1 = arm <= 2 ? e->product[op][1] : e->residue[op][1];
-            expected = mix(expected, mpz_get_ui(value0) & B4N_MASK,
-                                      mpz_get_ui(value1) & B4N_MASK);
+            expected = mix(expected, mpz_get_ui(value0) & NEON_ECM_MASK,
+                                      mpz_get_ui(value1) & NEON_ECM_MASK);
         }
     return expected == out->checksum ? 0 : -1;
 }

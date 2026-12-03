@@ -79,7 +79,7 @@ def assert_quiet():
                 "unittest",
                 "test_a6",
                 "test_c6",
-                "test_b4",
+                "test_ecm",
             )
         )
         if interpreter and heavy:

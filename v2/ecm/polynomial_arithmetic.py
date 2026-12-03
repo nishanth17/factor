@@ -31,9 +31,11 @@ class PolynomialKernel(PackingMixin, TreeMixin):
                 raise RemovedResourceLimitError(name)
             raise TypeError("unexpected PolynomialKernel argument: " + name)
         if type(n) is not int or not 2 <= n or n.bit_length() > 512:
-            raise ValueError("F3 modulus must be a 2..512-bit Python integer")
+            raise ValueError(
+                "POLYNOMIAL modulus must be a 2..512-bit Python integer"
+            )
         if not isinstance(budget, Budget):
-            raise TypeError("F3 requires an explicit Budget")
+            raise TypeError("POLYNOMIAL requires an explicit Budget")
         for value in (max_length, retained_bytes):
             if type(value) is not int or value < 0:
                 raise ValueError("invalid polynomial resource allowance")

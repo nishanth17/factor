@@ -75,8 +75,8 @@ int nqs_postprocess_dense(nqs_context *ctx) {
     if (!ctx->row_count) return 0;
     uint32_t columns = ctx->base.count + 1;
     uint32_t rw = (columns + 63) / 64, mw = (ctx->row_count + 63) / 64;
-    b5m_hooks hooks = {ctx, stopped, clock_hook};
-    b5m_context *matrix = b5m_create(&hooks, ctx->row_count, columns,
+    matrix_hooks hooks = {ctx, stopped, clock_hook};
+    matrix_context *matrix = matrix_create(&hooks, ctx->row_count, columns,
                                     ctx->row_count, 1, -1);
     if (!matrix) { nqs_fail(ctx, "native matrix allocation failed"); return 0; }
     uint32_t tile = 65536 / (rw + mw);
@@ -99,20 +99,20 @@ int nqs_postprocess_dense(nqs_context *ctx) {
             }
             masks[(size_t)j * mw + (first + j) / 64] = UINT64_C(1) << ((first + j) % 64);
         }
-        if (b5m_register(matrix, first, count, rows, masks)) goto invalid;
+        if (matrix_register(matrix, first, count, rows, masks)) goto invalid;
         if (stopped(ctx)) goto done;
     }
-    if (b5m_restore_begin(matrix, 0, 0, 0, 0, 0, 0)
-        || b5m_restore_finish(matrix, NULL, NULL)) goto invalid;
+    if (matrix_restore_begin(matrix, 0, 0, 0, 0, 0, 0)
+        || matrix_restore_finish(matrix, NULL, NULL)) goto invalid;
     while (!stopped(ctx)) {
-        int code = b5m_step(matrix, 1000000);
+        int code = matrix_step(matrix, 1000000);
         if (code == 3) goto invalid;
         if (code == 2) goto done;
-        const b5m_progress *info = b5m_info(matrix);
+        const matrix_progress *info = matrix_info(matrix);
         if (info->waiting) {
-            result = nqs_extract(ctx, b5m_masks(matrix) + (size_t)info->next_row * mw, mw);
+            result = nqs_extract(ctx, matrix_masks(matrix) + (size_t)info->next_row * mw, mw);
             if (result || stopped(ctx)) goto done;
-            if (b5m_accept_dependency(matrix)) goto invalid;
+            if (matrix_accept_dependency(matrix)) goto invalid;
         }
         if (code == 0) break;
     }
@@ -120,12 +120,12 @@ int nqs_postprocess_dense(nqs_context *ctx) {
 invalid:
     nqs_fail(ctx, "native matrix registration/execution failed");
 done:
-    free(rows); free(masks); b5m_destroy(matrix);
+    free(rows); free(masks); matrix_destroy(matrix);
     return result;
 }
 
 int nqs_postprocess(nqs_context *ctx) {
-#if NQS_MATRIX_D1
+#if NQS_MATRIX_LANCZOS
     if (nqs_postprocess_lanczos(ctx)) return 1;
     if (stopped(ctx)) return 0;
 #endif
@@ -147,7 +147,7 @@ int nqs_debug_postprocess_replay(nqs_context *ctx, uint32_t cached) {
     mpz_init_set(original, ctx->factor);
     int result = cached ? nqs_postprocess_cached(ctx) : nqs_postprocess_dense(ctx);
     int same = mpz_cmp(original, ctx->factor) == 0;
-    int alternate = NQS_MATRIX_D1 && result && mpz_cmp_ui(ctx->factor, 1) > 0
+    int alternate = NQS_MATRIX_LANCZOS && result && mpz_cmp_ui(ctx->factor, 1) > 0
                     && mpz_cmp(ctx->factor, ctx->n) < 0
                     && mpz_divisible_p(ctx->n, ctx->factor);
     mpz_swap(original, ctx->factor); mpz_clear(original);

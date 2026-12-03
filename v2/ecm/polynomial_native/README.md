@@ -3,7 +3,7 @@
 The C sources in this directory originate in the Factor implementation at
 `827f30d556d75d2cb12a3067c553ca0c1c4d5537`. The experimental ECM
 [polynomial image](../reference_native/README.md#polynomial-continuation)
-builds them with the reference ECM owner. The C interface is in [f3.h](f3.h).
+builds them with the reference ECM owner. The C interface is in [polynomial.h](polynomial.h).
 The reference ECM direct codec adds packed coefficient transport through the
 public GMP limb API. It decodes the requested coefficient windows and lifts
 the polynomial reciprocal by computing only the newly required coefficients.
@@ -48,7 +48,7 @@ It accumulates CRT terms in a reusable fixed-limb buffer and uses one
 Montgomery reduction per output coefficient. Transform and settlement
 charges follow the ordinary RNS path.
 
-The explicit `F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE` enables nine
+The explicit `POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE` enables nine
 additional transform shapes on 30–32-byte moduli with a cubic 4,620
 wheel and 480-term block. Low windows use a period containing the full
 product. The selected high windows keep cyclic wrap below their first
@@ -111,7 +111,7 @@ affine baby and giant roots, reduces one giant block at a time against
 the baby product, and uses exact composite-ring checks to recover
 factors from nonunit normalization or a saturated evaluation. Its
 scratch and product trees belong to one modulus-specific context.
-The C entry point `f3_begin_square13` selects positive quadratic indices.
+The C entry point `polynomial_begin_square13` selects positive quadratic indices.
 A wheel multiple of 210 supplies the
 baby representative congruent to 1 modulo 6. The coprime stride 13
 scales that representative, with divisible giant rows omitted both
@@ -120,8 +120,8 @@ in evaluation and saturation recovery.
 An RNS pthread team shares one immutable twiddle table for each prime
 and binary length it uses. Each lane retains its own transform buffers,
 CRT coefficients, reciprocal and trees. The team releases its tables
-after the contexts stop using them. `f3_retained_bytes` counts private
-context storage, and `f3_rns_tables_bytes` reports the shared capacity.
+after the contexts stop using them. `polynomial_retained_bytes` counts private
+context storage, and `polynomial_rns_tables_bytes` reports the shared capacity.
 
 The explicit `rns-short-root-projection` codec shortens the baby
 reciprocal when the single giant product fits below the baby degree.
@@ -141,7 +141,7 @@ and resume. The checked curve family adapter can construct it through
 `curve_state.make_continuation`. The original P and G reference
 implementations remain available through the same adapter.
 
-C callers can use `f3_begin_translated_cubic` for a supplied stage-one
+C callers can use `polynomial_begin_translated_cubic` for a supplied stage-one
 point on `y² = x(x² + alpha*x + beta)`. This starts the degree-three
 continuation from canonical `X, Z, alpha, beta` fields. The
 [reference ECM C source](../reference_native/README.md#translated-cubic-source)

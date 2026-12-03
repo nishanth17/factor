@@ -58,7 +58,7 @@ def double(point, n):
 def signed_digits(scalar, width):
     """Finite width-2/4 NAF, checked against the exact integer scalar."""
     if type(scalar) is not int or not 1 <= scalar < 2**MAX_SCALAR_BITS:
-        raise ValueError("scalar exceeds the sixteen-prime F2 chunk")
+        raise ValueError("scalar exceeds the sixteen-prime CURVE_FAMILY chunk")
     if type(width) is not int or width not in (2, 4):
         raise ValueError("unsupported signed width")
     current, digits = scalar, []

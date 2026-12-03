@@ -9,12 +9,12 @@ Explicit native overrides remain available. No build, CFFI import or native
 library load occurs merely because an earlier-method call enables auto intent.
 The dated implementation screens below retain their historical scope.
 
-<a id="explicit-f2-curve-packages"></a>
+<a id="explicit-curve_family-curve-packages"></a>
 
 ## Explicit curve packages
 
-Build with `--f2` to create the separate checked curve family image in
-`build/f2/`. The build uses the curve family sources at
+Build with `--curve-families` to create the separate checked curve family image in
+`build/curve_family/`. The build uses the curve family sources at
 `26125eff72992c6400aeeca2110d68d430a030ac` and the shared resource
 contract. Its C feature guards isolate the extra curve entry points.
 
@@ -79,7 +79,7 @@ raise for explicit execution; optional automatic admission may select Python
 before any curve action. Post-admission faults never silently rerun elsewhere.
 
 Both retain `-std=c11 -O2 -Wall -Wextra -Werror`. The scalar artifact is in
-`build/`; pthread is separately in `build/pthread/`, with `-DB4_PTHREAD -pthread`.
+`build/`; pthread is separately in `build/pthread/`, with `-DECM_PTHREAD -pthread`.
 Pthreads use libSystem on macOS; no OpenMP runtime or new dependency is needed.
 `--optimization O2|O3` and `--cpu-target NAME` are explicit experimental build
 choices; generic O2 remains the default after the bounded screen. Unsupported
@@ -100,11 +100,11 @@ factor/nonunit/recovery, phase, metadata and atomic diagnostic returns. The
 128-action/five-ms limits, cancellation and fresh root checks around every
 foreign call and before publication remain. It remains disabled by default;
 the scoped explicit delivery recipe enables it.
-A separate whole-curve OpenMP experiment uses `b4_omp_step` with a real
-parallel region and static/dynamic worksharing over the same `b4_slice` kernel.
+A separate whole-curve OpenMP experiment uses `ecm_omp_step` with a real
+parallel region and static/dynamic worksharing over the same `ecm_slice` kernel.
 It is selected only through `v2.benchmarks.ecm.b4a.omp_owner.OpenMPExecutor`;
 production routing and the pthread owner remain unchanged. The legacy
-`b4_step_until` capability remains a separate entry point.
+`ecm_step_until` capability remains a separate entry point.
 
 Use the provided compatible LLVM/libomp explicitly, under the same build lock:
 
@@ -113,7 +113,7 @@ pypy3 -B -m v2.ecm.native.build --gmp-prefix /opt/homebrew/opt/gmp --coalesce-un
 ```
 
 The explicit SDK overrides this host's stale LLVM default SDK path. OpenMP
-builds use `-DB4_OPENMP -fopenmp -lomp`, record linkage/runtime hashes, and live
+builds use `-DECM_OPENMP -fopenmp -lomp`, record linkage/runtime hashes, and live
 in `build/openmp/`. A pthread binary reports zero OpenMP capability and links
 libSystem. Neither executor combines the two team implementations.
 
@@ -418,7 +418,7 @@ unexecuted. The measured 5.5% deep warm pthread/entry point effect has an
 individual model interval; it is not a general factorization/default claim.
 
 The current whole-owner capability is checked against the build manifest and
-`b4_team_max_workers()`. The legacy stage-one `b4_team_step` control retains
+`ecm_team_max_workers()`. The legacy stage-one `ecm_team_step` control retains
 its explicit1/2/4count contract. `NativeTeam.worker_activity()` reads idle-only
 per-rank identities and task/curve counters; sampled explanatory thread clocks
 are opt-in and excluded from clean comparisons. Process CPU already includes

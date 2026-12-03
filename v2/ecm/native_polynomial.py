@@ -98,19 +98,20 @@ def _open_binding(library_path, binary_hash, expected_build):
     import cffi
 
     ffi = cffi.FFI()
-    header = (SOURCE / "f3.h").read_text()
+    header = (SOURCE / "polynomial.h").read_text()
     declarations = "\n".join(
         line for line in header.splitlines() if not line.startswith("#")
     )
     ffi.cdef(declarations)
     lib = ffi.dlopen(library_path)
     if (
-        lib.f3_abi() != 1
-        or ffi.string(lib.f3_build_id()).decode() != expected_build
+        lib.polynomial_abi() != 1
+        or ffi.string(lib.polynomial_build_id()).decode() != expected_build
     ):
         ffi.dlclose(lib)
         raise ValueError(
-            "native F3 loaded ABI/build mismatch; use a fresh interpreter"
+            "native POLYNOMIAL loaded ABI/build "
+            "mismatch; use a fresh interpreter"
         )
     return ffi, lib
 
@@ -119,7 +120,7 @@ def binding():
     """Load a checked optional build without compiling or installing."""
     if sys.implementation.name != "pypy" or sys.version_info[:2] != (3, 11):
         raise BackendUnavailableError(
-            "native F3 requires PyPy implementing Python 3.11"
+            "native POLYNOMIAL requires PyPy implementing Python 3.11"
         )
     from .reference_native.build import (
         WIDE_BUILD,
@@ -134,7 +135,8 @@ def binding():
         dependency_hash = sha(Path(manifest["gmp"]))
     except OSError as error:
         raise BackendUnavailableError(
-            "build the reference ECM polynomial image before selecting F3"
+            "build the reference ECM polynomial image "
+            "before selecting POLYNOMIAL"
         ) from error
 
     sources = source_hashes(polynomial=True)
@@ -148,12 +150,12 @@ def binding():
         or manifest.get("library_sha256") != binary
         or manifest.get("gmp_sha256") != dependency_hash
     ):
-        raise ValueError("native F3 provenance mismatch")
+        raise ValueError("native POLYNOMIAL provenance mismatch")
     try:
         ffi, lib = _open_binding(str(library), binary, source)
     except (ImportError, OSError) as error:
         raise BackendUnavailableError(
-            "native F3 optional loader unavailable"
+            "native POLYNOMIAL optional loader unavailable"
         ) from error
     manifest.update(
         source=source, build_id=source, gmp_library_sha256=dependency_hash
@@ -165,10 +167,10 @@ def exclusive(method):
     @wraps(method)
     def call(self, *args, **kwargs):
         if not self._lock.acquire(blocking=False):
-            raise RuntimeError("native F3 owner is active")
+            raise RuntimeError("native POLYNOMIAL owner is active")
         try:
             if self.closed:
-                raise RuntimeError("native F3 owner is closed")
+                raise RuntimeError("native POLYNOMIAL owner is closed")
             return method(self, *args, **kwargs)
         finally:
             self._lock.release()
@@ -191,7 +193,9 @@ class NativePolynomialKernel:
         _binding=None,
     ):
         if type(n) is not int or not 2 <= n < 2**512:
-            raise ValueError("native F3 requires a 2..512-bit integer modulus")
+            raise ValueError(
+                "native POLYNOMIAL requires a 2..512-bit integer modulus"
+            )
         if type(max_length) is not int or not 1 <= max_length <= 32769:
             raise ValueError("unsupported native polynomial length")
         if type(observe) is not bool:
@@ -203,7 +207,7 @@ class NativePolynomialKernel:
         root = _base_budget(budget)
         if not hasattr(root, "record_incurred_work"):
             raise ValueError(
-                "native F3 requires the committed B4a resource bridge"
+                "native POLYNOMIAL requires the committed B4a resource bridge"
             )
         self.n, self.budget, self.root = n, budget, root
         self.options = checked_options(options)
@@ -226,7 +230,7 @@ class NativePolynomialKernel:
             ("tree_layout", ("nested", "flat")),
         ):
             native[field] = choices.index(native[field])
-        opts = self.ffi.new("f3_options *", native)
+        opts = self.ffi.new("polynomial_options *", native)
 
         @self.ffi.callback("int(void *)")
         def poll(_opaque):
@@ -240,25 +244,27 @@ class NativePolynomialKernel:
 
         self._poll = poll
         raw = n.to_bytes(self.width, "big")
-        self.context = self.lib.f3_create(
+        self.context = self.lib.polynomial_create(
             raw, len(raw), opts, poll, self.ffi.NULL
         )
         if self.context == self.ffi.NULL:
             self.context = None
-            raise MemoryError("native F3 context allocation failed")
+            raise MemoryError("native POLYNOMIAL context allocation failed")
         try:
             from .native_resources import native_bulk_allowed
 
-            if self.lib.f3_execution(
+            if self.lib.polynomial_execution(
                 self.context, _EXECUTION_MODES[execution]
             ):
                 raise ValueError("native polynomial execution refused")
-            if self.lib.f3_poll_mode(
+            if self.lib.polynomial_poll_mode(
                 self.context, int(native_bulk_allowed(budget))
             ):
-                raise ValueError("native F3 resource-poll policy refused")
-            if self.lib.f3_observe(self.context, int(observe)):
-                raise ValueError("native F3 observer policy refused")
+                raise ValueError(
+                    "native POLYNOMIAL resource-poll policy refused"
+                )
+            if self.lib.polynomial_observe(self.context, int(observe)):
+                raise ValueError("native POLYNOMIAL observer policy refused")
             self.identity = "N/C-GMP/" + digest(
                 dict(
                     source=self.manifest["source"],
@@ -284,10 +290,10 @@ class NativePolynomialKernel:
     def _settle(self):
         if self.context is None:
             return
-        work = int(self.lib.f3_counter(self.context, 0))
+        work = int(self.lib.polynomial_counter(self.context, 0))
         delta = work - self.charged
         if delta < 0:
-            raise ValueError("native F3 incurred work moved backwards")
+            raise ValueError("native POLYNOMIAL incurred work moved backwards")
         # The same whole-native ECM bridge records incurred work before a root
         # poll may refuse publication, including work discarded by an
         # interrupted block.
@@ -305,11 +311,13 @@ class NativePolynomialKernel:
         if self._pending is not None:
             raise self._pending
         if status == -2:
-            raise MemoryError("native F3 allocation failed")
+            raise MemoryError("native POLYNOMIAL allocation failed")
         if status == -3:
             raise BudgetExhaustedError("cancelled")
         if status < 0:
-            raise ValueError("native F3 operation refused: " + str(status))
+            raise ValueError(
+                "native POLYNOMIAL operation refused: " + str(status)
+            )
         if publication:
             self._publication()
         return status
@@ -328,15 +336,15 @@ class NativePolynomialKernel:
         return b"".join(value.to_bytes(self.width, "big") for value in values)
 
     def _output(self):
-        count = int(self.lib.f3_output_count(self.context))
-        size = int(self.lib.f3_output_bytes(self.context))
+        count = int(self.lib.polynomial_output_count(self.context))
+        size = int(self.lib.polynomial_output_bytes(self.context))
         if not 0 <= count <= 32769 or size != count * self.width:
-            raise ValueError("native F3 output geometry mismatch")
+            raise ValueError("native POLYNOMIAL output geometry mismatch")
         if not count:
             return []
         raw = self.ffi.new("unsigned char[]", size)
-        if self.lib.f3_output(self.context, raw, size):
-            raise ValueError("native F3 canonical export failed")
+        if self.lib.polynomial_output(self.context, raw, size):
+            raise ValueError("native POLYNOMIAL canonical export failed")
         view = bytes(self.ffi.buffer(raw, size))
         values = [
             int.from_bytes(view[i : i + self.width], "big")
@@ -344,13 +352,15 @@ class NativePolynomialKernel:
         ]
         self._settle()
         if any(value >= self.n for value in values):
-            raise ValueError("native F3 exported a noncanonical residue")
+            raise ValueError(
+                "native POLYNOMIAL exported a noncanonical residue"
+            )
         return values
 
     def _operate(self, operation, a, b=(), start=0, stop=0):
         aa, bb = self._encode(a), self._encode(b, empty=True)
         self._call(
-            self.lib.f3_polynomial,
+            self.lib.polynomial_execute,
             operation,
             aa,
             len(a),
@@ -421,7 +431,7 @@ class NativePolynomialKernel:
             raise ValueError("native product exceeds supported length")
         aa, bb = self._encode(a), self._encode(b, empty=True)
         self._call(
-            self.lib.f3_polynomial_repeat,
+            self.lib.polynomial_execute_repeat,
             operation,
             aa,
             len(a),
@@ -437,9 +447,9 @@ class NativePolynomialKernel:
 
     def _counts(self):
         if self.closed or self.context is None:
-            raise RuntimeError("native F3 owner is closed")
+            raise RuntimeError("native POLYNOMIAL owner is closed")
         return {
-            name: int(self.lib.f3_counter(self.context, i))
+            name: int(self.lib.polynomial_counter(self.context, i))
             for i, name in enumerate(COUNTERS)
         }
 
@@ -454,15 +464,19 @@ class NativePolynomialKernel:
         """Exclusive clocks and retained capacities, excluding GMP scratch."""
         phases = {
             name: {
-                "wall": int(self.lib.f3_phase_counter(self.context, i, 0))
+                "wall": int(
+                    self.lib.polynomial_phase_counter(self.context, i, 0)
+                )
                 / 1e9,
-                "cpu": int(self.lib.f3_phase_counter(self.context, i, 1))
+                "cpu": int(
+                    self.lib.polynomial_phase_counter(self.context, i, 1)
+                )
                 / 1e9,
             }
             for i, name in enumerate(PHASES)
         }
         heap = {
-            name: int(self.lib.f3_heap_counter(self.context, i))
+            name: int(self.lib.polynomial_heap_counter(self.context, i))
             for i, name in enumerate(
                 (
                     "descriptors",
@@ -486,13 +500,13 @@ class NativePolynomialKernel:
 
     def close(self):
         if not self._lock.acquire(blocking=False):
-            raise RuntimeError("native F3 owner is active")
+            raise RuntimeError("native POLYNOMIAL owner is active")
         try:
             if self.closed:
                 return
             if self.context is not None:
                 self._settle()
-                self.lib.f3_destroy(self.context)
+                self.lib.polynomial_destroy(self.context)
                 self.context = None
             self.closed = True
         finally:
@@ -564,7 +578,7 @@ class NativeContinuation(NativePolynomialKernel):
         self.kernel = self
         try:
             self._call(
-                self.lib.f3_begin,
+                self.lib.polynomial_begin,
                 point[0].to_bytes(self.width, "big"),
                 point[1].to_bytes(self.width, "big"),
                 a24.to_bytes(self.width, "big"),
@@ -609,7 +623,9 @@ class NativeContinuation(NativePolynomialKernel):
             self.ffi.new("uint32_t *"),
             self.ffi.new("unsigned *"),
         )
-        self._call(self.lib.f3_state, next_index, ready, publication=False)
+        self._call(
+            self.lib.polynomial_state, next_index, ready, publication=False
+        )
         saved = dict(
             version=NATIVE_VERSION,
             resource_version=RESOURCE_VERSION,
@@ -640,7 +656,7 @@ class NativeContinuation(NativePolynomialKernel):
             raise ValueError("restart requires a completed continuation")
         self._terminal = None
         self._call(
-            self.lib.f3_begin,
+            self.lib.polynomial_begin,
             self.point[0].to_bytes(self.width, "big"),
             self.point[1].to_bytes(self.width, "big"),
             self.a24.to_bytes(self.width, "big"),
@@ -652,24 +668,24 @@ class NativeContinuation(NativePolynomialKernel):
 
     def _factor(self):
         raw = self.ffi.new("unsigned char[]", self.width)
-        status = self.lib.f3_factor(self.context, raw, self.width)
+        status = self.lib.polynomial_factor(self.context, raw, self.width)
         if status:
-            raise ValueError("native F3 factor export failed")
+            raise ValueError("native POLYNOMIAL factor export failed")
         factor = int.from_bytes(bytes(self.ffi.buffer(raw, self.width)), "big")
         self._settle()
         if not factor:
             return None
         if not 1 < factor < self.n or self.n % factor:
             raise ArithmeticError(
-                "native F3 returned an invalid proper divisor"
+                "native POLYNOMIAL returned an invalid proper divisor"
             )
         return factor
 
     def _event(self):
         event = self.ffi.new("unsigned *")
         left, right = self.ffi.new("uint64_t *"), self.ffi.new("uint64_t *")
-        if self.lib.f3_event(self.context, event, left, right):
-            raise ValueError("native F3 event export failed")
+        if self.lib.polynomial_event(self.context, event, left, right):
+            raise ValueError("native POLYNOMIAL event export failed")
         code, a, b = int(event[0]), int(left[0]), int(right[0])
         if code == 0:
             return None
@@ -696,7 +712,7 @@ class NativeContinuation(NativePolynomialKernel):
             return ["leaf", a, b]
         if code == 23:
             return "all ambiguous leaf events replayed"
-        raise ValueError("invalid native F3 event code")
+        raise ValueError("invalid native POLYNOMIAL event code")
 
     @exclusive
     def run(self, *, blocks=None):
@@ -705,11 +721,11 @@ class NativeContinuation(NativePolynomialKernel):
         code, reason = 0, None
         try:
             if blocks == 0:
-                code = self._call(self.lib.f3_advance, 0, 1)
+                code = self._call(self.lib.polynomial_advance, 0, 1)
             else:
                 done = 0
                 while blocks is None or done < blocks:
-                    code = self._call(self.lib.f3_advance, 1, 1)
+                    code = self._call(self.lib.polynomial_advance, 1, 1)
                     done += 1
                     if code:
                         break
@@ -720,7 +736,7 @@ class NativeContinuation(NativePolynomialKernel):
                 3: "saturated",
             }.get(code)
             if status is None:
-                raise ValueError("invalid native F3 terminal status")
+                raise ValueError("invalid native POLYNOMIAL terminal status")
             self._terminal = status if status != "paused" else None
         except (BudgetExhaustedError, MemoryError) as error:
             status, reason = "refused", str(error)
@@ -776,7 +792,7 @@ class NativeContinuation(NativePolynomialKernel):
             "digest",
         }
         if set(saved) != expected or saved["version"] != NATIVE_VERSION:
-            raise ValueError("invalid native F3 checkpoint schema")
+            raise ValueError("invalid native POLYNOMIAL checkpoint schema")
         if (
             saved["identity"] != self._identity
             or saved["backend"] != self.identity
@@ -833,14 +849,14 @@ class NativeContinuation(NativePolynomialKernel):
             work=charges["work"], wall=charges["wall"], cpu=charges["cpu"]
         )
         if saved["ready"]:
-            if self._call(self.lib.f3_advance, 0, 0):
+            if self._call(self.lib.polynomial_advance, 0, 0):
                 raise ValueError(
                     "native preparation replay found a terminal event"
                 )
         blocks = (target - geom.first + geom.block_size - 1) // geom.block_size
         while blocks:
             count = min(64, blocks)
-            if self._call(self.lib.f3_advance, count, 0):
+            if self._call(self.lib.polynomial_advance, count, 0):
                 raise ValueError(
                     "native checkpoint replay found a terminal event"
                 )

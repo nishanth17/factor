@@ -704,7 +704,7 @@ static void test_team_curve_source(void)
 
 static void test_direct_polynomial_inverse(void)
 {
-    if (!(f3_simd_capabilities() & 4)) {
+    if (!(polynomial_simd_capabilities() & 4)) {
         return;
     }
     enum { COEFFICIENTS = 37, PRECISION = 65, WIDTH = 64 };
@@ -719,7 +719,7 @@ static void test_direct_polynomial_inverse(void)
     }
 
     /* The ring need not be a field. Only the constant coefficient of a
-     * must be a unit. Check a*g = 1 independently of either F3 algorithm. */
+     * must be a unit. Check a*g = 1 independently of either POLYNOMIAL algorithm. */
     for (size_t w = 0; w < sizeof(widths) / sizeof(widths[0]); ++w) {
         size_t width = widths[w];
         for (size_t j = 0; j < width; ++j) {
@@ -733,16 +733,16 @@ static void test_direct_polynomial_inverse(void)
             }
         }
         mpz_import(n, width, 1, 1, 0, 0, modulus);
-        const f3_options options = {.decode_window = 1, .middle_cutoff = 32};
-        f3_context *context = f3_create(modulus, width, &options, NULL, NULL);
-        assert(context && f3_execution(context, 6) == F3_OK);
+        const polynomial_options options = {.decode_window = 1, .middle_cutoff = 32};
+        polynomial_context *context = polynomial_create(modulus, width, &options, NULL, NULL);
+        assert(context && polynomial_execution(context, 6) == POLYNOMIAL_OK);
 
         for (size_t i = 0; i < sizeof(precisions) / sizeof(precisions[0]); ++i) {
             size_t limit = precisions[i];
-            assert(f3_polynomial(context, F3_INVERSE, input, COEFFICIENTS,
-                                 NULL, 0, 0, limit) == F3_OK);
-            assert(f3_output_count(context) == limit);
-            assert(f3_output(context, output, limit * width) == F3_OK);
+            assert(polynomial_execute(context, POLYNOMIAL_INVERSE, input, COEFFICIENTS,
+                                 NULL, 0, 0, limit) == POLYNOMIAL_OK);
+            assert(polynomial_output_count(context) == limit);
+            assert(polynomial_output(context, output, limit * width) == POLYNOMIAL_OK);
             for (size_t k = 0; k < limit; ++k) {
                 mpz_import(inverse[k], width, 1, 1, 0, 0, output + k * width);
                 assert(mpz_cmp(inverse[k], n) < 0);
@@ -760,7 +760,7 @@ static void test_direct_polynomial_inverse(void)
         assert(context->packed_reciprocal_limbs ==
                ((limbs == 4 || limbs == 5) ? limbs : 0));
 #endif
-        f3_destroy(context);
+        polynomial_destroy(context);
     }
     for (size_t i = 0; i < PRECISION; ++i) {
         mpz_clear(inverse[i]);
@@ -770,7 +770,7 @@ static void test_direct_polynomial_inverse(void)
 
 static void test_direct_polynomial_evaluation(void)
 {
-    if (!(f3_simd_capabilities() & 4)) {
+    if (!(polynomial_simd_capabilities() & 4)) {
         return;
     }
     enum { COEFFICIENTS = 73, ROOTS = 35, MODULUS = 255 };
@@ -783,15 +783,15 @@ static void test_direct_polynomial_evaluation(void)
     for (size_t i = 0; i < ROOTS; ++i) {
         roots[i] = 3 * (i % 17);
     }
-    const f3_options options = {
+    const polynomial_options options = {
         .evaluation = 1, .decode_window = 1, .middle_cutoff = 32
     };
-    f3_context *context = f3_create(&n, 1, &options, NULL, NULL);
-    assert(context && f3_execution(context, 6) == F3_OK);
-    assert(f3_polynomial(context, F3_EVALUATE, input, COEFFICIENTS,
-                         roots, ROOTS, 0, 0) == F3_OK);
-    assert(f3_output_count(context) == ROOTS);
-    assert(f3_output(context, values, ROOTS) == F3_OK);
+    polynomial_context *context = polynomial_create(&n, 1, &options, NULL, NULL);
+    assert(context && polynomial_execution(context, 6) == POLYNOMIAL_OK);
+    assert(polynomial_execute(context, POLYNOMIAL_EVALUATE, input, COEFFICIENTS,
+                         roots, ROOTS, 0, 0) == POLYNOMIAL_OK);
+    assert(polynomial_output_count(context) == ROOTS);
+    assert(polynomial_output(context, values, ROOTS) == POLYNOMIAL_OK);
     for (size_t i = 0; i < ROOTS; ++i) {
         unsigned expected = 0;
         for (size_t j = COEFFICIENTS; j > 0; --j) {
@@ -799,7 +799,7 @@ static void test_direct_polynomial_evaluation(void)
         }
         assert(values[i] == expected);
     }
-    f3_destroy(context);
+    polynomial_destroy(context);
 }
 
 static void test_compact_polynomial_tree(void)
@@ -808,42 +808,42 @@ static void test_compact_polynomial_tree(void)
     unsigned char n = MODULUS, input[COEFFICIENTS], roots[ROOTS];
     unsigned char expected[ROOTS], actual[ROOTS];
     const size_t sizes[] = {31, 93, 1, 93};
-    f3_options options = {.evaluation = 1, .middle_cutoff = 32};
-    f3_context *nested = f3_create(&n, 1, &options, NULL, NULL);
-    options.tree_layout = F3_TREE_COMPACT;
-    f3_context *compact = f3_create(&n, 1, &options, NULL, NULL);
+    polynomial_options options = {.evaluation = 1, .middle_cutoff = 32};
+    polynomial_context *nested = polynomial_create(&n, 1, &options, NULL, NULL);
+    options.tree_layout = POLYNOMIAL_TREE_COMPACT;
+    polynomial_context *compact = polynomial_create(&n, 1, &options, NULL, NULL);
     assert(nested && compact);
 
     for (size_t i = 0; i < COEFFICIENTS; ++i) input[i] = (i * i + 9 * i) % MODULUS;
     for (size_t i = 0; i < ROOTS; ++i) roots[i] = (i * i + 6 * i) % MODULUS;
 
-    assert(f3_fail_allocation(compact, 20) == F3_OK);
-    assert(f3_polynomial(compact, F3_EVALUATE, input, COEFFICIENTS,
-                         roots, ROOTS, 0, 0) == F3_ALLOC);
-    assert(f3_output_count(compact) == 0);
-    assert(f3_fail_allocation(compact, 0) == F3_OK);
+    assert(polynomial_fail_allocation(compact, 20) == POLYNOMIAL_OK);
+    assert(polynomial_execute(compact, POLYNOMIAL_EVALUATE, input, COEFFICIENTS,
+                         roots, ROOTS, 0, 0) == POLYNOMIAL_ALLOC);
+    assert(polynomial_output_count(compact) == 0);
+    assert(polynomial_fail_allocation(compact, 0) == POLYNOMIAL_OK);
 
     /* Rebind a partially allocated tree through uneven and singleton sizes. */
     for (size_t i = 0; i < sizeof(sizes) / sizeof(*sizes); ++i) {
         size_t count = sizes[i];
-        uint64_t nested_start = f3_counter(nested, C_WORK);
-        uint64_t compact_start = f3_counter(compact, C_WORK);
-        assert(f3_polynomial(nested, F3_EVALUATE, input, COEFFICIENTS,
-                             roots, count, 0, 0) == F3_OK);
-        assert(f3_polynomial(compact, F3_EVALUATE, input, COEFFICIENTS,
-                             roots, count, 0, 0) == F3_OK);
-        assert(f3_counter(nested, C_WORK) - nested_start ==
-               f3_counter(compact, C_WORK) - compact_start);
-        assert(f3_output(nested, expected, count) == F3_OK);
-        assert(f3_output(compact, actual, count) == F3_OK);
+        uint64_t nested_start = polynomial_counter(nested, C_WORK);
+        uint64_t compact_start = polynomial_counter(compact, C_WORK);
+        assert(polynomial_execute(nested, POLYNOMIAL_EVALUATE, input, COEFFICIENTS,
+                             roots, count, 0, 0) == POLYNOMIAL_OK);
+        assert(polynomial_execute(compact, POLYNOMIAL_EVALUATE, input, COEFFICIENTS,
+                             roots, count, 0, 0) == POLYNOMIAL_OK);
+        assert(polynomial_counter(nested, C_WORK) - nested_start ==
+               polynomial_counter(compact, C_WORK) - compact_start);
+        assert(polynomial_output(nested, expected, count) == POLYNOMIAL_OK);
+        assert(polynomial_output(compact, actual, count) == POLYNOMIAL_OK);
         assert(memcmp(expected, actual, count) == 0);
     }
-    f3_destroy(compact);
-    f3_destroy(nested);
+    polynomial_destroy(compact);
+    polynomial_destroy(nested);
 }
 
 typedef struct {
-    f3_context *context;
+    polynomial_context *context;
     uint64_t after, tail_start;
     bool enabled, tail;
 } rns_stop;
@@ -851,18 +851,18 @@ typedef struct {
 static int poll_rns(void *opaque)
 {
     rns_stop *stop = opaque;
-    if (stop->tail && f3_counter(stop->context, C_RNS_PRODUCTS) > stop->after) {
-        uint64_t work = f3_counter(stop->context, C_WORK);
+    if (stop->tail && polynomial_counter(stop->context, C_RNS_PRODUCTS) > stop->after) {
+        uint64_t work = polynomial_counter(stop->context, C_WORK);
         if (!stop->tail_start) stop->tail_start = work;
         return work - stop->tail_start >= 128;
     }
     return stop->enabled &&
-           f3_counter(stop->context, C_RNS_BUTTERFLIES) > stop->after;
+           polynomial_counter(stop->context, C_RNS_BUTTERFLIES) > stop->after;
 }
 
 static void test_late_short_rns_window(void)
 {
-    if (!(f3_simd_capabilities() & 4)) return;
+    if (!(polynomial_simd_capabilities() & 4)) return;
 
     enum { LEFT = 480, RIGHT = 257, START = 256, MAX_WIDTH = 33 };
     unsigned char n[MAX_WIDTH], one[MAX_WIDTH];
@@ -878,49 +878,49 @@ static void test_late_short_rns_window(void)
         unsigned extension, mode;
         bool uses_rns;
     } cases[] = {
-        {29, 480, 3, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, false},
-        {30, 480, 3, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, true},
-        {31, 240, 3, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, false},
-        {31, 480, 1, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, false},
-        {31, 480, 3, F3_RNS_MONTGOMERY_CRT_MODE, false},
-        {31, 480, 3, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, true},
-        {32, 480, 3, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, true},
-        {33, 480, 3, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, false},
+        {29, 480, 3, POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, false},
+        {30, 480, 3, POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, true},
+        {31, 240, 3, POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, false},
+        {31, 480, 1, POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, false},
+        {31, 480, 3, POLYNOMIAL_RNS_MONTGOMERY_CRT_MODE, false},
+        {31, 480, 3, POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, true},
+        {32, 480, 3, POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, true},
+        {33, 480, 3, POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE, false},
     };
-    const f3_options options = {.decode_window = 1, .middle_cutoff = 32};
+    const polynomial_options options = {.decode_window = 1, .middle_cutoff = 32};
     for (size_t i = 0; i < sizeof(cases) / sizeof(*cases); ++i) {
         size_t width = cases[i].width, bytes = (LEFT - START) * width;
         rns_stop stop = {0};
-        f3_context *direct = f3_create(n, width, &options, NULL, NULL);
-        f3_context *rns = f3_create(n, width, &options, poll_rns, &stop);
+        polynomial_context *direct = polynomial_create(n, width, &options, NULL, NULL);
+        polynomial_context *rns = polynomial_create(n, width, &options, poll_rns, &stop);
         assert(direct && rns);
         stop.context = rns;
         memset(one, 0, sizeof(one));
         one[width - 1] = 1;
-        assert(f3_execution(direct, F3_DIRECT_MODE) == F3_OK);
-        assert(f3_execution(rns, cases[i].mode) == F3_OK);
-        assert(f3_begin_extended(rns, one, one, one, 40000, 3000000,
-                                 4620, cases[i].block, cases[i].extension) == F3_OK);
-        assert(f3_polynomial(direct, F3_WINDOW, left, LEFT, right, RIGHT,
-                             START, LEFT) == F3_OK);
-        assert(f3_output(direct, expected, bytes) == F3_OK);
+        assert(polynomial_execution(direct, POLYNOMIAL_DIRECT_MODE) == POLYNOMIAL_OK);
+        assert(polynomial_execution(rns, cases[i].mode) == POLYNOMIAL_OK);
+        assert(polynomial_begin_extended(rns, one, one, one, 40000, 3000000,
+                                 4620, cases[i].block, cases[i].extension) == POLYNOMIAL_OK);
+        assert(polynomial_execute(direct, POLYNOMIAL_WINDOW, left, LEFT, right, RIGHT,
+                             START, LEFT) == POLYNOMIAL_OK);
+        assert(polynomial_output(direct, expected, bytes) == POLYNOMIAL_OK);
 
         /* Interrupt a selected short transform before it publishes output. */
         if (width == 31 && cases[i].uses_rns) {
             stop.enabled = true;
-            assert(f3_polynomial(rns, F3_WINDOW, left, LEFT, right, RIGHT,
-                                 START, LEFT) == F3_CANCELLED);
-            assert(f3_output_count(rns) == 0 && f3_counter(rns, C_RNS_PRODUCTS) == 0);
-            assert(f3_counter(rns, C_RNS_BUTTERFLIES) > 0);
+            assert(polynomial_execute(rns, POLYNOMIAL_WINDOW, left, LEFT, right, RIGHT,
+                                 START, LEFT) == POLYNOMIAL_CANCELLED);
+            assert(polynomial_output_count(rns) == 0 && polynomial_counter(rns, C_RNS_PRODUCTS) == 0);
+            assert(polynomial_counter(rns, C_RNS_BUTTERFLIES) > 0);
             stop.enabled = false;
         }
-        assert(f3_polynomial(rns, F3_WINDOW, left, LEFT, right, RIGHT,
-                             START, LEFT) == F3_OK);
-        assert(f3_output(rns, actual, bytes) == F3_OK);
+        assert(polynomial_execute(rns, POLYNOMIAL_WINDOW, left, LEFT, right, RIGHT,
+                             START, LEFT) == POLYNOMIAL_OK);
+        assert(polynomial_output(rns, actual, bytes) == POLYNOMIAL_OK);
         assert(memcmp(actual, expected, bytes) == 0);
-        assert(f3_counter(rns, C_RNS_PRODUCTS) == cases[i].uses_rns);
-        f3_destroy(direct);
-        f3_destroy(rns);
+        assert(polynomial_counter(rns, C_RNS_PRODUCTS) == cases[i].uses_rns);
+        polynomial_destroy(direct);
+        polynomial_destroy(rns);
     }
 }
 
@@ -936,19 +936,19 @@ static void test_short_32k_products(void)
         {65, 128, 64, 128, 128},
         {33, 64, 32, 64, 64},
     };
-    const f3_options options = {.decode_window = 1, .middle_cutoff = 32};
+    const polynomial_options options = {.decode_window = 1, .middle_cutoff = 32};
     for (size_t width = 30; width <= 32; ++width) {
         unsigned char n[32], one[32] = {0};
         memset(n, 255, width);
         if (width == 32) n[0] = 15;
         one[width - 1] = 1;
-        f3_context *context = f3_create(n, width, &options, NULL, NULL);
+        polynomial_context *context = polynomial_create(n, width, &options, NULL, NULL);
         assert(context);
-        assert(f3_execution(context, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE) == F3_OK);
-        assert(f3_begin_extended(context, one, one, one, 32000, 3000000,
-                                 4620, 480, 3) == F3_OK);
+        assert(polynomial_execution(context, POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE) == POLYNOMIAL_OK);
+        assert(polynomial_begin_extended(context, one, one, one, 32000, 3000000,
+                                 4620, 480, 3) == POLYNOMIAL_OK);
 
-        f3_poly a = {0}, b = {0}, output = {0};
+        polynomial_poly a = {0}, b = {0}, output = {0};
         mpz_t expected;
         mpz_init(expected);
 
@@ -956,8 +956,8 @@ static void test_short_32k_products(void)
             size_t a_length = shapes[i].a, b_length = shapes[i].b;
             size_t start = shapes[i].start, stop = shapes[i].stop;
             size_t full = a_length + b_length - 1;
-            assert(f3_resize(context, &a, a_length) == F3_OK);
-            assert(f3_resize(context, &b, b_length) == F3_OK);
+            assert(polynomial_resize(context, &a, a_length) == POLYNOMIAL_OK);
+            assert(polynomial_resize(context, &b, b_length) == POLYNOMIAL_OK);
             for (size_t j = 0; j < a_length; ++j) {
                 mpz_sub_ui(a.v[j], context->n, 1 + 17 * j);
             }
@@ -965,11 +965,11 @@ static void test_short_32k_products(void)
                 mpz_sub_ui(b.v[j], context->n, 3 + 97 * j);
             }
 
-            assert(f3_rns_period(context, &b, &a, start, stop, full) == shapes[i].period);
-            assert(f3_rns_period(context, &a, &b, start, stop - 1, full) == 0);
-            uint64_t products = f3_counter(context, C_RNS_PRODUCTS);
-            assert(f3_packed(context, &output, &a, &b, start, stop) == F3_OK);
-            assert(f3_counter(context, C_RNS_PRODUCTS) == products + 1);
+            assert(polynomial_rns_period(context, &b, &a, start, stop, full) == shapes[i].period);
+            assert(polynomial_rns_period(context, &a, &b, start, stop - 1, full) == 0);
+            uint64_t products = polynomial_counter(context, C_RNS_PRODUCTS);
+            assert(polynomial_packed(context, &output, &a, &b, start, stop) == POLYNOMIAL_OK);
+            assert(polynomial_counter(context, C_RNS_PRODUCTS) == products + 1);
             assert(output.length == stop - start);
 
             /* Compare each coefficient with its full integer dot product. */
@@ -985,27 +985,27 @@ static void test_short_32k_products(void)
             }
         }
 
-        assert(f3_begin_extended(context, one, one, one, 32000, 3000000,
-                                 4620, 480, 1) == F3_OK);
-        assert(f3_rns_period(context, &a, &b, 32, 64, 96) == 0);
+        assert(polynomial_begin_extended(context, one, one, one, 32000, 3000000,
+                                 4620, 480, 1) == POLYNOMIAL_OK);
+        assert(polynomial_rns_period(context, &a, &b, 32, 64, 96) == 0);
         mpz_clear(expected);
-        f3_clear(&a);
-        f3_clear(&b);
-        f3_clear(&output);
-        f3_destroy(context);
+        polynomial_clear(&a);
+        polynomial_clear(&b);
+        polynomial_clear(&output);
+        polynomial_destroy(context);
     }
 }
 #endif
 
 #ifdef REF_CUBIC_CURSOR_32K
 typedef struct {
-    f3_context *context;
+    polynomial_context *context;
     uint64_t points;
 } cursor_cancellation;
 
 static int cancel_first_cubic_block(void *argument)
 {
-    f3_context *context = argument;
+    polynomial_context *context = argument;
     return context->giant_cursor.length == 1 && context->next == 7;
 }
 
@@ -1016,24 +1016,24 @@ static int cancel_second_cubic_block(void *argument)
         state->context->counts[C_POINT] > state->points;
 }
 
-static f3_context *create_cursor_context(const unsigned char *n, size_t width)
+static polynomial_context *create_cursor_context(const unsigned char *n, size_t width)
 {
     unsigned char x[32] = {0}, z[32] = {0}, a24[32] = {0};
     x[width - 1] = 5;
     z[width - 1] = 1;
     a24[width - 1] = 9;
-    const f3_options options = {
-        .tree_layout = F3_TREE_COMPACT, .middle_cutoff = 32, .decode_window = 1,
+    const polynomial_options options = {
+        .tree_layout = POLYNOMIAL_TREE_COMPACT, .middle_cutoff = 32, .decode_window = 1,
         .small_kernels = 1, .target_inverse = 1, .tight_inverse = 1,
     };
-    f3_context *c = f3_create(n, width, &options, NULL, NULL);
+    polynomial_context *c = polynomial_create(n, width, &options, NULL, NULL);
     assert(c);
-    assert(f3_execution(c, F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE) == F3_OK);
-    assert(f3_begin_extended(c, x, z, a24, 32000, 3000000, 4620, 480, 3) == F3_OK);
+    assert(polynomial_execution(c, POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE) == POLYNOMIAL_OK);
+    assert(polynomial_begin_extended(c, x, z, a24, 32000, 3000000, 4620, 480, 3) == POLYNOMIAL_OK);
     return c;
 }
 
-static void same_cubic_polynomial(const f3_poly *left, const f3_poly *right)
+static void same_cubic_polynomial(const polynomial_poly *left, const polynomial_poly *right)
 {
     assert(left->length == right->length);
     for (size_t i = 0; i < left->length; ++i) {
@@ -1053,15 +1053,15 @@ static void test_cubic_cursor(size_t width)
     mpz_export(bytes, &written, 1, 1, 0, 0, n);
     assert(written == width);
 
-    f3_context *c = create_cursor_context(bytes, width);
-    f3_context *reference = create_cursor_context(bytes, width);
+    polynomial_context *c = create_cursor_context(bytes, width);
+    polynomial_context *reference = create_cursor_context(bytes, width);
     c->poll = cancel_first_cubic_block;
     c->opaque = c;
-    assert(f3_advance(c, 1, 0) == F3_CANCELLED);
+    assert(polynomial_advance(c, 1, 0) == POLYNOMIAL_CANCELLED);
     assert(c->next == 7 && c->giant_cursor.length == 1 && c->counts[C_BLOCKS] == 0);
     c->poll = NULL;
-    assert(f3_advance(c, 1, 0) == F3_OK);
-    assert(f3_advance(reference, 1, 0) == F3_OK);
+    assert(polynomial_advance(c, 1, 0) == POLYNOMIAL_OK);
+    assert(polynomial_advance(reference, 1, 0) == POLYNOMIAL_OK);
     assert(c->next == 487 && c->giant_cursor.length == 1);
     assert(mpz_size(c->giant_cursor.v[0]) * sizeof(mp_limb_t) == 10448);
     same_cubic_polynomial(&c->h, &reference->h);
@@ -1069,15 +1069,15 @@ static void test_cubic_cursor(size_t width)
     cursor_cancellation state = {c, c->counts[C_POINT]};
     c->poll = cancel_second_cubic_block;
     c->opaque = &state;
-    assert(f3_advance(c, 1, 1) == F3_CANCELLED);
+    assert(polynomial_advance(c, 1, 1) == POLYNOMIAL_CANCELLED);
     assert(c->next == 487 && c->giant_cursor.length == 1 && c->counts[C_BLOCKS] == 1);
     same_cubic_polynomial(&c->h, &reference->h);
     c->poll = NULL;
 
     reference->giant_cursor.length = 0;
-    unsigned baseline = f3_advance(reference, 1, 1);
-    assert(baseline == F3_COMPLETE);
-    assert(f3_advance(c, 1, 1) == (int)baseline);
+    unsigned baseline = polynomial_advance(reference, 1, 1);
+    assert(baseline == POLYNOMIAL_COMPLETE);
+    assert(polynomial_advance(c, 1, 1) == (int)baseline);
     assert(c->next == 650 && c->counts[C_BLOCKS] == 2);
     same_cubic_polynomial(&c->h, &reference->h);
 
@@ -1085,71 +1085,71 @@ static void test_cubic_cursor(size_t width)
     x[width - 1] = 13;
     z[width - 1] = 1;
     a24[width - 1] = 11;
-    assert(f3_begin_extended(c, x, z, a24, 32000, 3000000, 4620, 480, 3) == F3_OK);
+    assert(polynomial_begin_extended(c, x, z, a24, 32000, 3000000, 4620, 480, 3) == POLYNOMIAL_OK);
     assert(c->giant_cursor.length == 0 && c->next == 7);
-    f3_destroy(reference);
-    f3_destroy(c);
+    polynomial_destroy(reference);
+    polynomial_destroy(c);
     mpz_clear(n);
 }
 #endif
 
 static void test_shared_rns_tables(void)
 {
-    if (!(f3_simd_capabilities() & 4)) return;
+    if (!(polynomial_simd_capabilities() & 4)) return;
 
     enum { WIDTH = 33, START = 256, STOP = 512 };
     unsigned char n[WIDTH];
     memset(n, 255, sizeof(n));
-    const f3_options options = {.decode_window = 1, .middle_cutoff = 32};
-    f3_context *direct = f3_create(n, WIDTH, &options, NULL, NULL);
-    f3_context *first = f3_create(n, WIDTH, &options, NULL, NULL);
+    const polynomial_options options = {.decode_window = 1, .middle_cutoff = 32};
+    polynomial_context *direct = polynomial_create(n, WIDTH, &options, NULL, NULL);
+    polynomial_context *first = polynomial_create(n, WIDTH, &options, NULL, NULL);
     n[WIDTH - 1] -= 2;
-    f3_context *second = f3_create(n, WIDTH, &options, NULL, NULL);
-    f3_rns_tables *tables = f3_rns_tables_create();
+    polynomial_context *second = polynomial_create(n, WIDTH, &options, NULL, NULL);
+    polynomial_rns_tables *tables = polynomial_rns_tables_create();
     assert(direct && first && second && tables);
-    assert(f3_bind_rns_tables(first, tables) == F3_OK);
-    assert(f3_bind_rns_tables(second, tables) == F3_OK);
+    assert(polynomial_bind_rns_tables(first, tables) == POLYNOMIAL_OK);
+    assert(polynomial_bind_rns_tables(second, tables) == POLYNOMIAL_OK);
 
-    f3_poly a = {0}, b = {0}, expected = {0}, actual = {0};
-    assert(f3_resize(direct, &a, 257) == F3_OK);
-    assert(f3_resize(direct, &b, 512) == F3_OK);
+    polynomial_poly a = {0}, b = {0}, expected = {0}, actual = {0};
+    assert(polynomial_resize(direct, &a, 257) == POLYNOMIAL_OK);
+    assert(polynomial_resize(direct, &b, 512) == POLYNOMIAL_OK);
     for (size_t i = 0; i < a.length; ++i) mpz_sub_ui(a.v[i], second->n, 17 * i + 1);
     for (size_t i = 0; i < b.length; ++i) mpz_sub_ui(b.v[i], second->n, 29 * i + 1);
-    assert(f3_window(direct, &expected, &a, &b, START, STOP) == F3_OK);
+    assert(polynomial_window(direct, &expected, &a, &b, START, STOP) == POLYNOMIAL_OK);
 
     /* Four allocations reserve the private RNS owner and its arrays.
      * A failed first twiddle must leave the common slot unpublished. */
-    assert(f3_resize(first, &actual, STOP - START) == F3_OK);
-    uint64_t empty = f3_rns_tables_bytes(tables);
-    assert(f3_fail_allocation(first, 5) == F3_OK);
-    assert(f3_rns_window(first, &actual, &a, &b, START, STOP, 512) == F3_ALLOC);
-    assert(f3_rns_tables_bytes(tables) == empty);
-    first->error = F3_OK;
-    assert(f3_rns_window(first, &actual, &a, &b, START, STOP, 512) == F3_OK);
+    assert(polynomial_resize(first, &actual, STOP - START) == POLYNOMIAL_OK);
+    uint64_t empty = polynomial_rns_tables_bytes(tables);
+    assert(polynomial_fail_allocation(first, 5) == POLYNOMIAL_OK);
+    assert(polynomial_rns_window(first, &actual, &a, &b, START, STOP, 512) == POLYNOMIAL_ALLOC);
+    assert(polynomial_rns_tables_bytes(tables) == empty);
+    first->error = POLYNOMIAL_OK;
+    assert(polynomial_rns_window(first, &actual, &a, &b, START, STOP, 512) == POLYNOMIAL_OK);
     for (size_t i = 0; i < actual.length; ++i) assert(mpz_cmp(actual.v[i], expected.v[i]) == 0);
-    uint64_t filled = f3_rns_tables_bytes(tables);
+    uint64_t filled = polynomial_rns_tables_bytes(tables);
     assert(filled > empty);
-    assert(f3_bind_rns_tables(first, NULL) == F3_INVALID);
-    f3_destroy(first);
+    assert(polynomial_bind_rns_tables(first, NULL) == POLYNOMIAL_INVALID);
+    polynomial_destroy(first);
 
     /* The new modulus rebuilds private CRT coefficients while the prime
      * transforms retain exactly the same storage. */
-    f3_destroy(direct);
-    direct = f3_create(n, WIDTH, &options, NULL, NULL);
+    polynomial_destroy(direct);
+    direct = polynomial_create(n, WIDTH, &options, NULL, NULL);
     assert(direct);
-    assert(f3_window(direct, &expected, &a, &b, START, STOP) == F3_OK);
-    assert(f3_rns_window(second, &actual, &a, &b, START, STOP, 512) == F3_OK);
+    assert(polynomial_window(direct, &expected, &a, &b, START, STOP) == POLYNOMIAL_OK);
+    assert(polynomial_rns_window(second, &actual, &a, &b, START, STOP, 512) == POLYNOMIAL_OK);
     for (size_t i = 0; i < actual.length; ++i) assert(mpz_cmp(actual.v[i], expected.v[i]) == 0);
-    assert(f3_rns_tables_bytes(tables) == filled);
-    f3_clear(&a); f3_clear(&b); f3_clear(&expected); f3_clear(&actual);
-    f3_destroy(direct);
-    f3_destroy(second);
-    f3_rns_tables_destroy(tables);
+    assert(polynomial_rns_tables_bytes(tables) == filled);
+    polynomial_clear(&a); polynomial_clear(&b); polynomial_clear(&expected); polynomial_clear(&actual);
+    polynomial_destroy(direct);
+    polynomial_destroy(second);
+    polynomial_rns_tables_destroy(tables);
 }
 
 static void test_rns_polynomial_window(unsigned mode)
 {
-    if (!(f3_simd_capabilities() & 4)) {
+    if (!(polynomial_simd_capabilities() & 4)) {
         return;
     }
     enum { LEFT = 1024, RIGHT = 513, START = 512, WIDTH = 33 };
@@ -1163,82 +1163,82 @@ static void test_rns_polynomial_window(unsigned mode)
     for (size_t i = 0; i < sizeof(left); ++i) left[i] = (19 * i + 3) % 255;
     for (size_t i = 0; i < sizeof(right); ++i) right[i] = (27 * i + 2) % 255;
 
-    const f3_options options = {.decode_window = 1, .middle_cutoff = 32};
+    const polynomial_options options = {.decode_window = 1, .middle_cutoff = 32};
     rns_stop stop = {0};
-    f3_context *direct = f3_create(n, WIDTH, &options, NULL, NULL);
-    f3_context *rns = f3_create(n, WIDTH, &options, poll_rns, &stop);
+    polynomial_context *direct = polynomial_create(n, WIDTH, &options, NULL, NULL);
+    polynomial_context *rns = polynomial_create(n, WIDTH, &options, poll_rns, &stop);
     assert(direct && rns);
     stop.context = rns;
-    assert(f3_execution(direct, F3_DIRECT_MODE) == F3_OK);
-    assert(f3_execution(rns, mode) == F3_OK);
-    assert(f3_begin(rns, x, z, a24, 250000, 130000000, 30030, 2160) == F3_OK);
-    assert(f3_polynomial(direct, F3_WINDOW, left, LEFT, right, RIGHT,
-                         START, LEFT) == F3_OK);
-    assert(f3_output(direct, expected, sizeof(expected)) == F3_OK);
-    assert(f3_polynomial(rns, F3_WINDOW, left, LEFT, right, RIGHT,
-                         START, LEFT) == F3_OK);
-    assert(f3_output(rns, actual, sizeof(actual)) == F3_OK);
+    assert(polynomial_execution(direct, POLYNOMIAL_DIRECT_MODE) == POLYNOMIAL_OK);
+    assert(polynomial_execution(rns, mode) == POLYNOMIAL_OK);
+    assert(polynomial_begin(rns, x, z, a24, 250000, 130000000, 30030, 2160) == POLYNOMIAL_OK);
+    assert(polynomial_execute(direct, POLYNOMIAL_WINDOW, left, LEFT, right, RIGHT,
+                         START, LEFT) == POLYNOMIAL_OK);
+    assert(polynomial_output(direct, expected, sizeof(expected)) == POLYNOMIAL_OK);
+    assert(polynomial_execute(rns, POLYNOMIAL_WINDOW, left, LEFT, right, RIGHT,
+                         START, LEFT) == POLYNOMIAL_OK);
+    assert(polynomial_output(rns, actual, sizeof(actual)) == POLYNOMIAL_OK);
     assert(memcmp(actual, expected, sizeof(actual)) == 0);
-    assert(f3_counter(rns, C_RNS_PRODUCTS) == 1);
-    assert(f3_rns_bytes(rns) > 0);
+    assert(polynomial_counter(rns, C_RNS_PRODUCTS) == 1);
+    assert(polynomial_rns_bytes(rns) > 0);
 
-    stop.after = f3_counter(rns, C_RNS_BUTTERFLIES);
+    stop.after = polynomial_counter(rns, C_RNS_BUTTERFLIES);
     stop.enabled = true;
-    assert(f3_polynomial(rns, F3_WINDOW, left, LEFT, right, RIGHT,
-                         START, LEFT) == F3_CANCELLED);
-    assert(f3_output_count(rns) == 0 && f3_counter(rns, C_RNS_PRODUCTS) == 1);
-    assert(f3_counter(rns, C_RNS_BUTTERFLIES) > stop.after);
+    assert(polynomial_execute(rns, POLYNOMIAL_WINDOW, left, LEFT, right, RIGHT,
+                         START, LEFT) == POLYNOMIAL_CANCELLED);
+    assert(polynomial_output_count(rns) == 0 && polynomial_counter(rns, C_RNS_PRODUCTS) == 1);
+    assert(polynomial_counter(rns, C_RNS_BUTTERFLIES) > stop.after);
 
     stop.enabled = false;
-    assert(f3_polynomial(rns, F3_WINDOW, left, LEFT, right, RIGHT,
-                         START, LEFT) == F3_OK);
-    assert(f3_output(rns, actual, sizeof(actual)) == F3_OK);
+    assert(polynomial_execute(rns, POLYNOMIAL_WINDOW, left, LEFT, right, RIGHT,
+                         START, LEFT) == POLYNOMIAL_OK);
+    assert(polynomial_output(rns, actual, sizeof(actual)) == POLYNOMIAL_OK);
     assert(memcmp(actual, expected, sizeof(actual)) == 0);
-    assert(f3_counter(rns, C_RNS_PRODUCTS) == 2);
+    assert(polynomial_counter(rns, C_RNS_PRODUCTS) == 2);
 
     unsigned char full_expected[(2 * RIGHT - 1) * WIDTH];
     unsigned char full_actual[sizeof(full_expected)];
     memset(left + (RIGHT - 1) * WIDTH, 0, WIDTH);
     memset(right + (RIGHT - 1) * WIDTH, 0, WIDTH);
     left[RIGHT * WIDTH - 1] = right[RIGHT * WIDTH - 1] = 1;
-    assert(f3_polynomial(direct, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_OK);
-    assert(f3_output(direct, full_expected, sizeof(full_expected)) == F3_OK);
-    assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_OK);
-    assert(f3_output(rns, full_actual, sizeof(full_actual)) == F3_OK);
+    assert(polynomial_execute(direct, POLYNOMIAL_MUL, left, RIGHT, right, RIGHT, 0, 0) == POLYNOMIAL_OK);
+    assert(polynomial_output(direct, full_expected, sizeof(full_expected)) == POLYNOMIAL_OK);
+    assert(polynomial_execute(rns, POLYNOMIAL_MUL, left, RIGHT, right, RIGHT, 0, 0) == POLYNOMIAL_OK);
+    assert(polynomial_output(rns, full_actual, sizeof(full_actual)) == POLYNOMIAL_OK);
     assert(memcmp(full_actual, full_expected, sizeof(full_actual)) == 0);
-    assert(f3_counter(rns, C_RNS_PRODUCTS) == 3);
-    stop.after = f3_counter(rns, C_RNS_BUTTERFLIES);
+    assert(polynomial_counter(rns, C_RNS_PRODUCTS) == 3);
+    stop.after = polynomial_counter(rns, C_RNS_BUTTERFLIES);
     stop.enabled = true;
-    assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_CANCELLED);
-    assert(f3_output_count(rns) == 0 && f3_counter(rns, C_RNS_PRODUCTS) == 3);
+    assert(polynomial_execute(rns, POLYNOMIAL_MUL, left, RIGHT, right, RIGHT, 0, 0) == POLYNOMIAL_CANCELLED);
+    assert(polynomial_output_count(rns) == 0 && polynomial_counter(rns, C_RNS_PRODUCTS) == 3);
     stop.enabled = false;
     stop.tail = true;
     stop.after = 3;
-    assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_CANCELLED);
-    assert(f3_output_count(rns) == 0 && f3_counter(rns, C_RNS_PRODUCTS) == 4);
-    assert(stop.tail_start && f3_counter(rns, C_WORK) - stop.tail_start == 128);
+    assert(polynomial_execute(rns, POLYNOMIAL_MUL, left, RIGHT, right, RIGHT, 0, 0) == POLYNOMIAL_CANCELLED);
+    assert(polynomial_output_count(rns) == 0 && polynomial_counter(rns, C_RNS_PRODUCTS) == 4);
+    assert(stop.tail_start && polynomial_counter(rns, C_WORK) - stop.tail_start == 128);
     stop.tail = false;
-    assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_OK);
-    assert(f3_output(rns, full_actual, sizeof(full_actual)) == F3_OK);
+    assert(polynomial_execute(rns, POLYNOMIAL_MUL, left, RIGHT, right, RIGHT, 0, 0) == POLYNOMIAL_OK);
+    assert(polynomial_output(rns, full_actual, sizeof(full_actual)) == POLYNOMIAL_OK);
     assert(memcmp(full_actual, full_expected, sizeof(full_actual)) == 0);
 
     /* Nonmonic lengths 513 by 513 need the 1536-term mixed transform. */
-    uint64_t transforms = f3_counter(rns, C_RNS_PRODUCTS);
+    uint64_t transforms = polynomial_counter(rns, C_RNS_PRODUCTS);
     left[RIGHT * WIDTH - 1] = right[RIGHT * WIDTH - 1] = 2;
-    assert(f3_polynomial(direct, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_OK);
-    assert(f3_output(direct, full_expected, sizeof(full_expected)) == F3_OK);
+    assert(polynomial_execute(direct, POLYNOMIAL_MUL, left, RIGHT, right, RIGHT, 0, 0) == POLYNOMIAL_OK);
+    assert(polynomial_output(direct, full_expected, sizeof(full_expected)) == POLYNOMIAL_OK);
 
-    stop.after = f3_counter(rns, C_RNS_BUTTERFLIES);
+    stop.after = polynomial_counter(rns, C_RNS_BUTTERFLIES);
     stop.enabled = true;
-    assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_CANCELLED);
-    assert(f3_output_count(rns) == 0 && f3_counter(rns, C_RNS_PRODUCTS) == transforms);
-    assert(f3_counter(rns, C_RNS_BUTTERFLIES) > stop.after);
+    assert(polynomial_execute(rns, POLYNOMIAL_MUL, left, RIGHT, right, RIGHT, 0, 0) == POLYNOMIAL_CANCELLED);
+    assert(polynomial_output_count(rns) == 0 && polynomial_counter(rns, C_RNS_PRODUCTS) == transforms);
+    assert(polynomial_counter(rns, C_RNS_BUTTERFLIES) > stop.after);
 
     stop.enabled = false;
-    assert(f3_polynomial(rns, F3_MUL, left, RIGHT, right, RIGHT, 0, 0) == F3_OK);
-    assert(f3_output(rns, full_actual, sizeof(full_actual)) == F3_OK);
+    assert(polynomial_execute(rns, POLYNOMIAL_MUL, left, RIGHT, right, RIGHT, 0, 0) == POLYNOMIAL_OK);
+    assert(polynomial_output(rns, full_actual, sizeof(full_actual)) == POLYNOMIAL_OK);
     assert(memcmp(full_actual, full_expected, sizeof(full_actual)) == 0);
-    assert(f3_counter(rns, C_RNS_PRODUCTS) == transforms + 1);
+    assert(polynomial_counter(rns, C_RNS_PRODUCTS) == transforms + 1);
 
     /* Cover the mixed full product and binary middle product that motivated
      * asymmetric admission. Either minimum length can keep GMP packing. */
@@ -1263,17 +1263,17 @@ static void test_rns_polynomial_window(unsigned mode)
     };
     for (size_t i = 0; i < sizeof(shapes) / sizeof(*shapes); ++i) {
         size_t size = (shapes[i].stop - shapes[i].start) * WIDTH;
-        transforms = f3_counter(rns, C_RNS_PRODUCTS);
-        assert(f3_polynomial(direct, F3_WINDOW, left, shapes[i].left,
+        transforms = polynomial_counter(rns, C_RNS_PRODUCTS);
+        assert(polynomial_execute(direct, POLYNOMIAL_WINDOW, left, shapes[i].left,
                              right, shapes[i].right, shapes[i].start,
-                             shapes[i].stop) == F3_OK);
-        assert(f3_polynomial(rns, F3_WINDOW, left, shapes[i].left,
+                             shapes[i].stop) == POLYNOMIAL_OK);
+        assert(polynomial_execute(rns, POLYNOMIAL_WINDOW, left, shapes[i].left,
                              right, shapes[i].right, shapes[i].start,
-                             shapes[i].stop) == F3_OK);
-        assert(f3_output(direct, full_expected, size) == F3_OK);
-        assert(f3_output(rns, full_actual, size) == F3_OK);
+                             shapes[i].stop) == POLYNOMIAL_OK);
+        assert(polynomial_output(direct, full_expected, size) == POLYNOMIAL_OK);
+        assert(polynomial_output(rns, full_actual, size) == POLYNOMIAL_OK);
         assert(memcmp(full_actual, full_expected, size) == 0);
-        assert(f3_counter(rns, C_RNS_PRODUCTS) == transforms + shapes[i].uses_rns);
+        assert(polynomial_counter(rns, C_RNS_PRODUCTS) == transforms + shapes[i].uses_rns);
     }
 
     /* Removing the two leading ones permits a binary transform for each
@@ -1284,36 +1284,36 @@ static void test_rns_polynomial_window(unsigned mode)
         memset(left + (length - 1) * WIDTH, 0, WIDTH);
         memset(right + (length - 1) * WIDTH, 0, WIDTH);
         left[length * WIDTH - 1] = right[length * WIDTH - 1] = 1;
-        transforms = f3_counter(rns, C_RNS_PRODUCTS);
-        assert(f3_polynomial(direct, F3_MUL, left, length, right, length, 0, 0) == F3_OK);
-        assert(f3_polynomial(rns, F3_MUL, left, length, right, length, 0, 0) == F3_OK);
-        assert(f3_output(direct, full_expected, bytes) == F3_OK);
-        assert(f3_output(rns, full_actual, bytes) == F3_OK);
+        transforms = polynomial_counter(rns, C_RNS_PRODUCTS);
+        assert(polynomial_execute(direct, POLYNOMIAL_MUL, left, length, right, length, 0, 0) == POLYNOMIAL_OK);
+        assert(polynomial_execute(rns, POLYNOMIAL_MUL, left, length, right, length, 0, 0) == POLYNOMIAL_OK);
+        assert(polynomial_output(direct, full_expected, bytes) == POLYNOMIAL_OK);
+        assert(polynomial_output(rns, full_actual, bytes) == POLYNOMIAL_OK);
         assert(memcmp(full_expected, full_actual, bytes) == 0);
-        assert(f3_counter(rns, C_RNS_PRODUCTS) == transforms + 1);
+        assert(polynomial_counter(rns, C_RNS_PRODUCTS) == transforms + 1);
     }
 
-    f3_context *narrow = f3_create(n + 1, WIDTH - 1, &options, NULL, NULL);
-    assert(narrow && f3_execution(narrow, mode) == F3_OK);
-    assert(f3_begin(narrow, x + 1, z + 1, a24 + 1, 250000, 130000000, 30030, 2160) == F3_OK);
-    f3_poly short_a = {0}, short_b = {0};
-    assert(f3_resize(narrow, &short_a, 256) == F3_OK);
-    assert(f3_resize(narrow, &short_b, 129) == F3_OK);
-    assert(f3_rns_period(narrow, &short_a, &short_b, 128, 256, 384) == 0);
+    polynomial_context *narrow = polynomial_create(n + 1, WIDTH - 1, &options, NULL, NULL);
+    assert(narrow && polynomial_execution(narrow, mode) == POLYNOMIAL_OK);
+    assert(polynomial_begin(narrow, x + 1, z + 1, a24 + 1, 250000, 130000000, 30030, 2160) == POLYNOMIAL_OK);
+    polynomial_poly short_a = {0}, short_b = {0};
+    assert(polynomial_resize(narrow, &short_a, 256) == POLYNOMIAL_OK);
+    assert(polynomial_resize(narrow, &short_b, 129) == POLYNOMIAL_OK);
+    assert(polynomial_rns_period(narrow, &short_a, &short_b, 128, 256, 384) == 0);
     short_a.length = 129;
     mpz_set_ui(short_a.v[128], 1);
     mpz_set_ui(short_b.v[128], 1);
-    assert(f3_rns_monic_period(narrow, &short_a, &short_b, 257) == 0);
-    f3_clear(&short_a);
-    f3_clear(&short_b);
-    f3_destroy(narrow);
-    f3_destroy(rns);
-    f3_destroy(direct);
+    assert(polynomial_rns_monic_period(narrow, &short_a, &short_b, 257) == 0);
+    polynomial_clear(&short_a);
+    polynomial_clear(&short_b);
+    polynomial_destroy(narrow);
+    polynomial_destroy(rns);
+    polynomial_destroy(direct);
 }
 
 static int poll_cubic(void *opaque)
 {
-    return f3_counter(opaque, C_POINT) >= 12;
+    return polynomial_counter(opaque, C_POINT) >= 12;
 }
 
 static void test_rebound_wheel_geometry(void)
@@ -1321,25 +1321,25 @@ static void test_rebound_wheel_geometry(void)
     const unsigned char n = 35, x = 5, z = 1, a24 = 2, invalid_x = 36;
     const unsigned thirty[] = {1, 7, 11, 13};
     const unsigned forty_two[] = {1, 5, 11, 13, 17, 19};
-    const f3_options options = {.middle_cutoff = 32};
-    f3_context *context = f3_create(&n, 1, &options, NULL, NULL);
+    const polynomial_options options = {.middle_cutoff = 32};
+    polynomial_context *context = polynomial_create(&n, 1, &options, NULL, NULL);
     assert(context);
 
-    assert(f3_begin(context, &x, &z, &a24, 100, 500, 30, 4) == F3_OK);
+    assert(polynomial_begin(context, &x, &z, &a24, 100, 500, 30, 4) == POLYNOMIAL_OK);
     assert(context->degree == 4);
     assert(memcmp(context->babies, thirty, sizeof(thirty)) == 0);
 
     /* A failed import after a wheel switch must not leave stale offsets
      * under either wheel's identity. */
-    assert(f3_begin(context, &invalid_x, &z, &a24, 100, 500, 42, 6) == F3_INVALID);
-    assert(f3_begin(context, &x, &z, &a24, 120, 550, 42, 5) == F3_OK);
+    assert(polynomial_begin(context, &invalid_x, &z, &a24, 100, 500, 42, 6) == POLYNOMIAL_INVALID);
+    assert(polynomial_begin(context, &x, &z, &a24, 120, 550, 42, 5) == POLYNOMIAL_OK);
     assert(context->degree == 6);
     assert(memcmp(context->babies, forty_two, sizeof(forty_two)) == 0);
-    assert(f3_begin(context, &x, &z, &a24, 100, 500, 30, 5) == F3_INVALID);
-    assert(f3_begin(context, &x, &z, &a24, 100, 500, 30, 4) == F3_OK);
+    assert(polynomial_begin(context, &x, &z, &a24, 100, 500, 30, 5) == POLYNOMIAL_INVALID);
+    assert(polynomial_begin(context, &x, &z, &a24, 100, 500, 30, 4) == POLYNOMIAL_OK);
     assert(context->degree == 4);
     assert(memcmp(context->babies, thirty, sizeof(thirty)) == 0);
-    f3_destroy(context);
+    polynomial_destroy(context);
 }
 
 static void test_dickson_continuation(void)
@@ -1351,22 +1351,22 @@ static void test_dickson_continuation(void)
     x[sizeof(n) - 1] = 3;
     z[sizeof(n) - 1] = 1;
     a24[sizeof(n) - 1] = 42;
-    const f3_options options = {.middle_cutoff = 32};
-    f3_context *context = f3_create(n, sizeof(n), &options, NULL, NULL);
+    const polynomial_options options = {.middle_cutoff = 32};
+    polynomial_context *context = polynomial_create(n, sizeof(n), &options, NULL, NULL);
     assert(context);
-    assert(f3_begin(context, x, z, a24, 210, 500, 210, 24) == F3_OK);
-    assert(f3_advance(context, 1, 1) == F3_COMPLETE);
-    assert(f3_begin_extended(context, x, z, a24, 210, 500, 30, 4, 3) == F3_INVALID);
-    assert(f3_begin_extended(context, x, z, a24, 210, 500, 210, 24, 2) == F3_INVALID);
+    assert(polynomial_begin(context, x, z, a24, 210, 500, 210, 24) == POLYNOMIAL_OK);
+    assert(polynomial_advance(context, 1, 1) == POLYNOMIAL_COMPLETE);
+    assert(polynomial_begin_extended(context, x, z, a24, 210, 500, 30, 4, 3) == POLYNOMIAL_INVALID);
+    assert(polynomial_begin_extended(context, x, z, a24, 210, 500, 210, 24, 2) == POLYNOMIAL_INVALID);
 
-    assert(f3_begin_extended(context, x, z, a24, 210, 500, 210, 24, 3) == F3_OK);
+    assert(polynomial_begin_extended(context, x, z, a24, 210, 500, 210, 24, 3) == POLYNOMIAL_OK);
     context->poll = poll_cubic;
     context->opaque = context;
-    assert(f3_advance(context, 1, 1) == F3_CANCELLED);
+    assert(polynomial_advance(context, 1, 1) == POLYNOMIAL_CANCELLED);
     assert(context->next == context->first && !context->ready);
     assert(mpz_cmp_ui(context->factor, 0) == 0);
     context->poll = NULL;
-    assert(f3_advance(context, 1, 1) == F3_FACTOR);
+    assert(polynomial_advance(context, 1, 1) == POLYNOMIAL_FACTOR);
     assert(context->event == 20 && mpz_cmp_ui(context->factor, 2111) == 0);
 
     /* The coordinate scale x' = 3*x maps A to 3*A and beta to 9. */
@@ -1376,24 +1376,24 @@ static void test_dickson_continuation(void)
     alpha[sizeof(n) - 2] = 1;
     alpha[sizeof(n) - 1] = 242;
     beta[sizeof(n) - 1] = 9;
-    assert(f3_begin_translated_cubic(context, scaled_x, z, alpha, beta,
-                                     210, 500, 210, 24) == F3_OK);
-    assert(f3_advance(context, 1, 1) == F3_FACTOR);
+    assert(polynomial_begin_translated_cubic(context, scaled_x, z, alpha, beta,
+                                     210, 500, 210, 24) == POLYNOMIAL_OK);
+    assert(polynomial_advance(context, 1, 1) == POLYNOMIAL_FACTOR);
     assert(context->event == 20 && mpz_cmp_ui(context->factor, 2111) == 0);
 
     /* The retained context switches from two coefficients back to a24. */
-    assert(f3_begin(context, x, z, a24, 210, 500, 210, 24) == F3_OK);
-    assert(f3_advance(context, 1, 1) == F3_COMPLETE);
+    assert(polynomial_begin(context, x, z, a24, 210, 500, 210, 24) == POLYNOMIAL_OK);
+    assert(polynomial_advance(context, 1, 1) == POLYNOMIAL_COMPLETE);
     z[sizeof(n) - 1] = 0;
-    assert(f3_begin_extended(context, x, z, a24, 210, 500, 210, 24, 3) == F3_OK);
-    assert(f3_advance(context, 1, 1) == F3_SATURATED);
+    assert(polynomial_begin_extended(context, x, z, a24, 210, 500, 210, 24, 3) == POLYNOMIAL_OK);
+    assert(polynomial_advance(context, 1, 1) == POLYNOMIAL_SATURATED);
     assert(context->event == 32 && mpz_cmp_ui(context->factor, 0) == 0);
     z[sizeof(n) - 2] = 8;
     z[sizeof(n) - 1] = 63;
-    assert(f3_begin_extended(context, x, z, a24, 210, 500, 210, 24, 3) == F3_OK);
-    assert(f3_advance(context, 1, 1) == F3_FACTOR);
+    assert(polynomial_begin_extended(context, x, z, a24, 210, 500, 210, 24, 3) == POLYNOMIAL_OK);
+    assert(polynomial_advance(context, 1, 1) == POLYNOMIAL_FACTOR);
     assert(context->event == 30 && mpz_cmp_ui(context->factor, 2111) == 0);
-    f3_destroy(context);
+    polynomial_destroy(context);
 }
 
 static void test_short_root_projection(void)
@@ -1407,35 +1407,35 @@ static void test_short_root_projection(void)
     a24[sizeof(n) - 1] = 42;
     const uint32_t blocks[] = {24, 1, 24};
     for (unsigned scaled = 0; scaled <= 1; scaled++) {
-        const f3_options options = {.evaluation = scaled, .middle_cutoff = 32, .decode_window = 1};
-        f3_context *control = f3_create(n, sizeof(n), &options, NULL, NULL);
-        f3_context *shortened = f3_create(n, sizeof(n), &options, NULL, NULL);
+        const polynomial_options options = {.evaluation = scaled, .middle_cutoff = 32, .decode_window = 1};
+        polynomial_context *control = polynomial_create(n, sizeof(n), &options, NULL, NULL);
+        polynomial_context *shortened = polynomial_create(n, sizeof(n), &options, NULL, NULL);
         assert(control && shortened);
-        assert(f3_execution(control, F3_RNS_MODE) == F3_OK);
-        assert(f3_execution(shortened, F3_RNS_SHORT_ROOT_PROJECTION_MODE) == F3_OK);
+        assert(polynomial_execution(control, POLYNOMIAL_RNS_MODE) == POLYNOMIAL_OK);
+        assert(polynomial_execution(shortened, POLYNOMIAL_RNS_SHORT_ROOT_PROJECTION_MODE) == POLYNOMIAL_OK);
         for (unsigned i = 0; i < sizeof(blocks) / sizeof(*blocks); i++) {
             const bool eligible = scaled && blocks[i] == 24;
-            uint64_t control_before = f3_counter(control, C_WORK);
-            uint64_t short_before = f3_counter(shortened, C_WORK);
-            assert(f3_begin_extended(control, x, z, a24, 210, 500, 210, blocks[i], 3) == F3_OK);
-            assert(f3_begin_extended(shortened, x, z, a24, 210, 500, 210, blocks[i], 3) == F3_OK);
-            assert(f3_advance(control, 2, 0) == F3_OK);
-            assert(f3_advance(shortened, 2, 0) == F3_OK);
+            uint64_t control_before = polynomial_counter(control, C_WORK);
+            uint64_t short_before = polynomial_counter(shortened, C_WORK);
+            assert(polynomial_begin_extended(control, x, z, a24, 210, 500, 210, blocks[i], 3) == POLYNOMIAL_OK);
+            assert(polynomial_begin_extended(shortened, x, z, a24, 210, 500, 210, blocks[i], 3) == POLYNOMIAL_OK);
+            assert(polynomial_advance(control, 2, 0) == POLYNOMIAL_OK);
+            assert(polynomial_advance(shortened, 2, 0) == POLYNOMIAL_OK);
             assert(control->inverse.length == 25 && shortened->inverse.length == (eligible ? 3u : 25u));
             assert(control->h.length == 3 && shortened->h.length == control->h.length);
             for (size_t j = 0; j < control->h.length; j++)
                 assert(mpz_cmp(control->h.v[j], shortened->h.v[j]) == 0);
-            assert(f3_advance(control, 0, 1) == F3_FACTOR);
-            assert(f3_advance(shortened, 0, 1) == F3_FACTOR);
+            assert(polynomial_advance(control, 0, 1) == POLYNOMIAL_FACTOR);
+            assert(polynomial_advance(shortened, 0, 1) == POLYNOMIAL_FACTOR);
             assert(control->event == 20 && shortened->event == control->event);
             assert(mpz_cmp_ui(control->factor, 2111) == 0);
             assert(mpz_cmp(control->factor, shortened->factor) == 0);
-            uint64_t control_work = f3_counter(control, C_WORK) - control_before;
-            uint64_t short_work = f3_counter(shortened, C_WORK) - short_before;
+            uint64_t control_work = polynomial_counter(control, C_WORK) - control_before;
+            uint64_t short_work = polynomial_counter(shortened, C_WORK) - short_before;
             assert(eligible ? short_work < control_work : short_work == control_work);
         }
-        f3_destroy(shortened);
-        f3_destroy(control);
+        polynomial_destroy(shortened);
+        polynomial_destroy(control);
     }
 }
 
@@ -1449,15 +1449,15 @@ static void check_dickson_seed_nonunit(const unsigned char *n, size_t width)
     x[width - 1] = 102;
     z[width - 1] = 1;
     a24[width - 1] = 2;
-    const f3_options options = {.middle_cutoff = 32};
-    f3_context *context = f3_create(n, width, &options, NULL, NULL);
+    const polynomial_options options = {.middle_cutoff = 32};
+    polynomial_context *context = polynomial_create(n, width, &options, NULL, NULL);
     assert(context);
-    assert(f3_begin_extended(context, x, z, a24, 210, 500, 210, 24, 3) == F3_OK);
-    assert(f3_advance(context, 1, 1) == F3_FACTOR);
+    assert(polynomial_begin_extended(context, x, z, a24, 210, 500, 210, 24, 3) == POLYNOMIAL_OK);
+    assert(polynomial_advance(context, 1, 1) == POLYNOMIAL_FACTOR);
     assert(!context->ready && context->next == context->first);
     assert(context->event == 30 && context->event_a == 1);
     assert(mpz_cmp_ui(context->factor, 101) == 0);
-    f3_destroy(context);
+    polynomial_destroy(context);
 }
 
 static void test_dickson_seed_nonunit(void)
@@ -1829,9 +1829,9 @@ int main(void)
     test_direct_polynomial_inverse();
     test_direct_polynomial_evaluation();
     test_compact_polynomial_tree();
-    test_rns_polynomial_window(F3_RNS_MODE);
-    test_rns_polynomial_window(F3_RNS_RADIX4_MODE);
-    test_rns_polynomial_window(F3_RNS_MONTGOMERY_CRT_MODE);
+    test_rns_polynomial_window(POLYNOMIAL_RNS_MODE);
+    test_rns_polynomial_window(POLYNOMIAL_RNS_RADIX4_MODE);
+    test_rns_polynomial_window(POLYNOMIAL_RNS_MONTGOMERY_CRT_MODE);
     test_late_short_rns_window();
 #ifdef REF_SHORT_32K_PRODUCTS
     test_short_32k_products();

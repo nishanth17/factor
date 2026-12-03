@@ -78,13 +78,15 @@ class NativeKummerPoints(NativeScheduledPoints):
     def _ensure_loaded(self, n, budget):
         super()._ensure_loaded(n, budget)
         if (
-            self.packet.manifest.get("f2_kummer_abi") != 1
-            or self.lib.b4_f2_kummer_abi() != 1
+            self.packet.manifest.get("curve_family_kummer_abi") != 1
+            or self.lib.ecm_curve_family_kummer_abi() != 1
         ):
-            raise ValueError("native F2 Kummer ABI mismatch")
+            raise ValueError("native CURVE_FAMILY Kummer ABI mismatch")
 
     def _get(self, field):
-        return self.lib.b4_f2_kummer_get(self.context, field, self._atom)
+        return self.lib.ecm_curve_family_kummer_get(
+            self.context, field, self._atom
+        )
 
     def _put(self, values):
         for index, value in enumerate(values):
@@ -140,7 +142,9 @@ class NativeKummerPoints(NativeScheduledPoints):
                             "native Kummer arithmetic failed"
                         )
                     return publish(info)
-                status = self.lib.b4_f2_step(self.context, 5, actions)
+                status = self.lib.ecm_curve_family_step(
+                    self.context, 5, actions
+                )
                 if status < 0 and status != -3:
                     raise ValueError("native Kummer execution refused")
         finally:
@@ -152,7 +156,7 @@ class NativeKummerPoints(NativeScheduledPoints):
                     )
                     self.last_info = info
                 finally:
-                    self.lib.b4_f2_abort(self.context)
+                    self.lib.ecm_curve_family_abort(self.context)
 
     def _factor(self, n):
         factor = self._export(4, n)
@@ -220,7 +224,7 @@ class NativeKummerPoints(NativeScheduledPoints):
 
             return self._run(
                 budget,
-                lambda: self.lib.b4_f2_kummer_begin(
+                lambda: self.lib.ecm_curve_family_kummer_begin(
                     self.context, pointer, *self._values[0:5], flags
                 ),
                 publish,
@@ -234,7 +238,7 @@ class NativeKummerPoints(NativeScheduledPoints):
                 self._lock.release()
 
     def _nonunit(self, n, info):
-        reason = int(self.lib.b4_f2_kummer_reason(self.context))
+        reason = int(self.lib.ecm_curve_family_kummer_reason(self.context))
         if not 0 < reason < len(REASONS):
             raise ArithmeticError("invalid native Kummer denominator reason")
         divisor = self._factor(n) if info["status"] == 3 else n
@@ -292,7 +296,7 @@ class NativeKummerPoints(NativeScheduledPoints):
 
             return self._run(
                 budget,
-                lambda: self.lib.b4_f2_cd_setup_begin(
+                lambda: self.lib.ecm_curve_family_cd_setup_begin(
                     self.context,
                     self._values[0],
                     parameter,
@@ -330,7 +334,7 @@ class NativeKummerPoints(NativeScheduledPoints):
 
             return self._run(
                 budget,
-                lambda: self.lib.b4_f2_quotient_map_begin(
+                lambda: self.lib.ecm_curve_family_quotient_map_begin(
                     self.context,
                     self._values[0],
                     self._values[1],

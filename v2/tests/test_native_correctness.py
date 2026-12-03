@@ -63,8 +63,8 @@ def after_native_slice(packet, callback):
         def __getattr__(self, name):
             return getattr(original, name)
 
-        def b4_step(self, *args):
-            result = original.b4_step(*args)
+        def ecm_step(self, *args):
+            result = original.ecm_step(*args)
             callback()
             return result
 
@@ -274,7 +274,7 @@ class NativeCorrectnessTests(unittest.TestCase):
                 self.assertEqual(len(slices), 1)
                 self.assertFalse(packet._lock.locked())
                 self.assertEqual(
-                    packet.lib.b4_step(packet.context, 5, 128), -1
+                    packet.lib.ecm_step(packet.context, 5, 128), -1
                 )
                 self.assertEqual(
                     packet.ladder(13, (2, 1), 1013, 2, deterministic_budget()),
@@ -410,10 +410,10 @@ class NativeCorrectnessTests(unittest.TestCase):
         self.addCleanup(packet.close)
         allowance = deterministic_budget()
         packet.available(1013, allowance)
-        self.assertEqual(packet.lib.b4_openmp(), 0)
+        self.assertEqual(packet.lib.ecm_openmp(), 0)
         ffi = packet.ffi
         owners = [
-            ffi.new("b4_context *[1]"),
+            ffi.new("ecm_context *[1]"),
             ffi.new("int[1]"),
             ffi.new("unsigned *"),
         ]
@@ -426,7 +426,7 @@ class NativeCorrectnessTests(unittest.TestCase):
                 contexts[0] = packet.context
                 try:
                     self.assertEqual(
-                        packet.lib.b4_team_step(
+                        packet.lib.ecm_team_step(
                             contexts,
                             1,
                             workers,
@@ -440,7 +440,8 @@ class NativeCorrectnessTests(unittest.TestCase):
                     )
                     self.assertEqual(actual[0], 0)
                     self.assertEqual(
-                        packet.lib.b4_result(packet.context, packet.output), -1
+                        packet.lib.ecm_result(packet.context, packet.output),
+                        -1,
                     )
                 finally:
                     packet.end()

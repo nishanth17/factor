@@ -3,7 +3,7 @@
 A7a is locally adopted with Y0, digit-selected process recipes and a serial
 override. The [final adoption record](RESULTS.md#a7a-final-local-adoption-9-november-2026)
 keeps G4 gains separate from the three-input worker calibration and incomplete
-extension. C3a/B12 tables require revalidation; 75/80 remain deferred after B5a.
+extension. C3a/B12 tables require revalidation; 75/80 remain deferred after siqs.
 Committed-only premerge/master QA: `results/a7a/final-merge-20261109/` in main.
 
 A7a integrates local master `755c312`'s H3 resource model on its isolated
@@ -119,7 +119,7 @@ remain separate from clean performance evidence.
 The current [gated A7a plan](A7A_EXPERIMENT.md) supersedes the older broad
 designs described below. G2 covers cold 40/50/55/60/65/70 and warm 40/50;
 62 is excluded, and new 75/80 feasibility probes remain deferred until after
-B5a. Fix measured architectural overhead, classify options, then tune only
+siqs. Fix measured architectural overhead, classify options, then tune only
 real tunables at anchors and verify interpolation. Fresh G4 inputs live in
 `inputs/a7a/confirmation_g4.json` and remain outside tuning.
 
@@ -366,7 +366,7 @@ the archive. Worktree deletion does not discard that evidence.
 | [ecm/p41/](ecm/p41/) | Verified PRAC kernels and full ECM campaigns |
 | [ecm/p52/](ecm/p52/) | Programs, pairing, wheels and realistic ECM portfolios |
 | [ecm/b3/](ecm/b3/) | Production chain integration, coverage and recovery |
-| [ecm/b4/](ecm/b4/) | Kernels, integration and candidate bakeoffs |
+| [ecm/ecm/](ecm/ecm/) | Kernels, integration and candidate bakeoffs |
 | [ecm/c3/](ecm/c3/) | ECM allocation research, protected handoff and frozen complete-call study |
 | [ecm/c6/](ecm/c6/) | Chain catalogs, executors and cost studies |
 | [qs/phase_three/](qs/phase_three/) | Relation engines and collector/pipeline studies |
@@ -948,7 +948,7 @@ or balanced-completion adoption is implied.
 
 The native coordination/backend phase is complete. A real benchmark-only
 OpenMP executor uses the provided LLVM/libomp 22.1.8, `-fopenmp -lomp` and
-parallel/for worksharing over the same whole-curve `b4_slice` kernel. Requested
+parallel/for worksharing over the same whole-curve `ecm_slice` kernel. Requested
 counts include the caller; constrained teams refuse before arithmetic. Private
 contexts drain before publication/close, while libomp's parked threads and DSO
 have process lifetime. The build uses an explicit installed SDK override.
@@ -1178,7 +1178,7 @@ Fresh actual-plan comparison uses three/six/nine independent inputs, clustered
 repetitions, cold A/A and at least three useful warmup seconds. Complete costs
 include owner close and paid peer work. Inputs/certificates are versioned in
 `inputs/corpora/b4a_automatic_20261113.json`; known factors never route work.
-Local handoff, raw data, exact charges, cache retention and B5a consumer actions
+Local handoff, raw data, exact charges, cache retention and siqs consumer actions
 are under `v2/audit/b4a/auto_native_activation_20261112/`. No native runtime
 build or persisted cache is silently created by a normal factoring call.
 

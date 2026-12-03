@@ -8,29 +8,32 @@ CDEF = """
 typedef struct ref_plan ref_plan;
 typedef struct ref_batch ref_batch;
 typedef struct ref_team ref_team;
-typedef struct ref_f2_source ref_f2_source;
+typedef struct ref_curve_family_source ref_curve_family_source;
 typedef struct { uint64_t work, replay_actions, duplicates; }
-    ref_f2_source_progress;
-unsigned ref_f2_source_abi(void);
-int ref_f2_source_begin(ref_f2_source **, ref_batch *, const ref_plan *,
+    ref_curve_family_source_progress;
+unsigned ref_curve_family_source_abi(void);
+int ref_curve_family_source_begin(ref_curve_family_source **, ref_batch *,
+    const ref_plan *,
                         const unsigned char *, size_t, int, uint32_t, uint32_t,
                         size_t, size_t);
-int ref_f2_team_begin(ref_f2_source **, ref_team *, const ref_plan *,
+int ref_curve_family_team_begin(ref_curve_family_source **, ref_team *,
+    const ref_plan *,
                       const unsigned char *, size_t, int, uint32_t, uint32_t,
                       size_t, size_t);
-void ref_f2_source_read(const ref_f2_source *, ref_f2_source_progress *);
-void ref_f2_source_destroy(ref_f2_source *);
+void ref_curve_family_source_read(const ref_curve_family_source *,
+    ref_curve_family_source_progress *);
+void ref_curve_family_source_destroy(ref_curve_family_source *);
 typedef int (*ref_poll)(void *);
-typedef struct f3_options {
+typedef struct polynomial_options {
     unsigned evaluation, products, packing, tree_layout;
     unsigned monic_products, decode_window, giant_reuse;
     unsigned selective_normalization, tight_inverse, target_inverse;
     unsigned crop_windows, prune_clipped, monic_windows, small_kernels;
     unsigned evaluation_block_size, middle_cutoff;
     uint64_t packed_cache_bytes;
-} f3_options;
-int ref_plan_wide_defaults(const ref_plan *, f3_options *);
-int ref_plan_set_wide_options(ref_plan *, const f3_options *);
+} polynomial_options;
+int ref_plan_wide_defaults(const ref_plan *, polynomial_options *);
+int ref_plan_set_wide_options(ref_plan *, const polynomial_options *);
 typedef struct {
     uint64_t actions;
     uint64_t completed;

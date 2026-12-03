@@ -38,14 +38,14 @@ _Static_assert(NQS_WIDE_SPARSE_SCAN == 0 || NQS_WIDE_SPARSE_SCAN == 1,
 #ifndef NQS_MATRIX_CACHE
 #define NQS_MATRIX_CACHE 0
 #endif
-#ifndef NQS_MATRIX_D1
-#define NQS_MATRIX_D1 0
+#ifndef NQS_MATRIX_LANCZOS
+#define NQS_MATRIX_LANCZOS 0
 #endif
-#ifndef NQS_D1_TABLE4
-#define NQS_D1_TABLE4 0
+#ifndef NQS_LANCZOS_TABLE4
+#define NQS_LANCZOS_TABLE4 0
 #endif
-#ifndef NQS_D1_TABLE8
-#define NQS_D1_TABLE8 0
+#ifndef NQS_LANCZOS_TABLE8
+#define NQS_LANCZOS_TABLE8 0
 #endif
 #ifndef NQS_REPORT_RESIEVE
 #define NQS_REPORT_RESIEVE 0

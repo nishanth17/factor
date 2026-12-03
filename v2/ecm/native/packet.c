@@ -19,63 +19,63 @@
 #include <libproc.h>
 #include <sys/resource.h>
 #endif
-#ifdef B4_OPENMP
+#ifdef ECM_OPENMP
 #include <omp.h>
 #endif
 
 #define ABI 1
 #define POINTS 16
-typedef struct b4_curve_state b4_curve_state;
-static void curve_free(b4_context *c);
-static void curve_abort(b4_context *c);
-static int curve_active(const b4_context *c);
-static int curve_slice(b4_context *c, uint64_t wall_end, uint64_t cpu_end,
+typedef struct ecm_curve_state ecm_curve_state;
+static void curve_free(ecm_context *c);
+static void curve_abort(ecm_context *c);
+static int curve_active(const ecm_context *c);
+static int curve_slice(ecm_context *c, uint64_t wall_end, uint64_t cpu_end,
                         unsigned actions, const atomic_uint *cancel);
-#ifdef B4_F2
-static void f2_curve_work(b4_context *c, unsigned long long amount);
+#ifdef ECM_CURVE_FAMILY
+static void curve_family_curve_work(ecm_context *c, unsigned long long amount);
 #endif
 
-struct b4_context {
+struct ecm_context {
     mpz_t n, a24, scalar, x[POINTS], z[POINTS], scratch[7], guard, wide_product;
     unsigned char modulus_bytes[128], a24_bytes[128];
     size_t modulus_size, a24_size;
-    const b4_record *records;
+    const ecm_record *records;
     size_t count, record, opcode;
     long bit;
     unsigned mode, done, completed, starting;
     /* Per-context deterministic clock scripts; inert in normal execution. */
     uint64_t clock_script[2][16];
     unsigned clock_count[2], clock_index[2];
-    b4_curve_state *curve;
+    ecm_curve_state *curve;
     unsigned capacity_bits;
-#ifdef B4_F2
-    unsigned f2_cubic, f2_stop_after_one;
-    mpz_t f2_alpha, f2_beta;
+#ifdef ECM_CURVE_FAMILY
+    unsigned curve_family_cubic, curve_family_stop_after_one;
+    mpz_t curve_family_alpha, curve_family_beta;
 #endif
 };
 
-unsigned b4_abi(void) { return ABI; }
-const char *b4_gmp_version(void) { return gmp_version; }
+unsigned ecm_abi(void) { return ABI; }
+const char *ecm_gmp_version(void) { return gmp_version; }
 
-unsigned b4_slice_actions(void) {
-#ifdef B4_EXTENDED_QUANTUM
+unsigned ecm_slice_actions(void) {
+#ifdef ECM_EXTENDED_QUANTUM
     return 256;
 #else
     return 128;
 #endif
 }
 
-unsigned b4_limb_division(void) {
-#ifdef B4_MPN_DIVISION
+unsigned ecm_limb_division(void) {
+#ifdef ECM_MPN_DIVISION
     return 1;
 #else
     return 0;
 #endif
 }
 
-static unsigned modular_product(b4_context *c, mpz_ptr result,
+static unsigned modular_product(ecm_context *c, mpz_ptr result,
                                  mpz_srcptr a, mpz_srcptr b) {
-#ifdef B4_MPN_DIVISION
+#ifdef ECM_MPN_DIVISION
     _Static_assert(GMP_NUMB_BITS == 64 && GMP_NAIL_BITS == 0,
                    "limb experiment requires ordinary 64-bit GMP limbs");
     size_t width = mpz_size(c->n), na = mpz_size(a), nb = mpz_size(b);
@@ -147,7 +147,7 @@ static unsigned modular_product(b4_context *c, mpz_ptr result,
     return 0;
 }
 
-int b4_observe_root(int pid, b4_root_observation *output) {
+int ecm_observe_root(int pid, ecm_root_observation *output) {
     if (pid <= 0 || !output) return -EINVAL;
 #ifdef __APPLE__
     struct rusage_info_v0 usage;
@@ -174,23 +174,23 @@ int b4_observe_root(int pid, b4_root_observation *output) {
 #endif
 }
 
-b4_context *b4_create(void) {
-    b4_context *c = calloc(1, sizeof(*c));
+ecm_context *ecm_create(void) {
+    ecm_context *c = calloc(1, sizeof(*c));
     if (!c) return NULL;
     mpz_inits(c->n, c->a24, c->scalar, c->guard, c->wide_product, NULL);
-#ifdef B4_F2
-    mpz_inits(c->f2_alpha, c->f2_beta, NULL);
+#ifdef ECM_CURVE_FAMILY
+    mpz_inits(c->curve_family_alpha, c->curve_family_beta, NULL);
 #endif
     for (unsigned i = 0; i < POINTS; ++i) mpz_inits(c->x[i], c->z[i], NULL);
     for (unsigned i = 0; i < 7; ++i) mpz_init(c->scratch[i]);
     return c;
 }
 
-void b4_destroy(b4_context *c) {
+void ecm_destroy(ecm_context *c) {
     if (!c) return;
     curve_free(c);
-#ifdef B4_F2
-    mpz_clears(c->f2_alpha, c->f2_beta, NULL);
+#ifdef ECM_CURVE_FAMILY
+    mpz_clears(c->curve_family_alpha, c->curve_family_beta, NULL);
 #endif
     mpz_clears(c->n, c->a24, c->scalar, c->guard, c->wide_product, NULL);
     for (unsigned i = 0; i < POINTS; ++i) mpz_clears(c->x[i], c->z[i], NULL);
@@ -198,31 +198,31 @@ void b4_destroy(b4_context *c) {
     free(c);
 }
 
-void b4_abort(b4_context *c) {
+void ecm_abort(ecm_context *c) {
     if (!c) return;
     curve_abort(c);
     c->mode = c->done = 0;
     c->records = NULL;
     c->count = 0;
-#ifdef B4_F2
-    c->f2_cubic = 0;
-    c->f2_stop_after_one = 0;
+#ifdef ECM_CURVE_FAMILY
+    c->curve_family_cubic = 0;
+    c->curve_family_stop_after_one = 0;
 #endif
 }
 
-static int canonical(b4_value v, size_t cap) {
+static int canonical(ecm_value v, size_t cap) {
     return v.data && v.size && v.size <= cap &&
            (v.size == 1 || v.data[0] != 0);
 }
 
-static void import_value(mpz_t dest, b4_value v) {
+static void import_value(mpz_t dest, ecm_value v) {
     mpz_import(dest, v.size, 1, 1, 1, 0, v.data);
 }
 
-int b4_test_product(b4_context *c, b4_value a, b4_value b,
+int ecm_test_product(ecm_context *c, ecm_value a, ecm_value b,
                      unsigned negative_a, unsigned negative_b,
-                     unsigned alias, b4_atom *output) {
-    if (!b4_ready(c) || !canonical(a, 512) || !canonical(b, 512) ||
+                     unsigned alias, ecm_atom *output) {
+    if (!ecm_ready(c) || !canonical(a, 512) || !canonical(b, 512) ||
         negative_a > 1 || negative_b > 1 || alias > 3 || !output) return -1;
     import_value(c->scratch[1], a); import_value(c->scratch[2], b);
     if (negative_a) mpz_neg(c->scratch[1], c->scratch[1]);
@@ -237,15 +237,15 @@ int b4_test_product(b4_context *c, b4_value a, b4_value b,
     return (int)path;
 }
 
-static int begin(b4_context *c, unsigned abi, b4_value n, b4_value x,
-                 b4_value z, b4_value a24) {
+static int begin(ecm_context *c, unsigned abi, ecm_value n, ecm_value x,
+                 ecm_value z, ecm_value a24) {
     if (c) c->mode = c->done = 0;
     if (!c || abi != ABI || !canonical(n, 128) || !canonical(x, 128) ||
         !canonical(z, 128) || !canonical(a24, 128)) return -1;
     c->mode = c->done = 0;
-#ifdef B4_F2
-    c->f2_cubic = 0;
-    c->f2_stop_after_one = 0;
+#ifdef ECM_CURVE_FAMILY
+    c->curve_family_cubic = 0;
+    c->curve_family_stop_after_one = 0;
 #endif
     /* Rebind by canonical bytes, never by a caller's implicit context claim.
      * Constant modulus/curve data normally survive many useful packets.
@@ -272,17 +272,17 @@ static int begin(b4_context *c, unsigned abi, b4_value n, b4_value x,
 }
 
 /* Stage the two results before writing: destination may alias any input. */
-static void doubling(b4_context *c, unsigned dest, unsigned src) {
+static void doubling(ecm_context *c, unsigned dest, unsigned src) {
     mpz_t *s = c->scratch;
-#ifdef B4_F2
-    if (c->f2_cubic) {
-        f2_curve_work(c, 16);
+#ifdef ECM_CURVE_FAMILY
+    if (c->curve_family_cubic) {
+        curve_family_curve_work(c, 16);
         modular_product(c, s[0], c->x[src], c->x[src]);
         modular_product(c, s[1], c->z[src], c->z[src]);
-        modular_product(c, s[1], s[1], c->f2_beta);
+        modular_product(c, s[1], s[1], c->curve_family_beta);
         modular_product(c, s[2], c->x[src], c->z[src]);
         mpz_sub(s[3], s[0], s[1]); modular_product(c, s[4], s[3], s[3]);
-        modular_product(c, s[3], c->f2_alpha, s[2]);
+        modular_product(c, s[3], c->curve_family_alpha, s[2]);
         mpz_add(s[3], s[3], s[0]); mpz_add(s[3], s[3], s[1]);
         modular_product(c, s[5], s[2], s[3]);
         mpz_mul_ui(s[5], s[5], 4); mpz_mod(s[5], s[5], c->n);
@@ -303,17 +303,17 @@ static void doubling(b4_context *c, unsigned dest, unsigned src) {
     mpz_set(c->x[dest], s[4]); mpz_set(c->z[dest], s[5]);
 }
 
-static void addition(b4_context *c, unsigned dest, unsigned left,
+static void addition(ecm_context *c, unsigned dest, unsigned left,
                      unsigned right, unsigned difference) {
     mpz_t *s = c->scratch;
-#ifdef B4_F2
-    if (c->f2_cubic) {
-        f2_curve_work(c, 16);
+#ifdef ECM_CURVE_FAMILY
+    if (c->curve_family_cubic) {
+        curve_family_curve_work(c, 16);
         modular_product(c, s[0], c->x[left], c->z[right]);
         modular_product(c, s[1], c->x[right], c->z[left]);
         mpz_sub(s[0], s[0], s[1]); modular_product(c, s[0], s[0], s[0]);
         modular_product(c, s[1], c->z[left], c->z[right]);
-        modular_product(c, s[1], s[1], c->f2_beta);
+        modular_product(c, s[1], s[1], c->curve_family_beta);
         modular_product(c, s[2], c->x[left], c->x[right]);
         mpz_sub(s[1], s[2], s[1]); modular_product(c, s[1], s[1], s[1]);
         modular_product(c, s[4], c->z[difference], s[1]);
@@ -338,9 +338,9 @@ static void addition(b4_context *c, unsigned dest, unsigned left,
 /* Match Factor's accepted fused ladder: the doubled adjacent point shares
  * its sum/difference with differential addition. No representation changes.
  */
-static void ladder_bit(b4_context *c, unsigned q, unsigned r) {
-#ifdef B4_F2
-    if (c->f2_cubic) {
+static void ladder_bit(ecm_context *c, unsigned q, unsigned r) {
+#ifdef ECM_CURVE_FAMILY
+    if (c->curve_family_cubic) {
         /* Slots0..2 are the fixed difference and adjacent pair. Stage both
          * actual cubic outputs before overwriting either adjacent point. */
         addition(c, 3, q, r, 0); doubling(c, 4, q);
@@ -369,8 +369,8 @@ static void ladder_bit(b4_context *c, unsigned q, unsigned r) {
     mpz_set(c->x[r], s[5]); mpz_set(c->z[r], s[6]);
 }
 
-int b4_ladder(b4_context *c, unsigned abi, b4_value n, b4_value x,
-              b4_value z, b4_value a24, b4_value scalar) {
+int ecm_ladder(ecm_context *c, unsigned abi, ecm_value n, ecm_value x,
+              ecm_value z, ecm_value a24, ecm_value scalar) {
     if (c) c->mode = c->done = 0;
     if (!canonical(scalar, 512) || begin(c, abi, n, x, z, a24)) return -1;
     import_value(c->scalar, scalar);
@@ -387,13 +387,13 @@ int b4_ladder(b4_context *c, unsigned abi, b4_value n, b4_value x,
     return 0;
 }
 
-int b4_records(b4_context *c, unsigned abi, b4_value n, b4_value x,
-               b4_value z, b4_value a24, const b4_record *records, size_t count) {
+int ecm_records(ecm_context *c, unsigned abi, ecm_value n, ecm_value x,
+               ecm_value z, ecm_value a24, const ecm_record *records, size_t count) {
     if (c) c->mode = c->done = 0;
     if (!records || !count || count > 16) return -1;
     /* Structural safety is checked independently of Python's scalar/frontier proof. */
     for (size_t i = 0; i < count; ++i) {
-        const b4_record *r = &records[i];
+        const ecm_record *r = &records[i];
         if (!r->code || !r->masks || r->code_size % 4 || r->code_size > 2048 ||
             r->masks_size != r->code_size / 4 + 1 || !r->slots ||
             r->slots > POINTS || r->output >= r->slots) return -1;
@@ -417,7 +417,7 @@ int b4_records(b4_context *c, unsigned abi, b4_value n, b4_value x,
     return 0;
 }
 
-static void guard_point(b4_context *c, unsigned slot, unsigned mask) {
+static void guard_point(ecm_context *c, unsigned slot, unsigned mask) {
     /* A zero mask contributes no coordinate; an already-zero guard remains
      * zero. Continue executing the record to preserve its canonical output.
      */
@@ -426,7 +426,7 @@ static void guard_point(b4_context *c, unsigned slot, unsigned mask) {
     if (mask & 2) modular_product(c, c->guard, c->guard, c->z[slot]);
 }
 
-static uint64_t nanoseconds(b4_context *c, clockid_t clock) {
+static uint64_t nanoseconds(ecm_context *c, clockid_t clock) {
     unsigned kind = clock == CLOCK_MONOTONIC ? 0 : 1;
     if (c && c->clock_count[kind]) {
         unsigned index = c->clock_index[kind]++;
@@ -438,7 +438,7 @@ static uint64_t nanoseconds(b4_context *c, clockid_t clock) {
     return (uint64_t)value.tv_sec * 1000000000u + (uint64_t)value.tv_nsec;
 }
 
-int b4_test_clocks(b4_context *c, const unsigned long long *wall, size_t nw,
+int ecm_test_clocks(ecm_context *c, const unsigned long long *wall, size_t nw,
                     const unsigned long long *cpu, size_t nc) {
     if (!c || nw > 16 || nc > 16 || (nw && !wall) || (nc && !cpu)) return -1;
     for (unsigned k = 0; k < 2; ++k) {
@@ -451,17 +451,17 @@ int b4_test_clocks(b4_context *c, const unsigned long long *wall, size_t nw,
     return 0;
 }
 
-unsigned b4_test_clock_reads(const b4_context *c, unsigned kind) {
+unsigned ecm_test_clock_reads(const ecm_context *c, unsigned kind) {
     return c && kind < 2 ? c->clock_index[kind] : 0;
 }
 
-static void arithmetic_action(b4_context *c) {
+static void arithmetic_action(ecm_context *c) {
     if (c->mode == 1) {
         if (mpz_tstbit(c->scalar, (mp_bitcnt_t)c->bit)) ladder_bit(c, 2, 1);
         else ladder_bit(c, 1, 2);
         if (--c->bit < 0) c->done = 1;
     } else {
-        const b4_record *r = &c->records[c->record];
+        const ecm_record *r = &c->records[c->record];
         if (c->starting) {
             guard_point(c, 0, r->masks[0]); c->starting = 0;
         }
@@ -482,7 +482,7 @@ static void arithmetic_action(b4_context *c) {
     }
 }
 
-static int step_until(b4_context *c, uint64_t wall_end, uint64_t cpu_end,
+static int step_until(ecm_context *c, uint64_t wall_end, uint64_t cpu_end,
                       unsigned actions, const atomic_uint *cancel) {
     uint64_t cpu_wall = 0;
     for (unsigned i = 0; i < actions && !c->done; ++i) {
@@ -506,34 +506,34 @@ static int step_until(b4_context *c, uint64_t wall_end, uint64_t cpu_end,
     return c->done ? 1 : 0;
 }
 
-int b4_ready(const b4_context *c) { return c && (c->mode || curve_active(c)); }
+int ecm_ready(const ecm_context *c) { return c && (c->mode || curve_active(c)); }
 
-int b4_slice(b4_context *c, unsigned long long wall_end,
+int ecm_slice(ecm_context *c, unsigned long long wall_end,
              unsigned long long cpu_end, unsigned actions, const void *cancel) {
-    if (!b4_ready(c) || !actions || actions > b4_slice_actions()) return -1;
+    if (!ecm_ready(c) || !actions || actions > ecm_slice_actions()) return -1;
     if (curve_active(c)) return curve_slice(c, wall_end, cpu_end, actions, cancel);
     return step_until(c, wall_end, cpu_end, actions, cancel);
 }
 
-int b4_step(b4_context *c, unsigned milliseconds, unsigned actions) {
-    if (!b4_ready(c) || !milliseconds || milliseconds > 5 ||
-        !actions || actions > b4_slice_actions()) return -1;
+int ecm_step(ecm_context *c, unsigned milliseconds, unsigned actions) {
+    if (!ecm_ready(c) || !milliseconds || milliseconds > 5 ||
+        !actions || actions > ecm_slice_actions()) return -1;
     uint64_t wall = nanoseconds(c, CLOCK_MONOTONIC);
     uint64_t cpu = nanoseconds(c, CLOCK_PROCESS_CPUTIME_ID);
     if (!wall || !cpu) return -1;
     uint64_t interval = (uint64_t)milliseconds * 1000000u;
-    return b4_slice(c, wall + interval, cpu + interval, actions, NULL);
+    return ecm_slice(c, wall + interval, cpu + interval, actions, NULL);
 }
 
-int b4_segment_start(const b4_segment_policy *policy, unsigned workers,
-                       b4_segment_info *info) {
+int ecm_segment_start(const ecm_segment_policy *policy, unsigned workers,
+                       ecm_segment_info *info) {
     if (info) memset(info, 0, sizeof(*info));
     if (!policy || !info || policy->pid != (int)getpid() ||
-        !workers || workers > B4_NATIVE_MAX_WORKERS || policy->rss_limited > 1)
+        !workers || workers > ECM_NATIVE_MAX_WORKERS || policy->rss_limited > 1)
         return -1;
     uint64_t wall = nanoseconds(NULL, CLOCK_MONOTONIC);
     uint64_t cpu = nanoseconds(NULL, CLOCK_PROCESS_CPUTIME_ID);
-    if (!wall || !cpu) { info->reason = B4_SEGMENT_OBSERVER_ERROR; info->error = EIO; return -1; }
+    if (!wall || !cpu) { info->reason = ECM_SEGMENT_OBSERVER_ERROR; info->error = EIO; return -1; }
     uint64_t interval = policy->wall_ns < 5000000u ? policy->wall_ns : 5000000u;
     uint64_t cpu_interval = (uint64_t)workers * 5000000u;
     if (policy->cpu_ns < cpu_interval) cpu_interval = policy->cpu_ns;
@@ -542,41 +542,41 @@ int b4_segment_start(const b4_segment_policy *policy, unsigned workers,
     return 0;
 }
 
-static int segment_time(b4_segment_info *info) {
+static int segment_time(ecm_segment_info *info) {
     uint64_t wall = nanoseconds(NULL, CLOCK_MONOTONIC);
     uint64_t cpu = nanoseconds(NULL, CLOCK_PROCESS_CPUTIME_ID);
     if (!wall || !cpu) {
-        info->reason = B4_SEGMENT_OBSERVER_ERROR; info->error = EIO; return 1;
+        info->reason = ECM_SEGMENT_OBSERVER_ERROR; info->error = EIO; return 1;
     }
     if (wall >= info->wall_end || cpu >= info->cpu_end) {
-        info->reason = B4_SEGMENT_QUANTUM; return 1;
+        info->reason = ECM_SEGMENT_QUANTUM; return 1;
     }
     return 0;
 }
 
-int b4_segment_observe(const b4_segment_policy *policy, b4_segment_info *info) {
+int ecm_segment_observe(const ecm_segment_policy *policy, ecm_segment_info *info) {
     if (segment_time(info)) return 1;
-    b4_root_observation root;
-    int status = b4_observe_root(policy->pid, &root);
+    ecm_root_observation root;
+    int status = ecm_observe_root(policy->pid, &root);
     ++info->observations;
-    if (status == 1) { info->reason = B4_SEGMENT_CHILDREN; return 1; }
+    if (status == 1) { info->reason = ECM_SEGMENT_CHILDREN; return 1; }
     if (status || (policy->birth && policy->birth != root.birth)) {
-        info->reason = B4_SEGMENT_OBSERVER_ERROR;
+        info->reason = ECM_SEGMENT_OBSERVER_ERROR;
         info->error = status < 0 ? -status : ESRCH;
         return 1;
     }
     info->rss = root.rss;
     if (policy->rss_limited && root.rss >= policy->rss) {
-        info->reason = B4_SEGMENT_RSS; return 1;
+        info->reason = ECM_SEGMENT_RSS; return 1;
     }
     return 0;
 }
 
-int b4_team_segment(void *t, b4_segment_dispatch dispatch,
-                      b4_context *const *contexts, size_t count,
+int ecm_team_segment(void *t, ecm_segment_dispatch dispatch,
+                      ecm_context *const *contexts, size_t count,
                       unsigned workers, unsigned schedule, unsigned chunk,
                       unsigned actions, int *statuses, unsigned *actual,
-                      const b4_segment_policy *policy, b4_segment_info *info) {
+                      const ecm_segment_policy *policy, ecm_segment_info *info) {
     if (info) memset(info, 0, sizeof(*info));
     if (!dispatch || !t || !contexts || !count || count > 32 || !statuses || !actual || !info)
         return -1;
@@ -585,15 +585,15 @@ int b4_team_segment(void *t, b4_segment_dispatch dispatch,
         statuses[i] = 0;
     }
     *actual = 0;
-    int result = b4_segment_start(policy, workers, info);
+    int result = ecm_segment_start(policy, workers, info);
     if (result) goto segment_drained;
-    while (!b4_segment_observe(policy, info)) {
+    while (!ecm_segment_observe(policy, info)) {
         result = dispatch(t, contexts, count, workers, schedule, chunk,
                                    5, actions, statuses, actual,
                                    info->wall_end, info->cpu_end);
         ++info->waves;
         if (result) {
-            info->reason = result == -3 ? B4_SEGMENT_CANCELLED : B4_SEGMENT_FRONTIER;
+            info->reason = result == -3 ? ECM_SEGMENT_CANCELLED : ECM_SEGMENT_FRONTIER;
             break;
         }
         unsigned complete = 0;
@@ -604,7 +604,7 @@ int b4_team_segment(void *t, b4_segment_dispatch dispatch,
         /* This barrier is the same all-ready publication opportunity as the
          * legacy driver. Never advance peers beyond a completed curve. */
         if (complete || result) {
-            info->reason = complete ? B4_SEGMENT_COMPLETE : B4_SEGMENT_FRONTIER;
+            info->reason = complete ? ECM_SEGMENT_COMPLETE : ECM_SEGMENT_FRONTIER;
             break;
         }
         unsigned missing = 0;
@@ -614,32 +614,32 @@ int b4_team_segment(void *t, b4_segment_dispatch dispatch,
              * checks here; the next wave observes actual RSS before math.
              * Cached pointer refills need no extra process-tree query. */
             if (segment_time(info)) goto segment_drained;
-            int refill = b4_curve_autofeed(contexts[i], policy, info);
+            int refill = ecm_curve_autofeed(contexts[i], policy, info);
             if (refill == 3) goto segment_drained;
             if (refill == 2) missing = 1;
             else if (refill) { result = refill == -5 ? -5 : -4; break; }
             else { statuses[i] = 0; ++info->refills; }
         }
         if (missing || result) {
-            info->reason = missing ? B4_SEGMENT_METADATA : B4_SEGMENT_FRONTIER;
+            info->reason = missing ? ECM_SEGMENT_METADATA : ECM_SEGMENT_FRONTIER;
             break;
         }
     }
 segment_drained:
-    for (size_t i = 0; i < count; ++i) info->work[i] = b4_curve_work(contexts[i]);
-    info->metadata_work = b4_curve_metadata_work(contexts[0]);
+    for (size_t i = 0; i < count; ++i) info->work[i] = ecm_curve_work(contexts[i]);
+    info->metadata_work = ecm_curve_metadata_work(contexts[0]);
     return result;
 }
 
-unsigned b4_openmp(void) {
-#ifdef B4_OPENMP
+unsigned ecm_openmp(void) {
+#ifdef ECM_OPENMP
     return 1;
 #else
     return 0;
 #endif
 }
 
-int b4_team_step(b4_context *const *contexts, size_t count, unsigned workers,
+int ecm_team_step(ecm_context *const *contexts, size_t count, unsigned workers,
                  unsigned schedule, unsigned milliseconds, unsigned actions,
                  int *statuses, unsigned *actual_workers) {
     if (!contexts || !statuses || !actual_workers || !count || count > 32 ||
@@ -653,7 +653,7 @@ int b4_team_step(b4_context *const *contexts, size_t count, unsigned workers,
             if (contexts[i] == contexts[j]) return -1;
         statuses[i] = -1;
     }
-#ifndef B4_OPENMP
+#ifndef ECM_OPENMP
     return -2;
 #else
     /* No nesting, process x team hybrid, global schedule mutation, callbacks
@@ -700,7 +700,7 @@ static void export_value(unsigned char *data, size_t *size, const mpz_t value) {
     if (!*size) { data[0] = 0; *size = 1; }
 }
 
-int b4_result(const b4_context *c, b4_output *out) {
+int ecm_result(const ecm_context *c, ecm_output *out) {
     if (curve_active(c)) return -1;
     if (!c || !out || !c->mode || !c->done) return -1;
     memset(out, 0, sizeof(*out));
@@ -714,56 +714,56 @@ int b4_result(const b4_context *c, b4_output *out) {
 
 #include "curve.c"
 
-#ifdef B4_F2
-static void f2_curve_work(b4_context *c, unsigned long long amount) {
+#ifdef ECM_CURVE_FAMILY
+static void curve_family_curve_work(ecm_context *c, unsigned long long amount) {
     if (curve_active(c)) c->curve->info.work += amount;
 }
-#include "f2.h"
-#include "f2.c"
+#include "curve_family.h"
+#include "curve_family.c"
 #endif
 
-int b4_segment(b4_context *c, unsigned actions,
-                 const b4_segment_policy *policy, b4_segment_info *info) {
-    if (!curve_active(c) || !actions || actions > b4_slice_actions() || !info)
+int ecm_segment(ecm_context *c, unsigned actions,
+                 const ecm_segment_policy *policy, ecm_segment_info *info) {
+    if (!curve_active(c) || !actions || actions > ecm_slice_actions() || !info)
         return -1;
-    int status = b4_segment_start(policy, 1, info);
+    int status = ecm_segment_start(policy, 1, info);
     if (status) {
-        info->work[0] = b4_curve_work(c);
-        info->metadata_work = b4_curve_metadata_work(c);
+        info->work[0] = ecm_curve_work(c);
+        info->metadata_work = ecm_curve_metadata_work(c);
         return status;
     }
-    while (!b4_segment_observe(policy, info)) {
+    while (!ecm_segment_observe(policy, info)) {
         if (c->curve->info.need) {
-            status = b4_curve_autofeed(c, policy, info);
+            status = ecm_curve_autofeed(c, policy, info);
             if (status == 3) { status = 0; break; }
-            if (status) { info->reason = B4_SEGMENT_METADATA; break; }
+            if (status) { info->reason = ECM_SEGMENT_METADATA; break; }
             ++info->refills;
         }
-        status = b4_slice(c, info->wall_end, info->cpu_end, actions, NULL);
+        status = ecm_slice(c, info->wall_end, info->cpu_end, actions, NULL);
         ++info->waves;
         if (status < 0) {
-            info->reason = status == -3 ? B4_SEGMENT_CANCELLED : B4_SEGMENT_FRONTIER;
+            info->reason = status == -3 ? ECM_SEGMENT_CANCELLED : ECM_SEGMENT_FRONTIER;
             break;
         }
-        if (status == 1) { info->reason = B4_SEGMENT_COMPLETE; break; }
-#ifdef B4_F2
-        if (c->f2_stop_after_one && c->curve->info.phase == CS_TWO_SETUP) {
-            info->reason = B4_SEGMENT_FRONTIER; break;
+        if (status == 1) { info->reason = ECM_SEGMENT_COMPLETE; break; }
+#ifdef ECM_CURVE_FAMILY
+        if (c->curve_family_stop_after_one && c->curve->info.phase == CS_TWO_SETUP) {
+            info->reason = ECM_SEGMENT_FRONTIER; break;
         }
 #endif
         if (c->curve->atomic_actions && c->curve->info.boundary) {
-            info->reason = B4_SEGMENT_FRONTIER; break;
+            info->reason = ECM_SEGMENT_FRONTIER; break;
         }
     }
-    if (info->reason != B4_SEGMENT_METADATA && status == 2) status = 0;
-    info->work[0] = b4_curve_work(c);
-    info->metadata_work = b4_curve_metadata_work(c);
+    if (info->reason != ECM_SEGMENT_METADATA && status == 2) status = 0;
+    info->work[0] = ecm_curve_work(c);
+    info->metadata_work = ecm_curve_metadata_work(c);
     return status;
 }
 
 
 
-unsigned b4_wide_remainder(void) {
+unsigned ecm_wide_remainder(void) {
 #if GMP_NUMB_BITS == 64 && GMP_NAIL_BITS == 0
     return 1;
 #else

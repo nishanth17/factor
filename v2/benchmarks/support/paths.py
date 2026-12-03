@@ -68,26 +68,26 @@ RELOCATIONS = {
     "v2/benchmarks/b3_default.py": "v2/benchmarks/ecm/b3/b3_default.py",
     "v2/benchmarks/b3_production.py": "v2/benchmarks/ecm/b3/b3_production.py",
     "v2/benchmarks/b3_recovery.py": "v2/benchmarks/ecm/b3/b3_recovery.py",
-    "v2/benchmarks/b4_bakeoff.py": "v2/benchmarks/ecm/b4/b4_bakeoff.py",
-    "v2/benchmarks/b4_common.py": "v2/benchmarks/ecm/b4/b4_common.py",
-    "v2/benchmarks/b4_integration.py": (
-        "v2/benchmarks/ecm/b4/b4_integration.py"
+    "v2/benchmarks/ecm_bakeoff.py": "v2/benchmarks/ecm/ecm/ecm_bakeoff.py",
+    "v2/benchmarks/ecm_common.py": "v2/benchmarks/ecm/ecm/ecm_common.py",
+    "v2/benchmarks/ecm_integration.py": (
+        "v2/benchmarks/ecm/ecm/ecm_integration.py"
     ),
-    "v2/benchmarks/b4_kernels.py": "v2/benchmarks/ecm/b4/b4_kernels.py",
-    "v2/benchmarks/b4_profile.py": "v2/benchmarks/ecm/b4/b4_profile.py",
-    "v2/benchmarks/b4_report.py": "v2/benchmarks/ecm/b4/b4_report.py",
-    "v2/benchmarks/b4_study.py": "v2/benchmarks/ecm/b4/b4_study.py",
+    "v2/benchmarks/ecm_kernels.py": "v2/benchmarks/ecm/ecm/ecm_kernels.py",
+    "v2/benchmarks/ecm_profile.py": "v2/benchmarks/ecm/ecm/ecm_profile.py",
+    "v2/benchmarks/ecm_report.py": "v2/benchmarks/ecm/ecm/ecm_report.py",
+    "v2/benchmarks/ecm_study.py": "v2/benchmarks/ecm/ecm/ecm_study.py",
     "v2/benchmarks/build_a6_followup_corpus.py": (
         "v2/benchmarks/pm1/a6/build_a6_followup_corpus.py"
     ),
     "v2/benchmarks/build_b3_inputs.py": (
         "v2/benchmarks/ecm/b3/build_b3_inputs.py"
     ),
-    "v2/benchmarks/build_b4_bakeoff.py": (
-        "v2/benchmarks/ecm/b4/build_b4_bakeoff.py"
+    "v2/benchmarks/build_ecm_bakeoff.py": (
+        "v2/benchmarks/ecm/ecm/build_ecm_bakeoff.py"
     ),
-    "v2/benchmarks/build_b4_inputs.py": (
-        "v2/benchmarks/ecm/b4/build_b4_inputs.py"
+    "v2/benchmarks/build_ecm_inputs.py": (
+        "v2/benchmarks/ecm/ecm/build_ecm_inputs.py"
     ),
     "v2/benchmarks/build_c6_cf_inputs.py": (
         "v2/benchmarks/ecm/c6/build_c6_cf_inputs.py"
@@ -143,9 +143,9 @@ RELOCATIONS = {
     "v2/benchmarks/c1_seed_stability.py": (
         "v2/benchmarks/qs/c1/c1_seed_stability.py"
     ),
-    "v2/benchmarks/c6_b4.py": "v2/benchmarks/ecm/c6/c6_b4.py",
-    "v2/benchmarks/c6_b4_costs.py": "v2/benchmarks/ecm/c6/c6_b4_costs.py",
-    "v2/benchmarks/c6_b4_study.py": "v2/benchmarks/ecm/c6/c6_b4_study.py",
+    "v2/benchmarks/c6_ecm.py": "v2/benchmarks/ecm/c6/c6_ecm.py",
+    "v2/benchmarks/c6_ecm_costs.py": "v2/benchmarks/ecm/c6/c6_ecm_costs.py",
+    "v2/benchmarks/c6_ecm_study.py": "v2/benchmarks/ecm/c6/c6_ecm_study.py",
     "v2/benchmarks/c6_cf.py": "v2/benchmarks/ecm/c6/c6_cf.py",
     "v2/benchmarks/c6_cf_study.py": "v2/benchmarks/ecm/c6/c6_cf_study.py",
     "v2/benchmarks/c6_chains.py": "v2/benchmarks/ecm/c6/c6_chains.py",

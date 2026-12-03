@@ -103,17 +103,17 @@ class NEONProbe:
             )
             self.lib = self.ffi.dlopen(str(library))
             if (
-                self.lib.b4n_abi() != 1
+                self.lib.neon_ecm_abi() != 1
                 or self.manifest["abi"] != 1
-                or self.ffi.string(self.lib.b4n_gmp_version()).decode()
+                or self.ffi.string(self.lib.neon_ecm_gmp_version()).decode()
                 != self.manifest["gmp_runtime"]
             ):
                 raise ValueError("NEON ABI/GMP identity mismatch")
             for declaration in (
                 "unsigned char[168]",
-                "b4n_value[4]",
-                "b4n_output *",
-                "b4n_observation *",
+                "neon_ecm_value[4]",
+                "neon_ecm_output *",
+                "neon_ecm_observation *",
             ):
                 self.buffers.append(self.ffi.new(declaration))
             self.transport, self.values, self.output, self.observation = (
@@ -122,7 +122,7 @@ class NEONProbe:
             for i in range(4):
                 self.values[i].data = self.transport + 42 * i
             self._values([modulus])
-            self.context = self.lib.b4n_create(width, self.values[0])
+            self.context = self.lib.neon_ecm_create(width, self.values[0])
             if self.context == self.ffi.NULL:
                 self.context = None
                 raise MemoryError("native NEON context allocation refused")
@@ -156,7 +156,7 @@ class NEONProbe:
                 "prototype requires one or two independent operations"
             )
         self._values(values)
-        if self.lib.b4n_set(self.context, index, self.values, active):
+        if self.lib.neon_ecm_set(self.context, index, self.values, active):
             raise ValueError("prototype input refused")
 
     def once(self, arm, operation, index=0):
@@ -168,13 +168,13 @@ class NEONProbe:
             raise ValueError("invalid prototype operation")
         if type(index) is not int or not 0 <= index < ENTRIES:
             raise ValueError("prototype entry exceeds fixed panel")
-        if self.lib.b4n_once(
+        if self.lib.neon_ecm_once(
             self.context, ARMS.index(arm), operation == "square", index
         ):
             raise ValueError(
                 "prototype result disagrees with GMP or was refused"
             )
-        if self.lib.b4n_export(self.context, self.output):
+        if self.lib.neon_ecm_export(self.context, self.output):
             raise ValueError("prototype canonical export refused")
         return tuple(
             int.from_bytes(
@@ -185,7 +185,7 @@ class NEONProbe:
         )
 
     def qos(self):
-        self.lib.b4n_qos(self.observation)
+        self.lib.neon_ecm_qos(self.observation)
         return {
             key: int(getattr(self.observation, key))
             for key in (
@@ -214,7 +214,7 @@ class NEONProbe:
             or not 0 <= offset < ENTRIES
         ):
             raise ValueError("prototype batch exceeds finite bounds")
-        status = self.lib.b4n_batch(
+        status = self.lib.neon_ecm_batch(
             self.context,
             ARMS.index(arm),
             operation == "square",
@@ -224,7 +224,9 @@ class NEONProbe:
         )
         if status < 0:
             raise ValueError("prototype timing preflight refused")
-        validated = self.lib.b4n_validate(self.context, self.observation) == 0
+        validated = (
+            self.lib.neon_ecm_validate(self.context, self.observation) == 0
+        )
         row = {
             key: int(getattr(self.observation, key))
             for key in (
@@ -254,7 +256,7 @@ class NEONProbe:
 
     def close(self):
         if self.context is not None and self.ffi is not None:
-            self.lib.b4n_destroy(self.context)
+            self.lib.neon_ecm_destroy(self.context)
         self.context = None
         if self.ffi is not None:
             for owner in reversed(self.buffers):

@@ -69,12 +69,14 @@ def main():
     (output / "disassembly.txt").write_bytes(disassembly)
 
     ffi = cffi.FFI()
-    ffi.cdef("unsigned b4n_abi(void); const char *b4n_gmp_version(void);")
+    ffi.cdef(
+        "unsigned neon_ecm_abi(void); const char *neon_ecm_gmp_version(void);"
+    )
     lib = ffi.dlopen(str(library))
     try:
-        if lib.b4n_abi() != 1:
+        if lib.neon_ecm_abi() != 1:
             raise RuntimeError("incompatible NEON prototype ABI")
-        gmp = ffi.string(lib.b4n_gmp_version()).decode("ascii")
+        gmp = ffi.string(lib.neon_ecm_gmp_version()).decode("ascii")
     finally:
         ffi.dlclose(lib)
     pins = {

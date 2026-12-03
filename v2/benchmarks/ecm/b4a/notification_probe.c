@@ -9,13 +9,13 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include B4_PACKET_SOURCE
-#include B4_TEAM_SOURCE
+#include ECM_PACKET_SOURCE
+#include ECM_TEAM_SOURCE
 
 static atomic_uint observed;
 
 static void *wait_for_entry(void *team) {
-    b4_pthread_wait(team, 2);
+    ecm_pthread_wait(team, 2);
     atomic_store(&observed, 1);
     return NULL;
 }
@@ -29,26 +29,26 @@ static uint64_t now_ns(void) {
 int main(void) {
     unsigned char modulus[] = {3, 245}, x[] = {2}, z[] = {1}, a[] = {2};
     unsigned char scalar[512];
-    b4_context *contexts[8];
+    ecm_context *contexts[8];
     int statuses[8];
     unsigned actual = 0;
     memset(scalar, 255, sizeof(scalar));
     for (unsigned i = 0; i < 8; ++i) {
-        contexts[i] = b4_create();
+        contexts[i] = ecm_create();
         assert(contexts[i]);
-        assert(!b4_ladder(contexts[i], 1, (b4_value){modulus, 2},
-            (b4_value){x, 1}, (b4_value){z, 1}, (b4_value){a, 1},
-            (b4_value){scalar, sizeof(scalar)}));
+        assert(!ecm_ladder(contexts[i], 1, (ecm_value){modulus, 2},
+            (ecm_value){x, 1}, (ecm_value){z, 1}, (ecm_value){a, 1},
+            (ecm_value){scalar, sizeof(scalar)}));
     }
-    b4_pthread_team *team = b4_pthread_create();
+    ecm_pthread_team *team = ecm_pthread_create();
     assert(team);
-    assert(!b4_pthread_step(team, contexts, 8, 4, 0, 1, 5, 16,
+    assert(!ecm_pthread_step(team, contexts, 8, 4, 0, 1, 5, 16,
                            statuses, &actual));
     assert(actual == 4);
 
     /* Reset the entry predicate after the first generation. Inspecting the
      * private counter under its mutex makes registration deterministic. */
-    assert(!b4_pthread_inject(team, -1, -1, 0));
+    assert(!ecm_pthread_inject(team, -1, -1, 0));
     atomic_init(&observed, 0);
     pthread_t waiter;
     assert(!pthread_create(&waiter, NULL, wait_for_entry, team));
@@ -61,14 +61,14 @@ int main(void) {
         assert(now_ns() < end);
         sched_yield();
     }
-    assert(!b4_pthread_step(team, contexts, 8, 4, 0, 1, 5, 16,
+    assert(!ecm_pthread_step(team, contexts, 8, 4, 0, 1, 5, 16,
                            statuses, &actual));
     assert(!pthread_join(waiter, NULL));
     assert(atomic_load(&observed));
 
-    assert(!b4_pthread_shutdown(team));
-    b4_pthread_destroy(team);
-    for (unsigned i = 0; i < 8; ++i) b4_destroy(contexts[i]);
+    assert(!ecm_pthread_shutdown(team));
+    ecm_pthread_destroy(team);
+    for (unsigned i = 0; i < 8; ++i) ecm_destroy(contexts[i]);
     puts("pthread entry observer progressed");
     return 0;
 }

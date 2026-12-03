@@ -57,7 +57,7 @@ class NativeMetadataTests(unittest.TestCase):
         try:
             return list(values), metadata.encode(block)
         finally:
-            self.assertEqual(self.packet.lib.b4_block_destroy(block), 0)
+            self.assertEqual(self.packet.lib.ecm_block_destroy(block), 0)
 
     def test_wire_is_exactly_the_existing_accepted_catalogue(self):
         from v2.ecm import native_catalogue
@@ -141,13 +141,13 @@ class NativeMetadataTests(unittest.TestCase):
             )
             buffer = ffi.from_buffer("const unsigned char[]", body)
             try:
-                return lib.b4_catalogue_create(buffer, len(body))
+                return lib.ecm_catalogue_create(buffer, len(body))
             finally:
                 ffi.release(buffer)
 
         catalogue = create(masks)
         self.assertNotEqual(catalogue, ffi.NULL)
-        lib.b4_catalogue_destroy(catalogue)
+        lib.ecm_catalogue_destroy(catalogue)
         # All-zero masks lose discarded intermediate coordinates even though
         # the unchanged bytecode still has a valid scalar certificate.
         self.assertEqual(create(bytes(len(masks))), ffi.NULL)

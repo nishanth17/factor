@@ -43,7 +43,7 @@ class NativeCurveTeam(NativeTeam):
                 packet.available(n, budget)
                 if self.ffi is None:
                     self.ffi, self.lib = packet.ffi, packet.lib
-                    self.contexts = self.ffi.new("b4_context *[32]")
+                    self.contexts = self.ffi.new("ecm_context *[32]")
                     self.statuses = self.ffi.new("int[32]")
                     self.actual = self.ffi.new("unsigned *")
                     self._bind_owner_functions()
@@ -255,4 +255,4 @@ class OpenMPCurveTeam(NativeCurveTeam):
     """Borrow private whole-curve contexts through the OpenMP owner API."""
 
     variant = "openmp"
-    owner_prefix = "b4_omp_"
+    owner_prefix = "ecm_omp_"

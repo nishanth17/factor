@@ -23,7 +23,7 @@ from v2.ecm.reference_native.owner import (
     WIDE_CODECS,
     NativeECM,
     _checked_binding,
-    f2_permutation,
+    curve_family_permutation,
 )
 from v2.ecm.workers import arithmetic_options
 from v2.execution.allocation import (
@@ -419,11 +419,11 @@ class NativePretestCurveLimitTests(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    (build_directory(f2_curves=True) / "manifest.json").is_file(),
-    "native ECM with F2 curves",
+    (build_directory(curve_families=True) / "manifest.json").is_file(),
+    "native ECM with CURVE_FAMILY curves",
 )
 class NativeF2SourceTests(unittest.TestCase):
-    def test_pretest_limit_keeps_the_full_tiers_f2_permutation(self):
+    def test_pretest_limit_keeps_the_full_tiers_curve_family_permutation(self):
         config = PortfolioConfig(
             ecm_kernel="python", ecm_tiers=((200, 7700, 6), (2000, 81000, 4))
         )
@@ -434,8 +434,8 @@ class NativeF2SourceTests(unittest.TestCase):
         )
         policy = ECMAllocation(mode="native-siqs-pretest", pretest_work=10**8)
         with patch(
-            "v2.ecm.reference_native.owner.f2_permutation",
-            wraps=f2_permutation,
+            "v2.ecm.reference_native.owner.curve_family_permutation",
+            wraps=curve_family_permutation,
         ) as permutations:
             with Budget(seconds=5, cpu_seconds=5) as budget:
                 full = executor.run(
@@ -470,9 +470,9 @@ class NativeF2SourceTests(unittest.TestCase):
             code, ffi = owner.lib, owner.ffi
             for prefix in (0, 1):
                 with self.subTest(prefix=prefix):
-                    source = ffi.new("ref_f2_source **")
+                    source = ffi.new("ref_curve_family_source **")
                     self.assertEqual(
-                        code.ref_f2_source_begin(
+                        code.ref_curve_family_source_begin(
                             source,
                             owner.batch,
                             owner.plan,
@@ -493,15 +493,15 @@ class NativeF2SourceTests(unittest.TestCase):
                             status = owner.step(owner.batch, 16, 4, progress)
                         self.assertEqual(status, 1)
                         self.assertEqual(progress.completed, 2 - prefix)
-                        details = ffi.new("ref_f2_source_progress *")
-                        code.ref_f2_source_read(source[0], details)
+                        details = ffi.new("ref_curve_family_source_progress *")
+                        code.ref_curve_family_source_read(source[0], details)
                         self.assertEqual(details.duplicates, 1)
                         self.assertEqual(
                             bool(details.replay_actions), bool(prefix)
                         )
                     finally:
                         owner.abandon(owner.batch)
-                        code.ref_f2_source_destroy(source[0])
+                        code.ref_curve_family_source_destroy(source[0])
 
     def test_interruption_resumes_only_the_unsettled_suffix(self):
         stream = tuple(range(6, 14))
@@ -1369,20 +1369,24 @@ class NativePolynomialECMTests(unittest.TestCase):
             giants = [k * wheel for k in range(1, 15) if k % 13]
             expected = kernel.remainder(product(giants), product(babies))
         ffi, lib, _ = binding()
-        options = ffi.new("f3_options *", {"middle_cutoff": 32})
-        context = lib.f3_create(
+        options = ffi.new("polynomial_options *", {"middle_cutoff": 32})
+        context = lib.polynomial_create(
             n.to_bytes(8, "big"), 8, options, ffi.NULL, ffi.NULL
         )
         self.assertNotEqual(context, ffi.NULL)
-        self.addCleanup(lib.f3_destroy, context)
+        self.addCleanup(lib.polynomial_destroy, context)
 
         def snapshot():
             cursor, ready = ffi.new("uint32_t *"), ffi.new("unsigned *")
-            self.assertEqual(lib.f3_state(context, cursor, ready), lib.F3_OK)
+            self.assertEqual(
+                lib.polynomial_state(context, cursor, ready), lib.POLYNOMIAL_OK
+            )
             self.assertEqual(ready[0], 1)
-            size = lib.f3_output_bytes(context)
+            size = lib.polynomial_output_bytes(context)
             output = ffi.new("unsigned char[]", size)
-            self.assertEqual(lib.f3_output(context, output, size), lib.F3_OK)
+            self.assertEqual(
+                lib.polynomial_output(context, output, size), lib.POLYNOMIAL_OK
+            )
             coefficients = [
                 int.from_bytes(ffi.buffer(output + i, 8), "big")
                 for i in range(0, size, 8)
@@ -1391,15 +1395,21 @@ class NativePolynomialECMTests(unittest.TestCase):
 
         point = tuple(value.to_bytes(8, "big") for value in (x, 1, curve.a24))
         self.assertEqual(
-            lib.f3_begin_square13(context, *point, 210, 231, wheel, 1),
-            lib.F3_OK,
+            lib.polynomial_begin_square13(context, *point, 210, 231, wheel, 1),
+            lib.POLYNOMIAL_OK,
         )
-        self.assertEqual(lib.f3_advance(context, 12, 0), lib.F3_OK)
+        self.assertEqual(
+            lib.polynomial_advance(context, 12, 0), lib.POLYNOMIAL_OK
+        )
         cursor, before = snapshot()
         self.assertEqual(cursor, 13)
-        self.assertEqual(lib.f3_advance(context, 1, 0), lib.F3_OK)
+        self.assertEqual(
+            lib.polynomial_advance(context, 1, 0), lib.POLYNOMIAL_OK
+        )
         self.assertEqual(snapshot(), (14, before))
-        self.assertEqual(lib.f3_advance(context, 1, 0), lib.F3_OK)
+        self.assertEqual(
+            lib.polynomial_advance(context, 1, 0), lib.POLYNOMIAL_OK
+        )
         self.assertEqual(snapshot(), (15, list(expected)))
 
     def test_square_13_recovers_and_binds_interrupted_search(self):
@@ -1473,28 +1483,33 @@ class NativePolynomialECMTests(unittest.TestCase):
             self.assertNotEqual(root(baby, modulus), root(other, modulus))
 
         ffi, lib, _ = binding()
-        options = ffi.new("f3_options *", {"middle_cutoff": 32})
-        context = lib.f3_create(
+        options = ffi.new("polynomial_options *", {"middle_cutoff": 32})
+        context = lib.polynomial_create(
             n.to_bytes(4, "big"), 4, options, ffi.NULL, ffi.NULL
         )
         self.assertNotEqual(context, ffi.NULL)
-        self.addCleanup(lib.f3_destroy, context)
+        self.addCleanup(lib.polynomial_destroy, context)
         point = tuple(value.to_bytes(4, "big") for value in (x, z, curve.a24))
         self.assertEqual(
-            lib.f3_begin_square13(context, *point, 210, 2520, 210, 24),
-            lib.F3_OK,
+            lib.polynomial_begin_square13(context, *point, 210, 2520, 210, 24),
+            lib.POLYNOMIAL_OK,
         )
-        self.assertEqual(lib.f3_advance(context, 2, 1), lib.F3_FACTOR)
+        self.assertEqual(
+            lib.polynomial_advance(context, 2, 1), lib.POLYNOMIAL_FACTOR
+        )
         event = ffi.new("unsigned *")
         giant_index, baby_index = ffi.new("uint64_t *"), ffi.new("uint64_t *")
         self.assertEqual(
-            lib.f3_event(context, event, giant_index, baby_index), lib.F3_OK
+            lib.polynomial_event(context, event, giant_index, baby_index),
+            lib.POLYNOMIAL_OK,
         )
         self.assertEqual(
             (event[0], giant_index[0], baby_index[0]), (22, 2940, baby)
         )
         divisor = ffi.new("unsigned char[]", 4)
-        self.assertEqual(lib.f3_factor(context, divisor, 4), lib.F3_OK)
+        self.assertEqual(
+            lib.polynomial_factor(context, divisor, 4), lib.POLYNOMIAL_OK
+        )
         self.assertEqual(int.from_bytes(ffi.buffer(divisor, 4), "big"), p)
 
     def test_mixed_charts_resume_only_the_unsettled_records(self):

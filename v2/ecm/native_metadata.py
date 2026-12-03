@@ -60,7 +60,7 @@ class NativeValues:
 
     def __init__(self, metadata, block):
         self.metadata, self.block = metadata, block
-        self.count = int(metadata.lib.b4_block_count(block))
+        self.count = int(metadata.lib.ecm_block_count(block))
 
     def __len__(self):
         return self.count
@@ -105,7 +105,7 @@ class NativeMetadata:
 
     def close(self):
         for catalogue in self.catalogues.values():
-            self.lib.b4_catalogue_destroy(catalogue)
+            self.lib.ecm_catalogue_destroy(catalogue)
         self.catalogues.clear()
         self.plans.clear()
         self.used = 0
@@ -128,7 +128,7 @@ class NativeMetadata:
         key = hashlib.sha256(
             json.dumps(identity, sort_keys=True).encode()
         ).hexdigest()
-        return self.cache_directory / (key + ".b4m")
+        return self.cache_directory / (key + ".native_matrix")
 
     def _read(self, identity, *, digest=None):
         if self.cache_directory is None:
@@ -238,7 +238,7 @@ class NativeMetadata:
             body = cached
         data = self.ffi.from_buffer("const unsigned char[]", body)
         try:
-            catalogue = self.lib.b4_catalogue_create(data, len(body))
+            catalogue = self.lib.ecm_catalogue_create(data, len(body))
         finally:
             self.ffi.release(data)
         if catalogue == self.ffi.NULL:
@@ -275,10 +275,10 @@ class NativeMetadata:
         return self.plans[identity]
 
     def encode(self, block):
-        size = 16 * int(self.lib.b4_block_count(block))
+        size = 16 * int(self.lib.ecm_block_count(block))
         data = self.ffi.new("unsigned char[]", max(1, size))
         try:
-            if self.lib.b4_block_encode(block, data, size):
+            if self.lib.ecm_block_encode(block, data, size):
                 raise ValueError("native metadata encoding refused")
             return bytes(self.ffi.buffer(data, size))
         finally:
@@ -304,7 +304,7 @@ class NativeMetadata:
         if cached is not None:
             data = self.ffi.from_buffer("const unsigned char[]", cached)
             try:
-                block = self.lib.b4_block_decode(
+                block = self.lib.ecm_block_decode(
                     catalogue,
                     lo,
                     hi,
@@ -319,19 +319,19 @@ class NativeMetadata:
                 self.stats["proof_failures"] += 1
                 cached = None
         if block == self.ffi.NULL:
-            block = self.lib.b4_block_generate(
+            block = self.lib.ecm_block_generate(
                 catalogue, lo, hi, bound or 0, int(plan is not None)
             )
         if block == self.ffi.NULL:
             raise ValueError("native exact bulk metadata refused")
         try:
-            if not bound and self.lib.b4_block_prepare(block, b1, b2):
+            if not bound and self.lib.ecm_block_prepare(block, b1, b2):
                 raise ValueError("native bulk stage-two indices refused")
             if cached is None and self.cache_directory is not None:
                 self._write(identity, self.encode(block))
             return block, NativeValues(self, block)
         except BaseException:
-            self.lib.b4_block_destroy(block)
+            self.lib.ecm_block_destroy(block)
             raise
 
 

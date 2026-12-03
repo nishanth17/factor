@@ -9,7 +9,7 @@ not supply its shared-budget/checkpoint contract unless explicitly adapted.
 | [p41/](p41/) | Verified PRAC arithmetic and complete ECM campaigns |
 | [p52/](p52/) | Reusable programs, paired/wheel continuation and realistic portfolios |
 | [b3/](b3/) | Production chain integration, coverage and strict recovery |
-| [b4/](b4/) | Formula/reduction candidates and full-production bridges |
+| [ecm/](ecm/) | Formula/reduction candidates and full-production bridges |
 | [c3/](c3/) | Finite allocation, protected handoff and source-policy screens |
 | [c6/](c6/) | Certified PRAC/Lucas/CF catalogs and reused-program executors |
 
@@ -21,7 +21,7 @@ For command syntax without a measurement:
 pypy3 -m v2.benchmarks.ecm.p41.p41_campaign --help
 ```
 
-C6's `c6_chains`, `c6_fast`, `c6_cf` and `c6_b4` modules expose experimental
+C6's `c6_chains`, `c6_fast`, `c6_cf` and `c6_ecm` modules expose experimental
 record verification and bounded program/executor variants. Their current
 imports include the `ecm.c6` package path. Caller-owned research programs lack
 the portfolio's ledger and serialized resume; kernel or reuse results cannot

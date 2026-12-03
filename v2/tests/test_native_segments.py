@@ -108,12 +108,12 @@ class NativeSegmentTests(unittest.TestCase):
                     self.execute = execute
 
                 def __getattr__(self, name):
-                    if name != "b4_segment":
+                    if name != "ecm_segment":
                         return getattr(original, name)
 
                     def stop(*args):
                         if self.execute:
-                            original.b4_segment(*args)
+                            original.ecm_segment(*args)
                         raise BudgetExhaustedError("cancelled")
 
                     return stop
@@ -133,7 +133,7 @@ class NativeSegmentTests(unittest.TestCase):
                 self.assertEqual(packet.charged, int(packet._read().work))
                 self.assertEqual(
                     packet.blocks.charged_metadata,
-                    int(packet.lib.b4_index_stat(packet.blocks.index, 2)),
+                    int(packet.lib.ecm_index_stat(packet.blocks.index, 2)),
                 )
                 self.assertGreater(budget.used, used)
             finally:
@@ -156,19 +156,19 @@ class NativeSegmentTests(unittest.TestCase):
             packet.plan = packet._plan(job, source, budget)
             self.assertEqual(packet.chain_hint(budget), 1)
             self.assertEqual(
-                packet.lib.b4_curve_attach_index_hint(
+                packet.lib.ecm_curve_attach_index_hint(
                     packet.context, index, 1
                 ),
                 0,
             )
             self.assertEqual(
-                packet.lib.b4_curve_attach_index_hint(
+                packet.lib.ecm_curve_attach_index_hint(
                     packet.context, index, 0
                 ),
                 -1,
             )
             self.assertEqual(
-                packet.lib.b4_curve_attach_index_hint(
+                packet.lib.ecm_curve_attach_index_hint(
                     packet.context, index, 2
                 ),
                 -1,
@@ -181,13 +181,13 @@ class NativeSegmentTests(unittest.TestCase):
                 stage_jobs.advance_job(job, budget, source, config)
                 if (
                     packet.blocks.index is not None
-                    and packet.lib.b4_index_stat(packet.blocks.index, 3)
+                    and packet.lib.ecm_index_stat(packet.blocks.index, 3)
                 ):
                     break
             else:
                 self.fail("no native-owned metadata was generated")
             index = packet.blocks.index
-            self.assertEqual(packet.lib.b4_index_destroy(index), -1)
+            self.assertEqual(packet.lib.ecm_index_destroy(index), -1)
             self.assertGreater(packet.blocks.charged_metadata, 0)
             self.assertGreater(packet._segment.observations, 0)
             packet.sync(allow_result=job["done"])
@@ -205,7 +205,7 @@ class NativeSegmentTests(unittest.TestCase):
             try:
                 self.assertTrue(segment.prepare(budget))
                 budget.rss_bytes = segment.policy.rss = 1
-                status = packet.lib.b4_segment(
+                status = packet.lib.ecm_segment(
                     packet.context, 128, segment.policy, segment.info
                 )
                 self.assertEqual(status, 0)

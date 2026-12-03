@@ -1,18 +1,18 @@
 /* Exact short periods for the 33-byte 32K/3M direct handoff. */
 #include "internal.h"
 
-static size_t ordinary_period(const f3_context *, const f3_poly *,
-                              const f3_poly *, size_t, size_t, size_t);
+static size_t ordinary_period(const polynomial_context *, const polynomial_poly *,
+                              const polynomial_poly *, size_t, size_t, size_t);
 
-#define f3_rns_period ordinary_period
+#define polynomial_rns_period ordinary_period
 #include "rns.c"
-#undef f3_rns_period
+#undef polynomial_rns_period
 
-size_t f3_rns_period(const f3_context *c, const f3_poly *a, const f3_poly *b,
+size_t polynomial_rns_period(const polynomial_context *c, const polynomial_poly *a, const polynomial_poly *b,
                      size_t start, size_t stop, size_t full)
 {
     if (c->begun && c->options.decode_window && !c->options.packing &&
-        c->execution == F3_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE &&
+        c->execution == POLYNOMIAL_RNS_LATE_SHORT_MONTGOMERY_CRT_MODE &&
         c->extension == 3 && c->wheel == 4620 && c->block == 480) {
         size_t longer = a->length > b->length ? a->length : b->length;
         size_t shorter = a->length > b->length ? b->length : a->length;

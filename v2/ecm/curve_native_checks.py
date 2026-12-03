@@ -15,16 +15,18 @@ class NativeCurveChecks(NativeFullPoints):
     def _ensure_loaded(self, n, budget):
         super()._ensure_loaded(n, budget)
         if (
-            self.packet.manifest.get("f2_checks_abi") != 2
-            or self.lib.b4_f2_checks_abi() != 2
+            self.packet.manifest.get("curve_family_checks_abi") != 2
+            or self.lib.ecm_curve_family_checks_abi() != 2
         ):
-            raise ValueError("native F2 checks ABI mismatch")
+            raise ValueError("native CURVE_FAMILY checks ABI mismatch")
         if not hasattr(self, "_incurred"):
             self._incurred = self.ffi.new("unsigned long long *")
             self._buffers.append(self._incurred)
 
     def _checks_get(self, field):
-        return self.lib.b4_f2_checks_get(self.context, field, self._atom)
+        return self.lib.ecm_curve_family_checks_get(
+            self.context, field, self._atom
+        )
 
     def _field(self, field, n):
         return self._export(field, n, getter=self._checks_get)
@@ -58,7 +60,7 @@ class NativeCurveChecks(NativeFullPoints):
             self._incurred[0] = 0
             try:
                 self.native_entries += 1
-                status = self.lib.b4_f2_checks_run(
+                status = self.lib.ecm_curve_family_checks_run(
                     self.context,
                     self._values,
                     operation,
