@@ -1,163 +1,118 @@
 # Factor policy
 
 Start with [status](STATUS.md), then the [live backlog](ROADMAP.md).
-Stable rules below retain the roadmap's promotion policy revised 9 October
-2026 and its acceptance contracts. Historical protocols and verdicts are
-preserved in the [history index](https://github.com/nishanth17/factor/blob/23458a52e409add326c9fd63cf1f322c6e605569/v2/history/README.md); they are not rewritten.
+
+## Operating rules
+
+- Optimize complete-factorization wall time on the M4; report CPU and memory.
+- Use the [declared workload](#scope-and-standing-directions): equal-weight random 60/80/100 digits and the balanced 60/70 completion guardrail.
+- Preserve exact outputs, finite resources and checked resume; keep the PyPy fallback.
+- Exploratory results guide what to measure next; only matched, fresh-input confirmation supports a performance claim.
+- Use [evidence tiers](#evidence-tiers-and-sample-sizing) for internal decisions, default/dispatch changes and published claims.
+- Give every run or measurement batch a question, deliverable, estimate, finite
+  resources and declared exit gate. Preserve sustained-work stopping contracts.
+- At each gate, record progress, commit tracked changes and follow the requested stopping contract. In [sustained optimization](#sustained-optimization), reports and phase checkpoints do not end the campaign.
+- Follow [safe stop procedures](#experiment-design-and-prompt-review) for bounded tasks. In sustained work, estimate overruns and contradicted assumptions require reporting and reassessment, not automatic campaign termination.
+- Use overhead-validated CPU profiles and heap/allocation analysis to guide implementation; refresh affected evidence when material changes or unresolved costs warrant it.
+- Deliver an adopt/retain/reject/inconclusive decision when the stage's question is answered or its allowance ends.
+- Follow the [shared performance-window rules](../AGENTS.md#task-isolation-and-the-shared-performance-window).
+- Merge, push and automatic-default changes require the user's instruction.
+
+The sections below define these rules and supply task-specific reference details.
+Task plans select the applicable checks; they need not execute every reference
+procedure. Explicit user instructions take precedence.
 
 ## Scope and standing directions
 
-Work in `v2/`; preserve `v1/` and historical captures as provenance. Use PyPy
-implementing Python 3.11 only, with exact integer arithmetic, integer roots
-and checked inversion. Optional native kernels/backends are allowed; retain
-a working pure-Python implementation on PyPy. Python integers, gmpy2 and fused
-native kernels remain distinct measured configurations. Keep canonical results
-and backend-bound checked checkpoints. An explicit unavailable backend request
-is an error, never a silent backend substitution or CPython fallback.
+Work in `v2/`; preserve `v1/` and recorded historical decisions. Use PyPy implementing
+Python 3.11, exact integers, integer roots and checked inversion. Keep canonical
+results, backend-bound checkpoints and an exact Python fallback for optional
+native backends. Python integers, gmpy2 and fused native kernels are separate
+measured configurations; fail an unavailable explicit backend request clearly.
 
 The objective is minimum complete-factorization wall time on the Apple M4 /
-24 GiB / 10-core machine, with all cores available. Select useful concurrency
-from measurements; using every core is permitted, not a requirement when
-coordination, heterogeneous cores or memory pressure makes fewer faster.
-Aggregate CPU time, peak memory and startup/cancellation waste are secondary
-costs and finite resource constraints. Increased CPU consumption does not by
-itself invalidate a confirmed wall-time gain.
+24 GiB / 10-core machine. Measure useful concurrency. Report aggregate CPU,
+peak memory and startup/cancellation waste as secondary costs under finite
+allowances; increased CPU can accompany an accepted latency gain.
 
-The primary workload is uniformly sampled integers in each exact decimal-size
-band: 60, 80 and 100 digits, with equal weight (one third each) across bands.
-Do not condition this population on compositeness, parity, trial survival or
-known factor size. Include prime and preprocessing exits with the same result
-certainty contract in every arm. Freeze corpora and seeds before measurement;
-publish per-band median and p90 time to complete factorization and completion
-rates. Report equal-weight summaries without hiding a band behind easy inputs
-from another. Repeated seeds do not supply independent moduli or reliable
-tail estimates by themselves; size the fresh input cohort for p90 uncertainty.
+The primary workload is uniformly sampled integers at exactly 60, 80 and
+100 decimal digits, equally weighted across bands. Include primes and early
+preprocessing exits with the same certainty contract in every arm. Sample
+without conditioning on parity, compositeness, trial survival or known factor
+size. Freeze corpora/seeds; report per-band median, p90 and completion, then
+equal-weight summaries. Size independent-input coverage for p90 uncertainty.
+Report trial-sifted survivors, smaller-factor strata and recursive composites
+separately without changing the primary population weights.
 
-Balanced-semiprime completion at 60 and 70 digits is a must-not-regress
-constraint under matched declared grants. No completion-loss allowance from
-the general promotion policy overrides this constraint. Prespecify its paired
-completion/uncertainty decision and report balanced latency as well. Missing
-or inconclusive guardrail evidence cannot be described as a passed guardrail;
-retain the baseline or keep an improvement scoped and opt-in until resolved.
-This governs adoption, not admission: a timed-out control does not bar a
-correct, feasible candidate comparison under declared finite grants.
-Near-term useful progress through 60–80 digits remains central; targeting
-100 digits does not establish current feasibility or authorize a large run.
+Balanced-semiprime completion at 60/70 digits must not regress under matched
+grants. Prespecify its paired completion/uncertainty decision and report latency.
+Pending or inconclusive guardrails retain the baseline or a scoped opt-in path.
+Near-term useful progress through 60–80 digits remains central; establish
+100-digit feasibility before proposing large runs.
 
-Timeouts and unresolved cofactors are incomplete outcomes, not fast completed
-calls. Include them in completion denominators and retain their charges.
-Use a prespecified censoring-aware quantile analysis; if a quantile is not
-identified within the grant, report its bound or that it is unestablished,
-not the median/p90 of successful calls alone. Report trial-sifted survivors,
-uneven smaller-factor strata and recursive composites separately for diagnosis;
-their oversampling must not change the primary random-integer weights.
-The roadmap ranks expected benefit per effort under these choices, not measured
-speedups. Existing historical verdicts and active freezes are unchanged.
+Count timeouts and unresolved cofactors as incomplete, retain their charges
+and include them in completion denominators. Prespecify censoring-aware quantile
+analysis. Report unidentified quantiles as bounds or unestablished, rather than
+using successful calls alone.
 
-For source-derived work, distinguish implemented controls, active worktree
-coverage, retained losses and uncovered deltas. Trace the caller and build
-configuration before treating an upstream option as production behavior.
-Upstream overflow probabilities, digit cutoffs, torsion or success claims do
-not supersede exact local invariants or demonstrated counterexamples. Preserve
-read-depth/access limitations in the local source ledger; a downloaded tree
-is not proof of an exhaustive implementation audit.
+For source-derived work, classify implemented controls, active worktree coverage,
+retained losses and uncovered deltas. Trace upstream callers/build settings and
+record source pins and access/read-depth limits locally. Establish local exact
+invariants rather than inheriting upstream overflow or success assumptions.
 
-B4a/B5/B5a may select NumPy, fused native arithmetic or C/CFFI bulk kernels.
-Choose one justified implementation with an exact Python fallback; do not
-require parallel NumPy and CFFI projects. Label accelerated results,
-dependencies and resources explicitly. Native code is authorized as an optional
-backend, with production/default promotion subject to the same gates; a
-feasibility result does not adopt it or authorize a wholesale rewrite. Kernel
-and parallel speedups cannot be multiplied into an unmeasured whole-factor claim.
+B4a/B5/B5a may select one justified NumPy, fused arithmetic or C/CFFI backend
+with a Python fallback. Disclose dependencies, conversion and complete costs.
+Keep native prime generation self-contained: bundle C sources/build adapter,
+validate the adaptation and retain its source pin locally. Compiler/CFFI and
+optional OpenMP requirements must be explicit; avoid sibling-checkout or
+installed external sieve-library runtime dependencies.
 
-Keep a selected native prime-generation backend self-contained in Factor:
-bundle its C sources and build adapter instead of depending on a sibling
-checkout or an installed external prime-sieve library. Compiler/CFFI and any
-optional OpenMP runtime remain explicit accelerated-backend requirements;
-the Python/PyPy fallback must work without the native extension. Preserve the
-source pin and adaptation record locally and validate the bundled source.
+E1 combined confirmation remains Deferred. GNFS remains Deferred until H1 and
+a coverage review activate A9. Individual tranches may ship through their own
+gates. Runs need an authorized finite plan; default promotion needs the gates
+below or a recorded explicit exception.
 
-E1 combined confirmation is deferred. GNFS stays deferred
-until H1 and a subsequent coverage review activate A9. Individual accepted
-tranches may ship when their own gates pass; optional losses can settle a
-predecessor. A task ID, research note or this backlog alone authorizes no run.
-Default promotion requires the stated gates or an explicitly authorized,
-separately recorded exception. Record every unmet gate and limitation.
+<a id="recorded-automatic-ecm-adoption-exception--5-november-2026"></a>
 
-### Recorded automatic ECM adoption exception — 5 November 2026
-
-Automatic cost-gated B12/F4 selection is explicitly authorized on the isolated
-worker branch after the fresh bounded comparison, with an explicit serial
-fallback/override and finite owned resources. Balanced 60/70 completion remains
-pending, primary p90 is censored, some cold medians regress and CPU increases.
-This is a recorded adoption exception, not a passed guardrail, task closure or
-claim about every input/grant/hardware regime. Earlier sources/controls and
-receipts remain immutable. The standing balanced constraint and confirmation
-rules continue to govern other changes. No E1, merge or push is implied.
-
-Subsequent explicit direction on 5 November authorizes the cheap cold serial
-admission repair, mainline integration of the selected normal portfolio
-implementation, and closure of the delivered B12/F4 component. QS fallback
-remains available; the ECM-only benchmark configuration is not the production
-configuration. Closure retains the unmet broad portfolio/balanced/p90 gates
-as limitations, rather than recording them as passed. No new balanced/QS
-performance campaign, E1 execution or remote push is authorized by this closure.
+Current exceptions are in
+[STATUS.md](STATUS.md#recorded-automatic-ecm-adoption-exception--5-november-2026).
 
 ## How to use the gates
 
-- **Acceptance gate (A):** the observable behavior required to close a TODO. Every returned split must satisfy `1 < g < n` and `n % g == 0`.
-- **Experiment gate (E):** the comparison or adversarial experiment required before integration or changing a default. For correctness repairs, this means passing regression and fault-injection cases; speed is not a prerequisite for fixing incorrect behavior.
-- **Phase exit:** the condition for moving the dependent production work into the next phase. Independent research spikes may proceed once their stated prerequisites exist.
-- **Evidence:** store the implementation commit, command, corpus identifier, seeds, environment, raw results, and decision in a separate artifact for each task. Preserve the original audit JSON as historical evidence.
+- **Acceptance gate (A):** observable behavior required to close a TODO. Every returned split satisfies `1 < g < n` and `n % g == 0`.
+- **Experiment gate (E):** comparison or adversarial checks required before integration/default changes. Correctness repairs require regressions and fault injection; their value does not depend on a speedup.
+- **Phase exit:** the dependent production capability required by the next phase. Independent research can start when its own prerequisites exist.
+- **Evidence:** retain source, command, corpus, seeds, environment, raw outcomes and decision per task under the [evidence layout](#evidence-layout).
 
-**Performance promotion policy for Phases 3–8 — revised 9 October 2026;
-wall-time objective and balanced guardrail clarified 2 November 2026:**
-The 4 November timing correction removes universal percentage-based canary
-vetoes from new performance decisions. The historical C9a 15% tolerance was
-an engineering heuristic, not a threshold derived from host variability.
-Preserve its raw observations and recorded flags for historical replay;
-report the flags as diagnostic warnings in new analysis rather than discarding
-otherwise validated timings. Actual correctness, resource and recorder
-failures remain distinct. Calibrate variability with unchanged-code A/A and
-matched references, quantify uncertainty, and justify any future rejection
-rule prospectively from those measurements. A descriptive canary warning
-alone neither proves nor disproves a speedup. Independent inputs and fresh
-confirmation below still govern adoption.
+### Performance promotion
 
-Require zero correctness failures and the same finite work, wall/CPU time,
-memory and storage ceilings within a matched comparison. For latency studies,
-freeze a machine-wide aggregate CPU allowance appropriate to the permitted
-concurrency and available cores; both arms receive that allowance even if a
-serial arm cannot consume it before the wall deadline. CPU consumption need
-not be equal. Compare equal-CPU efficiency separately when making that claim.
-A repeatable reduction in complete-run wall-time median/p90 or increase in
-completion within budget can qualify at any percentage.
-Confirm the effect on fresh held-out inputs with matched seeds,
-[evidence tiers](#evidence-tiers-and-sample-sizing) and a prespecified
-uncertainty analysis, normally a 95% confidence
-interval supporting a positive improvement. Account for run-to-run noise,
-measurement order and drift; a positive point estimate alone is insufficient.
-Include setup, conversion, timeout, recovery and output-validation costs.
+Require zero correctness failures and matched finite work, wall/CPU, memory
+and storage ceilings. For latency, freeze one machine-wide aggregate CPU grant
+for both arms, appropriate to permitted concurrency. Report equal-CPU efficiency
+separately if claimed. Include preparation, imports/conversions, failed attempts,
+recovery, validation, shutdown and retained storage in complete-cost endpoints;
+report owned-memory bounds separately from observed RSS.
 
-Report absolute and relative benefits, per-class time/completion results and
-uncertainty. Outside the protected 60/70-digit balanced-semiprime classes,
-allow no more than a 5-percentage-point completion regression in another
-declared class; explain any time, completion or resource regression
-and narrow the promoted scope where warranted. Weigh the confirmed benefit
-against implementation complexity, maintenance and arithmetic/resume risk.
-Small, simple improvements can be worthwhile; more invasive changes need a
-stronger benefit. Kernel-only wins cannot establish complete-factoring gains,
-and claims remain limited to the confirmed workload/resource classes.
+A repeatable complete-run median/p90 reduction or completion increase can
+qualify at any percentage. Use [evidence tiers](#evidence-tiers-and-sample-sizing),
+fresh held-out inputs and a prespecified uncertainty analysis, normally a 95%
+confidence interval supporting improvement. Report absolute/relative effects,
+per-class outcomes, measurement-order/drift uncertainty and resource costs.
+Apply the balanced guardrail in [scope](#scope-and-standing-directions); other
+declared classes permit at most a 5-percentage-point completion regression.
+Explain regressions and narrow adoption where needed; weigh benefit against
+maintenance and arithmetic/resume risk.
 
-Freeze sources, inputs, seeds, bounds, budgets, metrics, sampling/stability
-rules and regression limits before timing. A change-specific minimum useful
-effect may be justified before measurement, but 10% time reduction and
-10 percentage points of completion gain are no longer universal gates.
-Inconclusive evidence retains the baseline; extend measurements only within
-the declared study limits. Preserve previous frozen protocols and historical
-verdicts. Reconsider their evidence through an explicit policy reassessment,
-without retuning on held-out inputs or treating the policy change as automatic
-production promotion.
+Freeze sources, inputs, seeds, bounds, grants, metrics, stability/analysis rules
+and regression limits before timing. Justify any change-specific minimum useful
+effect prospectively; use no universal percentage-gain or canary veto. Calibrate
+noise and rejection rules from A/A and matched controls. Treat correctness,
+resource and recorder failures separately from timing warnings.
+
+Inconclusive evidence retains the baseline. Preserve historical freezes,
+failures and verdicts; reassess them under a new declared identity without
+retuning on held-out inputs or automatically promoting production. Evaluate
+component and complete-portfolio claims at their respective endpoints.
 
 ### Evidence tiers and sample sizing
 
@@ -204,231 +159,143 @@ ratios. Apply the revised sizing prospectively, preserving historical freezes.
 
 ## Dependencies and priority
 
-Phases A–I are execution layers, distinct from the roadmap's numbered phases.
-Rows in one layer have no dependency on one another's unfinished deliverables.
-Each row names its predecessors; it may start as soon as those predecessors
-are settled, without waiting for unrelated rows in an earlier layer. Deferred
-GNFS rows retain their IDs in a separate later-tranche table; their original
-letters no longer indicate immediate eligibility.
+Phases A–I are dependency layers, distinct from numbered capability phases.
+Each task may start once its named predecessors settle. A **required** edge
+supplies a capability/contract; an **evidence/order** edge evaluates a cheaper
+control first. A predecessor settles through acceptance or a documented
+retain/defer/reject decision; a missing mathematical capability still blocks
+its dependent implementation.
 
-The plan includes two kinds of edge:
+E1 deferral permits justified isolated ECM, QS workers, native boundaries,
+preprocessing/classification, rho, continuation and context work against current
+committed controls. Integrated allocation tuning retains D7; combined acceptance
+retains E1. Use the roadmap's expected-return ranking: High gets the next slot,
+medium is independent work and conditional/low items need their stated trigger.
 
-- **Required:** an interface, oracle, implementation or measurement needed by
-  the successor. These are stated in the predecessor column.
-- **Evidence/order gate:** a deliberate choice to evaluate a cheaper control
-  before spending on a more expensive challenger. These are labeled in the
-  reason column; they are not mathematical necessities.
+Owners identify contracts and shared edits. One workstream may combine exact,
+feasible, independently flagged mechanisms without separate chats or standalone
+wins. Freeze a small targeted ablation plan. Use prefixes/replays for mechanism
+questions and complete-run ablations for important interactions; avoid exhaustive
+flag grids. Validate changed admission coverage under the declared contract.
+Use [promotion gates](#performance-promotion) for adoption.
 
-E1's deferral does not bar justified isolated ECM, current-collector QS workers,
-native boundaries, preprocessing/classification, rho, continuation or context work
-under current committed controls. Those components require their selected
-exactness, ownership and measurement contracts; later integrated portfolio
-tuning retains D7 and combined acceptance retains E1.
-Source bounds, expected curves, SIMD instruction support and core counts are
-selection evidence, not proof of a local performance benefit.
-
-An experimental predecessor is settled by an accepted implementation **or a
-documented retain-baseline/defer/reject decision**. If a required mathematical
-capability is missing, its dependent implementation stays deferred. A recorded
-deferral cannot stand in for a correctness proof.
-
-Task owners identify arithmetic, API and storage/provenance responsibilities;
-they do not require separate chats or isolated successful performance studies.
-A coherent workstream may select independently flagged mechanisms and compare
-one combined candidate with the current control once every selected path is
-exact and feasible under declared finite resources. Settle the relevant
-interface/proof contract within that workstream; an unrelated global milestone
-or standalone speedup is not an admission prerequisite.
-
-Freeze the selected combination and a small targeted ablation plan before its
-measurements. Use fixed-work prefixes or candidate/residual/relation replays
-for concrete mechanism questions, preserving meaningful compatible flags.
-Add whole-factor ablations when they resolve important interaction uncertainty;
-do not automatically run every flag combination. Changed admission populations
-need declared coverage checks rather than identical outputs. Adoption still
-requires matched complete-cost/completion evidence and fresh independent-input
-confirmation. Preserve old freezes, failures and scoped verdicts.
-
-Priority means expected return per engineering/measurement effort, inferred
-from current evidence, not a promised speedup. **High** gets the next available
-slot; **medium** is useful independent work; **conditional** requires its stated
-trigger; **low/conditional** is deliberately a later investment. Within a
-phase, prefer higher-priority rows when slots are limited.
-
-Before a suffix follow-up, reconcile its parent's final report and frozen
-scope against AP01–AP40. Classify each candidate as covered, missing, rejected
-or conditional. Implement only the uncovered delta. A suffix does not add a
-prerequisite to the parent's closure. Changed integrations use a new source
-identity; do not rerun every historical comparison unconditionally or add
-component gains into a portfolio claim. Refresh representative matrices after
-collection changes before promoting a solver. A timeout or zero useful rows
-alone does not justify DLP or a more elaborate solver.
+For a suffix follow-up, read the parent's final report and frozen scope; classify
+candidates as covered, missing, rejected or conditional and implement uncovered
+deltas. Keep the parent's closure intact. Use a new source identity for changed
+integrations, reuse applicable evidence and refresh representative matrices after
+collector changes before solver promotion. Select DLP/solver work from measured
+yield or capacity needs.
 
 ## Phase checkpoints
 
-[Original phase exit gates](https://github.com/nishanth17/factor/blob/4a946b8d6294d51ac5d9c36f61880cc63d5b59fd/v2/ROADMAP.md#phase-checkpoints).
-
-| Phase | Concrete deliverable | Exit decision |
-| --- | --- | --- |
-| 1 | Native Python 3 repairs, result/certainty contracts, regression suite | All counterexamples and failure paths pass; freeze corrected baseline |
-| 2 | Budgeted portfolio, bounded schedules, recovery/resume, corpus/runner | Time/memory limits and reproducibility demonstrated |
-| 3 | Verified relation pipeline, SIQS, SSS comparison | Balanced-composite completion improves under equal limits |
-| 4 | Validated PRAC/kernel/backend/reducer experiments | Promote measured winners; retain baseline for losses |
-| 5 | p+1, paired/recoverable continuations, double-large-prime SIQS | Complementary completion gain without resource regression |
-| 6 | Curve-family/research decisions, fixed-core workers, evidence-backed README | Held-out results support every adopted default and claim |
-| 7 | Bounded GNFS reference, scaling pipeline, SIQS/GNFS crossover | Separate correctness, scaling and held-out dispatch gates |
-| 8 | Reconciled Phase 2 calibration, preprocessing and overhead experiments | Fresh held-out promotion or explicit retain/defer/reject decisions |
-
-Execution priority after Phase 3 is current-engine calibration, selected
-P4–P6 improvements and fresh Phase 8 portfolio confirmation. Existing phase
-numbers preserve references. GNFS remains deferred until H1 and a coverage
-review justify activating the later tranche.
+See [the roadmap's phase checkpoints](ROADMAP.md#phase-checkpoints).
 
 ## Model and effort key
 
-For **new** tasks, **Sol** means **GPT-6.1 Sol** (`gpt-6.1-sol`) and **Astra**
-means **GPT-6 Astra** (`gpt-6-astra`). The completed R2 tranche used its
-existing configuration; these recommendations apply to new tasks.
-
-Use Sol for bounded implementation, measurement and integration; use Astra
-for difficult algebraic/provenance invariants and new solver designs. `high`
-fits controlled execution and reconciliation; `xhigh` fits coupled correctness
-or selection decisions. Escalate to `max` only for a named unresolved proof,
-failed invariant or derivation, not as the default for a long benchmark run.
-
-These assignments are engineering recommendations, not results of a model
-benchmark on Factor. They follow the general distinctions in
-[OpenAI model-selection guidance](https://developers.openai.com/api/docs/guides/model-selection).
-The [Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol) and
-[Astra](https://developers.openai.com/api/docs/models/gpt-6-astra) model pages
-confirm the model names and supported effort settings.
-
-The roadmap's task rows are the source of truth for scope-specific assignments.
-Use a fixed model/effort for the requested chat phase; these recommendations do
-not assume autonomous model switching or authorize delegation. A later,
-separately requested frozen-execution chat may use Sol / high when the row
-allows it. Historical C10a-01 used Astra / xhigh throughout its workstream,
-including execution. The delivered C9a admission/graph/storage research,
-implementation and correctness used Astra / xhigh; Sol / xhigh remains suitable
-for a separately scoped existing-policy cadence task. Reserve Astra / max for
-a named unresolved invariant or derivation, not elapsed time or source volume.
+See [current model/effort guidance](STATUS.md#model-and-effort-key).
 
 ## Parallel execution and ownership
 
 | Lane | Scope and collision rule |
 | --- | --- |
-| QS collector | Use settled B1/C9/C10/A1a/C10a-07 decisions and the current committed control. A7a owns adapting existing workers to that collector; remaining C10a/C9b/A1a/A1c retain their scopes. Preserve historical C9a/C10a-01 freezes; new comparisons use current committed code. A1b is Done and A1b-F1 stays Deferred. B13/C8 retain their capacity/eligibility triggers. Coordinate shared collector, relation and checkpoint edits. |
-| Matrix/provenance | A8/B6/B7/C4/D1/D2 share exact row/operator/lifting contracts. A selected partial-store implementation may satisfy its B7 contract within the same workstream; delivered C9a records remain the control. Coordinate relation and checkpoint edits; ownership does not mandate a separate chat. |
-| ECM arithmetic | P4.3/P4.1/P4.2/P4.4; separate oracle/record work from production `ecm/core.py` and `execution/stage_jobs.py` integration. |
-| Schedules/continuations | P5.2/P5.3 and p+1 coordinate `execution/schedules.py`, stage jobs, backend boundaries and checkpoint versions. |
-| CLI/dispatch | Completed A11 covers explicit QS/MPQS/SIQS access. C3a/G1 own remaining allocation/handoff deltas. Coordinate `factor.py`, configuration identity and usage guides. |
-| Classification/proofs | A10a/B14 coordinate `common/utils.py`, result certainty, CLI and checkpoints. Other v1 transfers retain their arithmetic, schedule or sieve owner. |
-| Evidence/integration | One integration writer reconciles shared configuration, portfolio, benchmark guide and roadmap decisions. |
+| QS collector | B1/C9/C10/A1a/C10a-07 and current control; A7a adapts workers. C10a/C9b/A1a/A1c keep remaining scopes; preserve C9a/C10a-01 freezes. A1b is Done; A1b-F1 Deferred; B13/C8 retain capacity/eligibility triggers. Coordinate collector, relation and checkpoint edits. |
+| Matrix/provenance | A8/B6/B7/C4/D1/D2 share row/operator/lifting contracts. A selected partial-store path may settle its B7 contract within one workstream against delivered C9a records. |
+| ECM arithmetic | P4.3/P4.1/P4.2/P4.4; separate oracles/records from `ecm/core.py` and `execution/stage_jobs.py` integration. |
+| Schedules/continuations | P5.2/P5.3/p+1 coordinate `execution/schedules.py`, stage jobs, backend boundaries and checkpoint versions. |
+| CLI/dispatch | A11 explicit QS/MPQS/SIQS access is Done; C3a/G1 own allocation/handoff deltas. Coordinate `factor.py`, configuration identity and guides. |
+| Classification/proofs | A10a/B14 coordinate `common/utils.py`, certainty, CLI and checkpoints; other v1 transfers keep their arithmetic/schedule/sieve owner. |
+| Evidence/integration | One writer reconciles shared configuration, portfolio, benchmark guide and decisions. |
 
-Worktrees isolate edits, not CPU, RAM, disk or thermal conditions. Reserve one
-machine-wide performance window under the [task isolation and lock rules](../AGENTS.md#task-isolation-and-the-shared-performance-window).
-Integrate sequentially and compare the exact combined source. There is no
-benefit in launching every eligible row at once. Current allocation belongs
-in STATUS.md.
+Worktrees isolate edits; the machine-wide CPU/RAM/thermal window follows
+[AGENTS.md](../AGENTS.md#task-isolation-and-the-shared-performance-window).
+Integrate sequentially and compare the exact combined source. Current work
+allocation belongs in STATUS.md.
 
 ## Acceptance, evidence and stop rules
 
-1. **Separate workload classes.** Train on prespecified total-size bands such
-   as 30/40/60/70/80/90/99 digits, with balanced inputs distinct from uneven
-   smaller-factor bands and smooth/close/power controls. Feasibility probes
-   choose finite allowances before fresh confirmation; they are not held-out
-   performance evidence. Do not substitute a single 50-digit target for the
-   primary 60/80/100-digit workload or its 60/70-digit balanced guardrail.
-2. **Require exact outputs and finite resources.** Preserve proper divisors,
-   complete reconstruction including unresolved cofactors, certainty labels,
-   nonunit recovery, cumulative work/time/storage and checked resume. Add
-   checkpoint identity/budget handling alongside each implementation, not
-   after the optimization is finished.
-3. **Measure the whole consequence.** Include setup, import/conversion where
-   relevant, planning, failed attempts, splitting, filtering, lifting,
-   serialization, replay and retained storage. Report owned bounds separately
-   from observed RSS. Use matched inputs, seeds and budgets and the
-   [evidence tiers](#evidence-tiers-and-sample-sizing). Warm
-   measurements need validated warmup; cold measurements exclude warmup.
-   Instrumented profiles remain separate from clean performance evidence.
-4. **Use the revised promotion policy in “How to use the gates”.** Require zero correctness
-   failures and a repeatable complete-run time or completion improvement
-   supported by fresh confirmation and uncertainty beyond measurement noise.
-   There is no universal minimum percentage gain. Keep the same finite
-   resource ceilings and the declared parallel CPU allowance; report per-class
-   regressions, preserve the 60/70 balanced completion guardrail and the
-   5-percentage-point ceiling for other classes, and weigh benefit against
-   maintenance/risk.
-   Faster refusal, microkernel throughput, extra rows and synthetic matrix
-   capacity alone do not establish a factoring win.
-5. **Run relevant checks.** Implementation changes use `make -C v2 test` and
-   `make -C v2 lint`; before publishing, verify tests and benchmark imports
-   in a committed-files-only checkout. Update API docs, accepted behavior and
-   measured summaries only after the corresponding gates pass.
-6. **Use the new evidence layout.** Required immutable corpora, baselines and
-   loader source snapshots belong in versioned `v2/benchmarks/inputs/`.
-   New generated captures, profiles and scratch evidence go under ignored
-   `results/` trees. The entire `v2/audit/` tree is local. Keep historical archives
-   at their recorded restoration locations; do not recreate obsolete loose
-   `_LOCAL` files or force-add generated outputs.
-7. **Re-rank after each meaningful result.** If collection dominates, prefer
-   calibrated collection/yield work; if sparse admission fails, require a
-   storage proof; if stage-two schedules dominate, prefer reuse/pairing; if
-   arithmetic dominates, use the backend/kernel evidence. Rejecting a
-   challenger and retaining the baseline is a valid completed experiment.
+1. Select affected workload strata from [scope](#scope-and-standing-directions); use smooth/close/power controls and total-size bands where relevant.
+2. Preserve proper divisors, complete reconstruction with unresolved cofactors, certainty, nonunit recovery, finite cumulative work/time/storage and checked resume. Implement checkpoint identity/budget handling alongside the change.
+3. Follow [complete-cost promotion](#performance-promotion) and [evidence tiers](#evidence-tiers-and-sample-sizing).
+4. Follow [stage gates and stop procedures](#experiment-design-and-prompt-review).
+5. Run relevant tests/lint and committed-files-only checks, including benchmark imports, under [AGENTS.md](../AGENTS.md#merge-and-cleanup); documentation-only edits need no factoring run. Update API/behavior/results docs after the applicable gates pass.
+6. Store artifacts using the [evidence layout](#evidence-layout).
+7. Re-rank from measured collection, storage, schedule or arithmetic costs. Retain/reject/inconclusive decisions settle their stated questions; they do not by themselves complete a broader optimization objective.
+
+## Sustained optimization
+
+Preserve the user's requested stopping contract. When sustained or open-ended
+optimization is requested, do not introduce cumulative campaign deadlines,
+global candidate/iteration limits, mandatory handoff exits or a one-pass search
+boundary. Finite run and measurement-batch limits still protect resources and
+make experiments reviewable; ending a run does not end the campaign.
+
+Use reports and recoverable commits as checkpoints. Continue through useful
+research, implementation, CPU-profile and heap/allocation analysis, clean
+measurement and reranking. Refresh affected diagnostics after material changes.
+Collecting captures or top-function lists alone is not analysis. A rejected or
+inconclusive candidate closes only its stated question; investigate other
+supported mechanisms instead of declaring the bottleneck exhausted.
+
+Roadmap ownership supports coordination, not automatic deferral of necessary
+work. Check existing implementations and preserve other worktrees, shared
+contracts, exactness and adoption requirements. Do not claim that checklist
+completion achieves an unchanged performance objective.
+
+Before issuing a sustained-work prompt, check it for accidental stop clauses,
+conflicting profiling limits and scope fences. Report the first informative
+results and, once per day of active work, a concise steering summary with current
+complete-call costs, the top three supported opportunities and progress since
+the previous summary. Continue until the requested objective is achieved, the
+user stops the work, or a concrete blocker/decision prevents useful progress.
+If progress cannot continue, explain the evidence and choices; do not manufacture
+endless experiments or promise an unattainable performance target.
 
 ## Experiment design and prompt review
 
-[AGENTS.md](../AGENTS.md#experiment-design-and-prompt-review) keeps the
-behavioral checklist for agents. Measurement validity and adoption rules are
-maintained here:
+Use [AGENTS.md's behavioral checklist](../AGENTS.md#experiment-design-and-prompt-review).
+Establish a small uninstrumented feasibility baseline on affected representative
+inputs using current committed mainline before a diagnostic or matched campaign.
+Keep valid candidates admissible when a reference times out or attribution is
+incomplete; establish exactness, output validation, resume and finite resources.
 
-- Establish a small uninstrumented feasibility baseline on representative
-  inputs using current committed mainline before a large diagnostic or matched
-  campaign. Label historical comparisons and freeze a new identity for a
-  changed integration. Component studies may isolate the affected mechanism;
-  broader portfolio adoption needs the declared population and guardrails,
-  unless an explicit exception is recorded. ECM bounds do not guarantee
-  success for a given factor size; retain declared quota-exhaustion outcomes.
-- Measure diagnostic overhead on identical work with tracing enabled and
-  disabled. Prefer short targeted traces or bounded counters when observation
-  dominates. Instrumented completion is not clean performance evidence.
-- Separate admission from adoption. Exact arithmetic, validated outputs,
-  traversal/resume and feasible finite bounds admit a comparison. An unrelated
-  reference need not factor every input or emit verified dependencies first.
-  Missing explanatory attribution is uncertainty, not an automatic veto.
-- Require matched complete-cost/completion evidence, independent inputs,
-  uncertainty and disjoint fresh confirmation for adoption. Repeated seeds
-  are not independent moduli; exploratory completion differences justify
-  investigation without establishing a speedup. The promotion rules above
-  govern uncertainty and regressions without a universal percentage-gain floor.
-- Give each stage a question, advancement/stopping decision, estimated total
-  runtime and finite cumulative resources. Calibrate estimates from informative
-  observations. Reassess recorder failures or unanswered timeouts before
-  spending more hours; larger repeated campaigns are not a default remedy.
-  Censored outcomes can still establish finite feasibility or resource limits;
-  lack of a demonstrated gain is not evidence of no benefit.
-- Keep identical-work throughput, time to first validated factor and complete
-  factorization separate. Distinguish fresh-interpreter cold calls from calls
-  using a retained warm context. Put validated warmup in the appropriate
-  preflight/warm lane, never inside a sample labeled cold. Include interpreter,
-  spawn/import/JIT, preparation, validation and shutdown in a declared cold
-  complete-cost endpoint. Neither worker throughput nor a warm-pool gain proves
-  a cold CLI completion gain. Apply the warmup and sample requirements in
-  [acceptance rules](#acceptance-evidence-and-stop-rules).
-- Distinguish recorder storage/event exhaustion from production exhaustion.
-  Validate the recorder's useful observation window before scaling a campaign.
-  Preserve receipts, charges, failures and freezes. Revise a flawed protocol
-  under a new identity; never selectively retry unfavorable observations,
-  retune on confirmation or relax correctness. Carry earlier expenditure into
-  revised protocols under the same campaign allowance; a new run identity does
-  not reset the budget.
-- On the macOS measurement host, capture bounded `pmset -g therm` output before
-  and after each timed cell, outside the measured interval. Charge collection
-  to the campaign ledger and preserve failures or missing readings. This
-  limited telemetry does not prove the absence of throttling on the fanless
-  host. Apply new collection rules prospectively; preserve earlier frozen
-  measurement definitions.
+**Stage contract:** declare the question, deliverable/decision, expected total
+wall time, finite cumulative wall/CPU/memory/capture grants, a progress table and
+exit gate. Mark any pre-approved successor explicitly. Include controls, warmup,
+diagnostics, cleanup and confirmation in estimates and charges. Choose a stage
+small enough to deliver an informative result; report its first such result.
+
+**Stop and report for bounded tasks:** at every exit gate, update the progress table, commit
+any tracked work/concise progress changes, report to the user and stop unless
+the plan explicitly pre-approves the next stage. Keep detailed ignored plans/receipts
+local under the evidence rules; do not force-add them. Stop earlier if active
+stage wall time reaches 1.5× its frozen estimate, a finite grant ends, or the
+first informative result contradicts the plan's assumptions. Stop new work,
+cancel/drain owned children safely, preserve checkpoints/charges and release
+the owned lock after cleanup. Report the trigger and evidence; await revised
+instructions rather than changing the protocol or estimate to continue. For
+[sustained optimization](#sustained-optimization), these are run/batch checkpoints:
+preserve frozen limits and evidence, report and reassess, then pursue useful
+pre-approved work. An estimate overrun is not an automatic campaign stop.
+
+**Diagnostic scope:** choose representative captures by backend/execution path
+and a named decision question, rather than profiling every parameter setting.
+Generate and analyze fresh CPU profiles and heap/allocation captures when current
+evidence is insufficient or material changes invalidate it; there is no fixed
+one-capture limit. Measure observer overhead on identical work and use targeted
+methods when full observation is costly. Re-measure accepted changes with clean
+timings using the sampling rule.
+
+Distinguish recorder storage/event exhaustion from production exhaustion.
+Validate the capture window before scaling. Preserve receipts, failures and
+charges; a revised protocol needs a new identity and retains earlier expenditure.
+Selective unfavorable reruns, tuning on confirmation and correctness relaxation
+are prohibited. If both arms time out uninformatively, end that experiment,
+report the unanswered question and redesign prospectively; do not auto-enlarge
+allowances or treat that failure as completion of sustained work.
+
+On macOS, capture bounded `pmset -g therm` before/after each timed cell outside
+the measured interval; charge it and retain failures/missing readings. Use the
+telemetry as partial thermal evidence and preserve historical measurement rules.
 
 ## Joint parameter searches
 
@@ -488,33 +355,45 @@ rules and diagnostic limits in [experiment design](#experiment-design-and-prompt
   and retain host/thermal observations. Keep timeouts censored with charges.
   Freeze finalists before disjoint fresh confirmation; do not retune on it.
 - At each declared stage gate, report recipes, coverage, validation, uncertainty,
-  resources and the next decision, then stop unless that successor was
-  explicitly pre-approved. Say "best found and confirmed within the declared
-  search" unless exhaustive evidence or a justified bound supports global
+  resources and the next decision. Follow the requested stopping contract;
+  sustained-work checkpoints do not end the campaign. Say "best found and
+  confirmed within the declared search" unless exhaustive evidence or a
+  justified bound supports global
   optimality. Distinguish untested, inconclusive and losing combinations.
 
 ## Evidence layout
 
-Required immutable corpora, baselines and loader snapshots live in versioned
-`v2/benchmarks/inputs/`. Generated captures, stdout, profiles, verification dumps
-and scratch go in ignored `results/` trees. `v2/audit/` and `v2/local/LOG.md` are
-local. Detailed research, comparison reports and result JSON stay in these
-ignored trees; do not maintain a selective public `v2/studies/` collection.
-Keep reusable runner code under `v2/benchmarks/` and concise decisions in
-[benchmark results](benchmarks/RESULTS.md). Historical reports remain available
-through [pinned Git history](https://github.com/nishanth17/factor/blob/23458a52e409add326c9fd63cf1f322c6e605569/v2/history/README.md), with original source identities.
-External sources stay in folder-ignored `v2/benchmarks/inputs/upstream/`;
-keep licenses, inventories and comparison provenance locally. Do not force-add
-generated evidence or create individual-file study ignore rules. Preserve
-historical archives at their recorded restoration locations and lossless
-compression manifests. Publish concise commands, findings and limitations.
+Version required immutable corpora, baselines and loader snapshots in
+`v2/benchmarks/inputs/`. Put generated captures, stdout, profiles, verification
+dumps and scratch in folder-ignored `results/` trees. Keep `v2/audit/` and
+`v2/local/LOG.md` local. Store reusable runners in `v2/benchmarks/` and concise
+decisions/commands/limitations in [RESULTS.md](benchmarks/RESULTS.md).
 
-The [history record](https://github.com/nishanth17/factor/blob/23458a52e409add326c9fd63cf1f322c6e605569/v2/history/ROADMAP_CLEANUP.md) resolves the old removed-link
-labels and records the historical Git revision, source hash and original link context.
-The source audit used
-`1272e033f889a105792cbb924bf8a12a46ac88ae`; the C-sieve review used
-`5b4afb8f344ad5f6fbd20a186cd57b36182ea710`. Their native thresholds and OpenMP
-results are reference evidence, not PyPy defaults. Audit compatibility scripts
-load Python 2 sources, may depend on `lib2to3` and original absolute paths, and
-are historical diagnostics rather than native acceptance tests. Independently
-verify contracts and pin external implementations before adaptation/timing.
+Keep external sources in folder-ignored `v2/benchmarks/inputs/upstream/` with
+local licenses, pins, inventories and adaptation provenance. Apply the
+[completed-experiment retention policy](#completed-experiment-retention) to
+local archives and generated evidence. Avoid selective public
+report collections, force-added output and individual-file study ignore rules.
+History and recorded exceptions live in [STATUS.md](STATUS.md#policy-history-and-recorded-decisions);
+use independent current checks when reusing historical diagnostic scripts.
+
+### Completed experiment retention
+
+The durable record is concise: decisions and findings, source/build and
+configuration identities, input identities/seeds, reproduction commands,
+uncertainty and limitations, and summaries of failures, censoring and resource
+charges. Commit that record in the existing project documentation. Keep required
+test/benchmark inputs and regression fixtures versioned in `benchmarks/inputs/`.
+
+After a task closes, delete obsolete CPU/heap captures, tracing output, stdout,
+verification dumps, scratch, regenerable caches, source exports and duplicate
+builds. Do not replace them with a bulk archive. Retain compact numerical tables
+needed to interpret a result, and evidence with a named active consumer; a raw
+capture needs an explicit retention reason. Never prune an ongoing experiment
+selectively or clean another in-progress worktree.
+
+Before deleting, check tracked inputs and active path dependencies. Record the
+retired artifact categories and sizes plus any retained locations. Preserve
+reported negative outcomes and charges in the summary. Mark historical raw
+paths as retired rather than claiming they remain replayable. Removal of a
+closed task's raw diagnostics does not require rerunning its campaign.

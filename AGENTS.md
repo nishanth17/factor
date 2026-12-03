@@ -93,6 +93,10 @@ factoring central, and apply this behavioral checklist:
   automatically extending their limits.
 
 For joint configuration tuning, follow [POLICY.md](v2/POLICY.md#joint-parameter-searches).
+Preserve the user's requested stopping contract when drafting optimization
+prompts. For sustained work, follow [sustained optimization](v2/POLICY.md#sustained-optimization):
+reports and phase checkpoints do not end the campaign; CPU-profile and
+heap/allocation analysis continue as needed to guide implementation.
 
 ## Calibration and cheap paths
 
@@ -117,11 +121,14 @@ For joint configuration tuning, follow [POLICY.md](v2/POLICY.md#joint-parameter-
   source remains applicable; documentation-only changes need not rerun factoring.
   Import data-only historical snapshots through their loaders, not as ordinary
   benchmark modules.
-- Before removing a worktree, preserve ignored audit/results, receipts and useful
-  raw evidence in the main repository's ignored archive with hashes and source
-  identities. Retain historical failures and charges. Verify the archive before
-  deleting reproducible snapshots or caches; never follow an environment symlink
-  when deleting a worktree.
+- At completed-task closeout, retain concise decisions, source/configuration/input
+  identities, commands, limitations and failure/resource-charge summaries. Follow
+  [the retention policy](v2/POLICY.md#completed-experiment-retention); do not copy
+  an entire worktree or raw-results tree into another permanent local archive.
+- Remove obsolete profiles, heap dumps, transcripts, scratch, reproducible source
+  exports and build copies after the findings are recorded. Keep required fixtures
+  and any evidence with a named active consumer. Leave in-progress worktrees and
+  investigations untouched; never follow an environment symlink during cleanup.
 - Check active branches and execution prompts for dependencies on removed paths.
   Update owned active references and preserve relocation maps for immutable
   receipts; coordinate shared consumers without overwriting another task's work.
@@ -172,8 +179,8 @@ project's behavior; preserve source inventories and comparison provenance locall
 
 Keep generated captures, stdout transcripts, profiles, verification dumps,
 scratch output and the detailed `v2/local/LOG.md` journal local. Do not add those
-files by force. Preserve useful raw evidence locally or in durable external
-storage; publish a concise summary with commands and limitations.
+files by force. Raw diagnostics are temporary under the retention policy;
+publish concise findings with commands and limitations.
 
 Before publishing, verify a checkout containing only committed files can run
 the tests and import benchmark runners. Never include unrelated work in a
