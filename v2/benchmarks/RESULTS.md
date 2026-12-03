@@ -1,5 +1,14 @@
 # Benchmark results and decisions
 
+Completed experiments retain their findings and limitations below. On
+17 November 2026, cleanup removed 145,331 obsolete diagnostic and source/build
+copies from the main checkout, shrinking it from approximately 16.8 GB to
+0.67 GB. Required inputs, source, current builds and environments were verified
+unchanged; in-progress worktrees were untouched. Historical raw paths may no
+longer be replayable. Local inventories are in
+`.local-evidence/storage-retention-cleanup-20261117/`; future closeouts follow
+the [retention policy](../POLICY.md#completed-experiment-retention).
+
 ## B4c opt-in integration validation (2 December 2026)
 
 Committed-only `be90838e` rebuilds 30 reference ECM images and six B4a,
@@ -969,6 +978,8 @@ charges or unresolved outcomes. Factor width and residue class
 stratify the benchmark. The production choice uses observable
 input and runtime state. Cheap exits, balanced guardrails and
 off-size descendant handoffs retain their own comparisons.
+
+<a id="short-family-recipes-on-60-to-80-digit-p15-inputs"></a>
 
 ### Short family recipes on 60- to 80-digit p15 inputs
 

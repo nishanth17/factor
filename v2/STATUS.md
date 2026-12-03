@@ -1,5 +1,8 @@
 # Factor status
 
+Updated 2 December 2026. Current capabilities are summarized first; dated
+measurements and branch checkpoints below retain their original scope.
+
 **B4c native ECM — delivered as an opt-in backend.**
 The [integration validation](benchmarks/RESULTS.md#b4c-opt-in-integration-validation-2-december-2026)
 at `be90838e` passes the committed-only full suite with 2,297 tests and 41
@@ -1807,19 +1810,22 @@ native checks without skips, with exact executable-section applicability for
 the final rebuild. The four-input whole-process shipping panel completes at
 0.574/1.160/7.086/55.598 seconds for 60/70/80/90 digits on battery power; these
 are applicability observations, not a new comparison. This delivery closes
-the optimization campaign; broader population/automatic adoption and
-remaining architectural opportunities are separate follow-ups. B4c retains
-its queued priority. Local delivery: `v2/audit/b5a/shipping_20261125/`.
+the optimization campaign. Later automatic admission is documented above;
+broader population confirmation, activation-cost recalibration and remaining
+architectural opportunities are separate follow-ups.
+Local delivery: `v2/audit/b5a/shipping_20261125/`.
 
 Native phase navigation: `v2/audit/b4a/PHASED_PLAN.md` retains completed
 requests, freezes and charges. B4a boundary closeout and final 3F are delivered
 within their declared scopes; the campaigns retain separate accounts.
 C5 retains generic reducers and A2a retains GCD/inverse/divisibility helpers.
 
-Last updated: 13 November 2026 (America/Los_Angeles).
+The following B4a record describes its task-branch validation before the
+mainline integration recorded in the roadmap completed register.
 
-**B4a automatic whole-native activation — delivered on the task branch.**
-Executable/test source `dd5a60f`; no merge or push. Normal no-native-flag CLI
+**B4a automatic whole-native activation — historical task-branch record.**
+Executable/test source `dd5a60f`; integration subsequently shipped in
+`53bac6c`. Normal no-native-flag CLI
 and bounded-library calls now lazily engage admitted C/GMP scalar/pthread ECM
 within the [precise default scope](README.md#automatic-ecm-execution-scope).
 Default 140-curve work uses eight pthreads; 50/70-digit parent-RNG plans use
@@ -1995,7 +2001,7 @@ Existing ECM policy, pretests and portfolio SIQS eligibility are unchanged.
 | 60 | C8/p16 | Three-input worker calibration |
 | 65 | C14/p64 | Three-input worker calibration; G4 used C10/p64 |
 | 70 | C8/p64 | Three-input calibration tie; G4 used C10/p64 |
-| >70 | C8/p64 | Extrapolated; new 75/80 probes deferred until after B5a |
+| >70 | C8/p64 | Extrapolated; new 75/80 Python-worker probes require a separate finite plan |
 
 G4 confirms 1.97x at 55 and 3.10x at 65 against matched Y0 serial S0.
 At 70, C10 completes 3/3 versus S0's 2/3; completed pairs are about 3x
@@ -2041,7 +2047,7 @@ Matched ECM-only 60/80/100 fixtures with 18-digit smaller factors show
 2.73/2.46/2.66x cold and 5.63/5.96/5.37x warm time-to-factor gains. These
 exposed fixtures do not establish whole-portfolio, balanced or population-p90
 gains. The [results](benchmarks/RESULTS.md#b12f4-ecm-only-selected-default-comparison-5-november-2026)
-retain failures and cheap-path regressions; the [recorded exception](POLICY.md#recorded-automatic-ecm-adoption-exception--5-november-2026)
+retain failures and cheap-path regressions; the [recorded exception](#recorded-automatic-ecm-adoption-exception--5-november-2026)
 records component closure separately from those pending broader claims.
 Original delivered-component evidence: `v2/audit/b12_f4/`; that task worktree
 and its temporary checkouts are removed. The ready-first prototype remains
@@ -2132,6 +2138,22 @@ completion at 60/70 is a must-not-regress constraint. Feasibility at 100 is
 unestablished. Optional native backends retain a working pure-Python/PyPy
 fallback. These declared objectives and censoring rules are in
 [policy](POLICY.md#scope-and-standing-directions).
+
+## Model and effort key
+
+For new tasks, **Sol** means **GPT-6.1 Sol** (`gpt-6.1-sol`); **Astra** means
+**GPT-6 Astra** (`gpt-6-astra`). Use Sol for bounded implementation, measurement
+and integration; use Astra for difficult algebraic/provenance invariants and
+new solver designs. `high` fits controlled execution/reconciliation; `xhigh`
+fits coupled correctness/selection decisions. Reserve `max` for a named
+unresolved proof, failed invariant or derivation.
+
+Roadmap task rows own scope-specific recommendations. Use a fixed model/effort
+for the requested chat phase; this guidance authorizes neither autonomous
+switching nor delegation. A separately requested frozen-execution phase may
+use Sol / high where its row permits it. These are engineering recommendations,
+not Factor model-benchmark results. Earlier assignments are retained in
+[policy history](#policy-history-and-recorded-decisions).
 
 ## Current automatic defaults
 
@@ -2309,25 +2331,25 @@ Local report: `v2/audit/a7a/g1-20261107/REPORT.md`.
 
 ## Work in flight
 
-Inspected 6 November 2026; A7a results updated 8 November. These are isolated
-experimental branches; their implementations are not mainline defaults.
-Checkpoint summaries and explicit
-remaining work live in [the roadmap's In progress section](ROADMAP.md#in-progress).
-The snapshot does not assert that any process or performance window is active.
+The [roadmap](ROADMAP.md#in-progress) owns acceptance-open branch contracts.
+The older B12/F4 ready-first and standalone A8/D1 checkpoints require inspection
+against current mainline before further work; this inventory reserves no
+performance window and does not assert that a process is running.
 
-| ID | Implemented / remaining | Branch / inspected checkpoint |
+| Scope | Remaining decision | Recorded checkpoint |
 | --- | --- | --- |
-| [B12 / F4 ready-first](ROADMAP.md#b12-f4-in-progress) | Early dispatch/publication and partial-pool cleanup prototype; 15 mock-only tests pass. Real spawn/arithmetic, lifecycle/restart, full committed-only QA and cold-start comparison remain. | `codex/ecm-ready-start` / `636a755` |
-| [F3](ROADMAP.md#f3-in-progress) | Exact polynomial continuation, P/G arithmetic, recovery/resume and opt-in profiles; full QA, selected screen, crossover evidence and integration remain. | `codex/f3-polynomial-stage2` / `66c07f3` |
-| [A8 / D1](ROADMAP.md#a8-d1-in-progress) | Packed operators/lifting, block Lanczos, original correction/resume and ablations; genuine nonempty target-size fixtures, full QA, measurements and integration remain. | `codex/a8-d1-lanczos` / `9dd1968` |
-| [F2](ROADMAP.md#f2-in-progress) | Suyama-11 and enhanced Edwards/setup/scalar packages; optimized edits are in flight, with full QA, feasibility/yield/cost evidence and integration pending. | `codex/f2-curve-packages` / `794e1d5` plus uncommitted edits |
-| [A7a — Done](ROADMAP.md#a7a-completion) | Selected Y0 and nearest-row process recipes integrated locally; larger probes remain deferred until after B5a. | `results/a7a/final-merge-20261109/`; retained G4 and calibration receipts |
-| [B4a](ROADMAP.md#b4a-in-progress) | Automatic whole-native activation delivered within the documented input/ownership scope; combined-source integration remains separate. | `codex/b4a-native-ecm` / final executable QA `dd5a60f` |
+| [B12/F4 ready-first](ROADMAP.md#b12-f4-in-progress) | Real-spawn/arithmetic, lifecycle/reuse and committed-only QA; matched startup costs and engagement recalibration before adoption. Barrier remains default. | `codex/ecm-ready-start` / `dd37423` |
+| [Standalone A8/D1](ROADMAP.md#a8-d1-in-progress) | Current genuine matrices, full branch QA and matched preparation/solve/lift/extraction evidence. Native SIQS's delivered block Lanczos does not settle this separate branch contract. | `codex/a8-d1-lanczos` / `9dd1968` |
 
-B12/F4's earlier delivered integration remains recorded, but its ready-first
-startup follow-up is unfinished. The tuple-decoding microcheck is complete;
-direct runtime tuple storage is the separate open B3b scope. C9a and C10a-01
-remain delivered mainline scopes.
+F2 curve sources and F3 polynomial continuation are integrated in the explicit
+B4c backend. Their [older standalone records](ROADMAP.md#f3-in-progress)
+remain historical checkpoints with separate acceptance limits. A7a, B4a and
+B5a are delivered. New reference-ECM policy, handoff and optimization decisions
+belong to [B4c-a](ROADMAP.md#b4c-a--policy-handoff-and-optimization).
+
+B12/F4's earlier ECM core delivery remains complete. The tuple-decoding
+microcheck is complete; direct runtime tuple storage is the open B3b scope.
+C9a and C10a-01 remain delivered mainline scopes.
 
 ## Recent completed review
 
@@ -2351,68 +2373,33 @@ remain delivered mainline scopes.
 
 ## Next eligible items
 
-The [ranked queue](ROADMAP.md#ranked-next-work--expected-benefit-and-cost) now
-prioritizes current acceleration and shorter later experiment turnaround:
+Use the [roadmap ranked queue](ROADMAP.md#ranked-queue) for current ordering,
+dependencies and model/effort guidance. Correctness/accounting repairs and
+explicitly requested proof work take precedence. B4a, A7a, B5a and B4c are
+delivered; their closure does not establish a universal performance optimum.
 
-1. **B12/F4 ready-first:** validate real spawn/arithmetic, failure/restart and
-   full committed-checkout QA, then compare cold startup — Sol / xhigh.
-2. **A7a — Done:** selected current-collector QS integration; C3a/B12 revalidation remains separate.
-3. **B4a:** coarse ECM C/CFFI, then selected native SIMD/threads — Sol / xhigh;
-   separately selected new arithmetic proofs retain Astra / xhigh.
-4. **B5a follow-ups:** broader native SIQS coverage and explicit activation
-   economics; the standalone backend is delivered with explicit activation.
-5. **E6:** bundled native prime batches/reusable-context opportunity screen —
-   Sol / high screen, Sol / xhigh ABI and implementation.
-6. **B15:** native helper/SIMD opportunity selection across E4/A10a/A2a/C5 —
-   Sol / high evidence review; Sol / xhigh for boundary/protocol design. Deliver
-   at most one justified candidate or a no-go; implementation retains its owner.
-7. **H2:** profile-driven overhead sweep after the B12/A7a/B4a integration
-   checkpoint — Sol / xhigh. Rank time/heap costs, remove measured overhead,
-   justify memory reservations and compare the combined result with the
-   pre-sweep control; a no-conflict CLI/preprocessing/reconstruction subset
-   may start earlier.
-8. **C3a/C11:** policy/handoff screen on the settled worker cost identity —
-   Sol / xhigh. Reuse accelerator receipts rather than repeating broad studies.
+Reference-ECM policy/handoff work is [B4c-a](ROADMAP.md#b4c-a--policy-handoff-and-optimization).
+B12/F4 ready-first and standalone A8/D1 retain the acceptance work listed above.
+E6/B15/H2 and C3a/C11 remain screens or follow-ups under their stated triggers,
+using current source and compatible CPU/heap evidence. Recalibrate affected
+cost tables after numerical, backend, ownership or scheduling changes.
 
-Then A1d, B3a, F3, broader C9b and the remaining ranked rows. F3 is the first
-substantial Astra / xhigh algorithmic research choice; a concrete opportunity
-can start before every conditional native port is settled.
+No old B5a measurement-window reservation carries forward. New heavy QA and
+timing require the nonblocking shared lock. E1 and GNFS remain deferred under
+their existing prerequisites; queue placement alone authorizes no campaign.
 
-A7a can prepare alongside B12 with pinned shared contracts; timed execution
-uses the shared lock sequentially. Assess warm ECM→QS process reuse and parent
-saturation. B4a/B5a need stable neighboring interfaces, not a prior worker win.
-C5 retains the low-level limb-buffer/modular-context scope. B4a already owns
-reusable ordinary GMP objects/scratch; Phase 2 evaluates one owned-limb ordinary
-division prototype and leaves it disabled after inconclusive packet evidence.
-New modular domains remain proof-bearing follow-ups selected from remaining
-allocation/dispatch/arithmetic cost against the current scalar baseline. Existing
-Montgomery curves do not supply a residue backend, and earlier Python-reducer
-losses do not settle the native question. B4a's native
-thread screen centers on cold-CLI startup/heap savings against B12 processes,
-using a C-side multi-curve team and a pthread alternative when OpenMP is absent.
-E6/B15 at ranks 5–6 are conditional screens. B15 is not a C3a prerequisite;
-its selected helper implementation does not inherit rank 6 automatically. H2
-is rank 7, ahead of broader policy tuning; its removable overhead is unmeasured.
-Reuse compatible H2 evidence in C11/C9b and retain their algorithmic owners.
-Parallel latency gains do not imply lower CPU cost or higher batch throughput;
-kernel gains do not establish complete-path gains; the measured M4 SME pipeline
-loses and remains unintegrated. x86-specific ports are outside
-this priority increase. Small cost/A/A checks belong in each task; C9b is not
-a gate on preparation. The local pressure test is
-`v2/audit/research/acceleration_priority_20261104.md`.
+<a id="selected-ecm-regimes"></a>
 
-This order is an expected-benefit judgment, not measured gains or campaign
-authorization. Correctness/accounting repairs, C10a-06 and requested B14 proof
-work take precedence. E1 remains Deferred and integrated tuning retains its
-prerequisites. Closed C9a/C10a-01 evidence and active grants are unchanged.
+## Historical process-ECM regimes
 
-## Selected ECM regimes
-
-The bounded auto CLI/API use these defaults on supported macOS arm64/PyPy.
+These are the selected B12/F4 process-worker recipes, retained for that
+backend and its historical comparisons. The later whole-native B4a admission
+supersedes eligible automatic calls within the [current default scope](README.md#automatic-ecm-execution-scope);
+reference ECM remains explicit. These rows do not override native dispatch.
 Explicit arithmetic/resource settings and checked resumes take precedence.
 Worker counts are selected configurations, not a guarantee of optimality for
 every input; the observable-cost guards and root resources still apply. Dependent C3a,
-C3a, B12, A7a and B4a cost/dispatch tables require revalidation after H3.
+B12, A7a and B4a cost/dispatch tables require revalidation after H3.
 
 | Total decimal digits | Numerical plan | Cold default | Retained warm preference |
 | --- | --- | --- | --- |
@@ -2437,9 +2424,11 @@ and stage handoff independently.
 
 - **Deferred:** E1 combined confirmation; GNFS until H1 and its coverage review.
 - **Unmeasured/Inconclusive:** no general all-size speedup or broad crossover
-  is established. Coupled SIQS policies apply at every size, but tuned size
-  presets and automatic portfolio SIQS eligibility still end at 60. Other
-  sizes/backends/grants retain the stated extrapolation and feasibility limits.
+  is established. Coupled SIQS policies apply at every size, while tuned
+  Python presets retain their documented calibration limits. Checked native
+  SIQS builds can engage automatically at 60/70/80/90 digits under the
+  [admission contract](qs/native_siqs/README.md). This does not establish
+  all-size population gains or validate Python-worker extrapolations.
 - **Open:** C9b timing variability and fresh confirmation; C10a-06 runner work;
   general R3/provenance and B14 proof scopes; current-worker/SSS comparison and
   upstream-license clarification. B12/F4's delivered ECM component remains
@@ -2455,3 +2444,47 @@ and stage handoff independently.
   in `v2/audit/c9a/archive-20261104/relocations.json`. Detailed chronology and prior
   quantitative records remain in [pinned history](ROADMAP.md#documentation-history-and-local-evidence).
   No missing audit reference was discarded.
+
+## Policy history and recorded decisions
+
+Current operating rules are in [POLICY.md](POLICY.md#operating-rules).
+The [earlier policy](https://github.com/nishanth17/factor/blob/9e5d134a330e7729a97cbb6575477ffc3e84978f/v2/POLICY.md)
+preserves the 9 October promotion revision, 2 November objective/guardrail
+clarification and 4 November timing correction. C9a's historical 15% canary
+was an engineering heuristic; retain the original observations and flags for
+replay. Current decisions use measured A/A variability and uncertainty.
+
+The completed R2 tranche retains its historical model configuration. C10a-01
+used Astra / xhigh throughout, including execution. Delivered C9a admission,
+graph/storage research, implementation and correctness used Astra / xhigh;
+a separately scoped existing-policy cadence task can use Sol / xhigh.
+The earlier policy also retains the former OpenAI reference links and
+[original phase-exit source](https://github.com/nishanth17/factor/blob/4a946b8d6294d51ac5d9c36f61880cc63d5b59fd/v2/ROADMAP.md#phase-checkpoints).
+
+The [documentation history index](https://github.com/nishanth17/factor/blob/23458a52e409add326c9fd63cf1f322c6e605569/v2/history/README.md)
+and [cleanup record](https://github.com/nishanth17/factor/blob/23458a52e409add326c9fd63cf1f322c6e605569/v2/history/ROADMAP_CLEANUP.md)
+retain removed-link labels, revisions, hashes and original contexts. Source
+audit `1272e033f889a105792cbb924bf8a12a46ac88ae` and C-sieve review
+`5b4afb8f344ad5f6fbd20a186cd57b36182ea710` remain historical references.
+Their Python 2/`lib2to3` diagnostic scripts may require original absolute paths;
+use independent current checks for native acceptance. Detailed inventories and
+evidence remain local.
+
+### Recorded automatic ECM adoption exception — 5 November 2026
+
+Automatic cost-gated B12/F4 selection is explicitly authorized on the isolated
+worker branch after the fresh bounded comparison, with an explicit serial
+fallback/override and finite owned resources. Balanced 60/70 completion remains
+pending, primary p90 is censored, some cold medians regress and CPU increases.
+This is a recorded adoption exception, not a passed guardrail, task closure or
+claim about every input/grant/hardware regime. Earlier sources/controls and
+receipts remain immutable. The standing balanced constraint and confirmation
+rules continue to govern other changes. No E1, merge or push is implied.
+
+Subsequent explicit direction on 5 November authorizes the cheap cold serial
+admission repair, mainline integration of the selected normal portfolio
+implementation, and closure of the delivered B12/F4 component. QS fallback
+remains available; the ECM-only benchmark configuration is not the production
+configuration. Closure retains the unmet broad portfolio/balanced/p90 gates
+as limitations, rather than recording them as passed. No new balanced/QS
+performance campaign, E1 execution or remote push is authorized by this closure.

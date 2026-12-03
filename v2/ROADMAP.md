@@ -1,6 +1,6 @@
 # Factor roadmap
 
-Updated 13 November 2026.
+Updated 2 December 2026.
 
 This document ranks future work, records work in progress and lists completed scopes.
 [STATUS.md](STATUS.md) owns current behavior and defaults; [POLICY.md](POLICY.md)
@@ -15,22 +15,21 @@ removed by this navigation cleanup.
 
 ### Ranked queue
 
-Relative priority among remaining candidates is unchanged; numbering is compacted
-after removing active and completed scopes. Dependencies and measured cost determine
-when an item is eligible. Conditional items need their stated trigger.
+Dependencies and measured cost determine eligibility; conditional items need
+their stated trigger. Queue position is not permission to launch a competing run.
 
 Correctness/accounting repairs and explicitly requested proof work take precedence.
 
 | Order | Item and next deliverable | Dependency or decision | Model / effort |
 | ---: | --- | --- | --- |
-| 1 | [E6: Native prime batches and reusable contexts](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-e--current-engine-acceptance-control-freeze-and-p8-experiments) | Current context/cache contracts; D7 for integrated tuning. Screen generation/setup cost first; include conversion and unused preparation. | Sol / high screen; xhigh implementation |
+| 1 | [E6: Native prime batches and reusable contexts](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-e--current-engine-acceptance-control-freeze-and-p8-experiments) | Current context/cache contracts; D7 for integrated tuning. ECM-specific follow-ups feed B4c-a; keep this separate queue slot for remaining shared/non-ECM work. Include conversion and unused preparation. | Sol / high screen; xhigh implementation |
 | 2 | <a id="b15--native-helpersimd-opportunity-selection"></a>[B15: Select one native helper opportunity](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-b--exploit-the-settled-controls) | Current receipts; C5 selection needs a useful B4a context. Reuse current cost evidence; choose at most one candidate or no-go. Implementation stays with its owner. | Sol / high; xhigh boundary design |
 | 3 | <a id="h2--profile-driven-overhead-sweep-of-integrated-production"></a>[H2: Integrated production overhead sweep](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#h2--profile-driven-overhead-sweep-of-integrated-production) | Full sweep follows the B12/A7a/B4a integration checkpoint; independent CLI/preprocessing work can start earlier. | Sol / xhigh |
 | 4 | [C3a + C11: Portfolio opportunity screen and one policy delta](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#new-source-derived-deltas--separate-follow-up-items) | C3 decisions and current cost evidence; no E1 gate for component work. Revalidate dispatch/allocation costs after H3/A7a and relevant worker/native changes; reuse compatible profiles. | Sol / xhigh; Astra for new proofs |
 | 5 | <a id="a1d--prime-major-bucket-generation-across-polynomials"></a>[A1d: Prime-major polynomial buckets](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#new-source-derived-deltas--separate-follow-up-items) | Current C10a-01 family/queue identity. Stable family/queue contract; charge construction and unused preparation. | Sol / xhigh; Astra for new arithmetic |
-| 6 | [B3a: Larger-bound checked ECM chains](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-b--exploit-the-settled-controls) | C3a/C11 cost evidence and B3/C6 oracles. Current stage-one cost must justify extending existing verified machinery. | Sol / xhigh; Astra for new chain mathematics |
+| 6 | [B3a: Larger-bound checked ECM chains](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-b--exploit-the-settled-controls) | Current B3/C6 controls and evidence feed B4c-a without a separate prerequisite campaign. Retain distinct proof work for genuinely new chain mathematics. | Sol / xhigh; Astra for new chain mathematics |
 | 7 | [C9b: Broader QS validation and remaining headroom](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#new-source-derived-deltas--separate-follow-up-items) | Integrated C9a; coordinate shared H2 evidence. Use the integrated collector and fresh inputs; routine pilot checks remain inside each task. | Sol / xhigh |
-| 8 | [C2: Common-Z and classical continuation changes](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-c--measured-current-engine-challengers) | B2 decision and current continuation cost; coordinate C3a/F3. Keep coordinate and geometry effects attributable against the current backend. | Astra / xhigh |
+| 8 | [C2: Common-Z and classical continuation changes](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-c--measured-current-engine-challengers) | Reuse B2/C2 and F3 evidence within B4c-a; no competing new ECM backend. Keep coordinate/geometry effects attributable and preserve independent legacy controls. | Astra / xhigh |
 | 9 | <a id="f7--siqs-directtree-screening-and-distinct-residual-batches"></a>[F7: SIQS direct/tree smooth-part screening](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-f--independent-p6-challengers) | Current collector and SIQS-domain contract; no E1 gate for isolated work. Proceed when residual recovery/division is material; retain exact domain coverage. | Astra / xhigh |
 | 10 | [A1a; C4/B7/B6/D2: Setup/transition reuse, then matrix work](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#new-source-derived-deltas--separate-follow-up-items) | A1a/C10a-01 setup identity; A8 fixtures and B7 provenance contracts. Matrix work uses A8 contracts and genuine fixtures; capacity pressure can advance it independently. | Sol / xhigh metadata; Astra / xhigh arithmetic/proofs |
 | 11 | [A5 → B8: Williams p+1, then starts and chains](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-a--independent-foundations-that-can-proceed-now) | P2 recovery; B8 additionally needs A4 and A6 contracts. Establish the binary correctness control before optimized starts/chains. | Sol / xhigh binary; Astra / xhigh starts/chains |
@@ -62,10 +61,11 @@ Links preserve the detailed task contracts without duplicating them here.
 | Item | Status / next deliverable | Dependencies | Model / effort |
 | --- | --- | --- | --- |
 | [B3b](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-b--exploit-the-settled-controls) | Open: Use direct tuples for ECM instructions; compare preparation, execution, strict recovery and memory. | Current B3/C6 controls; coordinate the representation with B4a | Sol / xhigh |
+| [B4b](#b4b--conditional-native-ecm-coordination-and-activation-overhead) | Conditional: Screen caller participation or demonstrated activation overhead in the incumbent backend. B4a remains Done; new-backend follow-ups belong to B4c-a. | Integrated B4a and a current measured opportunity. Requires a current measured opportunity; no duplicate runtime/count campaign. | Sol / xhigh design/implementation; high frozen execution |
 | [B5](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-b--exploit-the-settled-controls) | Conditional: Screen one NumPy bulk-kernel alternative against B5a/A1c on the actual PyPy toolchain. | Current collector cost share and exact A1c oracle; select B5 or B5a from boundary/toolchain evidence, not both by default | Sol / xhigh |
 | [B13](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-b--exploit-the-settled-controls) | Conditional: Revisit wide-block resieve capacity only after a new relevant refusal. | A1; a new calibrated wide-block capacity refusal | Astra / xhigh |
 | [B14](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-b--exploit-the-settled-controls) | Open: Add bounded n−1/Pocklington certificates and an independent exact verifier. | A10; existing shared-budget/checkpoint controls | Astra / xhigh |
-| [C5](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-c--measured-current-engine-challengers) | Conditional: Select a native limb-buffer or modular-context improvement beyond B4a reusable mpz. | A2/B4 oracles; B4a scalar native baseline and useful current allocation, dispatch or modular-arithmetic headroom | Astra / xhigh |
+| [C5 / C5.M](#ecm-headroom-after-b4a) | Reuse delivered reference-ECM arithmetic and retained C5.M contracts in B4c-a; shared/non-ECM work remains separately applicable. | Current reference comparison and profiles; historical CPU shares do not predict a new speedup. | B4c-a: Sol / xhigh; Astra / xhigh optional for difficult arithmetic proofs |
 | [C8](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-c--measured-current-engine-challengers) | Conditional: Assess family-wide CRT/hypercube scheduling after eligible-prime and occupancy checks. | A1/B1 and a concrete family/root or eligible-prime scanning hypothesis | Astra / xhigh |
 | [C10a](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#execution-phase-c--measured-current-engine-challengers) | Open: Remaining collection population, representation and scheduling deltas; C10a-01 is Done. | Closed C10 tranche; current committed control and explicit shared policy/source identities | Sol / xhigh existing policy; Astra for new proofs |
 | [A1c](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#new-source-derived-deltas--separate-follow-up-items) | Open: Select a bulk mark/scan or same-modulus two-root kernel; keep A1d scheduling separate. | Settled A1a/queue controls, exact kernel oracles and a current marking/scanning cost hypothesis | Sol / xhigh |
@@ -87,10 +87,91 @@ Links preserve the detailed task contracts without duplicating them here.
 | [C10a-02](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#collection-subtranches-and-retained-follow-ups) | Conditional: a distinct product/diversity or population hypothesis. | Current C10a-01 results and useful post-filter evidence. | Sol / xhigh |
 | [C10a-03](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#collection-subtranches-and-retained-follow-ups) | Conditional: exact pre-norm screening or bounded threshold feedback. | Current collector, rejected-position coverage and exact refinement. | Sol / xhigh |
 | [C10a-06](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#collection-subtranches-and-retained-follow-ups) | Open: reconcile the separate historical runner/accounting path. | C10/C10a-05; preserve frozen sources and failed receipts. | Sol / xhigh |
-| [C10a-04/G1](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#collection-subtranches-and-retained-follow-ups) | Conditional: larger-size portfolio feasibility and eligibility. | A7a worker routing is adopted; new 75/80 probes wait until after B5a. | Sol / xhigh |
+| [C10a-04/G1](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#collection-subtranches-and-retained-follow-ups) | Conditional: larger-size portfolio feasibility and eligibility. | A7a worker routing is adopted; new 75/80 Python-worker probes need a separately selected plan; native SIQS delivery does not validate process-worker scaling. | Sol / xhigh |
 | [A1a](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#collection-subtranches-and-retained-follow-ups) | Conditional: a distinct direct comparison under a new hypothesis. | Delivered A1a/A7a remain closed; preserve scoped extension losses. | Sol / high |
 | [F3a](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#f3a--polynomial-representation-accounting-and-native-backend-headroom) | Conditional: polynomial representation, accounting and backend improvements | F3 contracts and measured complete-boundary costs | F3 assignment |
 | [P3.8-R1/R2/R3/R4](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#p38-carry-over-and-mathematical-boundaries) | Remaining base calibration, queue scheduling, provenance and classification reuse | C10a-02/G1; A1d/B13/C8; A8/B7/C4; C9b/E3 respectively. Delivered tranches stay closed. | Existing arithmetic and proof owners |
+
+### ECM headroom after B4a
+
+B4a is Done: whole-native classical ECM, CPU/heap-driven tuning, compiler and
+pthread/OpenMP comparisons, extended thread-count screening, exact lifecycle
+and checkpoint handling, fresh scoped confirmation and automatic activation
+are integrated in `53bac6c`. Completion covers those delivered contracts;
+it does not claim that ECM performance is exhausted. [B4c](#b4c--reference-derived-native-ecm-backend)
+delivered the explicit backend. The following entries retain evidence,
+contracts and consumers for [B4c-a](#b4c-a--policy-handoff-and-optimization).
+Incumbent B4a behavior stays fixed.
+
+| Remaining opportunity | Owner and next decision |
+| --- | --- |
+| Retained full-modulus arithmetic, reduction and squaring | **B4c-a**, using the delivered Montgomery/REDC and fixed-limb implementations. Select further work from current complete-call comparisons and profiles, including conversion, recovery and lifecycle costs. Historical C5.M reduction shares are diagnostic evidence, not a prediction of remaining removable wall time. |
+| More useful checked chains or another instruction representation | **B3a / B3b**. Extend proven coverage only where current stage-one costs warrant it; preserve strict recovery and catalogue identities. B4a's accepted-program reuse is already implemented. |
+| Common-Z, paired/wheel classical continuation and geometry | **C2 / B4c-a**. Paired and polynomial geometries are delivered in the explicit reference backend. A new coordinate or geometry challenger needs a changed hypothesis, exact coverage and a distinct identity. |
+| New curve/formula packages; polynomial continuation | **B4c-a with F2/F3 contracts**. Curve sources and exact polynomial continuation are integrated in the explicit backend. Reuse their current complete-cost/yield evidence; new families, formulas or arithmetic backends need separate admission and confirmation. |
+| New prime-generation algorithms, process startup and shared portfolio overhead | **E6; B12/F4; H2/E5/E5a**, respectively. Reuse B4a's delivered native bulk preparation and current profiles. Do not repeat the losing persisted-cache or import experiments without a changed mechanism. |
+| Native engagement, deeper numerical effort, cost tables and broader population confirmation | **C3a / C11 / G1 and their acceptance owners**. Below 40 digits and borrowed/retained 80 stay Python after the prescribed inconclusive stop. Off-anchor recipes are extrapolations; population/p90 and broader balanced completion claims remain unestablished. New implementation costs require recalibration. |
+| New full-width ECM SIMD or special-modulus reducers | **C5**, conditional on a changed kernel/workload hypothesis. Preserve the scoped two-curve NEON loss and prior SME capability results; instruction availability alone does not reopen them. |
+
+#### B4b — conditional native ECM coordination and activation overhead
+
+**Status:** open, conditional incumbent-backend work. New-backend coordination
+follow-ups belong to B4c-a. The delivered B5a and B4c campaigns impose no
+active performance-window reservation; each new run requires the shared lock.
+Sol / xhigh for design, implementation and proof of lifecycle equivalence;
+Sol / high can execute a frozen measurement plan. This item authorizes no runs
+or automatic-default changes by itself.
+
+- **Caller participation:** the pthread caller currently dispatches and waits;
+  it does not execute a curve slice. A caller-plus-helpers design was reviewed
+  but never implemented or directly benchmarked. First establish whether its
+  removable dispatch/wakeup cost is material on the current cold and retained
+  production shapes. If warranted, compare the same total compute count
+  (caller plus helpers versus all helpers), identical curves and work, with
+  unchanged resource/callback opportunities, publication, cancellation,
+  partial-start failure, draining and resume. Parked/waiting samples alone
+  are not a removable-cost estimate.
+- **Activation bookkeeping:** the final below-40 Python guard measured roughly
+  15–20 ms extra per call. Attribute the native-specific receipt/selection/
+  bookkeeping residual on current source before changing it. The earlier
+  import probe failed to establish a material import fix; preserve that
+  result. Shared startup/preprocessing changes stay with H2. Keep actual
+  backend/fallback reporting, trust checks and saved execution identities.
+- **Tail/scheduling refinement:** admit one small grain/assignment or weighted
+  scheduling challenger only if current per-worker work and final-wave data
+  demonstrate a material imbalance. The completed 8/10/12/14/16 screen found
+  no useful gain above eight; do not repeat it, reopen OpenMP or infer core
+  placement from worker IDs without a changed cost/mechanism hypothesis.
+- **Gate and exit:** use source-bound feasibility, validated diagnostics and
+  matched A/A variability to rank removable complete-path ceilings. An
+  opportunity within uncertainty can close as measured-retained. Otherwise
+  implement/admit the warranted challenger, compare cold and warm separately
+  on affected work and cheap/fallback guards, and confirm any selected winner
+  on fresh inputs under POLICY. Report retained, rejected or inconclusive
+  decisions and stop; closure does not require a gain. Numerical routing and
+  new arithmetic/formula/continuation work retain the owners above.
+
+Evidence entry points, preserved locally in mainline: B4a's
+`v2/audit/b4a/auto_native_activation_20261112/AUTO_NATIVE_HANDOFF.md`,
+`v2/audit/b4a/native_boundary_closeout_20261111/FINAL_HANDOFF_R1.md`,
+`v2/audit/b4a/native_boundary_closeout_20261111/SELECTED_COSTS_AND_C5_R1.md`
+and the [coordination dispositions](benchmarks/RESULTS.md#b4a-native-coordinationopenmp-10-november-2026).
+B15a's original and follow-up ownership ledgers remain in its ignored audit;
+their B4a current-engine obligations are reconciled by the final closeout.
+
+### Queued reference and arithmetic comparisons
+
+These comparisons retain their existing contracts. B5a and B4c delivery do
+not authorize a new campaign or establish a remaining candidate's benefit.
+
+| Existing owner | Current state and next decision | Required comparison |
+| --- | --- | --- |
+| F3 / F3a; B4c-a | [NTL exact-arithmetic reference measurements](benchmarks/RESULTS.md#ntl-exact-polynomial-arithmetic-reference) already exist. A production NTL backend remains optional future work, requiring a current complete-cost hypothesis before implementation. | Compare exact multiplication, truncated products and monic remainders, then whole continuation with conversion, setup, memory, recovery and cold/retained ownership. Preserve composite-ring/unit contracts and the GMP fallback. NTL remains an arithmetic library, never a factoring delegate. |
+| A8 / D1 | A reference-only msieve/YAFU block-Lanczos comparison remains open. Native SIQS already uses cached elimination and block Lanczos; standalone A8/D1 branch acceptance remains separate. | Use identical genuine current post-filter matrices and original/lifting maps. Match the minimum verified independent-dependency objective; include preparation, restarts, correction, lifting, extraction and cleanup. Synthetic or dense GF(2) timings do not establish sparse-solver or extraction gains. |
+
+A new optional arithmetic backend needs build/ABI/provenance checks, isolated
+modulus contexts, failure/cleanup and nonunit admission. Reference adapters do
+not imply adoption or authorize parameter tuning on unvalidated implementations.
 
 ### Deferred work
 
@@ -99,26 +180,20 @@ Links preserve the detailed task contracts without duplicating them here.
 | E1 / P3.8-R5 | Explicit authorization for combined SSS/worker/current-control acceptance. |
 | A1b-F1 | A new credible fixed-score queue hypothesis; the completed existing-option loss stays closed. |
 | P4.3 broader reducer work | A concrete changed workload/domain hypothesis; retain scoped earlier losses. |
-| 75/80-digit QS probes | After B5a, under a separately selected finite probe plan. |
+| 75/80-digit Python-worker QS probes | A separately selected finite probe plan on the current collector. Delivered native 80-digit SIQS does not settle Python-worker feasibility or scaling. |
 | [A9/B9/B10/B11/C7/D3/D4/D5/D6/E2/F1 — GNFS](https://github.com/nishanth17/factor/blob/cb37da3ea5fbbeb44923faa87fd45d4e5d926bc4/v2/ROADMAP.md#later-tranche--gnfs-after-current-engine-optimization) | H1 and the coverage review must activate GNFS; original stage dependencies still apply. |
 
 ## In progress
 
-B12/F4 retains its session handoff from 9 November 2026. B5a is delivered
-and recorded under Completed. Other workstreams retain their recorded inspection dates.
+B12/F4 ready-first and standalone A8/D1 retain their acceptance-open branch
+contracts. Their recorded checkpoints below are historical inspection evidence,
+not assertions about a running process or a reserved performance window. Recheck
+the actual branch and current mainline before resuming them.
 
-Implementation snapshot checked on 6 November 2026 against mainline
-`bf243dba2edef25c74812887f45473036b4db845`. The remaining workstreams below are
-unfinished tasks with isolated implementations; none of their task code is
-integrated by this documentation update. A8 and D1 share one worktree but keep
-their separate contracts. This is a checkpoint inventory, not a claim that a
-process is currently running or that an experimental acceptance gate passed.
-In progress remains acceptance-open; phase-catalogue gates below still apply.
-
-A7a and B4a are Done. Current preparation positions retain F3 (11), F2 (14), and
-A8/D1 within the matrix branch (16). Adding H2 at rank 7 shifts the previous
-rank-7-and-later items by one; their relative order and task scopes are retained.
-Detailed local entry points below are in each named task worktree, not mainline.
+B4a, A7a, B5a and B4c are delivered. F2 curve sources and F3 polynomial
+continuation are available through B4c's explicit backend; the older standalone
+prototype records below do not reopen that delivery or prove every original
+research/acceptance objective. New integrated work belongs to B4c-a.
 
 **B12 → F4 has an unfinished ready-first startup follow-up.** Its earlier
 process-ECM delivery and selected defaults remain recorded in the
@@ -130,10 +205,8 @@ evidence remain separate acceptance follow-ups.
 | ID / scope | Deliverable and boundary | Predecessors | Status, trigger and existing priority | Model / effort | Evidence and research |
 | --- | --- | --- | --- | --- | --- |
 | B12/F4 — ready-first worker startup follow-up | Dispatch/publication while peers start, with checked readiness, H3 observed root accounting, original startup deadlines and partial-pool cleanup. Barrier remains default. | Delivered B12/F4 ECM core; current flat ECM package and unchanged curve manifests | **In progress; H3-adapted prototype.** Seventeen mock-only checks and static checks pass. Real-spawn/arithmetic, lifecycle/reuse tests, committed-only full QA, matched startup costs and engagement-table recalibration remain. | Sol / **xhigh** validation/design; separately frozen execution can use Sol / **high** | [implemented and remaining work](#b12-f4-in-progress) |
-| F3 — P6.2 exact polynomial ECM continuation | Select bounded product/remainder-tree and multipoint continuation from GMP-ECM and Yamaquasi. Compare schoolbook/Karatsuba and exact Kronecker packing on native ints, with optional coarse GMP multiplication as a separate track. Include monic reciprocal reduction, blocked/tree storage, exact evaluation/recovery and a separately flagged Brent–Suyama power/Dickson extension; see the current gates below. | Current B2/classical control and C11/C3a bound-specific opportunity; selected polynomial oracles/contracts; E1 only for combined acceptance; C2 win unnecessary | **In progress; opt-in polynomial continuation.** Exact degree-one continuation, P/G arithmetic, recovery/resume and explicit ablations are committed. Full QA, the unexecuted prospective screen, whole-continuation crossover and integration remain pending. | Astra / **xhigh** research, implementation, exactness and experiment design; optional separate Sol / **high** frozen execution | [Gates and evidence](https://github.com/nishanth17/factor/blob/4a946b8d6294d51ac5d9c36f61880cc63d5b59fd/v2/ROADMAP.md#execution-phase-f--independent-p6-challengers) ; [implementation and remaining work](#f3-in-progress) |
 | A8 — P3.8 matrix/operator/lifting control | Freeze genuine original-relation and post-filter fixtures, orientation, lifting maps and packed forward/transpose products, including dense-prefix/sparse-tail and selected locality layouts. Independently check dense-oracle products, repeated-coordinate cancellation, short tails, bilinear identities and original-relation extraction; include preparation ownership and possible dense fill. | Accepted R3 identities/lifting and P3.3 control; fixtures refresh after collector changes | **In progress with D1.** Exact operator/lifting adapters, independent oracles and fixtures are implemented. Current nonempty target-size fixtures, heavy QA and capacity measurements remain open; no matrix-memory improvement is established. | Astra / **xhigh** design, implementation and correctness; optional separate Sol / **high** frozen fixture measurements | [Gates and evidence](https://github.com/nishanth17/factor/blob/4a946b8d6294d51ac5d9c36f61880cc63d5b59fd/v2/ROADMAP.md#execution-phase-a--independent-foundations-that-can-proceed-now) ; [implementation and remaining work](#a8-d1-in-progress) |
 | D1 — P3.8 packed block Lanczos | Implement one genuine selected-block recurrence with packed forward/transpose products, singular-block handling, original-operator kernel correction, lifting, bounded seeded restarts and checked resume. Consider Thome's reduced-vector variant at recurrence selection; independently verify every original M d = 0. | A8 operator/lifting contract; use B6/C4 as comparison controls, not required successes | **In progress after the A8 contract.** Genuine selected-block recurrence, original-kernel correction, bounded restarts/resume and default-off ablations are implemented. Complete QA, representative matrix measurements, confirmation and integration remain open. | Astra / **xhigh** design, implementation and proof; **max** only for a named unresolved invariant; optional separate Sol / **high** frozen execution | [Gates and evidence](https://github.com/nishanth17/factor/blob/4a946b8d6294d51ac5d9c36f61880cc63d5b59fd/v2/ROADMAP.md#execution-phase-d--sparse-solver-alternatives) ; [implementation and remaining work](#a8-d1-in-progress) |
-| F2 — P6.1 torsion-aware curve/formula packages | Compare complete packages against Suyama: GMP-ECM small-parameter/batch formulas (MG17), CADO Montgomery12/16 and mixed Montgomery/twisted-Edwards bytecode (MG18), Edwards/windowed or sliding-window alternatives, Suyama-11 and the calculator reference family (AP30). Screen JKL twisted-Hessian/small-parameter families with their field-dependent torsion conditions before selecting a package. Cost curve generation, chain setup, nonunit maps and continuation conversion together. | A2/B3/B4 retained arithmetic/oracle contracts; C11 current factor-size/cost hypothesis; E1 only for later combined acceptance | **In progress; opt-in package preparation.** Suyama-11, enhanced Edwards/setup/scalar options and scheduled execution/plan reuse are committed. Further optimization edits are uncommitted at this snapshot; heavy QA, feasibility, yield/cost evidence and integration remain pending. | Astra / **xhigh** research, implementation and correctness; optional separate Sol / **high** frozen execution | [Gates and evidence](https://github.com/nishanth17/factor/blob/4a946b8d6294d51ac5d9c36f61880cc63d5b59fd/v2/ROADMAP.md#execution-phase-f--independent-p6-challengers); [JKL candidate](https://doi.org/10.1112/S1461157016000231) ; [implementation and remaining work](#f2-in-progress) |
 
 <a id="b12-f4-in-progress"></a>
 
@@ -161,32 +234,22 @@ evidence remain separate acceptance follow-ups.
   The delivered B12/F4 ECM core stays Done. The completed tuple-decoding
   microcheck and open B3b direct-tuple implementation are separate scopes.
 
-### F3 — exact polynomial ECM continuation
+<a id="f3-in-progress"></a>
 
-Target useful 20–35-digit smaller factors within larger inputs; production
-remains classical continuation until an explicit integration/adoption decision.
-Establish a complete-continuation crossover before enlarging B2 or claiming
-that a packed multiplication backend pays off.
+### F3 — polynomial prototype and integrated continuation
 
-- **Implemented on the task branch:** exact nonnegative Kronecker packing,
-  monic reciprocal reduction, product/remainder trees, degree-one wheel
-  continuation, checked normalization, bounded saturation recovery and
-  source/backend-bound block resume. Python-int P and optional coarse-gmpy2 G
-  paths are available in the task environment. Default-off arithmetic,
-  packing/reuse and redundant-work profiles have focused exactness checks;
-  the latest handoff reports 63 focused tests, including P-only validation.
-- **Remaining:** committed-only full QA and runner lifecycle checks; execute
-  one selected source-pinned screen, not every historical panel; measure
-  complete construction/evaluation/recovery cost and establish the crossover
-  at useful deeper bounds. Freeze later independent comparisons from those
-  results; reconcile B4a costs before production integration or promotion.
-  Power/Dickson extension implementation and the F3a representation/accounting/
-  scalar-backend candidates remain separate, unimplemented follow-ups.
-- **Checkpoint:** `codex/f3-polynomial-stage2` at `66c07f3`.
-  Local entry: `v2/audit/f3/CURRENT.md`, then
-  `HEADROOM_OPTIONS_HANDOFF_20261106.md`. Its replacement 36-cell screen is
-  unexecuted and replaces an earlier panel within the existing allowance;
-  it is not an additional grant or performance result.
+The standalone Python-int/coarse-gmpy2 prototype at `66c07f3` is a historical
+checkpoint. Its unexecuted prospective panels establish no crossover or win.
+The [earlier branch record](https://github.com/nishanth17/factor/blob/d9c7f70c3a18447114cab11424cadb9fb4054000/v2/ROADMAP.md#f3-in-progress)
+retains its scope, source identity and outstanding acceptance gates.
+
+B4c now integrates native exact polynomial continuation, product/remainder
+trees, recovery/resume, power/Dickson extensions and packed/RNS arithmetic.
+See the [polynomial guide](ecm/polynomial_native/README.md),
+[reference backend](ecm/reference_native/README.md#polynomial-continuation)
+and [measured results](benchmarks/RESULTS.md). Further representation,
+accounting or arithmetic work uses current evidence under F3a/B4c-a; ordinary
+automatic ECM dispatch retains its documented incumbent backend.
 
 <a id="a8-d1-in-progress"></a>
 
@@ -218,33 +281,22 @@ operator gains or an unrelated control's failure do not settle adoption.
 
 <a id="f2-in-progress"></a>
 
-### F2 — torsion-aware curve and formula packages
+### F2 — curve prototype and integrated curve sources
 
-Current Suyama already has favorable divisibility. Compare complete cost and
-chosen-point behavior, distinguish point order from curve order, and preserve
-finite family exhaustion and nonunit/close-factor recovery. Higher torsion
-does not establish a free increase in B1.
+The standalone Suyama-11/Edwards prototype at `794e1d5` is a historical
+inspection checkpoint. Its then-uncommitted edits and unexecuted panels are
+not current-source validation or evidence of a family-yield win. The
+[earlier branch record](https://github.com/nishanth17/factor/blob/d9c7f70c3a18447114cab11424cadb9fb4054000/v2/ROADMAP.md#f2-in-progress)
+retains the original standalone scope and acceptance limits.
 
-- **Implemented on the task branch:** a Suyama-11 chosen-point package with
-  full twist/point checks, bounded deterministic sampling, duplicate accounting,
-  saturation recovery, attempt-boundary resume and checked Montgomery
-  continuation. Enhanced setup/auxiliary-reuse, extended-Edwards stage one,
-  signed-scalar options, coordinate scheduling, cached addition terms and
-  bounded scalar-plan reuse are committed with independent tiny oracles and
-  explicit experiment preparations.
-- **Remaining:** finish and commit the in-flight optimized setup/quotient/
-  sparse-execution edits before treating them as a validated checkpoint;
-  perform full QA and runner lifecycle checks; establish an uninstrumented
-  complete-call feasibility baseline, then measure setup, stage one, conversion
-  and successful/unsuccessful searches under matched resources. Family-yield
-  inference needs independent moduli and residue-class coverage, not repeated
-  timings or tiny-field order checks. Fresh confirmation, backend recalibration
-  and integration remain open. Alternative families/formulas and identified
-  preparation/plan-capacity headroom remain conditional research candidates.
-- **Checkpoint:** `codex/f2-curve-packages` at `794e1d5`, with additional
-  uncommitted implementation edits observed. Local entries:
-  `v2/audit/f2/focused/README.md` and `v2/audit/f2/headroom/README.md`.
-  Existing prospective panels are unexecuted; no package/yield win is established.
+B4c delivers explicit ordered chart sources, Edwards and quotient/Cd tiers
+with checked setup, continuation and backend-bound resume. The
+[curve-source guide](ecm/reference_native/README.md#ordered-chart-records)
+and [results](benchmarks/RESULTS.md) own current capabilities and comparisons.
+New families/formulas remain conditional B4c-a research. Compare complete
+setup, stage one, conversion and continuation on independent moduli; distinguish
+chosen-point order from curve order and field-dependent torsion conditions.
+No family or representation is declared universally fastest.
 
 <a id="qs-optimization-priorities--coverage-reconciliation-2-november-2026"></a>
 <a id="model-and-effort-for-the-new-qs-work"></a>
@@ -260,7 +312,7 @@ One entry per delivered scope. Detailed measurements, failures and adoption limi
 | Scope | Delivered outcome |
 | --- | --- |
 | <a id="b4c--reference-derived-native-ecm-backend"></a>B4c | Reference-derived native ECM shipped as an explicit backend in `ea4abb4f` on 2 December 2026. Paired and polynomial continuations, ordered curve sources, checked recovery and resume, and ECM-to-SIQS cleanup passed [committed-source validation](benchmarks/RESULTS.md#b4c-opt-in-integration-validation-2-december-2026). Policy, handoff and optimization continue under [B4c-a](#b4c-a--policy-handoff-and-optimization). |
-| <a id="b5a-completion"></a>B5a | Explicit native SIQS at 60/70/80/90 digits; selected NEON/scalar recipes, independent generated cofactor ECM, exact resource/lifecycle admission and committed-only QA delivered. Automatic defaults and Python/ECM routes remain unchanged; no native checkpoint/resume. [Scope and follow-ups](#b5a-in-progress). |
+| <a id="b5a-completion"></a>B5a | Native SIQS at 60/70/80/90 digits; selected NEON/scalar recipes, independent generated cofactor ECM, exact resource/lifecycle admission and committed-only QA delivered. Later automatic admission selects eligible checked builds; Python fallback and explicit overrides remain. Native collection state cannot checkpoint/resume. [Scope and follow-ups](#b5a-in-progress). |
 | <a id="a7a-completion"></a><a id="a7a-in-progress"></a>A7a | Current-collector process QS, Y0 and selected routing integrated; serial override retained. |
 | <a id="b4a-completion"></a><a id="b4a-in-progress"></a>B4a / P4.2 | Whole-native C/GMP ECM integrated and pushed in `53bac6c`; eligible CLI/library calls automatically select scalar/pthread within the [documented scope](README.md#automatic-ecm-execution-scope). Python fallback, explicit overrides, optional OpenMP and checked resource/checkpoint contracts are retained. Below 40 and borrowed/retained 80 remain Python. Population/p90 and broader balanced completion are separate unmet gates. [Coordination decisions](benchmarks/RESULTS.md#b4a-native-coordinationopenmp-10-november-2026) retain rejected and unimplemented conditional ideas. |
 | <a id="h3--simplify-resource-limits"></a>H3 | Observed root resources, allocator-grown internal state and checked saved-history resume. |
@@ -308,14 +360,17 @@ One entry per delivered scope. Detailed measurements, failures and adoption limi
 
 ### B5a — explicit native SIQS delivery
 
-- **Status:** delivered, explicit activation, 25 November 2026. The optimization campaign is closed;
+- **Status:** delivered, 25 November 2026. Explicit selection and the later
+  automatic admission are available. The optimization campaign is closed;
   no additional tuning or private SQUFOF continuation is part of delivery.
 - **Scope:** explicit public API/CLI recipes at 60/70/80/90 decimal digits,
   with whole native setup, family/root advancement, sieving, exact recovery,
   relation graph, cached elimination/block Lanczos and factor extraction.
-  NEON and scalar builds use GMP and pthreads. Automatic defaults, existing
-  Python QS/ECM and checkpoint meanings are unchanged. Native collections do
-  not resume; missing, stale or ineligible builds fail explicitly.
+  NEON and scalar builds use GMP and pthreads. Fresh automatic SIQS stages
+  can select checked eligible builds; custom or unsupported calls retain
+  Python. Explicit native calls reject missing/stale/ineligible builds. Native
+  collection state cannot resume; CLI checkpoints use Python, and library
+  stops retain charged history at the documented fresh Python boundary.
 - **Lineage:** selected B5a `f6b83017`/SOURCE1667, reviewed selective integration
   `bf4fc765`, separate cleanup `a982e289`. Superseded packet/executor code is
   excluded. Unselected adapted cofactor, compact/full-word, presieve and
@@ -327,8 +382,8 @@ One entry per delivered scope. Detailed measurements, failures and adoption limi
   source/options/ABI and owner code prove reuse on the final rebuild. The
   small whole-process 60/70/80/90 panel completes proper full factors.
   Historical QA1664 and matched1668 retain their source and uncertainty.
-- **Follow-ups:** broader independent-input coverage and automatic activation
-  economics; preparation/medium marking/recovery architecture; genuine
+- **Follow-ups:** broader independent-input coverage and recalibration of
+  automatic activation economics; preparation/medium marking/recovery architecture; genuine
   matched matrix comparisons shared with A8/D1. Current negative outcomes
   remain recorded. No absolute optimality or population speedup is claimed.
 - **Use:** [native SIQS build/API/CLI](qs/native_siqs/README.md). Local delivery
